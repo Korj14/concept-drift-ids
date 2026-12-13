@@ -4,6 +4,7 @@ on:
   push:
     branches: [stage10a-governance, stage10a-s-method-implementation]
     paths:
+      - tools/stage10/stage10a_host_handoff.py
       - .github/workflows/stage10a-real-source-custody-once.yml
   workflow_dispatch:
 

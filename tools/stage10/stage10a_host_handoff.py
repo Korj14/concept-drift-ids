@@ -73,8 +73,13 @@ def check(attempt):
 from pathlib import Path
 import sys, hashlib
 root = Path(sys.argv[1])
-sys.path.insert(0, str(root))
-import transport as t
+# The vault permits traversal only. Load the exact root-owned file
+# directly so Python never needs to enumerate the directory.
+import importlib.util
+spec = importlib.util.spec_from_file_location("transport", root / "transport.py")
+t = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = t
+spec.loader.exec_module(t)
 def denied(path, mode='rb'):
     try:
         with path.open(mode):

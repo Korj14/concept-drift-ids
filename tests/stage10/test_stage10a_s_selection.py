@@ -295,3 +295,56 @@ def test_controller_rejects_invalid_seed_before_any_host_io():
                          escrow_uid=1011, escrow_gid=1011)
     with pytest.raises(ValueError, match="original"):
         check_child_bytes(0, [{"checkpoint_file_sha256": "0"*64}], None)
+
+
+def test_periodic_confirmation_first_vote_with_full_windows():
+    """Run the actual selector, gates and inference on a separable synthetic stream."""
+    import torch
+    from concept_drift_ids.cd_symbolic_runner import SharedSymbolicRow
+    from concept_drift_ids.cd_symbolic_lifecycle import active_rules_for_inference
+    from concept_drift_ids.stage10a_s_phase_b import run_s_confirmation_arm
+    from concept_drift_ids.symbolic import infer_symbolic
+
+    from concept_drift_ids.neural import BinaryMLP
+
+    # A fixed synthetic logit makes both classes unambiguous at the frozen threshold.
+    names = tuple(f"x{i}" for i in range(77))
+    with torch.random.fork_rng(devices=[]):
+        model = BinaryMLP(input_features=77, hidden_layers=(), dropout=0.0).eval()
+        layer = model.network[0]
+    with torch.no_grad():
+        layer.weight.zero_()
+        layer.weight[0, 0] = 8
+    x = np.zeros((2, 77), dtype=np.float32)
+    x[:, 0] = [-1, 1]
+    with torch.no_grad():
+        scores = torch.sigmoid(model(torch.from_numpy(x))).tolist()
+    checkpoint = "a" * 64
+    rows = [SharedSymbolicRow(f"stage10a-logical-{i:06d}", i, i+5000, x[i%2], i%2,
+                              scores[i%2], checkpoint) for i in range(138530-5000)]
+    predictions = [dict(row_id=r.row_id, origin_index=r.origin_index, maturity_index=r.maturity_index,
+                        checkpoint_sha256=checkpoint, neural_probability=r.neural_probability)
+                   for r in rows]
+    # The initial rule never fires. Only confirmed candidates can supply votes.
+    rule = Rule("old", "old", "R0.v2", 0, (Condition("x1", ">", .5),), 1,
+                1, .5, 50, 1, 1, 1, 1, "active", "historical", "old")
+    state = migrate_r0_v2_rules(seed=0, rules=[rule], neural_checkpoint_sha256=checkpoint)
+    arm = run_s_confirmation_arm(
+        seed=0, source_arm="d_periodic", initial_state=state,
+        shared_identity_sha256="synthetic", shared_predictions=predictions,
+        shared_events=[], replay_transactions=[], rows=rows, feature_names=names,
+        checkpoint_chain=[dict(checkpoint_file_sha256=checkpoint, publication_effective_index=0)],
+        model_resolver=lambda _: model)
+    first, second, *_ = arm.opportunities
+    assert first.maintenance_effective_index == 42707
+    assert first.confirmation_row_ids == tuple(r.row_id for r in rows[42708:52708])
+    assert first.publication_effective_index == 57708
+    assert first.independently_confirmed_candidate_ids
+    assert second.status == "pending_confirmation_skip"
+
+    def votes(clock):
+        rules = active_rules_for_inference(arm.state_for_prediction_index(clock))
+        return infer_symbolic(x, feature_names=names, rules=rules)["symbolic_class"].tolist()
+
+    assert votes(57707) == [-1, -1]
+    assert votes(57708) == [0, 1]

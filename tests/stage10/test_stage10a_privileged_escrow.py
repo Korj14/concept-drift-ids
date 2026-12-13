@@ -1,4 +1,4 @@
-"""Real Linux UID/AF_UNIX/fsync access-path tests. No model or treatment.
+"""Real Linux UID/AF_UNIX/fsync access-path tests. Disposable fixtures only.
 
 The 138530-row fixture is a disposable private label vault solely to exercise
 privilege and protocol mechanics. It does not stand in for the original data
@@ -62,10 +62,94 @@ def test_fsync_failure_cannot_return_success(tmp_path, monkeypatch):
         os.close(fd)
 
 
+
+# Disposable subprocess only. Keep the actual prediction, detector, replay,
+# update and socket code intact. No original model or frozen data is loaded.
+_WRITER = """
+import json, sys, torch, numpy as np
+from pathlib import Path
+from dataclasses import asdict
+sys.path.insert(0, sys.argv[1])
+from concept_drift_ids.cd_shared_runner import AnchorRow
+from concept_drift_ids.cd_control_plane import SYSTEM_A_MONITOR_THRESHOLDS, state_dict_sha256
+from concept_drift_ids.neural import BinaryMLP
+from concept_drift_ids.stage10a_control_runner import Stage10AControlPlaneRunner, UnlabeledStreamRow
+from concept_drift_ids.stage10a_privileged_escrow import Stage10AUnixGateway, SOCKET_NAME
+root = Path(sys.argv[2])
+torch.set_num_threads(1)
+torch.manual_seed(7)
+model = BinaryMLP(input_features=77, hidden_layers=(4, 2), dropout=.1)
+x = np.load(root / 'fixture.npy', allow_pickle=False)
+anchors = [AnchorRow(f'anchor-{i}', x[0], 0) for i in range(10000)]
+runner = Stage10AControlPlaneRunner(seed=0, initial_model=model,
+    initial_checkpoint_sha256=state_dict_sha256(model),
+    monitor_threshold=SYSTEM_A_MONITOR_THRESHOLDS[0], anchor_rows=anchors,
+    checkpoint_dir=root/'work', run_id='gate-test', git_commit='b'*40)
+rows = [UnlabeledStreamRow(f'stage10a-logical-{i:06d}', row) for i, row in enumerate(x)]
+with Stage10AUnixGateway(socket_path=root/'ipc'/SOCKET_NAME, expected_escrow_uid=54012,
+                         attempt_id=root.name, run_id='gate-test', seed=0) as gateway:
+    result = runner.run(rows, label_gateway=gateway)
+with (root/'work'/'trajectory.json').open('x') as out:
+    json.dump(asdict(result), out, allow_nan=False)
+"""
+
+
+def _verify_completed_fixture(attempt, labels, sha, monkeypatch):
+    import torch
+    from dataclasses import asdict
+    from concept_drift_ids.neural import BinaryMLP
+    from concept_drift_ids.cd_shared_runner import SharedTrajectory, ControlPlaneConfig
+    from concept_drift_ids.cd_control_plane import (
+        SYSTEM_A_MONITOR_THRESHOLDS, canonical_sha256, state_dict_sha256,
+    )
+    from concept_drift_ids import stage10a_privileged_escrow as transport
+    from tools.stage10 import stage10a_phase_a_join as join
+
+    # Only this test uses a shortened stream and a synthetic initial state pin.
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(7)
+        initial = state_dict_sha256(BinaryMLP(input_features=77, hidden_layers=(4, 2), dropout=.1))
+    monkeypatch.setitem(join.EXPECTED, "0", initial)
+    monkeypatch.setattr(join, "ROWS", len(labels))
+    monkeypatch.setattr(transport, "ROWS", len(labels))
+    work = attempt / "work"
+    sealed = attempt / "sealed"
+    sealed.mkdir(mode=0o700)
+    assert {p.name for p in work.iterdir()} == {"trajectory.json", "seed-0-event-1.pt"}
+    for path in work.iterdir():
+        assert path.is_file() and not path.is_symlink() and path.stat().st_nlink == 1
+        assert path.stat().st_uid == WRITER[0]
+        os.chown(path, 0, 0)
+        path.chmod(0o400)
+    child = work / "seed-0-event-1.pt"
+    child.rename(sealed / child.name)
+    t = SharedTrajectory(**json.loads((work / "trajectory.json").read_bytes()))
+    assert len(t.replay_transactions) == 1
+    assert t.checkpoint_chain[0]["child_state_sha256"] == initial
+    binding = dict(seed=0, attempt=attempt.name, private_labels_sha256=sha,
+                   observations_sha256=_hash((attempt / "fixture.npy").read_bytes()),
+                   original_checkpoint_sha256=initial,
+                   roles=dict(escrow_uid=ESCROW[0], escrow_gid=ESCROW[1], writer_gid=WRITER[1]))
+    config = canonical_sha256(dict(seed=0, monitor_threshold=SYSTEM_A_MONITOR_THRESHOLDS[0],
+                                   control_plane=asdict(ControlPlaneConfig())))
+    snapshot = join.join_snapshot(t, attempt=attempt, binding=binding, run_id="gate-test",
+                                  commit="b"*40, config_sha256=config,
+                                  anchor_ids=[f"anchor-{i}" for i in range(10000)], sealed_root=sealed)
+    prefix, projection = join.project_mature_prefix(
+        snapshot=snapshot, snapshot_sha256=snapshot["snapshot_sha256"], binding=binding, attempt=attempt)
+    assert prefix == labels[:-5000].tobytes()
+    assert projection["targets_sha256"] == _hash(prefix)
+    assert set(snapshot["streams"]) == set(join.STREAMS)
+    print(f"Fixture joined {len(t.predictions)} predictions, {len(prefix)} grants, "
+          f"{t.pending_labels} censored, one child effective at "
+          f"{t.checkpoint_chain[1]['publication_effective_index']}, six streams")
+
+
+@pytest.mark.parametrize("complete", [False, True], ids=["abort", "complete"])
 @pytest.mark.skipif(sys.platform != "linux" or os.geteuid() != 0 or
                     not shutil.which("setpriv"),
                     reason="requires a controlled root Linux host with setpriv")
-def test_actual_distinct_uids_socket_commit_and_delayed_label_boundary():
+def test_actual_distinct_uids_socket_commit_and_delayed_label_boundary(complete, monkeypatch):
     import importlib.util
     root = Path(importlib.util.find_spec("concept_drift_ids.stage10a_privileged_escrow").origin).parents[2]
     py = sys.executable
@@ -92,6 +176,12 @@ def test_actual_distinct_uids_socket_commit_and_delayed_label_boundary():
         label_dir.mkdir(mode=0o700)
         label_path = label_dir / "labels.npy"
         labels = (np.arange(ROWS) % 2).astype(np.uint8)
+        if complete:
+            labels = (np.arange(20000) >= 12000).astype(np.uint8)
+            np.save(attempt / "fixture.npy", np.zeros((len(labels), 77), dtype=np.float32))
+            (attempt / "fixture.npy").chmod(0o444)
+            (attempt / "work").mkdir(mode=0o700)
+            os.chown(attempt / "work", *WRITER)
         np.save(label_path, labels, allow_pickle=False)
         sha = hashlib.sha256(label_path.read_bytes()).hexdigest()
         os.chown(label_path, *ESCROW)
@@ -103,6 +193,7 @@ def test_actual_distinct_uids_socket_commit_and_delayed_label_boundary():
         ipc = attempt / "ipc"
         code_server = (
             f"import sys;sys.path.insert(0,{str(source_dir)!r});"
+            f"import concept_drift_ids.stage10a_privileged_escrow as transport;transport.ROWS={len(labels)};"
             "from concept_drift_ids.stage10a_privileged_escrow import serve;"
             f"serve(attempt=__import__('pathlib').Path({str(attempt)!r}),"
             "attempt_id='custody-test',run_id='gate-test',seed=0,"
@@ -140,13 +231,19 @@ def test_actual_distinct_uids_socket_commit_and_delayed_label_boundary():
                 " else: assert (r.origin_index,r.binary_target)==(0,0)\\n');"
                 "g.close()"
             )
+            writer_args = (["-I", "-B", "-c", _WRITER, str(source_dir), str(attempt)]
+                           if complete else ["-c", code_writer])
             run = subprocess.run(
                 ["setpriv", "--reuid", str(WRITER[0]), "--regid", str(WRITER[1]),
-                 "--clear-groups", py, "-c", code_writer],
-                capture_output=True, text=True, timeout=55,
+                 "--clear-groups", py, *writer_args],
+                capture_output=True, text=True, timeout=600 if complete else 55,
             )
             assert run.returncode == 0, run.stderr
             out, err = server.communicate(timeout=20)
+            if complete:
+                assert server.returncode == 0, err.decode()
+                _verify_completed_fixture(attempt, labels, sha, monkeypatch)
+                return
             # Incomplete 5001-row attempt must not be mistaken for a complete run.
             assert server.returncode != 0
             events = (ipc / LOG_NAME).read_text().splitlines()

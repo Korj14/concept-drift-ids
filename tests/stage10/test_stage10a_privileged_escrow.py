@@ -101,10 +101,9 @@ sys.path.insert(0, sys.argv[1])
 from concept_drift_ids import stage10a_phase_b_inputs as inputs, stage10a_neural_input as vault
 from concept_drift_ids.cd_control_plane import state_dict_sha256
 from concept_drift_ids.cd_symbolic_lifecycle import migrate_r0_v2_rules
-from concept_drift_ids.cd_symbolic_runner import (
-    frozen_c_arm, run_drift_symbolic_arm, run_periodic_symbolic_arm,
-    verify_symbolic_arm_control_plane_isolation,
-)
+from concept_drift_ids.cd_symbolic_runner import verify_symbolic_arm_control_plane_isolation
+from concept_drift_ids.cd_control_plane import canonical_sha256
+from dataclasses import asdict
 from concept_drift_ids.neural import BinaryMLP
 from concept_drift_ids.symbolic import Rule, Condition
 
@@ -147,11 +146,18 @@ rule = Rule(rule_id='fixture', lineage_id='fixture', rule_base_version='R0.v2', 
             stability=1, complexity=1, lifecycle_state='active', source_candidate_id='fixture',
             validation_evidence_id='fixture')
 state = migrate_r0_v2_rules(seed=0, rules=[rule], neural_checkpoint_sha256=chain[0]['checkpoint_file_sha256'])
-frozen = frozen_c_arm(seed=0, initial_state=state, shared_identity_sha256=args['shared_identity_sha256'])
-drift = run_drift_symbolic_arm(**args, initial_state=state, model_resolver=resolve)
-periodic = run_periodic_symbolic_arm(**{k:v for k,v in args.items()
-                                     if k not in ('shared_events','replay_transactions')},
-                                     initial_state=state, model_resolver=resolve)
+def consume(source, variant="R"):
+    arm, digest = inputs.consume_arm(
+        source_arm=source, variant=variant, initial_state=state,
+        initial_sha256=canonical_sha256(asdict(state)), snapshot_sha256=sys.argv[4],
+        model_resolver=resolve, projection_sha256=sys.argv[5], feature_path=root/'fixture.npy',
+        prefix=(view/'prefix').read_bytes(), **data)
+    assert digest == canonical_sha256(asdict(arm))
+    return arm
+
+frozen = consume("c_frozen_symbolic")
+drift = consume("d_drift")
+periodic = consume("d_periodic")
 verify_symbolic_arm_control_plane_isolation([frozen, drift, periodic])
 assert not frozen.publications and len(drift.maintenance) == 1
 for arm in (drift, periodic):
@@ -161,7 +167,20 @@ for arm in (drift, periodic):
     assert record.lifecycle.lifecycle is not None
     assert record.validation_completion_clock < 43000
     print(arm.arm, record.status, record.validation_completion_clock, record.candidate_count)
-print('Read-only consumer verified three arms, 38000 released rows, private files denied')
+print('Verified three primary arm digests and private file denial', flush=True)
+for source, variant, baseline in [('d_drift', 'S-CF-D', drift), ('d_periodic', 'S-CF-P', periodic)]:
+    for method in (variant, 'S-H5'):
+        arm = consume(source, method)
+        assert arm.shared_identity_sha256 == baseline.shared_identity_sha256
+        assert arm.variant == method and arm.source_arm == source
+        first = arm.opportunities[0]
+        count = 5000 if method == 'S-H5' else 10000
+        assert len(first.generation_row_ids) == len(first.validation_row_ids) == count
+        assert set(first.generation_row_ids).isdisjoint(first.validation_row_ids)
+        if method != 'S-H5':
+            assert first.validation_row_ids == baseline.maintenance[0].validation_row_ids
+            assert not first.independently_confirmed_candidate_ids
+        print(source, method, first.status, first.maintenance_effective_index, flush=True)
 """
 
 
@@ -202,8 +221,8 @@ def _replay_and_consume(attempt, t, snapshot, prefix, projection, parent):
          str(attempt), LOG_NAME, snapshot["snapshot_sha256"], canonical_sha256(projection)],
         user=54013, group=54013, extra_groups=(), cwd="/", env={"OPENBLAS_NUM_THREADS": "1"},
         stdin=subprocess.DEVNULL, text=True, capture_output=True, timeout=300)
-    assert run.returncode == 0, run.stderr
     print(run.stdout)
+    assert run.returncode == 0, run.stderr
 
 
 def _verify_completed_fixture(attempt, labels, sha, monkeypatch):

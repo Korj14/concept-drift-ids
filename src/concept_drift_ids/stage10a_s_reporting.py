@@ -1,5 +1,4 @@
 """Evaluator-only supplementary reporting. No model, file or launch access."""
-from dataclasses import asdict
 from hashlib import sha256
 from io import BytesIO
 from math import isfinite
@@ -15,7 +14,7 @@ from .cd_symbolic_evaluation import (
     evaluate_dynamic_symbolic_trajectory,
     PRIMARY_NEURAL_WEIGHT, fused_threshold, macro_correct_symbolic_coverage,
 )
-from .cd_symbolic_lifecycle import verify_lifecycle_state
+from .stage10a_phase_b_inputs import arm_digest
 from .neural import binary_metrics
 from .frozen_preprocessing import load_frozen_preprocessing
 from .stage10a_s_diagnostics import authority_metrics, explanation_metrics
@@ -23,19 +22,6 @@ from .symbolic import fuse_scores
 
 ROWS = 138530
 BOUNDARY = 69260
-
-
-def arm_digest(arm):
-    """Pin all Phase-B revisions, publication clocks and opportunity records."""
-    for state in (arm.initial_state, *(s for _, s in arm.publications), arm.final_state):
-        verify_lifecycle_state(state)
-    last = arm.publications[-1][1] if arm.publications else arm.initial_state
-    # R can advance inactive maintenance history without changing the
-    # inference version. Its compact publication list omits those entries.
-    if (last.canonical_sha256 != arm.final_state.canonical_sha256
-            or not isinstance(arm, SymbolicArmTrajectory) and last != arm.final_state):
-        raise ValueError("Unpublished terminal S state")
-    return canonical_sha256(asdict(arm))
 
 
 def _opportunities(arm):

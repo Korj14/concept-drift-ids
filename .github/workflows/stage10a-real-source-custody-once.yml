@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   source-custody-only:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 45
     env:
       PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
@@ -133,3 +133,13 @@ jobs:
           if-no-files-found: error
           retention-days: 90
           overwrite: false
+
+      - name: Exercise existing privileged Linux checks on disposable fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo --non-interactive env "PYTHONPATH=${GITHUB_WORKSPACE}/src:${GITHUB_WORKSPACE}" \
+            "$(command -v python)" -B -m pytest -q -p no:cacheprovider \
+            tests/stage10/test_stage10a_g2_kernel_access_preflight.py \
+            tests/stage10/test_stage10a_g2_real_input_custodian.py \
+            tests/stage10/test_stage10a_privileged_escrow.py

@@ -138,6 +138,7 @@ def authority_metrics(trajectory, start, stop, checks):
     first, demotions = {}, {}
     weighted = weight = churn = switches = 0
     previous = {}
+    added = withdrawn = 0
     ages = []
     for i, (clock, state) in enumerate(changes):
         end = changes[i + 1][0] if i + 1 < len(changes) else 138530
@@ -156,6 +157,10 @@ def authority_metrics(trajectory, start, stop, checks):
                 if when >= start:
                     recoveries.append((r.lineage_id, clock - when, False))
         if clock and clock >= start:
+            old_ids = {r.rule_revision_id for r in previous.values()}
+            new_ids = {r.rule_revision_id for r in active.values()}
+            added += len(new_ids - old_ids)
+            withdrawn += len(old_ids - new_ids)
             churn += len(previous.keys() ^ active.keys())
             switches += int(clock > start and previous.keys() != active.keys())
         previous = active
@@ -177,7 +182,9 @@ def authority_metrics(trajectory, start, stop, checks):
     recoveries.extend((key, stop - t, True) for key, t in demotions.items() if t >= start)
     statuses = [v for t, v in checks if start <= t < stop and v != "evidence_insufficient"]
     n = stop-start
-    return dict(age_intervals=ages, churn=churn, churn_per_10000=10000*churn/n, persistence=persistence,
+    return dict(revision_additions=added, revision_withdrawals=withdrawn,
+                revision_churn_per_10000=10000*(added+withdrawn)/n,
+                age_intervals=ages, churn=churn, churn_per_10000=10000*churn/n, persistence=persistence,
                 continuity=_rate(n-1-switches, n-1), recovery=recoveries,
                 complexity_mean=mean(complexity) if complexity else None,
                 complexity_median=median(complexity) if complexity else None,

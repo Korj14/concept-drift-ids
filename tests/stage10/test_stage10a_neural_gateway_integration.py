@@ -99,3 +99,101 @@ def test_feature_reader_rejects_non_frozen_tensor(tmp_path):
     link.symlink_to(f)
     with pytest.raises(ValueError, match="Symlink"):
         SealedStage10AFeatureRows(link, expected_sha256=sha)
+
+
+def test_journal_and_event_join_against_existing_runner(tmp_path, monkeypatch):
+    """The same gateway interface test now checks the controller-side join."""
+    from io import BytesIO
+    from concept_drift_ids import stage10a_privileged_escrow as escrow
+    from tools.stage10 import stage10a_phase_a_join as join
+    runner = _runner(tmp_path)
+    monkeypatch.setattr(runner, "_predict_one", lambda *a: 0.25)
+    monkeypatch.setattr(join, "ROWS", 5001)
+    gate = _GrantStub()
+    rows = [UnlabeledStreamRow(f"stage10a-logical-{i:06d}", row.features)
+            for i, row in enumerate(_rows(5001))]
+    result = runner.run(rows, label_gateway=gate)
+    join._events(result, runner.run_id, runner.git_commit)
+    binding = dict(attempt="join-test", seed=0, private_labels_sha256="e"*64)
+    prev = escrow._hash(escrow._canonical(dict(
+        attempt_id=binding["attempt"], seed=0, labels_sha256="e"*64, schema=escrow.SCHEMA)))
+    # Serialize the existing test's actual calls with the escrow writer.
+    path = tmp_path / "journal"
+    with path.open("xb", buffering=0) as file:
+        for call in gate.calls:
+            prev = escrow._record_write(file.fileno(), dict(
+                **call, schema=escrow.SCHEMA, attempt_id="join-test", event="prediction"), prev)
+        prev = escrow._record_write(file.fileno(), dict(
+            event="label_grant", logical_clock=5000, origin_index=0, private_labels_sha256="e"*64), prev)
+        end = escrow._record_write(file.fileno(), dict(
+            event="complete", rows=5001, matured=1, right_censored=5000), prev)
+    raw = path.read_bytes()
+    def verify(data):
+        return join._journal(BytesIO(data), result.predictions, binding, runner.run_id)
+    assert verify(raw) == end
+    for changed in (raw[:-1], raw+b"x", raw.replace(b'"logical_clock":5000', b'"logical_clock":4999')):
+        with pytest.raises(ValueError, match="Escrow|Trailing"):
+            verify(changed)
+    result.predictions[0]["neural_probability"] = .5
+    with pytest.raises(ValueError, match="Escrow"):
+        verify(raw)
+    with pytest.raises(ValueError, match="prediction"):
+        join._events(result, runner.run_id, runner.git_commit)
+
+
+def test_phase_b_projection_excludes_censored_targets_and_binds_features(tmp_path, monkeypatch):
+    from concept_drift_ids import stage10a_phase_b_inputs as inputs, stage10a_neural_input as vault
+    from concept_drift_ids.cd_control_plane import canonical_sha256
+    from concept_drift_ids.cd_evidence import records_sha256
+    monkeypatch.setattr(inputs, "FROZEN_ROWS", 5002)
+    monkeypatch.setattr(vault, "FROZEN_ROWS", 5002)
+    f = tmp_path / "features.npy"
+    np.save(f, np.zeros((5002, 77), dtype=np.float32), allow_pickle=False)
+    predictions = [dict(origin_index=i, maturity_index=i+5000, row_id=f"stage10a-logical-{i:06d}",
+                        neural_probability=.3, checkpoint_sha256="a"*64) for i in range(5002)]
+    streams = dict(predictions=predictions, events=[], replay_transactions=[], checkpoint_chain=[])
+    snapshot = dict(seed=0, streams={k: records_sha256(v) for k, v in streams.items()})
+    snapshot["snapshot_sha256"] = canonical_sha256(snapshot)
+    prefix = bytes([1, 0])
+    projection = dict(seed=0, snapshot_sha256=snapshot["snapshot_sha256"],
+                      targets_sha256=hashlib.sha256(prefix).hexdigest(),
+                      features_sha256=hashlib.sha256(f.read_bytes()).hexdigest())
+    kwargs = dict(snapshot=snapshot, projection=projection, projection_sha256=canonical_sha256(projection),
+                  feature_path=f, **streams)
+    view = inputs.phase_b_inputs(prefix=prefix, **kwargs)
+    assert len(view["rows"]) == len(view["shared_predictions"]) == 2
+    assert [x.true_label for x in view["rows"]] == [1, 0]
+    assert not view["rows"][0].features.flags.writeable
+    for malformed in (prefix+b"\x01", prefix[::-1], bytes([1, 2])):
+        with pytest.raises(ValueError, match="prefix"):
+            inputs.phase_b_inputs(prefix=malformed, **kwargs)
+    predictions[-1]["neural_probability"] = .8
+    with pytest.raises(ValueError, match="substitution"):
+        inputs.phase_b_inputs(prefix=prefix, **kwargs)
+
+
+def test_replay_join_checks_exact_sample_and_child_parent():
+    from types import SimpleNamespace
+    from concept_drift_ids.cd_control_plane import canonical_sha256, row_ids_sha256, select_replay_ids
+    from tools.stage10.stage10a_phase_a_join import _transactions
+    current = [f"row{i}" for i in range(10000)]
+    anchors = [f"anchor{i}" for i in range(10000)]
+    replay = list(select_replay_ids(anchor_ids=anchors, online_items=[], current_row_ids=current, event_id=1))
+    tx = dict(action_clock=14999, event_id=1, parent_checkpoint_sha256="a"*64,
+              current_row_ids=current, current_row_ids_sha256=row_ids_sha256(current),
+              replay_row_ids=replay, replay_row_ids_sha256=row_ids_sha256(replay),
+              reservoir_identity_sha256="f"*64)
+    digest = canonical_sha256(tx)
+    tx.update(evidence_sha256=digest, child_checkpoint_sha256="b"*64,
+              child_state_sha256="c"*64, publication_effective_index=15000, epoch_losses=[])
+    chain = [dict(checkpoint_file_sha256="a"*64),
+             dict(evidence_sha256=digest, checkpoint_file_sha256="b"*64, child_state_sha256="c"*64,
+                  event_id="drift-1", publication_effective_index=15000)]
+    t = SimpleNamespace(checkpoint_chain=chain, replay_transactions=[tx],
+                        predictions=[dict(row_id=x, checkpoint_sha256="a"*64) for x in current])
+    _transactions(t, anchors)
+    with pytest.raises(ValueError, match="sample"):
+        _transactions(t, anchors[::-1])
+    chain[0]["checkpoint_file_sha256"] = "b"*64
+    with pytest.raises(ValueError, match="ancestry"):
+        _transactions(t, anchors)

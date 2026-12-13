@@ -25,3 +25,17 @@ The defensible question concerns independently confirmed symbolic rules and thei
 ## Integration boundary
 
 The controller prepares disjoint input custody, verifies all five original files as bytes and provisions IPC. Child-byte verification requires a separately sealed directory and checkpoint chain. No code here starts a daemon or loads a checkpoint. Remaining host work includes independent process launch and isolation, custody of child snapshots and optimizer/RNG evidence, and verification of the Phase C firewall. Host work can proceed independently of adjudicating the WD2 interpretation. Use the existing phase authorization once those conditions are actually met.
+
+## Implementation evidence after a2657fec
+
+The implementation branch now includes these interfaces. This section describes the code under review and confers no scientific approval.
+
+| Process | Interface | Evidence and isolation |
+| --- | --- | --- |
+| Controller after worker exit | `tools.stage10.stage10a_phase_a_join.join_snapshot` | Supply the controller's input binding, run and commit identities, ordered anchor IDs, verified configuration, isolated child directory and quiescent shared trajectory. Check six streams, active checkpoint clocks, replay selection, child file hashes and the exact escrow journal including its terminal record. Preserve the returned digest outside writer custody. |
+| Escrow-side projection | `project_mature_prefix` in the same module | Verify the controller's snapshot pin. Export a detached byte string of 133,530 matured targets and projection metadata. The controller must authenticate the projection and deliver its canonical SHA-256 independently. Never give the consumer the original target file. |
+| Read-only Phase B | `stage10a_phase_b_inputs.phase_b_inputs` | Check the pin, features and shared evidence. Pass the resulting arguments to each consumer with its own initial state and read-only model resolver. The prefix limits which labels exist. The operators still enforce maturity at each logical clock. |
+| Sealing | `stage10a_s_reporting.arm_digest` | Pin each completed trajectory before transferring evaluator data. This digest includes timing and identifies an individual run. It is unsuitable as a deterministic cross-run timing comparison. |
+| Isolated evaluator after authorized unblinding | `evaluate_sealed_arm` and `paired_summary` | Recompute from the pinned arm, full features, targets and predictions. Compare corresponding R and S arms within the same snapshot. Each failed, blocked or invalid seed needs an explicit disposition and reason. Incomplete pairs retain individual rows and yield no aggregate. |
+
+The journal proves record agreement given trusted isolation. It cannot prove the timing of operating-system writes, authenticate its own controller, or verify the optimizer and RNG state. The controller must still enforce worker exit, immutable copies, separate permissions and the evaluator barrier. A live privileged deployment and independent review remain outstanding. No model or real experimental output was used for these tests.

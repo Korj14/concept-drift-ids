@@ -179,6 +179,7 @@ class SDelayedRuleBase:
     s_variant_frozen: bool = False
     maintenance: RuleBaseState | None = None
     maintenance_clock: int | None = None
+    staleness_checks: tuple[str, ...] = ()
 
 
 def _confirmed_delta(base, proposal, clock, evidence):
@@ -275,7 +276,8 @@ def derive_s_delayed_rule_base(
         raise ValueError("Missing S maintenance")
     verify_lifecycle_state(maintenance.state)
     baseline = SDelayedRuleBase(selection, None, None, maintenance=maintenance.state,
-                                maintenance_clock=clock)
+                                maintenance_clock=clock, staleness_checks=tuple(
+                                    row["status"] for row in maintenance.staleness_snapshot))
     confirmation = selection.confirmation
     if (confirmation is None or confirmation.publication_effective_index is None
         or confirmation.status != "independently_confirmed_subset"):

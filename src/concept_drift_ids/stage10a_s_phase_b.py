@@ -8,6 +8,7 @@ Numerical S registration, withdrawal variants and RELEASE remain unapproved.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from time import perf_counter
 from typing import Any, Callable, Mapping, Sequence
 
 from torch import nn
@@ -45,6 +46,13 @@ class SConfirmationOpportunityRecord:
     independently_confirmed_candidate_ids: tuple[str, ...]
     publication_effective_index: int | None
     result_rule_base_sha256: str
+    generation_row_ids: tuple[str, ...]
+    validation_completion_clock: int | None
+    staleness_checks: tuple[str, ...]
+    shap_seconds: float
+    surrogate_seconds: float
+    lifecycle_seconds: float
+    maintenance_effective_index: int | None
 
 
 @dataclass(frozen=True)
@@ -166,9 +174,19 @@ def _run_arm(
             independently_confirmed_candidate_ids=confirmed_ids,
             publication_effective_index=effective,
             result_rule_base_sha256=state.canonical_sha256,
+            generation_row_ids=tuple(generation_ids or ()),
+            validation_completion_clock=completed_at,
+            staleness_checks=checks,
+            shap_seconds=float(timing.get("shap", 0)),
+            surrogate_seconds=float(timing.get("surrogate", 0)),
+            lifecycle_seconds=perf_counter()-started if started is not None else 0.0,
+            maintenance_effective_index=maintenance_at,
         ))
 
     for opportunity in opportunities:
+        timing = {}
+        started = completed_at = maintenance_at = None
+        generation_ids = checks = ()
         # No overlapping future-evidence transactions. Every planned slot
         # remains visible as an explicit skipped/invalid opportunity.
         if pending_until > opportunity.logical_clock:
@@ -207,12 +225,13 @@ def _run_arm(
             checkpoint_chain, checkpoint_sha
         )
         candidate_model = model_resolver(checkpoint_sha)
-        candidates, generation_id, generation_status, _, _ = _generation_result(
+        candidates, generation_id, generation_status, timing, _ = _generation_result(
             model=candidate_model, row_ids=generation_ids, lookup=lookup,
             feature_names=feature_names, seed=seed,
             opportunity_id=opportunity.opportunity_id,
             raw_affine=raw_affine, operator_config=operator_config,
         )
+        started = perf_counter()
         txn = (_open_h5 if h5 else open_symbolic_transaction)(
             opportunity,
             neural_checkpoint_sha256=checkpoint_sha,
@@ -240,7 +259,8 @@ def _run_arm(
                 else max(x.maturity_index for x in validation.records) + 1
             )
             continue
-        selection_clock = max(x.maturity_index for x in validation.records) + 1
+        completed_at = max(x.maturity_index for x in validation.records)
+        selection_clock = completed_at + 1
         if h5:
             if supersession is not None and selection_clock >= supersession:
                 record(opportunity, "superseded_before_publication", checkpoint_sha,
@@ -258,6 +278,8 @@ def _run_arm(
                 publication_effective_index=selection_clock, operator_config=operator_config)
             if completed.lifecycle is None:
                 raise ValueError("Missing H5 lifecycle")
+            checks = tuple(row["status"] for row in completed.lifecycle.staleness_snapshot)
+            maintenance_at = selection_clock
             state = completed.lifecycle.state
             publications.append((selection_clock, state))
             pending_until = selection_clock
@@ -284,6 +306,8 @@ def _run_arm(
         if result.maintenance is not None:
             if publications and selection_clock <= publications[-1][0]:
                 raise ValueError("Overlapping S maintenance")
+            maintenance_at = result.maintenance_clock
+            checks = result.staleness_checks
             state = result.maintenance
             publications.append((selection_clock, state))
         if result.state is not None and result.valid_from is not None:

@@ -223,3 +223,75 @@ def test_phase_b_uses_future_slice_and_preserves_both_clocks(monkeypatch):
     assert result.state_for_prediction_index(10116) == result.publications[0][1]
     assert result.state_for_prediction_index(10117) == result.final_state
     assert result.opportunities[1].status == "pending_confirmation_skip"
+
+
+def test_b1000_replays_actual_gate_and_rejects_swapped_evidence():
+    from types import SimpleNamespace
+    from concept_drift_ids.cd_symbolic_arms import complete_symbolic_transaction
+    from concept_drift_ids.stage10a_s_diagnostics import bootstrap_diagnostic
+    kw = _test_inputs()
+    gate = replace(kw["operator_config"].gate, bootstrap_replicates=100)
+    config = replace(kw["operator_config"], gate=gate)
+    txn = replace(kw["transaction"], operator_config_sha256=config.sha256())
+    validation = kw["validation"]
+    result = complete_symbolic_transaction(
+        kw["initial_s_state"], txn, validation, feature_names=["x"],
+        validation_evidence_id="test", publication_effective_index=5108,
+        operator_config=config)
+    c = txn.candidates[0]
+    item = SimpleNamespace(
+        arm=txn.arm, opportunity_id=1, validation_row_ids=validation.row_ids,
+        neural_checkpoint_sha256=txn.neural_checkpoint_sha256,
+        generation_evidence_id=txn.generation_evidence_id, lifecycle=result,
+        generation_payload={"candidates": [dict(
+            seed=0, candidate_id=c.candidate_id, antecedent=[x.to_dict() for x in c.conditions],
+            consequent=c.consequent, generation_evidence_id=c.generation_evidence_id)]})
+    a = bootstrap_diagnostic(item, validation.records, ["x"], 0, gate)
+    assert a == bootstrap_diagnostic(item, validation.records, ["x"], 0, gate)
+    assert a[0]["stability_1000"] == 1 and not a[0]["flag"]
+    with pytest.raises(ValueError, match="identity"):
+        bootstrap_diagnostic(item, validation.records[::-1], ["x"], 0, gate)
+
+
+def test_withdrawal_and_evaluator_denominators():
+    from concept_drift_ids.stage10a_s_diagnostics import withdrawal_step, explanation_metrics
+    streak = 0
+    states = []
+    for status in ["quality_failed", "evidence_insufficient", "quality_failed",
+                   "quality_failed", "valid"]:
+        kind, streak = withdrawal_step(streak, status)
+        states.append(kind)
+    assert states == ["pending", "abstaining", "demoted", "retired", "active"]
+    assert streak == 0
+    summary = explanation_metrics([0, 0, 1], [0, -1, -1], [0, 1, 0], [0, 1, 0], [0, 1, 0])
+    assert summary[0]["correct_coverage"] == .5
+    assert summary[1]["correct_on_covered"] is None
+    assert summary["uncovered_rate"] == summary["conflict_rate"] == 1/3
+    assert summary["fnr"] == 1 and summary["fpr"] == .5
+    assert explanation_metrics([1], [1], [1], [1], [0])["fpr"] is None
+
+
+def test_authority_windows_and_withdrawal_use_real_revision_history():
+    from types import SimpleNamespace
+    from concept_drift_ids.stage10a_s_selection import derive_s_delayed_rule_base
+    from concept_drift_ids.stage10a_s_diagnostics import authority_metrics, withdrawal_history
+    kw = _test_inputs()
+    result = derive_s_delayed_rule_base(**kw)
+    arm = SimpleNamespace(initial_state=kw["initial_s_state"], final_state=result.state,
+                          publications=((5108, result.maintenance), (10208, result.state)))
+    report = authority_metrics(arm, 10207, 10209, [(10208, "quality_failed")])
+    assert report["continuity"] == 0 and report["churn"] == 1
+    assert report["staleness"] == 1
+    assert sum(v[0] for v in report["persistence"].values()) == 2
+    assert authority_metrics(arm, 0, 1, [])["continuity"] is None
+    assert withdrawal_history(arm)[-1]["wd2"] == "active"
+
+
+def test_controller_rejects_invalid_seed_before_any_host_io():
+    from tools.stage10.stage10a_host_inputs import provision_inputs, check_child_bytes
+    with pytest.raises(ValueError, match="identity"):
+        provision_inputs(source_root=None, checkpoint_root=None, output_parent=None,
+                         attempt_id="test", seed=True, writer_uid=1010, writer_gid=1010,
+                         escrow_uid=1011, escrow_gid=1011)
+    with pytest.raises(ValueError, match="original"):
+        check_child_bytes(0, [{"checkpoint_file_sha256": "0"*64}], None)

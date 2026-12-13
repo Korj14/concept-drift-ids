@@ -12,8 +12,9 @@ from typing import Any, Callable, Mapping, Sequence
 
 from torch import nn
 
-from concept_drift_ids.cd_control_plane import SYSTEM_A_MONITOR_THRESHOLDS
+from concept_drift_ids.cd_control_plane import SYSTEM_A_MONITOR_THRESHOLDS, canonical_sha256
 from concept_drift_ids.cd_symbolic_arms import (
+    PendingSymbolicTransaction, complete_symbolic_transaction,
     PRIMARY_STREAM_LENGTH, SymbolicOperatorConfig, SymbolicOpportunity,
     collect_independent_validation_block, drift_symbolic_opportunities,
     frozen_periodic_opportunities, open_symbolic_transaction,
@@ -56,6 +57,7 @@ class SConfirmationArmTrajectory:
     final_state: RuleBaseState
     opportunities: tuple[SConfirmationOpportunityRecord, ...]
     publications: tuple[tuple[int, RuleBaseState], ...]
+    variant: str = "S-CF"
     prospective_s_method_frozen: bool = False
     stage10a_release_authorized: bool = False
 
@@ -69,8 +71,34 @@ class SConfirmationArmTrajectory:
         return state
 
 
-def run_s_confirmation_arm(
+def run_s_h5_arm(**inputs) -> SConfirmationArmTrajectory:
+    """Use the last 5,000 mature origins and separate 5,000-row validation."""
+    if "operator_config" in inputs or "required_confirmation_rows" in inputs:
+        raise ValueError("H5 fixes its own horizons")
+    return _run_arm(**inputs, h5=True, operator_config=SymbolicOperatorConfig(validation_rows=5000))
+
+
+def run_s_confirmation_arm(**inputs) -> SConfirmationArmTrajectory:
+    return _run_arm(**inputs, h5=False)
+
+
+def _open_h5(opportunity, *, neural_checkpoint_sha256,
+             checkpoint_publication_effective_index, generation_row_ids,
+             generation_evidence_id, candidates, validation_start_index, operator_config):
+    if (len(set(generation_row_ids)) != 5000 or len(generation_row_ids) != 5000
+            or operator_config.validation_rows != 5000
+            or not 1 <= opportunity.opportunity_id <= 4):
+        raise ValueError("Invalid H5 evidence")
+    return PendingSymbolicTransaction(
+        opportunity.arm, opportunity.opportunity_id, opportunity.logical_clock,
+        neural_checkpoint_sha256, checkpoint_publication_effective_index,
+        validation_start_index, tuple(generation_row_ids), generation_evidence_id,
+        tuple(candidates), operator_config.sha256())
+
+
+def _run_arm(
     *,
+    h5: bool,
     seed: int,
     source_arm: str,
     initial_state: RuleBaseState,
@@ -160,12 +188,21 @@ def run_s_confirmation_arm(
             )
             checkpoint_sha = str(checkpoint["checkpoint_file_sha256"])
             checkpoint_effective = int(checkpoint["publication_effective_index"])
-            generation_ids = _periodic_generation_ids(
+            generation_ids = () if h5 else _periodic_generation_ids(
                 rows, target_clock=opportunity.logical_clock
             )
             if generation_ids is None:
                 record(opportunity, "insufficient_generation_rows", checkpoint_sha)
                 continue
+        if h5:
+            eligible = sorted((r for r in rows if r.maturity_index <= opportunity.logical_clock),
+                              key=lambda r: (r.maturity_index, r.origin_index, r.row_id))
+            if len(eligible) < 5000:
+                record(opportunity, "insufficient_generation_rows", checkpoint_sha)
+                continue
+            generation_ids = tuple(r.row_id for r in eligible[-5000:])
+            if any(r.maturity_index != r.origin_index + 5000 for r in eligible[-5000:]):
+                raise ValueError("H5 generation latency mismatch")
         supersession = _next_checkpoint_effective_index(
             checkpoint_chain, checkpoint_sha
         )
@@ -176,7 +213,7 @@ def run_s_confirmation_arm(
             opportunity_id=opportunity.opportunity_id,
             raw_affine=raw_affine, operator_config=operator_config,
         )
-        txn = open_symbolic_transaction(
+        txn = (_open_h5 if h5 else open_symbolic_transaction)(
             opportunity,
             neural_checkpoint_sha256=checkpoint_sha,
             checkpoint_publication_effective_index=checkpoint_effective,
@@ -204,6 +241,30 @@ def run_s_confirmation_arm(
             )
             continue
         selection_clock = max(x.maturity_index for x in validation.records) + 1
+        if h5:
+            if supersession is not None and selection_clock >= supersession:
+                record(opportunity, "superseded_before_publication", checkpoint_sha,
+                       generation_id, validation.row_ids)
+                pending_until = supersession
+                continue
+            if (selection_clock >= PRIMARY_STREAM_LENGTH
+                    or any(r.maturity_index != r.origin_index + 5000 for r in validation.records)):
+                raise ValueError("H5 validation clock mismatch")
+            completed = complete_symbolic_transaction(
+                state, txn, validation, feature_names=feature_names,
+                validation_evidence_id=canonical_sha256(
+                    ["S-H5", seed, source_arm, opportunity.opportunity_id,
+                     checkpoint_sha, list(validation.row_ids)]),
+                publication_effective_index=selection_clock, operator_config=operator_config)
+            if completed.lifecycle is None:
+                raise ValueError("Missing H5 lifecycle")
+            state = completed.lifecycle.state
+            publications.append((selection_clock, state))
+            pending_until = selection_clock
+            record(opportunity, completed.status + ";" + generation_status,
+                   checkpoint_sha, generation_id, validation.row_ids,
+                   effective=selection_clock if completed.lifecycle.published else None)
+            continue
         result = derive_s_delayed_rule_base(
             initial_s_state=state, transaction=txn, validation=validation,
             confirmation_records=tuple(x for x in records if x.origin_index > selection_clock), feature_names=feature_names,
@@ -248,5 +309,6 @@ def run_s_confirmation_arm(
         shared_identity_sha256=shared_identity_sha256,
         operator_config_sha256=operator_config.sha256(),
         initial_state=initial_state, final_state=state,
+        variant="S-H5" if h5 else ("S-CF-D" if source_arm == "d_drift" else "S-CF-P"),
         opportunities=tuple(history), publications=tuple(publications),
     )

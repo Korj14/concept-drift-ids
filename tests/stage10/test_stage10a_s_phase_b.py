@@ -76,3 +76,25 @@ def test_wrong_arm_fails_before_loading_checkpoint():
     kw["source_arm"]="s_confirm_fake"
     with pytest.raises(ValueError,match="seed/arm"):
         run_s_confirmation_arm(**kw)
+
+
+def test_h5_periodic_uses_5000_mature_rows_and_a_disjoint_validation():
+    from dataclasses import replace
+    from concept_drift_ids.stage10a_s_phase_b import run_s_h5_arm
+    kw = _test_arm()
+    # Single class generation avoids loading any model. Validation is binary.
+    rows = [replace(kw["rows"][0], row_id=f"stage10a-logical-{i:06d}",
+                    origin_index=i, maturity_index=i+5000,
+                    true_label=int(27706 < i < 27807)) for i in range(32707)]
+    kw.update(source_arm="d_periodic", rows=rows, model_resolver=lambda _: None,
+              shared_predictions=[dict(
+                  row_id=x.row_id, origin_index=x.origin_index, maturity_index=x.maturity_index,
+                  checkpoint_sha256=x.neural_checkpoint_sha256, neural_probability=x.neural_probability
+              ) for x in rows])
+    result = run_s_h5_arm(**kw)
+    assert result.variant == "S-H5"
+    assert len(result.opportunities) == 4
+    assert result.opportunities[0].validation_row_ids == tuple(r.row_id for r in rows[27707:])
+    assert result.publications[0][0] == 37707
+    assert result.opportunities[1].status.startswith("right_censored_validation")
+    assert result.stage10a_release_authorized is False

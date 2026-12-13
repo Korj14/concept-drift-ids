@@ -196,8 +196,9 @@ def _complete_fixture(attempt, labels, sha, monkeypatch, source_dir, code_server
                 writer=["-c", _WRITER, str(source_dir), str(attempt)],
                 reader=["-c", _READER, str(source_dir), str(attempt), LOG_NAME])
     with pytest.raises(ValueError, match="Disposable"):
-        host.run_disposable_seed(**args, reader_id=WRITER[1])
-    snapshot, records = host.run_disposable_seed(**args, reader_id=54013)
+        host._prepare_seed(**args, reader_id=WRITER[1])
+    snapshot = host._prepare_seed(**args, reader_id=54013)
+    records = host._compare_seed(snapshot, **args, reader_id=54013)
     assert set(snapshot["streams"]) == set(join.STREAMS)
     assert (attempt/"reader/prefix").read_bytes() == labels[:-5000].tobytes()
     assert {p.name for p in (attempt/"reader").iterdir()} == {
@@ -408,3 +409,36 @@ def test_failed_diagnostic_is_retained_without_losing_later_arms(tmp_path, monke
     assert len(list(tmp_path.glob("*.json"))) == 7
     assert json.loads((tmp_path/"S-CF-D-d_drift.json").read_bytes())["result"] is None
     assert json.loads((tmp_path/"S-H5-d_periodic.json").read_bytes())["record"] == records[-1]
+
+
+@pytest.mark.parametrize("failed", [None, 2])
+def test_cohort_order_and_failure_retention(tmp_path, monkeypatch, failed):
+    from tools.stage10 import stage10a_controller as host
+    calls = []
+    jobs = {i: dict(attempt=tmp_path / str(i), commit="b"*40,
+                    binding=dict(seed=i, observations_sha256="a"*64, private_labels_sha256="b"*64))
+            for i in range(5)}
+
+    def prepare(*, binding, **kwargs):
+        i = binding["seed"]
+        calls.append(("A", i))
+        if i == failed:
+            raise RuntimeError("worker exited")
+        return dict(seed=i, snapshot_sha256=host.canonical_sha256(dict(seed=i)))
+
+    def compare(snapshot, **kwargs):
+        calls.append(("B", snapshot["seed"]))
+        return [dict(variant=v, source=s, status="sealed") for v, s in host.ARMS]
+
+    monkeypatch.setattr(host, "_controller_dir", lambda *_: None)
+    monkeypatch.setattr(host, "_prepare_seed", prepare)
+    monkeypatch.setattr(host, "_compare_seed", compare)
+    result = host.run_disposable_cohort(jobs, output=tmp_path)
+    assert calls[:5] == [("A", i) for i in range(5)]
+    assert len(list(tmp_path.glob("phase-a-*.json"))) == 5
+    if failed is None:
+        assert calls[5:] == [("B", i) for i in range(5)]
+        assert all(r["stage"] == "B" and r["status"] == "sealed" for r in result.values())
+    else:
+        assert len(calls) == 5
+        assert result[failed]["status"] == "failed" and result[4]["status"] == "sealed"

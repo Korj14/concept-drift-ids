@@ -149,7 +149,7 @@ def retain_arms(directory, *, reader, reader_id, seed, snapshot_pin, projection_
     return records
 
 
-def run_disposable_seed(*, attempt, binding, run_id, commit, anchors, parent_for,
+def _prepare_seed(*, attempt, binding, run_id, commit, anchors, parent_for,
                         escrow, writer, reader, reader_id, timeout=600):
     """Exercise the controller with staged synthetic workers only.
 
@@ -183,10 +183,58 @@ def run_disposable_seed(*, attempt, binding, run_id, commit, anchors, parent_for
                                            binding=binding, attempt=attempt)
     _replay(t, attempt, binding, anchors, parent_for, prefix)
     _persist(directory / "snapshot.json", snapshot)
+    return snapshot
+
+
+def _compare_seed(snapshot, *, attempt, binding, reader, reader_id, timeout=600, **unused):
+    # Reopen only this seed. Do not keep five full trajectories in memory.
+    directory = attempt / "results"
+    pin = snapshot["snapshot_sha256"]
+    if (json.loads((directory / "snapshot.json").read_bytes()) != snapshot
+            or canonical_sha256(binding) != snapshot["binding_sha256"]):
+        raise ValueError("Phase A evidence changed")
+    t = SharedTrajectory(**json.loads((attempt / "work/trajectory.json").read_bytes()))
     projection = join.publish_reader(t, attempt=attempt, binding=binding, snapshot=snapshot,
                                      snapshot_sha256=pin, sealed_root=attempt/"sealed",
                                      reader_gid=reader_id)
-    records = retain_arms(directory, reader=reader, reader_id=reader_id, seed=seed,
+    records = retain_arms(directory, reader=reader, reader_id=reader_id, seed=snapshot['seed'],
                           snapshot_pin=pin, projection_pin=projection,
                           initial_pin=binding["initial_rules_sha256"], timeout=timeout)
-    return snapshot, records
+    return records
+
+
+def run_disposable_cohort(jobs, *, output):
+    """Run the proposed five-seed schedule without authorizing original data."""
+    _controller_dir(output, 0o700)
+    if (set(jobs) != set(range(5)) or any(type(k) is not int or
+            jobs[k]["binding"]["seed"] != k for k in jobs)
+            or len({j["attempt"].resolve() for j in jobs.values()}) != 5
+            or len({j["commit"] for j in jobs.values()}) != 1
+            or len({j["binding"]["observations_sha256"] for j in jobs.values()}) != 1
+            or len({j["binding"]["private_labels_sha256"] for j in jobs.values()}) != 1):
+        raise ValueError("Expected five distinct matched attempts")
+    _persist(output / "started.json", {str(i): canonical_sha256(jobs[i]["binding"]) for i in range(5)})
+    snapshots, status = {}, {}
+    for i in range(5):
+        try:
+            seal = _prepare_seed(**jobs[i])
+            if (seal["seed"] != i or seal["snapshot_sha256"] != canonical_sha256(
+                    {k: v for k, v in seal.items() if k != "snapshot_sha256"})):
+                raise ValueError("Invalid seed seal")
+            snapshots[i] = seal
+            status[i] = dict(stage="A", status="sealed", snapshot_sha256=seal["snapshot_sha256"])
+        except Exception as error:
+            status[i] = dict(stage="A", status="failed", reason=type(error).__name__)
+        _persist(output / f"phase-a-{i}.json", status[i])
+    if len(snapshots) != 5:
+        return status
+    for i in range(5):
+        try:
+            records = _compare_seed(snapshots[i], **jobs[i])
+            complete = ([(r["variant"], r["source"]) for r in records] == list(ARMS)
+                        and all(r["status"] == "sealed" for r in records))
+            status[i] = dict(stage="B", status="sealed" if complete else "incomplete", arms=records)
+        except Exception as error:
+            status[i] = dict(stage="B", status="failed", reason=type(error).__name__)
+        _persist(output / f"phase-b-{i}.json", status[i])
+    return status

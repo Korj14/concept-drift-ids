@@ -34,6 +34,10 @@ def provision_inputs(*, source_root: Path, checkpoint_root: Path, output_parent:
             raise ValueError(f"Original checkpoint mismatch for seed {key}")
     roles = dict(writer_uid=writer_uid, writer_gid=writer_gid,
                  escrow_uid=escrow_uid, escrow_gid=escrow_gid)
+    from dataclasses import asdict
+    from concept_drift_ids.cd_control_plane import canonical_sha256
+    from concept_drift_ids.cd_r0_lifecycle import migrate_accepted_r0_v2_state
+    initial = migrate_accepted_r0_v2_state(seed, neural_checkpoint_sha256=EXPECTED[str(seed)])
     receipt = provision_real_stage10a_source(
         source_root=source_root, output_parent=output_parent, attempt_id=attempt_id, **roles)
     provision_ipc(attempt=attempt, **roles)
@@ -41,6 +45,7 @@ def provision_inputs(*, source_root: Path, checkpoint_root: Path, output_parent:
                    observations_sha256=receipt["observations_sha256"],
                    private_labels_sha256=receipt["private_labels_sha256"],
                    original_checkpoint_sha256=EXPECTED[str(seed)],
+                   initial_rules_sha256=canonical_sha256(asdict(initial)),
                    treatment_execution_authorized=False)
     _write_json_exclusive(attempt / "input_binding.json", binding)
     fd = os.open(attempt, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)

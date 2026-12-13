@@ -101,7 +101,6 @@ sys.path.insert(0, sys.argv[1])
 from concept_drift_ids import stage10a_phase_b_inputs as inputs, stage10a_neural_input as vault
 from concept_drift_ids.cd_control_plane import state_dict_sha256
 from concept_drift_ids.cd_symbolic_lifecycle import migrate_r0_v2_rules
-from concept_drift_ids.cd_symbolic_runner import verify_symbolic_arm_control_plane_isolation
 from concept_drift_ids.cd_control_plane import canonical_sha256
 from dataclasses import asdict
 from concept_drift_ids.neural import BinaryMLP
@@ -117,7 +116,7 @@ def denied(path, mode):
     except PermissionError:
         pass
 
-for path in ('escrow/labels.npy', 'work/trajectory.json', 'sealed/seed-0-event-1.pt',
+for path in ('results/snapshot.json', 'escrow/labels.npy', 'work/trajectory.json', 'sealed/seed-0-event-1.pt',
              'observations/features.npy', 'evaluator.bin', 'ipc/' + sys.argv[3]):
     denied(root/path, 'rb')
 for path in (view/'features.npy', view/'prefix', view/'shared.json', view/'seed-0-event-1.pt'):
@@ -146,92 +145,29 @@ rule = Rule(rule_id='fixture', lineage_id='fixture', rule_base_version='R0.v2', 
             stability=1, complexity=1, lifecycle_state='active', source_candidate_id='fixture',
             validation_evidence_id='fixture')
 state = migrate_r0_v2_rules(seed=0, rules=[rule], neural_checkpoint_sha256=chain[0]['checkpoint_file_sha256'])
-def consume(source, variant="R"):
-    arm, digest = inputs.consume_arm(
-        source_arm=source, variant=variant, initial_state=state,
-        initial_sha256=canonical_sha256(asdict(state)), snapshot_sha256=sys.argv[4],
-        model_resolver=resolve, projection_sha256=sys.argv[5], feature_path=view/'features.npy',
-        prefix=(view/'prefix').read_bytes(), **data)
-    assert digest == canonical_sha256(asdict(arm))
-    return arm
-
-frozen = consume("c_frozen_symbolic")
-drift = consume("d_drift")
-periodic = consume("d_periodic")
-verify_symbolic_arm_control_plane_isolation([frozen, drift, periodic])
-assert not frozen.publications and len(drift.maintenance) == 1
-for arm in (drift, periodic):
-    record = arm.maintenance[0]
-    assert len(record.generation_row_ids) == len(record.validation_row_ids) == 10000
-    assert set(record.generation_row_ids).isdisjoint(record.validation_row_ids)
-    assert record.lifecycle.lifecycle is not None
-    assert record.validation_completion_clock < 43000
-    print(arm.arm, record.status, record.validation_completion_clock, record.candidate_count)
-print('Verified three primary arm digests and private file denial', flush=True)
-for source, variant, baseline in [('d_drift', 'S-CF-D', drift), ('d_periodic', 'S-CF-P', periodic)]:
-    for method in (variant, 'S-H5'):
-        arm = consume(source, method)
-        assert arm.shared_identity_sha256 == baseline.shared_identity_sha256
-        assert arm.variant == method and arm.source_arm == source
-        first = arm.opportunities[0]
-        count = 5000 if method == 'S-H5' else 10000
-        assert len(first.generation_row_ids) == len(first.validation_row_ids) == count
-        assert set(first.generation_row_ids).isdisjoint(first.validation_row_ids)
-        if method != 'S-H5':
-            assert first.validation_row_ids == baseline.maintenance[0].validation_row_ids
-            assert not first.independently_confirmed_candidate_ids
-        print(source, method, first.status, first.maintenance_effective_index, flush=True)
+variant, source = sys.argv[7:9]
+arm, digest = inputs.consume_arm(
+    source_arm=source, variant=variant, initial_state=state,
+    initial_sha256=sys.argv[6], snapshot_sha256=sys.argv[4],
+    model_resolver=resolve, projection_sha256=sys.argv[5], feature_path=view/'features.npy',
+    prefix=(view/'prefix').read_bytes(), **data)
+print(json.dumps(dict(arm=asdict(arm), digest=digest), allow_nan=False))
 """
 
 
-def _replay_and_consume(attempt, t, snapshot, prefix, projection, parent, binding):
-    from concept_drift_ids.cd_control_plane import canonical_sha256
-    from tools.stage10.stage10a_update_replay import verify_update
-
-    # The controller rebuilds inputs from released evidence only after writer exit.
-    x = np.load(attempt / "observations/features.npy", allow_pickle=False)
-    tx, = t.replay_transactions
-    lookup = {f"anchor-{i}": (x[0], 0) for i in range(10000)}
-    lookup.update({t.predictions[i]["row_id"]: (x[i], y) for i, y in enumerate(prefix)
-                   if i + 5000 <= tx["action_clock"]})
-    digest = verify_update(seed=0, parent=parent, parent_record=t.checkpoint_chain[0],
-                           child_record=t.checkpoint_chain[1], tx=tx, lookup=lookup)
-    assert digest == t.final_state_sha256
-    print("Replayed child state and all epoch losses from released rows")
-
-    # Separate reader UID gets only the projected labels and sealed evidence.
-    from tools.stage10.stage10a_phase_a_join import publish_reader
-    (attempt / "evaluator.bin").write_bytes(os.urandom(16))
-    (attempt / "evaluator.bin").chmod(0o400)
-    handoff = dict(attempt=attempt, binding=binding, snapshot=snapshot,
-                   snapshot_sha256=snapshot["snapshot_sha256"], sealed_root=attempt / "sealed")
-    with pytest.raises(ValueError, match="dedicated group"):
-        publish_reader(t, reader_gid=WRITER[1], **handoff)
-    pin = publish_reader(t, reader_gid=54013, **handoff)
-    assert pin == canonical_sha256(projection)
-    assert {p.name for p in (attempt / "reader").iterdir()} == {
-        "shared.json", "prefix", "features.npy", "seed-0-event-1.pt"}
-    run = subprocess.run(
-        [sys.executable, "-I", "-B", "-c", _READER, str(attempt.parent / "read_only_source"),
-         str(attempt), LOG_NAME, snapshot["snapshot_sha256"], pin],
-        user=54013, group=54013, extra_groups=(), cwd="/", env={"OPENBLAS_NUM_THREADS": "1"},
-        stdin=subprocess.DEVNULL, text=True, capture_output=True, timeout=300)
-    print(run.stdout)
-    assert run.returncode == 0, run.stderr
-
-
-def _verify_completed_fixture(attempt, labels, sha, monkeypatch):
+def _complete_fixture(attempt, labels, sha, monkeypatch, source_dir, code_server):
     import torch
     from dataclasses import asdict
     from concept_drift_ids.neural import BinaryMLP
-    from concept_drift_ids.cd_shared_runner import SharedTrajectory, ControlPlaneConfig
-    from concept_drift_ids.cd_control_plane import (
-        SYSTEM_A_MONITOR_THRESHOLDS, canonical_sha256, state_dict_sha256,
-    )
+    from concept_drift_ids.cd_shared_runner import AnchorRow
+    from concept_drift_ids.cd_control_plane import canonical_sha256, state_dict_sha256
+    from concept_drift_ids.cd_symbolic_lifecycle import migrate_r0_v2_rules
+    from concept_drift_ids.frozen_preprocessing import load_frozen_preprocessing
+    from concept_drift_ids.symbolic import Rule, Condition
     from concept_drift_ids import stage10a_privileged_escrow as transport
+    from tools.stage10 import stage10a_controller as host
     from tools.stage10 import stage10a_phase_a_join as join
 
-    # Only this test uses a shortened stream and a synthetic initial state pin.
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(7)
         parent = BinaryMLP(input_features=77, hidden_layers=(4, 2), dropout=.1)
@@ -239,38 +175,56 @@ def _verify_completed_fixture(attempt, labels, sha, monkeypatch):
     monkeypatch.setitem(join.EXPECTED, "0", initial)
     monkeypatch.setattr(join, "ROWS", len(labels))
     monkeypatch.setattr(transport, "ROWS", len(labels))
-    work = attempt / "work"
-    sealed = attempt / "sealed"
-    sealed.mkdir(mode=0o700)
-    assert {p.name for p in work.iterdir()} == {"trajectory.json", "seed-0-event-1.pt"}
-    for path in work.iterdir():
-        assert path.is_file() and not path.is_symlink() and path.stat().st_nlink == 1
-        assert path.stat().st_uid == WRITER[0]
-        os.chown(path, 0, 0)
-        path.chmod(0o400)
-    child = work / "seed-0-event-1.pt"
-    child.rename(sealed / child.name)
-    t = SharedTrajectory(**json.loads((work / "trajectory.json").read_bytes()))
-    assert len(t.replay_transactions) == 1
-    assert t.checkpoint_chain[0]["child_state_sha256"] == initial
-    binding = dict(seed=0, attempt=attempt.name, private_labels_sha256=sha,
-                   observations_sha256=_hash((attempt / "observations/features.npy").read_bytes()),
+    name = load_frozen_preprocessing().feature_columns[0]
+    rule = Rule("fixture", "fixture", "R0.v2", 0, (Condition(name, "<=", 0.0),),
+                0, 1, .5, 500, 1, 1, 1, 1, "active", "fixture", "fixture")
+    state = migrate_r0_v2_rules(seed=0, rules=[rule], neural_checkpoint_sha256=initial)
+    features = attempt / "observations/features.npy"
+    x = np.load(features, allow_pickle=False)
+    anchors = [AnchorRow(f"anchor-{i}", x[0], 0) for i in range(10000)]
+    binding = dict(seed=0, attempt=attempt.name, private_labels_sha256=sha, disposable=True,
+                   observations_sha256=_hash(features.read_bytes()),
+                   initial_rules_sha256=canonical_sha256(asdict(state)),
                    original_checkpoint_sha256=initial,
-                   roles=dict(writer_uid=WRITER[0], escrow_uid=ESCROW[0], escrow_gid=ESCROW[1], writer_gid=WRITER[1]))
-    config = canonical_sha256(dict(seed=0, monitor_threshold=SYSTEM_A_MONITOR_THRESHOLDS[0],
-                                   control_plane=asdict(ControlPlaneConfig())))
-    snapshot = join.join_snapshot(t, attempt=attempt, binding=binding, run_id="gate-test",
-                                  commit="b"*40, config_sha256=config,
-                                  anchor_ids=[f"anchor-{i}" for i in range(10000)], sealed_root=sealed)
-    prefix, projection = join.project_mature_prefix(
-        snapshot=snapshot, snapshot_sha256=snapshot["snapshot_sha256"], binding=binding, attempt=attempt)
-    assert prefix == labels[:-5000].tobytes()
-    assert projection["targets_sha256"] == _hash(prefix)
+                   roles=dict(writer_uid=WRITER[0], writer_gid=WRITER[1],
+                              escrow_uid=ESCROW[0], escrow_gid=ESCROW[1]))
+    (attempt / "evaluator.bin").write_bytes(os.urandom(16))
+    (attempt / "evaluator.bin").chmod(0o400)
+    args = dict(attempt=attempt, binding=binding, run_id="gate-test", commit="b"*40,
+                anchors=anchors, parent_for={initial: parent}.__getitem__,
+                escrow=["-c", code_server],
+                writer=["-c", _WRITER, str(source_dir), str(attempt)],
+                reader=["-c", _READER, str(source_dir), str(attempt), LOG_NAME])
+    with pytest.raises(ValueError, match="Disposable"):
+        host.run_disposable_seed(**args, reader_id=WRITER[1])
+    snapshot, records = host.run_disposable_seed(**args, reader_id=54013)
     assert set(snapshot["streams"]) == set(join.STREAMS)
-    _replay_and_consume(attempt, t, snapshot, prefix, projection, parent, binding)
-    print(f"Fixture joined {len(t.predictions)} predictions, {len(prefix)} grants, "
-          f"{t.pending_labels} censored, one child effective at "
-          f"{t.checkpoint_chain[1]['publication_effective_index']}, six streams")
+    assert (attempt/"reader/prefix").read_bytes() == labels[:-5000].tobytes()
+    assert {p.name for p in (attempt/"reader").iterdir()} == {
+        "shared.json", "prefix", "features.npy", "seed-0-event-1.pt"}
+    assert len(records) == 7 and all(r["status"] == "sealed" for r in records), records
+    arms = {}
+    for record in records:
+        variant, source = record["variant"], record["source"]
+        saved = json.loads((attempt/"results"/f"{variant}-{source}.json").read_bytes())
+        assert saved["record"] == record
+        arm = saved["result"]["arm"]
+        assert canonical_sha256(arm) == record["arm_sha256"]
+        arms[variant, source] = arm
+    assert not arms["R", "c_frozen_symbolic"]["publications"]
+    assert len(arms["R", "d_drift"]["maintenance"]) == 1
+    for source, variant in (("d_drift", "S-CF-D"), ("d_periodic", "S-CF-P")):
+        base = arms["R", source]["maintenance"][0]
+        assert base["lifecycle"]["lifecycle"] is not None
+        assert base["validation_completion_clock"] < 43000
+        for method, count in (("R", 10000), (variant, 10000), ("S-H5", 5000)):
+            row = base if method == "R" else arms[method, source]["opportunities"][0]
+            assert len(row["generation_row_ids"]) == len(row["validation_row_ids"]) == count
+            assert set(row["generation_row_ids"]).isdisjoint(row["validation_row_ids"])
+        first = arms[variant, source]["opportunities"][0]
+        assert first["validation_row_ids"] == base["validation_row_ids"]
+        assert not first["independently_confirmed_candidate_ids"]
+    print("Controller verified replay, 43000 predictions, 38000 grants, 7 retained arms")
 
 
 @pytest.mark.parametrize("complete", [False, True], ids=["abort", "complete"])
@@ -320,8 +274,6 @@ def test_actual_distinct_uids_socket_commit_and_delayed_label_boundary(complete,
                 shutil.copyfile(root / "data/manifests" / name, manifests / name)
                 (manifests / name).chmod(0o444)
             (obs / "features.npy").chmod(0o400)
-            (attempt / "work").mkdir(mode=0o700)
-            os.chown(attempt / "work", *WRITER)
         np.save(label_path, labels, allow_pickle=False)
         sha = hashlib.sha256(label_path.read_bytes()).hexdigest()
         os.chown(label_path, *ESCROW)
@@ -340,6 +292,9 @@ def test_actual_distinct_uids_socket_commit_and_delayed_label_boundary(complete,
             f"writer_uid={WRITER[0]},writer_gid={WRITER[1]},"
             f"escrow_uid={ESCROW[0]},escrow_gid={ESCROW[1]},labels_sha256={sha!r})"
         )
+        if complete:
+            _complete_fixture(attempt, labels, sha, monkeypatch, source_dir, code_server)
+            return
         server = subprocess.Popen(
             ["setpriv", "--reuid", str(ESCROW[0]), "--regid", str(ESCROW[1]),
              "--clear-groups", py, "-c", code_server],
@@ -371,19 +326,14 @@ def test_actual_distinct_uids_socket_commit_and_delayed_label_boundary(complete,
                 " else: assert (r.origin_index,r.binary_target)==(0,0)\\n');"
                 "g.close()"
             )
-            writer_args = (["-I", "-B", "-c", _WRITER, str(source_dir), str(attempt)]
-                           if complete else ["-c", code_writer])
+            writer_args = ["-c", code_writer]
             run = subprocess.run(
                 ["setpriv", "--reuid", str(WRITER[0]), "--regid", str(WRITER[1]),
                  "--clear-groups", py, *writer_args],
-                capture_output=True, text=True, timeout=600 if complete else 55,
+                capture_output=True, text=True, timeout=55,
             )
             assert run.returncode == 0, run.stderr
             out, err = server.communicate(timeout=20)
-            if complete:
-                assert server.returncode == 0, err.decode()
-                _verify_completed_fixture(attempt, labels, sha, monkeypatch)
-                return
             # Incomplete 5001-row attempt must not be mistaken for a complete run.
             assert server.returncode != 0
             events = (ipc / LOG_NAME).read_text().splitlines()
@@ -431,3 +381,30 @@ def test_actual_distinct_uids_socket_commit_and_delayed_label_boundary(complete,
             if server.poll() is None:
                 server.kill()
                 server.communicate(timeout=10)
+
+
+def test_failed_diagnostic_is_retained_without_losing_later_arms(tmp_path, monkeypatch):
+    from concept_drift_ids.cd_control_plane import canonical_sha256
+    from tools.stage10 import stage10a_controller as host
+
+    class Result:
+        def __init__(self, variant, source):
+            self.returncode = 1 if variant == "S-CF-D" else 0
+            self.arm = dict(seed=0, shared_identity_sha256="snapshot", initial_state={})
+            if variant == "R":
+                self.arm.update(arm=source)
+            else:
+                self.arm.update(variant=variant, source_arm=source)
+
+        def communicate(self, timeout):
+            return json.dumps(dict(arm=self.arm, digest=canonical_sha256(self.arm))).encode(), None
+
+    monkeypatch.setattr(host, "_start", lambda args, *_: Result(*args[-2:]))
+    monkeypatch.setattr(host, "_stop", lambda proc: None)
+    records = host.retain_arms(tmp_path, reader=[], reader_id=54013, seed=0,
+                               snapshot_pin="snapshot", projection_pin="projection",
+                               initial_pin=canonical_sha256({}), timeout=1)
+    assert [r["status"] for r in records] == ["sealed"]*3 + ["failed"] + ["sealed"]*3
+    assert len(list(tmp_path.glob("*.json"))) == 7
+    assert json.loads((tmp_path/"S-CF-D-d_drift.json").read_bytes())["result"] is None
+    assert json.loads((tmp_path/"S-H5-d_periodic.json").read_bytes())["record"] == records[-1]

@@ -2,7 +2,7 @@ name: Stage 10A original-source vault custody (NO treatments)
 
 on:
   push:
-    branches: [stage10a-governance]
+    branches: [stage10a-governance, stage10a-s-method-implementation]
     paths:
       - .github/workflows/stage10a-real-source-custody-once.yml
   workflow_dispatch:
@@ -31,7 +31,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "${GITHUB_REF}" = "refs/heads/stage10a-governance"
+          case "${GITHUB_REF}" in
+            refs/heads/stage10a-governance|refs/heads/stage10a-s-method-implementation) ;;
+            *) exit 1 ;;
+          esac
           test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
           test -z "$(git status --porcelain)"
 
@@ -74,7 +77,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
           PY="$(command -v python)"
           test "$("${PY}" -c 'import platform;print(platform.python_version())')" = "3.11.9"
-          ATTEMPT="original-source-only-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          ATTEMPT="src-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           sudo env "PYTHONPATH=${GITHUB_WORKSPACE}/src:${GITHUB_WORKSPACE}" "${PY}" \
             -m tools.stage10.stage10a_g2_real_input_custodian \
             --source-root "${STAGE10A_SRC}" --output-parent "${STAGE10A_OUT}" \
@@ -100,6 +103,16 @@ jobs:
           PY
           test -z "$(git status --porcelain)"
 
+      - name: Verify escrow connection and read-only feature handoff without predictions
+        shell: bash
+        run: |
+          set -euo pipefail
+          ATTEMPT="${STAGE10A_OUT}/src-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          sudo --non-interactive env "PYTHONPATH=${GITHUB_WORKSPACE}/src:${GITHUB_WORKSPACE}" \
+            "$(command -v python)" -B -m tools.stage10.stage10a_host_handoff "${ATTEMPT}"
+          sudo install -m 0644 "${ATTEMPT}/handoff.json" "${RUNNER_TEMP}/stage10a-handoff.json"
+          echo "Verified worker exit, separated UIDs and read-only features. Zero predictions or grants."
+
       - name: Remove original data and private vault bytes
         if: always()
         shell: bash
@@ -114,7 +127,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: stage10a-real-source-custody-receipt-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/stage10a-custody-receipt.json
+          path: |
+            ${{ runner.temp }}/stage10a-custody-receipt.json
+            ${{ runner.temp }}/stage10a-handoff.json
           if-no-files-found: error
           retention-days: 90
           overwrite: false

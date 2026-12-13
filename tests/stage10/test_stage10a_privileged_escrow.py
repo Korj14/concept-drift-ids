@@ -94,6 +94,118 @@ with (root/'work'/'trajectory.json').open('x') as out:
 """
 
 
+_READER = """
+import hashlib, json, sys, torch
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from concept_drift_ids import stage10a_phase_b_inputs as inputs, stage10a_neural_input as vault
+from concept_drift_ids.cd_control_plane import state_dict_sha256
+from concept_drift_ids.cd_symbolic_lifecycle import migrate_r0_v2_rules
+from concept_drift_ids.cd_symbolic_runner import (
+    frozen_c_arm, run_drift_symbolic_arm, run_periodic_symbolic_arm,
+    verify_symbolic_arm_control_plane_isolation,
+)
+from concept_drift_ids.neural import BinaryMLP
+from concept_drift_ids.symbolic import Rule, Condition
+
+torch.set_num_threads(1)
+root = Path(sys.argv[2])
+view = root/'reader'
+def denied(path, mode):
+    try:
+        with path.open(mode):
+            raise AssertionError(f"Unexpected access to {path.name}")
+    except PermissionError:
+        pass
+
+for path in ('escrow/labels.npy', 'work/trajectory.json', 'sealed/seed-0-event-1.pt',
+             'evaluator.bin', 'ipc/' + sys.argv[3]):
+    denied(root/path, 'rb')
+for path in (root/'fixture.npy', view/'prefix', view/'shared.json', view/'child.pt'):
+    denied(path, 'r+b')
+inputs.FROZEN_ROWS = vault.FROZEN_ROWS = 43000
+data = json.loads((view/'shared.json').read_bytes())
+assert data['snapshot']['snapshot_sha256'] == sys.argv[4]
+args = inputs.phase_b_inputs(**data, projection_sha256=sys.argv[5],
+                            feature_path=root/'fixture.npy', prefix=(view/'prefix').read_bytes())
+assert len(args['rows']) == 38000 and args['rows'][-1].maturity_index == 42999
+assert all(not r.features.flags.writeable for r in args['rows'])
+chain = args['checkpoint_chain']
+child = view/'child.pt'
+assert hashlib.sha256(child.read_bytes()).hexdigest() == chain[1]['checkpoint_file_sha256']
+weights = torch.load(child, map_location='cpu', weights_only=True)['state_dict']
+def resolve(digest):
+    assert digest == chain[1]['checkpoint_file_sha256']
+    model = BinaryMLP(input_features=77, hidden_layers=(4, 2), dropout=.1)
+    model.load_state_dict(weights)
+    assert state_dict_sha256(model) == chain[1]['child_state_sha256']
+    return model.eval()
+
+rule = Rule(rule_id='fixture', lineage_id='fixture', rule_base_version='R0.v2', seed=0,
+            conditions=(Condition(args['feature_names'][0], '<=', 0.0),), consequent=0,
+            confidence=1, support=.5, covered_count=500, class_precision=1, neural_fidelity=1,
+            stability=1, complexity=1, lifecycle_state='active', source_candidate_id='fixture',
+            validation_evidence_id='fixture')
+state = migrate_r0_v2_rules(seed=0, rules=[rule], neural_checkpoint_sha256=chain[0]['checkpoint_file_sha256'])
+frozen = frozen_c_arm(seed=0, initial_state=state, shared_identity_sha256=args['shared_identity_sha256'])
+drift = run_drift_symbolic_arm(**args, initial_state=state, model_resolver=resolve)
+periodic = run_periodic_symbolic_arm(**{k:v for k,v in args.items()
+                                     if k not in ('shared_events','replay_transactions')},
+                                     initial_state=state, model_resolver=resolve)
+verify_symbolic_arm_control_plane_isolation([frozen, drift, periodic])
+assert not frozen.publications and len(drift.maintenance) == 1
+for arm in (drift, periodic):
+    record = arm.maintenance[0]
+    assert len(record.generation_row_ids) == len(record.validation_row_ids) == 10000
+    assert set(record.generation_row_ids).isdisjoint(record.validation_row_ids)
+    assert record.lifecycle.lifecycle is not None
+    assert record.validation_completion_clock < 43000
+    print(arm.arm, record.status, record.validation_completion_clock, record.candidate_count)
+print('Read-only consumer verified three arms, 38000 released rows, private files denied')
+"""
+
+
+def _replay_and_consume(attempt, t, snapshot, prefix, projection, parent):
+    from concept_drift_ids.cd_control_plane import canonical_sha256
+    from tools.stage10.stage10a_update_replay import verify_update
+
+    # The controller rebuilds inputs from released evidence only after writer exit.
+    x = np.load(attempt / "fixture.npy", allow_pickle=False)
+    tx, = t.replay_transactions
+    lookup = {f"anchor-{i}": (x[0], 0) for i in range(10000)}
+    lookup.update({t.predictions[i]["row_id"]: (x[i], y) for i, y in enumerate(prefix)
+                   if i + 5000 <= tx["action_clock"]})
+    digest = verify_update(seed=0, parent=parent, parent_record=t.checkpoint_chain[0],
+                           child_record=t.checkpoint_chain[1], tx=tx, lookup=lookup)
+    assert digest == t.final_state_sha256
+    print("Replayed child state and all epoch losses from released rows")
+
+    # Separate reader UID gets only the projected labels and sealed evidence.
+    view = attempt / "reader"
+    view.mkdir(mode=0o700)
+    (attempt / "evaluator.bin").write_bytes(os.urandom(16))
+    (attempt / "evaluator.bin").chmod(0o400)
+    (view / "prefix").write_bytes(prefix)
+    shutil.copyfile(attempt / "sealed/seed-0-event-1.pt", view / "child.pt")
+    packet = dict(snapshot=snapshot, projection=projection, predictions=t.predictions,
+                  events=t.events, replay_transactions=t.replay_transactions,
+                  checkpoint_chain=t.checkpoint_chain)
+    with (view / "shared.json").open("x") as stream:
+        json.dump(packet, stream, allow_nan=False)
+    for path in view.iterdir():
+        os.chown(path, 0, 54013)
+        path.chmod(0o440)
+    os.chown(view, 0, 54013)
+    view.chmod(0o510)
+    run = subprocess.run(
+        [sys.executable, "-I", "-B", "-c", _READER, str(attempt.parent / "read_only_source"),
+         str(attempt), LOG_NAME, snapshot["snapshot_sha256"], canonical_sha256(projection)],
+        user=54013, group=54013, extra_groups=(), cwd="/", env={"OPENBLAS_NUM_THREADS": "1"},
+        stdin=subprocess.DEVNULL, text=True, capture_output=True, timeout=300)
+    assert run.returncode == 0, run.stderr
+    print(run.stdout)
+
+
 def _verify_completed_fixture(attempt, labels, sha, monkeypatch):
     import torch
     from dataclasses import asdict
@@ -108,7 +220,8 @@ def _verify_completed_fixture(attempt, labels, sha, monkeypatch):
     # Only this test uses a shortened stream and a synthetic initial state pin.
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(7)
-        initial = state_dict_sha256(BinaryMLP(input_features=77, hidden_layers=(4, 2), dropout=.1))
+        parent = BinaryMLP(input_features=77, hidden_layers=(4, 2), dropout=.1)
+        initial = state_dict_sha256(parent)
     monkeypatch.setitem(join.EXPECTED, "0", initial)
     monkeypatch.setattr(join, "ROWS", len(labels))
     monkeypatch.setattr(transport, "ROWS", len(labels))
@@ -140,6 +253,7 @@ def _verify_completed_fixture(attempt, labels, sha, monkeypatch):
     assert prefix == labels[:-5000].tobytes()
     assert projection["targets_sha256"] == _hash(prefix)
     assert set(snapshot["streams"]) == set(join.STREAMS)
+    _replay_and_consume(attempt, t, snapshot, prefix, projection, parent)
     print(f"Fixture joined {len(t.predictions)} predictions, {len(prefix)} grants, "
           f"{t.pending_labels} censored, one child effective at "
           f"{t.checkpoint_chain[1]['publication_effective_index']}, six streams")
@@ -177,8 +291,15 @@ def test_actual_distinct_uids_socket_commit_and_delayed_label_boundary(complete,
         label_path = label_dir / "labels.npy"
         labels = (np.arange(ROWS) % 2).astype(np.uint8)
         if complete:
-            labels = (np.arange(20000) >= 12000).astype(np.uint8)
-            np.save(attempt / "fixture.npy", np.zeros((len(labels), 77), dtype=np.float32))
+            indices = np.arange(43000)
+            labels = ((indices >= 12000) ^ (indices % 10 == 0)).astype(np.uint8)
+            features = np.random.default_rng(7).standard_normal((len(labels), 77), dtype=np.float32)
+            np.save(attempt / "fixture.npy", features)
+            manifests = base / "data/manifests"
+            manifests.mkdir(parents=True)
+            for name in ("sudden_benign_v1.json", "sudden_benign_v1_preprocessing_v1.json"):
+                shutil.copyfile(root / "data/manifests" / name, manifests / name)
+                (manifests / name).chmod(0o444)
             (attempt / "fixture.npy").chmod(0o444)
             (attempt / "work").mkdir(mode=0o700)
             os.chown(attempt / "work", *WRITER)

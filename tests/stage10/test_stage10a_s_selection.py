@@ -154,3 +154,72 @@ def test_historical_candidate_id_collision_is_not_reinterpreted_as_new():
     )
     with pytest.raises(ValueError,match="collides with historical"):
         validate_and_confirm_s_selection(**kw)
+
+
+@pytest.mark.parametrize("case", ["empty", "failed", "superseded", "censored", "confirmed"])
+def test_maintenance_independent_of_later_candidate_outcome(case):
+    from concept_drift_ids.stage10a_s_selection import derive_s_delayed_rule_base
+    from concept_drift_ids.cd_symbolic_lifecycle import verify_lifecycle_state
+    kw = _test_inputs()
+    # Historical rule covers nothing. New candidate covers every row.
+    kw["validation"] = replace(kw["validation"], records=tuple(
+        replace(r, features=np.array([0.0])) for r in kw["validation"].records))
+    if case == "empty":
+        kw["transaction"] = replace(kw["transaction"], candidates=())
+    elif case == "failed":
+        kw["confirmation_records"] = tuple(replace(r, true_label=0)
+                                            for r in kw["confirmation_records"])
+    elif case == "superseded":
+        kw["next_checkpoint_effective_index"] = 5300
+    elif case == "censored":
+        kw["confirmation_records"] = ()
+    result = derive_s_delayed_rule_base(**kw)
+    maintained = result.maintenance
+    verify_lifecycle_state(maintained)
+    assert result.maintenance_clock == 5108
+    assert not maintained.active_revisions()
+    assert maintained.revisions[-1].failure_streak == 1
+    assert maintained.revisions[-1].lifecycle_state == "demoted"
+    assert maintained.revisions[-1].valid_from == 5108
+    if case == "confirmed":
+        after = result.state
+        verify_lifecycle_state(after)
+        assert after.parent_version_sha256 == maintained.canonical_sha256
+        assert after.revisions[:len(maintained.revisions)] == maintained.revisions
+        assert after.active_revisions()[0].valid_from == 10208
+        assert after.version_number == maintained.version_number + 1
+    else:
+        assert result.state is None
+
+
+def test_phase_b_uses_future_slice_and_preserves_both_clocks(monkeypatch):
+    from concept_drift_ids import stage10a_s_phase_b as arm
+    from concept_drift_ids.cd_symbolic_runner import SharedSymbolicRow
+    kw = _test_inputs()
+    txn = kw["transaction"]
+    monkeypatch.setattr(arm, "_generation_result", lambda **_: (
+        txn.candidates, txn.generation_evidence_id, "ok", {}, {}))
+    monkeypatch.setattr(arm, "_periodic_generation_ids", lambda *a, **k: txn.generation_row_ids)
+    monkeypatch.setattr(arm, "frozen_periodic_opportunities", lambda: [
+        SymbolicOpportunity("d_periodic", 1, "periodic", 99, None),
+        SymbolicOpportunity("d_periodic", 2, "periodic", 6000, None)])
+    rows = [SharedSymbolicRow(
+        row_id=f"stage10a-logical-{i:06d}", origin_index=i, maturity_index=i+5000,
+        features=np.array([float(i%2)]), true_label=i%2,
+        neural_probability=float(i%2), neural_checkpoint_sha256="a"*64,
+    ) for i in range(5208)]
+    predictions = [dict(row_id=x.row_id, origin_index=x.origin_index,
+                        maturity_index=x.maturity_index, checkpoint_sha256="a"*64,
+                        neural_probability=x.neural_probability) for x in rows]
+    result = arm.run_s_confirmation_arm(
+        seed=0, source_arm="d_periodic", initial_state=kw["initial_s_state"],
+        shared_identity_sha256="test", shared_predictions=predictions, shared_events=[],
+        replay_transactions=[], checkpoint_chain=[
+            dict(checkpoint_file_sha256="a"*64, publication_effective_index=0)],
+        rows=rows, feature_names=["x"], model_resolver=lambda _: None,
+        operator_config=kw["operator_config"], required_confirmation_rows=8)
+    assert [clock for clock, _ in result.publications] == [5108, 10117]
+    assert result.state_for_prediction_index(5107) == kw["initial_s_state"]
+    assert result.state_for_prediction_index(10116) == result.publications[0][1]
+    assert result.state_for_prediction_index(10117) == result.final_state
+    assert result.opportunities[1].status == "pending_confirmation_skip"

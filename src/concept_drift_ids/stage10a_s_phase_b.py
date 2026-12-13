@@ -190,7 +190,8 @@ def run_s_confirmation_arm(
             operator_config=operator_config,
         )
         validation = collect_independent_validation_block(
-            records, txn, superseding_checkpoint_effective_index=supersession,
+            tuple(x for x in records if x.maturity_index < PRIMARY_STREAM_LENGTH),
+            txn, superseding_checkpoint_effective_index=supersession,
             required_rows=operator_config.validation_rows,
         )
         if validation.status != "complete":
@@ -198,12 +199,14 @@ def run_s_confirmation_arm(
                    checkpoint_sha, generation_id, validation.row_ids)
             pending_until = (
                 PRIMARY_STREAM_LENGTH if validation.status == "right_censored_validation"
-                else max((x.maturity_index for x in validation.records), default=opportunity.logical_clock)
+                else supersession if validation.status == "superseded_before_validation"
+                else max(x.maturity_index for x in validation.records) + 1
             )
             continue
+        selection_clock = max(x.maturity_index for x in validation.records) + 1
         result = derive_s_delayed_rule_base(
             initial_s_state=state, transaction=txn, validation=validation,
-            confirmation_records=records, feature_names=feature_names,
+            confirmation_records=tuple(x for x in records if x.origin_index > selection_clock), feature_names=feature_names,
             operator_config=operator_config,
             next_checkpoint_effective_index=supersession,
             required_confirmation_rows=required_confirmation_rows,
@@ -217,6 +220,11 @@ def run_s_confirmation_arm(
             if conf is not None else ()
         )
         status = conf.status if conf is not None else result.selection.selection_status
+        if result.maintenance is not None:
+            if publications and selection_clock <= publications[-1][0]:
+                raise ValueError("Overlapping S maintenance")
+            state = result.maintenance
+            publications.append((selection_clock, state))
         if result.state is not None and result.valid_from is not None:
             if publications and result.valid_from <= publications[-1][0]:
                 raise ValueError("S rule-base publication order is not monotonic")
@@ -224,16 +232,14 @@ def run_s_confirmation_arm(
             publications.append((result.valid_from, state))
             pending_until = result.valid_from
         else:
-            pending_until = (
-                PRIMARY_STREAM_LENGTH
-                if conf is not None and conf.status.startswith("right_censored")
-                else max(
-                    [x.maturity_index for x in validation.records] +
-                    [x.maturity_index for x in records
-                     if x.row_id in set(confirmation_ids)],
-                    default=opportunity.logical_clock,
-                )
-            )
+            used = set(confirmation_ids)
+            pending_until = max([selection_clock] + [
+                x.maturity_index + 1 for x in records if x.row_id in used
+            ])
+            if status == "right_censored_confirmation":
+                pending_until = PRIMARY_STREAM_LENGTH
+            elif status in {"superseded_before_confirmation", "selection_checkpoint_superseded"}:
+                pending_until = supersession
         record(opportunity, status, checkpoint_sha, generation_id,
                validation.row_ids, confirmation_ids, selected_ids,
                confirmed_ids, result.valid_from)

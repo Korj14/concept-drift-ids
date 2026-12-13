@@ -15,7 +15,9 @@ from concept_drift_ids.cd_symbolic_arms import (
     PRIMARY_STREAM_LENGTH, PendingSymbolicTransaction, SymbolicOperatorConfig,
     SymbolicValidationRecord, ValidationBlockResult, complete_symbolic_transaction,
 )
-from concept_drift_ids.cd_symbolic_lifecycle import RuleBaseState
+from concept_drift_ids.cd_symbolic_lifecycle import (
+    RuleBaseState, _active_payload_hash, _history_hash, verify_lifecycle_state,
+)
 from concept_drift_ids.stage10a_s_confirmation import (
     IndependentConfirmationResult, confirm_selected_candidates,
 )
@@ -175,6 +177,61 @@ class SDelayedRuleBase:
     valid_from: int | None
     # The S variant/thresholds still need independent scientific freeze.
     s_variant_frozen: bool = False
+    maintenance: RuleBaseState | None = None
+    maintenance_clock: int | None = None
+
+
+def _confirmed_delta(base, proposal, clock, evidence):
+    """Rebase the difference between two same-input lifecycle runs.
+
+    Both runs start from the same pre-selection state. Only the second
+    contains confirmed candidates. Do not charge maintenance twice or
+    transplant provisional revision IDs into published history.
+    """
+    previous = {r.semantic_rule_id: r for r in base.revisions if r.valid_to is None}
+    target = {r.semantic_rule_id: r for r in proposal.revisions if r.valid_to is None}
+    if not previous.keys() <= target.keys():
+        raise ValueError("Missing maintained rule in confirmation replay")
+    version = f"d-s{base.seed}-v{base.version_number + 1:04d}"
+    history = list(base.revisions)
+    for key, new in sorted(target.items()):
+        old = previous.get(key)
+        if old and replace(new, rule_base_version_id=old.rule_base_version_id) == old:
+            continue
+        parents = [old] if old else []
+        for parent in new.parent_rule_revision_ids:
+            # A refinement may refer to an intermediate revision. Resolve
+            # it by semantic identity against the actually published base.
+            source = next(r for r in proposal.revisions if r.rule_revision_id == parent)
+            if source.semantic_rule_id in previous:
+                ancestor = previous[source.semantic_rule_id]
+                if ancestor not in parents:
+                    parents.append(ancestor)
+            elif source.semantic_rule_id != key:
+                raise ValueError("Unresolved confirmation parent")
+        if old:
+            history[history.index(old)] = replace(old, valid_to=clock)
+        identity = canonical_sha256([base.history_sha256, new.rule_revision_id, clock, evidence])
+        history.append(replace(
+            new, rule_revision_id=f"{key}-s-{identity}", rule_base_version_id=version,
+            parent_rule_revision_ids=tuple(r.rule_revision_id for r in parents),
+            parent_lineage_ids=tuple(r.lineage_id for r in parents),
+            valid_from=clock, valid_to=None,
+        ))
+    active = sorted((r for r in history if r.valid_to is None and r.lifecycle_state == "active"),
+                    key=lambda r: r.semantic_rule_id)
+    if {r.semantic_rule_id for r in active} != {r.semantic_rule_id for r in proposal.active_revisions()}:
+        raise ValueError("Confirmation replay active set mismatch")
+    state = replace(
+        base, rule_base_version_id=version, version_number=base.version_number + 1,
+        parent_version_id=base.rule_base_version_id, parent_version_sha256=base.canonical_sha256,
+        revisions=tuple(history), active_revision_ids=tuple(r.rule_revision_id for r in active),
+        canonical_sha256=_active_payload_hash(seed=base.seed, rule_base_version_id=version,
+                                              active_revisions=active),
+        history_sha256=_history_hash(history),
+    )
+    verify_lifecycle_state(state)
+    return state
 
 
 def derive_s_delayed_rule_base(
@@ -201,10 +258,28 @@ def derive_s_delayed_rule_base(
         next_checkpoint_effective_index=next_checkpoint_effective_index,
         required_confirmation_rows=required_confirmation_rows,
     )
+    if selection.provisional_selection_sha256 is None:
+        return SDelayedRuleBase(selection, None, None)
+    clock = max(r.maturity_index for r in validation.records) + 1
+    evidence = canonical_sha256({
+        "arm": transaction.arm, "opportunity_id": transaction.opportunity_id,
+        "status": "complete", "row_ids": list(validation.row_ids),
+        "neural_checkpoint_sha256": transaction.neural_checkpoint_sha256,
+    })
+    maintenance = complete_symbolic_transaction(
+        initial_s_state, replace(transaction, candidates=()), validation,
+        feature_names=feature_names, validation_evidence_id=evidence,
+        publication_effective_index=clock, operator_config=operator_config,
+    ).lifecycle
+    if maintenance is None:
+        raise ValueError("Missing S maintenance")
+    verify_lifecycle_state(maintenance.state)
+    baseline = SDelayedRuleBase(selection, None, None, maintenance=maintenance.state,
+                                maintenance_clock=clock)
     confirmation = selection.confirmation
     if (confirmation is None or confirmation.publication_effective_index is None
         or confirmation.status != "independently_confirmed_subset"):
-        return SDelayedRuleBase(selection, None, None)
+        return baseline
 
     confirmed = {
         m["candidate_id"] for m in confirmation.candidate_evidence
@@ -232,7 +307,7 @@ def derive_s_delayed_rule_base(
             "row_ids": list(validation.row_ids),
             "neural_checkpoint_sha256": transaction.neural_checkpoint_sha256,
         }),
-        publication_effective_index=valid_from,
+        publication_effective_index=clock,
         operator_config=operator_config,
     )
     if result.lifecycle is None:
@@ -244,11 +319,12 @@ def derive_s_delayed_rule_base(
     original_candidate_ids = {c.candidate_id for c in transaction.candidates}
     new_candidate_ids = {
         r.source_candidate_id for r in new_state.active_revisions()
-        if r.valid_from == valid_from
+        if r.valid_from == clock
         and r.source_candidate_id in original_candidate_ids
     }
     if not new_candidate_ids <= confirmed:
         raise ValueError("Unconfirmed candidate would enter S rule-base")
     if not new_candidate_ids:
-        return SDelayedRuleBase(selection, None, None)
-    return SDelayedRuleBase(selection, new_state, valid_from)
+        return baseline
+    state = _confirmed_delta(maintenance.state, new_state, valid_from, confirmation.evidence_sha256)
+    return replace(baseline, state=state, valid_from=valid_from)

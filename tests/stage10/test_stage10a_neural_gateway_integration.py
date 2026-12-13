@@ -174,6 +174,8 @@ def test_phase_b_projection_excludes_censored_targets_and_binds_features(tmp_pat
 
 def test_replay_join_checks_exact_sample_and_child_parent():
     from types import SimpleNamespace
+    from dataclasses import asdict
+    from concept_drift_ids.cd_control_plane import ADAPTATION_SHUFFLE_SEED_BASE, NeuralUpdateConfig
     from concept_drift_ids.cd_control_plane import canonical_sha256, row_ids_sha256, select_replay_ids
     from tools.stage10.stage10a_phase_a_join import _transactions
     current = [f"row{i}" for i in range(10000)]
@@ -185,11 +187,12 @@ def test_replay_join_checks_exact_sample_and_child_parent():
               reservoir_identity_sha256="f"*64)
     digest = canonical_sha256(tx)
     tx.update(evidence_sha256=digest, child_checkpoint_sha256="b"*64,
-              child_state_sha256="c"*64, publication_effective_index=15000, epoch_losses=[])
+              child_state_sha256="c"*64, publication_effective_index=15000, epoch_losses=[.5]*5,
+              neural_update=asdict(NeuralUpdateConfig()), shuffle_seed=ADAPTATION_SHUFFLE_SEED_BASE+1)
     chain = [dict(checkpoint_file_sha256="a"*64),
              dict(evidence_sha256=digest, checkpoint_file_sha256="b"*64, child_state_sha256="c"*64,
                   event_id="drift-1", publication_effective_index=15000)]
-    t = SimpleNamespace(checkpoint_chain=chain, replay_transactions=[tx],
+    t = SimpleNamespace(seed=0, checkpoint_chain=chain, replay_transactions=[tx],
                         predictions=[dict(row_id=x, checkpoint_sha256="a"*64) for x in current])
     _transactions(t, anchors)
     with pytest.raises(ValueError, match="sample"):
@@ -197,3 +200,44 @@ def test_replay_join_checks_exact_sample_and_child_parent():
     chain[0]["checkpoint_file_sha256"] = "b"*64
     with pytest.raises(ValueError, match="ancestry"):
         _transactions(t, anchors)
+
+
+def test_full_budget_update_replays_after_rng_perturbation():
+    from dataclasses import asdict
+    import torch
+    from concept_drift_ids.cd_control_plane import (
+        adapt_neural_checkpoint, NeuralUpdateConfig, row_ids_sha256, state_dict_sha256,
+    )
+    from tools.stage10.stage10a_update_replay import verify_update
+
+    torch.manual_seed(7)
+    parent = BinaryMLP(input_features=77, hidden_layers=(4, 2), dropout=.1)
+    before = state_dict_sha256(parent)
+    rng = np.random.default_rng(7)
+    x = rng.standard_normal((20000, 77), dtype=np.float32)
+    y = (x[:, 0] > 0).astype(np.int8)
+    ids = [f"fixture-{i}" for i in range(len(y))]
+    result = adapt_neural_checkpoint(
+        parent, X_current=x[:10000], y_current=y[:10000], X_replay=x[10000:],
+        y_replay=y[10000:], seed=2, event_id=1)
+    tx = dict(event_id=1, neural_update=asdict(NeuralUpdateConfig()),
+              shuffle_seed=result.shuffle_seed, epoch_losses=list(result.epoch_losses),
+              parent_checkpoint_sha256="a"*64, child_checkpoint_sha256="b"*64,
+              child_state_sha256=result.state_sha256, current_row_ids=ids[:10000],
+              current_row_ids_sha256=row_ids_sha256(ids[:10000]), replay_row_ids=ids[10000:],
+              replay_row_ids_sha256=row_ids_sha256(ids[10000:]))
+    args = dict(seed=2, parent=parent, lookup=dict(zip(ids, zip(x, y))),
+                parent_record=dict(child_state_sha256=before, checkpoint_file_sha256="a"*64),
+                child_record=dict(event_id="drift-1", parent_state_sha256=before,
+                                  child_state_sha256=result.state_sha256, checkpoint_file_sha256="b"*64))
+    torch.manual_seed(91)
+    np.random.seed(91)
+    assert verify_update(tx=tx, **args) == result.state_sha256
+    assert state_dict_sha256(parent) == before
+    for change in (dict(shuffle_seed=result.shuffle_seed+1),
+                   dict(neural_update=dict(tx["neural_update"], learning_rate=.01)),
+                   dict(epoch_losses=tx["epoch_losses"][:-1])):
+        with pytest.raises(ValueError, match="settings"):
+            verify_update(tx=dict(tx, **change), **args)
+    with pytest.raises(ValueError, match="diverged"):
+        verify_update(tx=dict(tx, epoch_losses=[0.0]*5), **args)

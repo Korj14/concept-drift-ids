@@ -398,6 +398,8 @@ class Stage10AControlPlaneRunner(SharedControlPlaneRunner):
                 config=self.config.neural_update,
             )
 
+            if state_dict_sha256(active_model) != pending["parent_state_sha256"]:
+                raise ValueError("Adaptation modified the parent model")
             checkpoint_path = self.checkpoint_dir / (
                 f"seed-{self.seed}-event-{pending['event_id']}.pt"
             )
@@ -420,6 +422,8 @@ class Stage10AControlPlaneRunner(SharedControlPlaneRunner):
                 },
             )
 
+            if checkpoint_info["state_sha256"] != update.state_sha256:
+                raise ValueError("Saved child differs from adaptation result")
             active_model = update.child_model
             active_checkpoint_sha256 = checkpoint_info["file_sha256"]
             active_state_sha256 = checkpoint_info["state_sha256"]
@@ -440,6 +444,8 @@ class Stage10AControlPlaneRunner(SharedControlPlaneRunner):
             replay_transactions.append(
                 {
                     **evidence,
+                    "shuffle_seed": update.shuffle_seed,
+                    "neural_update": asdict(self.config.neural_update),
                     "evidence_sha256": evidence_sha256,
                     "child_checkpoint_sha256": active_checkpoint_sha256,
                     "child_state_sha256": active_state_sha256,

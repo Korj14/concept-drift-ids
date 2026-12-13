@@ -5,10 +5,12 @@ returned digest must be pinned by the controller outside the writer's reach.
 """
 from hashlib import sha256
 import random
+from math import isfinite
 from dataclasses import asdict
 
 from concept_drift_ids.cd_control_plane import (
     canonical_sha256, row_ids_sha256, SYSTEM_A_MONITOR_THRESHOLDS,
+    ADAPTATION_SHUFFLE_SEED_BASE, NeuralUpdateConfig,
     ONLINE_RESERVOIR_SEED, PRIMARY_ONLINE_RESERVOIR_CAPACITY, REPLAY_SAMPLE_SEED_BASE,
 )
 from concept_drift_ids.cd_evidence import records_sha256, validate_event
@@ -57,6 +59,19 @@ def _journal(stream, predictions, binding, run_id):
     return prev
 
 
+def verify_update_policy(seed, tx):
+    config = NeuralUpdateConfig()
+    event = tx["event_id"]
+    if (type(seed) is not int or seed not in range(5)
+            or type(event) is not int or event < 1
+            or type(tx.get("shuffle_seed")) is not int
+            or tx["shuffle_seed"] != ADAPTATION_SHUFFLE_SEED_BASE + 1000 * seed + event
+            or tx.get("neural_update") != asdict(config)
+            or len(tx["epoch_losses"]) != config.epochs
+            or any(type(v) is not float or not isfinite(v) or v < 0 for v in tx["epoch_losses"])):
+        raise ValueError("Invalid neural update settings, shuffle seed or epoch losses")
+
+
 def _transactions(t, anchor_ids):
     chain = t.checkpoint_chain
     if len(chain) != len(t.replay_transactions) + 1:
@@ -71,6 +86,7 @@ def _transactions(t, anchor_ids):
     seen = 0
     sampling = random.Random(ONLINE_RESERVOIR_SEED)
     for parent, child, tx in zip(chain, chain[1:], t.replay_transactions):
+        verify_update_policy(t.seed, tx)
         clock = tx["action_clock"]
         current, replay = tx["current_row_ids"], tx["replay_row_ids"]
         payload = {k: tx[k] for k in (

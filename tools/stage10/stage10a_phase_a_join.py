@@ -253,3 +253,65 @@ def project_mature_prefix(*, snapshot, snapshot_sha256, binding, attempt):
                       features_sha256=binding["observations_sha256"],
                       targets_sha256=sha256(prefix).hexdigest())
     return prefix, projection
+
+
+def publish_reader(t, *, attempt, binding, snapshot, snapshot_sha256, sealed_root, reader_gid):
+    """After worker exit and replay, expose one read-only projection to Phase B.
+
+    The controller retains the returned projection pin separately. No raw
+    source, original model, escrow journal or evaluator target file is copied.
+    """
+    import os
+    from tools.stage10.stage10a_g2_real_input_custodian import _controller_dir, _write_json_exclusive
+
+    roles = binding["roles"]
+    _controller_dir(attempt, 0o711)
+    if (type(reader_gid) is not int or not 1000 <= reader_gid < 60000
+            or reader_gid in (roles["writer_gid"], roles["escrow_gid"])):
+        raise ValueError("Reader needs a dedicated group")
+    prefix, projection = project_mature_prefix(
+        snapshot=snapshot, snapshot_sha256=snapshot_sha256, binding=binding, attempt=attempt)
+    names = ("predictions", "events", "replay_transactions", "checkpoint_chain")
+    streams = {name: getattr(t, name) for name in names}
+    if (t.seed != binding["seed"] or snapshot["seed"] != t.seed
+            or any(records_sha256(rows) != snapshot["streams"][name]
+                   for name, rows in streams.items())):
+        raise ValueError("Phase B stream substitution")
+    check_child_bytes(t.seed, t.checkpoint_chain, sealed_root)
+    features = attempt / "observations" / "features.npy"
+    _folder(features.parent, uid=roles["writer_uid"], gid=roles["writer_gid"], mode=0o500)
+    _regular(features, uid=roles["writer_uid"], mode=0o400)
+
+    # Keep the directory private until every member has been verified and synced.
+    view = attempt / "reader"
+    view.mkdir(mode=0o700)
+
+    def put(name, data, digest):
+        if sha256(data).hexdigest() != digest:
+            raise ValueError("Phase B file substitution")
+        with (view / name).open("xb") as out:
+            out.write(data)
+            out.flush()
+            os.fsync(out.fileno())
+
+    put("features.npy", features.read_bytes(), projection["features_sha256"])
+    put("prefix", prefix, projection["targets_sha256"])
+    for item in t.checkpoint_chain[1:]:
+        event = item["event_id"].removeprefix("drift-")
+        name = f"seed-{t.seed}-event-{event}.pt"
+        put(name, (sealed_root / name).read_bytes(), item["checkpoint_file_sha256"])
+    _write_json_exclusive(view / "shared.json", dict(snapshot=snapshot, projection=projection, **streams))
+    for path in view.iterdir():
+        with path.open("rb") as handle:
+            os.fchown(handle.fileno(), 0, reader_gid)
+            os.fchmod(handle.fileno(), 0o440)
+            os.fsync(handle.fileno())
+    os.chown(view, 0, reader_gid)
+    view.chmod(0o510)
+    for directory in (view, attempt):
+        fd = os.open(directory, os.O_DIRECTORY | os.O_RDONLY | os.O_NOFOLLOW)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    return canonical_sha256(projection)

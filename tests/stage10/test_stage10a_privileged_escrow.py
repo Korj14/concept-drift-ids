@@ -79,7 +79,7 @@ root = Path(sys.argv[2])
 torch.set_num_threads(1)
 torch.manual_seed(7)
 model = BinaryMLP(input_features=77, hidden_layers=(4, 2), dropout=.1)
-x = np.load(root / 'fixture.npy', allow_pickle=False)
+x = np.load(root / 'observations/features.npy', allow_pickle=False)
 anchors = [AnchorRow(f'anchor-{i}', x[0], 0) for i in range(10000)]
 runner = Stage10AControlPlaneRunner(seed=0, initial_model=model,
     initial_checkpoint_sha256=state_dict_sha256(model),
@@ -118,19 +118,19 @@ def denied(path, mode):
         pass
 
 for path in ('escrow/labels.npy', 'work/trajectory.json', 'sealed/seed-0-event-1.pt',
-             'evaluator.bin', 'ipc/' + sys.argv[3]):
+             'observations/features.npy', 'evaluator.bin', 'ipc/' + sys.argv[3]):
     denied(root/path, 'rb')
-for path in (root/'fixture.npy', view/'prefix', view/'shared.json', view/'child.pt'):
+for path in (view/'features.npy', view/'prefix', view/'shared.json', view/'seed-0-event-1.pt'):
     denied(path, 'r+b')
 inputs.FROZEN_ROWS = vault.FROZEN_ROWS = 43000
 data = json.loads((view/'shared.json').read_bytes())
 assert data['snapshot']['snapshot_sha256'] == sys.argv[4]
 args = inputs.phase_b_inputs(**data, projection_sha256=sys.argv[5],
-                            feature_path=root/'fixture.npy', prefix=(view/'prefix').read_bytes())
+                            feature_path=view/'features.npy', prefix=(view/'prefix').read_bytes())
 assert len(args['rows']) == 38000 and args['rows'][-1].maturity_index == 42999
 assert all(not r.features.flags.writeable for r in args['rows'])
 chain = args['checkpoint_chain']
-child = view/'child.pt'
+child = view/'seed-0-event-1.pt'
 assert hashlib.sha256(child.read_bytes()).hexdigest() == chain[1]['checkpoint_file_sha256']
 weights = torch.load(child, map_location='cpu', weights_only=True)['state_dict']
 def resolve(digest):
@@ -150,7 +150,7 @@ def consume(source, variant="R"):
     arm, digest = inputs.consume_arm(
         source_arm=source, variant=variant, initial_state=state,
         initial_sha256=canonical_sha256(asdict(state)), snapshot_sha256=sys.argv[4],
-        model_resolver=resolve, projection_sha256=sys.argv[5], feature_path=root/'fixture.npy',
+        model_resolver=resolve, projection_sha256=sys.argv[5], feature_path=view/'features.npy',
         prefix=(view/'prefix').read_bytes(), **data)
     assert digest == canonical_sha256(asdict(arm))
     return arm
@@ -184,12 +184,12 @@ for source, variant, baseline in [('d_drift', 'S-CF-D', drift), ('d_periodic', '
 """
 
 
-def _replay_and_consume(attempt, t, snapshot, prefix, projection, parent):
+def _replay_and_consume(attempt, t, snapshot, prefix, projection, parent, binding):
     from concept_drift_ids.cd_control_plane import canonical_sha256
     from tools.stage10.stage10a_update_replay import verify_update
 
     # The controller rebuilds inputs from released evidence only after writer exit.
-    x = np.load(attempt / "fixture.npy", allow_pickle=False)
+    x = np.load(attempt / "observations/features.npy", allow_pickle=False)
     tx, = t.replay_transactions
     lookup = {f"anchor-{i}": (x[0], 0) for i in range(10000)}
     lookup.update({t.predictions[i]["row_id"]: (x[i], y) for i, y in enumerate(prefix)
@@ -200,25 +200,20 @@ def _replay_and_consume(attempt, t, snapshot, prefix, projection, parent):
     print("Replayed child state and all epoch losses from released rows")
 
     # Separate reader UID gets only the projected labels and sealed evidence.
-    view = attempt / "reader"
-    view.mkdir(mode=0o700)
+    from tools.stage10.stage10a_phase_a_join import publish_reader
     (attempt / "evaluator.bin").write_bytes(os.urandom(16))
     (attempt / "evaluator.bin").chmod(0o400)
-    (view / "prefix").write_bytes(prefix)
-    shutil.copyfile(attempt / "sealed/seed-0-event-1.pt", view / "child.pt")
-    packet = dict(snapshot=snapshot, projection=projection, predictions=t.predictions,
-                  events=t.events, replay_transactions=t.replay_transactions,
-                  checkpoint_chain=t.checkpoint_chain)
-    with (view / "shared.json").open("x") as stream:
-        json.dump(packet, stream, allow_nan=False)
-    for path in view.iterdir():
-        os.chown(path, 0, 54013)
-        path.chmod(0o440)
-    os.chown(view, 0, 54013)
-    view.chmod(0o510)
+    handoff = dict(attempt=attempt, binding=binding, snapshot=snapshot,
+                   snapshot_sha256=snapshot["snapshot_sha256"], sealed_root=attempt / "sealed")
+    with pytest.raises(ValueError, match="dedicated group"):
+        publish_reader(t, reader_gid=WRITER[1], **handoff)
+    pin = publish_reader(t, reader_gid=54013, **handoff)
+    assert pin == canonical_sha256(projection)
+    assert {p.name for p in (attempt / "reader").iterdir()} == {
+        "shared.json", "prefix", "features.npy", "seed-0-event-1.pt"}
     run = subprocess.run(
         [sys.executable, "-I", "-B", "-c", _READER, str(attempt.parent / "read_only_source"),
-         str(attempt), LOG_NAME, snapshot["snapshot_sha256"], canonical_sha256(projection)],
+         str(attempt), LOG_NAME, snapshot["snapshot_sha256"], pin],
         user=54013, group=54013, extra_groups=(), cwd="/", env={"OPENBLAS_NUM_THREADS": "1"},
         stdin=subprocess.DEVNULL, text=True, capture_output=True, timeout=300)
     print(run.stdout)
@@ -259,9 +254,9 @@ def _verify_completed_fixture(attempt, labels, sha, monkeypatch):
     assert len(t.replay_transactions) == 1
     assert t.checkpoint_chain[0]["child_state_sha256"] == initial
     binding = dict(seed=0, attempt=attempt.name, private_labels_sha256=sha,
-                   observations_sha256=_hash((attempt / "fixture.npy").read_bytes()),
+                   observations_sha256=_hash((attempt / "observations/features.npy").read_bytes()),
                    original_checkpoint_sha256=initial,
-                   roles=dict(escrow_uid=ESCROW[0], escrow_gid=ESCROW[1], writer_gid=WRITER[1]))
+                   roles=dict(writer_uid=WRITER[0], escrow_uid=ESCROW[0], escrow_gid=ESCROW[1], writer_gid=WRITER[1]))
     config = canonical_sha256(dict(seed=0, monitor_threshold=SYSTEM_A_MONITOR_THRESHOLDS[0],
                                    control_plane=asdict(ControlPlaneConfig())))
     snapshot = join.join_snapshot(t, attempt=attempt, binding=binding, run_id="gate-test",
@@ -272,7 +267,7 @@ def _verify_completed_fixture(attempt, labels, sha, monkeypatch):
     assert prefix == labels[:-5000].tobytes()
     assert projection["targets_sha256"] == _hash(prefix)
     assert set(snapshot["streams"]) == set(join.STREAMS)
-    _replay_and_consume(attempt, t, snapshot, prefix, projection, parent)
+    _replay_and_consume(attempt, t, snapshot, prefix, projection, parent, binding)
     print(f"Fixture joined {len(t.predictions)} predictions, {len(prefix)} grants, "
           f"{t.pending_labels} censored, one child effective at "
           f"{t.checkpoint_chain[1]['publication_effective_index']}, six streams")
@@ -313,13 +308,18 @@ def test_actual_distinct_uids_socket_commit_and_delayed_label_boundary(complete,
             indices = np.arange(43000)
             labels = ((indices >= 12000) ^ (indices % 10 == 0)).astype(np.uint8)
             features = np.random.default_rng(7).standard_normal((len(labels), 77), dtype=np.float32)
-            np.save(attempt / "fixture.npy", features)
+            obs = attempt / "observations"
+            obs.mkdir(mode=0o700)
+            np.save(obs / "features.npy", features)
+            os.chown(obs / "features.npy", *WRITER)
+            os.chown(obs, *WRITER)
+            obs.chmod(0o500)
             manifests = base / "data/manifests"
             manifests.mkdir(parents=True)
             for name in ("sudden_benign_v1.json", "sudden_benign_v1_preprocessing_v1.json"):
                 shutil.copyfile(root / "data/manifests" / name, manifests / name)
                 (manifests / name).chmod(0o444)
-            (attempt / "fixture.npy").chmod(0o444)
+            (obs / "features.npy").chmod(0o400)
             (attempt / "work").mkdir(mode=0o700)
             os.chown(attempt / "work", *WRITER)
         np.save(label_path, labels, allow_pickle=False)

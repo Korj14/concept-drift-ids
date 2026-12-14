@@ -3,6 +3,20 @@
 Research code for an adaptive neuro-symbolic network intrusion-detection system with concept-drift-driven symbolic rule evolution.
 
 
+## Start here
+
+Read the [current state and next action](STAGE10A_CURRENT_STATE_AND_RESUME.md) first. The [governance branch](https://github.com/Korj14/concept-drift-ids/blob/stage10a-governance/STAGE10A_CURRENT_STATE_AND_RESUME.md) resolves conflicting state. This integration branch brings that snapshot together with the implementation. The accepted milestone remains on main.
+
+| Task | Starting point |
+|---|---|
+| Open this checkout in Claude | [Project instructions](CLAUDE.md) |
+| Understand the research design | [Doctrine](RESEARCH_DOCTRINE.md) and [source versions](docs/source-versions.md) |
+| Trace decisions, failures and corrections | [Decision history](docs/history.md) and [archived records](archive/stage9_5/README.md) |
+| Locate implementation and verification | [Source](src/concept_drift_ids/), [Stage 10 tools](tools/stage10/), [tests](tests/) |
+| Check reproducibility | [Manifests](data/manifests/), [frozen results](results/frozen/) and [repository governance](REPOSITORY_GOVERNANCE.md) |
+
+The dated notes below retain earlier milestones. Interpret stage-specific status and next-step language at its recorded date.
+
 ## Stage-9.5 status and next-phase boundary — 31 October 2026
 
 **Stage 9.5 Q1 technical assurance: COMPLETED and explicitly accepted on 30 October 2026**, evaluated at `cdc4b5eaea7e337802f93563b708b89f3025c3d8`. The technical evaluation commit is distinct from the subsequent repository merge and does not constitute Stage-10 execution release.

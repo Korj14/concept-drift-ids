@@ -50,7 +50,9 @@
       "confirmation_rows": 10000,
       "confirmation_rule": "same_inherited_100_bootstrap_quality_gate",
       "publication": "next_prediction_after_confirmation_maturity",
-      "implementation": "partial_needs_baseline_lifecycle_split"
+      "maintenance_effective": "last_validation_maturity_plus_one_even_if_no_candidate_confirms",
+      "confirmation_origins": "strictly_after_maintenance_effective_index_same_checkpoint",
+      "incomplete_confirmation": "no_new_authority_no_replacement_slot"
     },
     {
       "id": "S-CF-P",
@@ -61,7 +63,9 @@
       "confirmation_rows": 10000,
       "confirmation_rule": "same_inherited_100_bootstrap_quality_gate",
       "publication": "next_prediction_after_confirmation_maturity",
-      "implementation": "partial_needs_baseline_lifecycle_split"
+      "maintenance_effective": "last_validation_maturity_plus_one_even_if_no_candidate_confirms",
+      "confirmation_origins": "strictly_after_maintenance_effective_index_same_checkpoint",
+      "incomplete_confirmation": "no_new_authority_no_replacement_slot"
     },
     {
       "id": "S-WD1",
@@ -69,7 +73,9 @@
       "first_failure": "inherited_R_fail_including_evidence_insufficient_demotes",
       "second_consecutive_complete_failure": "inherited_R_next_failure_retires",
       "insufficient": "inherited_R_evidence_insufficient_is_failing_gate",
-      "implementation": "not_implemented"
+      "comparison": "status_history_on_inherited_checks",
+      "vote_after_first_failure": false,
+      "reactivate": "full_gate_pass"
     },
     {
       "id": "S-WD2",
@@ -77,15 +83,23 @@
       "first_failure": "completed_fail_pending_no_vote",
       "second_consecutive_complete_failure": "demote",
       "insufficient": "abstain_neither_increment_nor_reset_failure_streak",
-      "implementation": "not_implemented",
-      "third_consecutive_complete_failure": "retire"
+      "third_consecutive_complete_failure": "retire",
+      "comparison": "status_history_on_inherited_checks",
+      "vote_after_first_failure": false,
+      "reactivate": "full_gate_pass"
     },
     {
       "id": "S-H5",
       "kind": "evidence_horizon",
       "generation_rows": 5000,
       "validation_rows": 5000,
-      "implementation": "not_implemented"
+      "source_arms": [
+        "d_drift",
+        "d_periodic"
+      ],
+      "generation_selection": "latest_5000_mature_at_opportunity_after_prediction",
+      "validation_selection": "disjoint_future_block_inherited_start_and_checkpoint",
+      "replacement_slots": false
     },
     {
       "id": "S-B1000",
@@ -93,14 +107,16 @@
       "baseline_replicates": 100,
       "sensitivity_replicates": 1000,
       "flag_absolute_difference_gt": 0.05,
-      "implementation": "not_implemented"
+      "rng_seed": "first_four_sha256_bytes_big_endian_of_stage10a-s-b1000|seed|arm|opportunity_id|candidate_id",
+      "require_exact_baseline_replay": true,
+      "flag_gate_flip": true,
+      "changes_live_gate": false
     },
     {
       "id": "S-XAI",
       "kind": "explanation_triangulation",
       "mcsc_unchanged": true,
-      "missing_denominator": "NA",
-      "implementation": "not_implemented"
+      "missing_denominator": "NA"
     }
   ],
   "s_report": {
@@ -136,5 +152,6 @@
       "url": "https://link.springer.com/article/10.1007/s11416-026-00664-7",
       "published": "2026-08-24"
     }
-  ]
+  ],
+  "review_revision": "2026-12-13"
 }

@@ -353,3 +353,112 @@ Consequences (recorded, not yet adopted):
 - Planned refresh:
   - re-run forward citations in mid-January to mid-February 2027, watching for a peer-reviewed version of the Visman thesis and for the DeepWeave/DeepChronos group;
   - repeat the full check before submission.
+
+## 15–16 December 2026 — Stage 10A pre-treatment novelty refresh, round 4, and provisional close of the search phase
+
+A fourth adversarial round extended the three-round check above, before any Stage-10A treatment. No Stage-10 outcome was accessed. The scoring scheme (C1–C5) is unchanged from the previous entry.
+
+Round 4 covered:
+- cross-domain symbolic revision (6G, process mining, fraud, malware, scheduling, industrial anomaly detection);
+- rule-learning families;
+- non-English literature, including five Subject queries on CNKI's overseas portal;
+- theses and patents;
+- late-2026 venues (ACSAC, AISec, ICDM, CNSM, FUZZ-IEEE, IEEE CSR, EuroS&P workshops, part of USENIX Security);
+- Dimensions title-and-abstract searches, 2022–2026;
+- a dedicated sweep of in-network ML on programmable data planes, a family no earlier round had searched;
+- about 13,300 titles from 21 venue series across their 2025 and 2026 editions not covered before: DIMVA, ARES, TrustCom, NOMS, ICC, GLOBECOM, IJCNN, NeSy, IEEE BigData, ICDM workshops, INFOCOM, SECON, CoNEXT, NetSoft, CNSM 2025, ESORICS, RAID, AsiaCCS, ICNP, ECML-PKDD workshops;
+- theses (BDTD, HAL, J-STAGE, university repositories), patents (Google Patents, partly), and site-restricted searches of KCI, DBpia, J-STAGE, eLibrary, CyberLeninka, SciELO and Wanfang;
+- full-text reads of every reachable item scoring above Partial on C2 or C4, including open-access papers retrieved manually.
+
+Coverage limits:
+- Scopus and Web of Science Core Collection remained unavailable. Lens could not be used.
+- Espacenet, PATENTSCOPE, EThOS, NDLTD, OATD, CORE/BASE, ProQuest, KCI, DBpia, Wanfang, eLibrary.ru, CyberLeninka and SciELO blocked automated access or rendered only in JavaScript.
+- Some forward-citation queries for in-network classifiers (NetBeacon, Planter, IIsy, Leo, Pegasus, Mousika, HorusEye, SwitchTree, MAP4, COML-IDS, LINC) were cut short by API rate limits.
+- TrustCom 2026, the GLOBECOM 2026 main track, IEEE BigData 2026, INFOCOM 2026 workshops and most ICDM 2026 workshops were not yet indexed.
+
+The judgment remains finite evidence, not proof of nonexistence.
+
+Material items added by round 4:
+
+- **In-network data-plane family (flow level).** Tree models compiled into switch match-action rules, where a drift signal triggers retraining and reinstallation of the rule tables:
+  - Xavier, Martinello, Trois, Mello & Rios, *Fast Learning Enabled by In-Network Drift Detection*, APNet 2024, DOI 10.1145/3663408.3663427.
+    - An EWMA control chart on per-sample error, computed in P4, triggers whole-tree retraining and table reinstallation.
+    - Compared against a static tree on CICIDS2017.
+    - No periodic arm; labels are immediate; no rule-quality measure.
+  - Golchin et al., COML-IDS, IEEE NFV-SDN 2024.
+    - Frozen versus alert-regenerated data-plane random-forest rules, with the same control-plane ensemble in both arms.
+    - That shared detector is fixed, not adaptive. The trigger is a heuristic count of low-confidence flows, not a statistical test. No periodic arm.
+  - Saqib, Elbiaze & Glitho, *A Data-Driven Approach to Mitigate Evolving Volumetric Attacks in Programmable Networks*, IEEE TMLCN 2025 (IEEE Xplore document 11105473).
+    - An accuracy-threshold drift alarm (with an ADWIN variant) triggers unsupervised relabelling, retraining and a push of new decision rules.
+    - Compared against no update on CICIDS2017 and UNSW-NB15. The body text was not read; no periodic arm appears in its tables or figures.
+  - Lee, Kim, Bae & Pack, *LUCID: Lightweight Unsupervised In-Network Drift Detection and Selective Update Framework*, IEEE SECON 2026, DOI 10.1109/SECON68281.2026.11579067.
+    - Label-free drift detection at decision-tree leaves, followed by selective refresh of "unstable rules"; periodic retraining is the cost it argues against.
+    - Abstract only; the baselines are unknown. A full-text request to the authors is pending.
+  - Zaganjori, Dema, Froschauer & Kassler, *Adaptive In-Network Random Forests: A Deployable Lifecycle for Programmable Switches*, EuroP4 '26, DOI 10.1145/3843192.3856165, published 7 December 2026.
+    - Vote disagreement, smoothed by an EWMA with low and high thresholds, gates the following steps:
+      - pseudo-label retraining from a fixed offline teacher;
+      - a validation gate (the candidate must match the deployed model);
+      - a resource check and standby-slot staging;
+      - atomic activation, with the previous model kept for rollback.
+    - Evaluated on CIC-IDS2017 DDoS traffic as one hardware run plus an offline stale-versus-updated comparison.
+    - No periodic arm, no matched budget, no repeated seeds, no rule-quality measure.
+  - Zhang et al., CARAVAN, OSDI 2024. It compares offline, continuous, periodic and accuracy-proxy-triggered retraining of an in-network *neural* IDS on CIC-IDS2017 and UNSW-NB15, as accuracy-versus-compute trade-offs rather than at matched budget. Its LLM-generated labelling-rule cache is refreshed on a fixed schedule, and the paper shows it going stale under drift.
+  - Related, with no drift-gated rule comparison:
+    - in-network drift detection only: SPIDD (CoNEXT 2025 workshop) and the SIGCOMM 2025 demo *Adapting at Line-Speed*;
+    - operator-triggered incremental rule updates: Genos, LINC and Helios;
+    - runtime tree-version diffs: Axon (CoNEXT 2026).
+- **Cross-domain mechanism analogue.** Alayed, Tahir & Ul Hassan, LL-NS-XAI, *Electronics* 15(20):4776 (16 October 2026), 6G resource management.
+  - A Fisher-Z drift test gates revision of a causal DAG.
+  - A same-framework ablation that cannot revise the DAG loses 52% (structural drift) and 61% (ontological drift), against under 8% for the full system.
+  - Frozen versus evolving only; no periodic arm; not intrusion detection.
+- **Patents (non-academic prior art).**
+  - CN122988130A (priority 18 September 2026, pending): drift-gated (KL divergence and permutation test), expert-approved, versioned ontology evolution for a threat-intelligence knowledge graph, with dormant, archived and reactivated states.
+  - CN122496333B (Wuhan University; priority 6 July 2026; granted 29 September 2026): rule generation for flow-level IDS with a three-stage validation check, version numbers, online state, rollback identifiers, and rule merge, replace or disable. Its drift handling retrains the encoder and never gates rule changes; it reports no experiments.
+  - CN122533832A: closed-loop signature generation with count-, time- or schedule-based retraining and no drift detector.
+- **Precursors confirmed.**
+  - Asad, Adhikari & Gashi, *IJIS* 23(2):1331–1346 (2024), DOI 10.1007/s10207-023-00794-9: about 70 Snort/Suricata rule snapshots (2017–2020) replayed on labelled CIC traffic. An observational older-versus-newer ruleset comparison, with no adaptive detector and no trigger policy.
+  - Folino, Pisani & Pontieri, *Soft Computing* 24:17541–17560 (2020), DOI 10.1007/s00500-020-05200-3: drift-triggered replacement of ensemble members with a GP-evolved combiner. Ensemble-level, not a rule lifecycle; abstract only.
+- **Read and cleared.**
+  - Pacheco & Pedroso, *Computer Networks* 289:112672 (2026), DOI 10.1016/j.comnet.2026.112672. An interpretable (EBM) 5G detector with a characterization of its operational lifecycle. A shape-function drift threshold is proposed but not executed over time; no frozen-versus-updated or periodic arm.
+  - The remaining round-4 hits were model-level, offline or alert-level. They include Hybrid-NIDS, NeuroTwin QIDS, NeSySwarm-IDS, the ITASEC 2026 KSWIN-triggered incremental IDS, Kassymov & Zhukabayeva (2026) and Carnier et al. (NOMS 2026).
+- **Interpretation threats added.**
+  - Yang & Mathioudakis, *Automated Retraining for Cost-Optimal ML*, ECML-PKDD 2026, DOI 10.1007/978-3-032-37654-1_14: a model-level triggered-versus-periodic comparison under explicit cost. It adds to Dasari as a reference point for a possible null result for D-drift against D-periodic.
+  - Solozobov, arXiv 2604.17836: label-free drift gates can fire on benign shifts.
+  - Pacheco & Pedroso (above): on 5G N4/PFCP traffic, the features with the largest covariate (Jensen–Shannon) shift were anti-correlated (Spearman −0.875) with the features whose class relationship changed. A P(X) gate can miss the drift that degrades detection.
+
+Novelty verdict at this checkpoint:
+
+- No peer-reviewed paper, preprint, thesis or patent reached supplies the full conjunction at the flow level.
+- The gap as worded remains **partly closed**. Round 4 widens what must be conceded at the flow level:
+  - a statistical or control-chart drift signal gating replacement of detection rules (Xavier 2024, Saqib 2025, EuroP4 '26, and LUCID on its abstract);
+  - a gated, staged, rollback-capable rule-table lifecycle (EuroP4 '26), and validated, versioned rule records (CN122496333B);
+  - frozen versus updated rule tables under a shared *fixed* detector (COML-IDS);
+  - model-level periodic versus triggered retraining for in-network IDS (CARAVAN).
+- The flow-level matched-comparator component (C4) is now open **only in its strict form**: one *adaptive* neural detector trajectory shared across arms, with rules as a separate layer; frozen versus drift-triggered versus budget-matched periodic *rule* maintenance; delayed labels and paired seeds; and per-window rule and explanation quality. The data-plane comparators above supply weaker forms only. Their rules are themselves the detector, or the shared detector is fixed; none has a matched periodic rule arm, delayed labels, or rule-quality measurement.
+- This is still conditional on two unread full texts, Young and Ji (CommNet 2025) and LUCID (SECON 2026). Author requests for both were sent on 15 December 2026.
+- No claim may rest on the novelty of the lifecycle mechanism itself (drift gate, validation, versioning, staging, rollback, reactivation) in any domain. Broad novelty language remains prohibited.
+
+Status of the search phase:
+
+- The pre-treatment literature search is **provisionally closed** as of 16 December 2026. Further searching before treatment is not expected to change the verdict, given the coverage above and its stated limits.
+- It is reopened if either of the following holds:
+  - the Young and Ji or LUCID full text shows (a) a frozen-rules arm under a shared adaptive detector, or (b) a drift-triggered versus periodic rule-maintenance comparison at matched budget;
+  - a later refresh finds a flow-level work meeting the strict form of C4.
+- If neither holds, the replies are recorded as an addendum to this entry.
+
+Consequences (recorded, not yet adopted):
+
+- The direction suggested in the previous entry is sharpened. A revision of the governing gap wording would state the claim as the strict-form isolating experiment and its outcomes: does drift-gated symbolic maintenance add measurable value over frozen rules and over budget-matched periodic maintenance, under one shared adaptive neural trajectory with delayed labels? It would not claim the mechanism. This matches the frozen Stage-10A design (arms C, D-drift and D-periodic on shared neural trajectories) and requires no change to it. Any revision of MAIN remains a scientific adjudication under the source-register procedure and is not made here.
+- The related-work matrix must additionally cite and distinguish:
+  - Xavier et al. 2024, COML-IDS, CARAVAN, Saqib et al. 2025, LUCID and EuroP4 '26;
+  - LL-NS-XAI;
+  - CN122988130A and CN122496333B;
+  - Asad et al. 2024 and Folino et al. 2020;
+  - Pacheco & Pedroso 2026;
+  - Yang & Mathioudakis 2026.
+- Pacheco & Pedroso's covariate-versus-concept finding and Solozobov's benign-shift finding are threats to validity for label-free gating. They are to be discussed alongside the delayed-label design.
+- Planned refresh in mid-January to mid-February 2027:
+  - re-run forward citations, adding LL-NS-XAI, CN122988130A (watch for grant or publication), LUCID, Xavier et al. 2024, COML-IDS, CARAVAN and EuroP4 '26;
+  - re-run the rate-limited data-plane citation queries;
+  - scan the late-2026 programs once indexed;
+  - repeat the full check before submission.

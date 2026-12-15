@@ -281,3 +281,75 @@ Methodological consequence:
 
 The new/previously omitted comparators reinforce the existing doctrine rather than changing the accepted Stage-8/9 treatment: response calibration, strong adaptive baselines, paired/longitudinal evaluation, computational cost, mixed/null outcomes, and explicit failure modes are now even harder to omit. None justifies retuning the frozen primary object or reopening accepted Stage-8/9 evidence.
 
+## 15 December 2026 — Stage 10A pre-treatment adversarial novelty refresh (three rounds)
+
+A live adversarial search was run before any Stage-10A treatment. No Stage-10 outcome was accessed. It covered:
+- web and arXiv search;
+- OpenAlex and Crossref sweeps of 22 journals and of the CNSM, CCS, SMC and ACSAC 2026 proceedings for 1 Sep – 15 Dec 2026;
+- forward citations of the closest works;
+- the evolving fuzzy literature, anchored on Škrjanc et al. (2019);
+- Google Scholar, 11 query sets, about 57 page loads;
+- the RAID, ESORICS and ECML-PKDD 2026 contents lists;
+- full-text reads where open copies existed.
+
+Scopus and Web of Science Core Collection were unavailable. Paywalled IEEE and Elsevier full texts were not read. The judgment rests on a finite search, not proof of nonexistence.
+
+The governing conjunction was scored as five components:
+- C1 flow-level NIDS;
+- C2 statistical drift event gating symbolic rule changes;
+- C3 validated, versioned rule lifecycle;
+- C4 matched comparator isolating symbolic evolution;
+- C5 longitudinal detection plus rule and explanation quality under delayed labels.
+
+Material items that now bound the claim:
+
+- Young and Ji, *Adaptive Symbolic Reasoning and Reinforcement Learning for Dynamic Network Traffic Classification*, CommNet 2025, DOI 10.1109/CommNet68224.2025.11288861.
+  - Per-flow classification on UNSW-NB15, CIC-IDS2017 and KDD99.
+  - A continuously evolving rule base whose changes are verified by Z3.
+  - A dual trigger, stated to adapt to concept drift (an effectiveness threshold plus a statistical novelty analysis).
+  - Its full text was not obtained, so whether its ablation contains a frozen-rules arm or a triggered-versus-periodic comparison is **undetermined**.
+  - A citing paper (arXiv 2608.16769) describes it as RL with SMT safety shields that requires periodic retraining.
+  - This is the closest flow-level work and the main residual risk. A full-text request to the authors is pending.
+- Firouzi and Ghorbani, DeepSense, *Sensors* 26(9):2662 (2026), DOI 10.3390/s26092662, with the June 2026 UNB thesis. RuleSense, *Sensors* 26(22):7331 (2026), DOI 10.3390/s26227331, contains no drift mechanism.
+  - A statistical drift alarm gates re-profiling of a rule component in an IIoT IDS.
+  - It runs on device-window telemetry, not flows, and re-profiles threshold envelopes.
+  - Rule re-profiling is never isolated from model retraining, and the evaluation is not time-ordered.
+- Anser, Ekstedt and Johnson, RuleGuild, CNSM 2026, DOI 10.23919/cnsm71600.2026.11814947.
+  - LLM candidate proposals pass independent deterministic acceptance and are committed as versioned transitions with anchor lineage.
+  - This is the core of C3 at the signature layer. It has no drift trigger and no neural detector.
+- Visman, *A Neuro-Symbolic Approach to Alert Triage for Security Operations Centres*, TU Delft MSc thesis, 2026.
+  - Drift-triggered rule re-mining on alert groups, with versioned rule sets and a frozen versus every-window versus drift-triggered comparison.
+  - It is alert-level, not flow-level, couples re-mining with retraining, and tuned its thresholds on the test timeline.
+  - It is the most likely source of this register's earlier "drift-triggered re-mining … for SOC alert triage" concession.
+- IDSForge (arXiv 2610.38890): flow-level rule co-evolution triggered by false-positive rate, with rules that only grow. Its ablation freezes the neural model rather than the rules.
+- pClass (Pratama, Anavatti, Er, Lughofer; IEEE TFS 23(2), 2015): rule pruning and recall on per-sample criteria.
+- SPAFIS (*Information Sciences* 677, 2024) and S3PAFES (*Applied Soft Computing* 170, 2025): evolving fuzzy rule IDS on flow features.
+- AMRules (ACM TKDD, DOI 10.1145/2829955): per-rule Page-Hinkley pruning.
+- Qi et al. (JKSUCIS 2026, DOI 10.1007/s44443-026-01474-z): flow-level SDN rules with a temporary/stable lifecycle, revalidated by hit count.
+- Interpretation threats that must be engaged:
+  - Dasari (arXiv 2608.19488): periodic retraining beat drift-triggered retraining under abrupt and gradual drift.
+  - Fernández-Barrios et al. (arXiv 2609.04388): a drift alarm alone does not justify promotion.
+  - Castro-Maldonado et al. (*Computers* 15(12):928, 2026): in another domain, drift-gated rule induction added no statistically detectable value.
+
+Novelty verdict at this checkpoint:
+
+- No peer-reviewed paper, preprint or thesis was found that supplies the full conjunction at the flow level.
+- As currently worded, the gap is **partly closed**:
+  - "whether a drift event *can serve as* the gate" is answered at design level (DeepSense, Visman, and in part Young and Ji);
+  - "validated and versioned" is occupied at the signature layer (RuleGuild);
+  - rule evolution on flow features is occupied (IDSForge, SPAFIS, S3PAFES).
+- What remains unoccupied at the flow level:
+  - the same adaptive neural detector with frozen versus evolving rules;
+  - drift-triggered versus periodic rule maintenance at a matched budget;
+  - per-window rule and explanation quality under delayed labels.
+
+  This is conditional on the Young and Ji full text.
+- Broad novelty language remains prohibited.
+
+Consequences (recorded, not yet adopted):
+
+- Any revision of the governing gap wording in MAIN is a scientific adjudication under the source-register procedure and is not made here. The suggested direction moves the claim from "can serve as the gate" to "adds measurable value under a matched comparator". This fits S v0.2's split, in which drift gates candidates and validation gates acceptance.
+- The related-work matrix must cite and distinguish every item listed above.
+- Planned refresh:
+  - re-run forward citations in mid-January to mid-February 2027, watching for a peer-reviewed version of the Visman thesis and for the DeepWeave/DeepChronos group;
+  - repeat the full check before submission.

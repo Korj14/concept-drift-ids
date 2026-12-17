@@ -462,3 +462,33 @@ Consequences (recorded, not yet adopted):
   - re-run the rate-limited data-plane citation queries;
   - scan the late-2026 programs once indexed;
   - repeat the full check before submission.
+
+### Addendum, 16 December 2026: LUCID full text
+
+The LUCID full text was obtained and read in full. It is the paper flagged above as one of two pending full texts: Lee, Kim, Bae & Pack, *LUCID: Lightweight Unsupervised In-Network Drift Detection and Selective Update Framework*, IEEE SECON 2026, DOI 10.1109/SECON68281.2026.11579067. No Stage-10 outcome was accessed.
+
+What the full text shows:
+- **Task.** It classifies 18 IoT device types on UNSW-IoT. It does not detect intrusions. It uses packet-level features (5-tuple, IP TTL, IP length), not flow features. The abstract-based reading above ("flow level") was therefore too strong.
+- **Model and update.** A single decision tree is compiled into software-switch (BMv2) match-action tables; the tree is the classifier.
+  - A label-free drift signal fires on per-leaf EWMA centroid deviation from training centroids.
+  - The controller then retrains the whole tree on data from non-anchor leaves and reselects one "anchor" leaf per class.
+  - "Selective update" filters the retraining data; it does not edit individual rules.
+  - There is no validation gate, versioning or rollback. Label latency is not modelled.
+- **Comparators.** A static tree, Jewel, periodic retraining every 30–60 windows, and an ablation of drift detection alone versus drift detection plus selective update.
+  - Drift-triggered retraining exceeded periodic retraining at an equal retrain count in two comparisons: accuracy 0.916 versus 0.867 at 12 retrains, and 0.921 versus 0.895 at 15.
+  - Each result comes from a single run. Window size and both thresholds were swept on the same 20-day test timeline.
+- **Rule-level observation.** During drift events, anchor leaves stayed accurate (0.93) while non-anchor leaves degraded (0.60). This is an aggregate figure, not a per-rule staleness profile.
+
+Against the reopening conditions recorded above:
+- **(a) Frozen-rules arm under a shared adaptive detector:** not met. LUCID has no shared detector.
+- **(b) Drift-triggered versus periodic rule maintenance at matched budget:** met only in weak form.
+  - The update is model-level regeneration of a tree classifier, outside intrusion detection.
+  - The update counts are equal but were not matched by design.
+  - Each result is a single run with immediate labels.
+- **Verdict.** The strict form of the matched comparator is untouched: a separate rule layer, a shared adaptive neural trajectory, delayed labels, paired seeds, and rule- and explanation-quality outcomes. The search phase remains provisionally closed.
+
+Consequences:
+- LUCID joins the data-plane regeneration concession, described as in-network traffic classification, not flow-level NIDS.
+- It is the clearest published precedent for drift-triggered beating periodic retraining at equal update count. It is a counter-reference to Dasari, Yang & Mathioudakis 2026, and the Stage 8 mechanism audit's finding that periodic maintenance was at least as competitive. The related-work matrix must present both sides.
+- Its anchor-versus-non-anchor accuracy split is a precursor to rule-level staleness measurement and must be cited as such.
+- The Young and Ji full text (CommNet 2025) remains pending.

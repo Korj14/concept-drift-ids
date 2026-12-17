@@ -492,3 +492,54 @@ Consequences:
 - It is the clearest published precedent for drift-triggered beating periodic retraining at equal update count. It is a counter-reference to Dasari, Yang & Mathioudakis 2026, and the Stage 8 mechanism audit's finding that periodic maintenance was at least as competitive. The related-work matrix must present both sides.
 - Its anchor-versus-non-anchor accuracy split is a precursor to rule-level staleness measurement and must be cited as such.
 - The Young and Ji full text (CommNet 2025) remains pending.
+
+## 18 December 2026 — Rounds 5–6: adversarial test of the revised research questions, and adoption of gap v2
+
+**Why:** rounds 1–4 tested the original five-part conjunction. The research questions proposed on 16 December 2026 had never been searched directly.
+
+**Round 5 searches:** four independent searches, one per v1 research question. Sources: web search, OpenAlex, Crossref, arXiv and publisher pages.
+
+**Round 6 searches:**
+- Google Scholar, signed in by the user: 15 query families plus forward-citation chains from Wang & Lin 2021, Cormack & Lynam 2007, Teuwen et al. 2025 and Simonetto et al. 2025;
+- full texts of the freely available closest items.
+
+**Access limits:**
+- Web of Science could not search documents: the available account is a free profile.
+- Scopus, IEEE Xplore and ScienceDirect were not accessible.
+- No CAPTCHA or bot check was circumvented.
+
+**Results, per claim:**
+- **Staleness (RQ1): partly occupied.** Rule decay and low productivity are documented, but as *activity*, not validity or fidelity in a hybrid:
+  - Vermeer, van Eeten & Gañán, ASIA CCS 2022;
+  - Katz & Livshits, arXiv 1802.08915: per-signature sampling from estimated TP/FP, no ML component;
+  - SpamAssassin rule-trend studies;
+  - ARMS (arXiv 2002.06075);
+  - Long & Evans (arXiv 2605.05383);
+  - Dhananjeyan (arXiv 2608.31062).
+- **Operator attribution (RQ2): partly occupied.**
+  - Single-operator ablations are routine: SSF (INFOCOM 2025); S3PAFES; eT2RFNN (IEEE TFS 2017, full text: one group off at a time, no combinations); Elwell & Polikar 2009.
+  - Shapley-over-knockouts is old (Keinan et al. 2004).
+  - eT2Class (IEEE TFS 2016) is the precedent for rule recall.
+  - **No combinatorial knockouts against a frozen-rule arm on a shared adaptive detector.** Prior ablations found removal contributing *less* than learning, so a withdrawal-dominant result would run against the norm.
+- **Trigger vs schedule (RQ3): settled for models, open for rule layers.**
+  - Simonetto et al. 2025 (LNCS, 15 detectors vs periodic retraining under delays; schedules strong at small budgets);
+  - Sadeghian et al., arXiv 2611.02251 (retrain/alert/rollback under label delay; not budget-matched; removing its validation gate raised utility on 11 of 13 streams);
+  - Ceschin et al., DTRAP 2024;
+  - Kothandaraman, arXiv 2612.19729.
+- **Explanation under updates (RQ4): partly occupied outside IDS.**
+  - Matsuno (ECAI 2024), Suzuki (KDD 2026), CLEX (Neurocomputing 2024), Bansal et al. (AAAI 2019);
+  - Ostrowski, Kaczmarek-Majer & Alonso-Moral (IPMU 2026): a temporal consistency index for explanations;
+  - **static** hybrid transparency: Wang & Lin, JMLR 2021 (full text: Definition 1, no temporal setting); Frost et al., ALT 2024.
+  - Forward citations of Wang & Lin filtered to drift or time: **none studies the hybrid under drift.**
+- **Rule-authority sign (new RQ5): open.** Cormack & Lynam (TOIS 2007): frozen SpamAssassin rules fused with an adaptive learner *helped* over eight months. Its forward citations contain no re-test.
+- **New neighbours:**
+  - **Shahzad 2026**, Research Square, doi:10.21203/rs.3.rs-10021866/v1 (full text). A theoretical framework for governed decay and retirement of symbolic authority in neurosymbolic systems. It recommends neural-only, static-symbol and lifecycle-ablation baselines. It has **no implementation or results** and is not peer reviewed. It takes the framing, not the evidence.
+  - **MEID** (J. Networking and Network Applications, Dec 2026) and **QuickSign** (arXiv 2612.02701): neural-to-rule distillation for NIDS, both static.
+- **Verdict:** no item occupies any of the five v2 claims empirically. The gap was revised and adopted as [`RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md`](RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md).
+
+**Still unread:**
+- Young & Ji, CommNet 2025 (closed);
+- pClass, GENEFIS and PANFIS full texts (closed);
+- CLEX, Lebichot et al. 2024 and Delany & Bridge 2007 (downloads blocked).
+
+**Reopening conditions:** the four kill-or-narrow conditions in §9 of the specification, plus a follow-up from the QuickSign group on maintaining distilled rules under drift.

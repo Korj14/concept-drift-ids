@@ -1,5 +1,7 @@
 # Proposal: revision of the governing research gap and G1 registry additions
 
+> **SUPERSEDED 18 December 2026** by [`RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md`](RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md), which corrects this proposal's errors (its §5 lists them). This text is retained unchanged below as the historical proposal.
+
 **Status:** PROPOSAL FOR SCIENTIFIC ADJUDICATION. Not adopted, not reviewed, not frozen. Confers no authority and no execution permission.
 **Date:** 16 December 2026.
 **Authority:** none until accepted. A change to the gap wording is a revision of MAIN (priority 1) under the `GOVERNING_SOURCES.md` update rule. The registry additions in §6 are proposals for the G1 scientific review of S v0.2, and they must be frozen before any Phase A starts.

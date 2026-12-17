@@ -11,6 +11,13 @@ Improvements remain permitted and encouraged when they strengthen publication qu
 
 ## Governing research gap — exact wording
 
+**Superseded on 18 December 2026.** The governing gap wording, research questions and claim rules are now in [`RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md`](RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md), adopted by the user's adjudication. The wording below is retained as the historical pre-revision text. It no longer governs. The binding consequences below still apply where they are consistent with the new specification. Where they conflict, the specification governs, notably on:
+- the arm set (neural-only, frozen, drift-maintained, budget-matched periodic and operator-knockout arms);
+- the seed count;
+- programme-level inference.
+
+### Pre-revision wording (historical)
+
 Prior work has separately demonstrated concept-drift-aware adaptation of predictive IDS models; online or continuous adaptation of fuzzy, belief-rule, and other interpretable intrusion detectors; neuro-symbolic intrusion detection; CTI/context-driven symbolic updates; and, very recently, drift-triggered re-mining of symbolic knowledge for SOC alert triage. However, insufficient controlled evidence exists at the flow-level NIDS layer on whether an explicit statistical concept-drift event can serve as the endogenous gate for a validated and versioned symbolic rule-evolution lifecycle, and whether that symbolic evolution contributes measurable value beyond an otherwise matched adaptive system while preserving longitudinal explanation quality.
 
 ## Binding scientific consequences

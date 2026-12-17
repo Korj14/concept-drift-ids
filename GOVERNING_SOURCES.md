@@ -9,6 +9,22 @@ This file records the exact project-source documents governing future work. The 
 | 1 | `MAIN - Concept_Drift_NIDS_Research_Gap_Doctrine.docx` | `c3f1fed692ff0478c221925fca5c311380617a993e7ebf0021af2e05a362ab66` | 58,895 | Highest scientific authority: research gap, causal logic, retrospective-assumption doctrine, publication-level control standard, evidentiary conditions |
 | 2 | `Reconciled_Pre-Stage_3_and_Stage_3_Implementation_Plan.docx` | `05378ef14437f037bab0aa77853a16980b4fc60ac303398acc1cc293bdd32bdb` | 56,775 | Authoritative operational protocol, including retrospective audit, B robustness closure, pre-C/D freeze gates and later validation obligations |
 
+## Repository-resident governing specification (adopted 18 December 2026)
+
+| Scope | Document | SHA-256 at adoption | Size (bytes) | Role |
+| --- | --- | --- | ---: | --- |
+| Research gap, research questions, novelty boundary, claim rules, design requirements | [`RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md`](RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md) | `439c19296b6e8feededf0b337e958f76f43324efad6960783a7e94381598d0c2` | 20,459 | Governing. On the matters in its scope it supersedes the MAIN gap wording, by the user's adjudication of 18 December 2026 |
+
+On matters inside that scope, this specification governs over MAIN and the Reconciled plan until MAIN is revised to match. On every other matter, MAIN and the Reconciled plan keep the precedence below. The MAIN `.docx` itself is unchanged. When the user revises it, the update rule below applies, and this row records the reconciliation.
+
+Update-rule assessment for this change:
+1. The hash is recorded above.
+2. Directives are compared in §5–§7 of the specification.
+3. Classification: a prospective scope revision of the research question set. It is neither a restart-triggering defect in accepted evidence nor a retroactive change to it.
+4. All frozen artifacts are preserved.
+5. `METHODOLOGY_LEDGER.md` carries the entry.
+6. This register is committed before any further scientific milestone.
+
 ## Historical authority set for already-frozen A/B evidence
 
 The following hashes were the governing source identities when the frozen Stage-3/System-A/System-B artifacts were created. They remain historically correct provenance and MUST NOT be rewritten inside accepted manifests:

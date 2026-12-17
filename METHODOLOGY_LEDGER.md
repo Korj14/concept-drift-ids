@@ -2922,3 +2922,30 @@ claimed validated by source-readiness tests. Those require a separate,
 prospectively governed implementation chain **after** Stage-9.5 formally
 closes; source-only success does not unlock Stage-10 outcomes.
 
+
+## 18 December 2026 — Research gap v2 adopted as governing specification
+
+**Decision:** the user adjudicated a revision of the governing research gap. [`RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md`](RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md) now governs the research gap, research questions RQ1–RQ5, the novelty boundary, the claim rules and the design requirements D1–D7.
+
+**Reason:**
+- Adversarial literature rounds 5–6 found the v1 gap, and each v1 research question, partly occupied in broad form.
+- A defense-panel review found three wrong statements in v1:
+  - the drift signal is a supervised neural-error monitor on matured labels, not an input-distribution detector;
+  - retained authority is zero by construction, not a finding;
+  - a row-strata decomposition cannot isolate operators.
+- The n = 5, three-endpoint Holm family cannot reject at 0.05 (minimum adjusted p = 0.09375).
+
+**Evidence:** `LITERATURE_WATCH.md` entries of 15, 15–16 and 18 December 2026, and the specification's §1, §5 and §9.
+
+**Superseded:**
+- the MAIN and `RESEARCH_DOCTRINE.md` gap wording, within the specification's scope;
+- `STAGE10A_GAP_REVISION_AND_S_REGISTRY_ADDITIONS_PROPOSAL_2026_12_16.md` (unadopted v1) and its Amendment 1.
+
+**Unchanged:**
+- all accepted Stage-3 to Stage-9.5 evidence;
+- the frozen Stage-10A/B/C protocols and manifests as artifacts;
+- the treatment HOLD and every execution prohibition.
+
+Stage 8/9 results become exploratory motivation for the registered priors, not confirmatory evidence for v2.
+
+**Next:** a v2 study protocol under §6, frozen before any outcome is seen. The user has stated that the implementation may be redone. Reuse of 10A artifacts must be decided explicitly in that protocol. The MAIN `.docx` revision and the new project title are pending with the user.

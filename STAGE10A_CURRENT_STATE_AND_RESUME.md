@@ -7,7 +7,7 @@
 - It was adopted by the user's adjudication after an adversarial defense-panel review and literature rounds 5–6 (`LITERATURE_WATCH.md`, 18 December 2026).
 - It supersedes the unadopted v1 proposal of 16 December 2026. MAIN and the Reconciled plan were revised on 18 December 2026 to carry it; their new hashes are in `GOVERNING_SOURCES.md`.
 - The user has stated that the implementation may be redone and that the project title has changed. Project title: *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*.
-- **Consequence for the plan:** the next scientific step is the v2 study protocol under the specification's §6, now drafted as candidate v0.4 (`V2_STUDY_PROTOCOL.md`). It is not a release of the frozen Stage-10A design.
+- **Consequence for the plan:** the next scientific step is the v2 study protocol under the specification's §6, now drafted as candidate v0.5 (`V2_STUDY_PROTOCOL.md`). It is not a release of the frozen Stage-10A design.
 - The frozen 10A protocol, manifest and accepted prerequisites stay frozen artifacts. Their reuse must be decided explicitly in that protocol.
 - Treatment HOLD and every G3 prohibition are unchanged.
 
@@ -28,7 +28,7 @@ MAIN doctrine (revised 18 December 2026 to research gap v2; detail in the v2 spe
 
 **Pre-v2 goal (context only)** — Estimate whether drift-triggered symbolic maintenance improves detection and explanation quality over frozen symbolic rules and periodic maintenance, on identical neural trajectories.
 
-**v2 study protocol (18 December 2026)** — [`V2_STUDY_PROTOCOL.md`](V2_STUDY_PROTOCOL.md), candidate v0.4. It was drafted, then revised after two independent adversarial review passes. Every finding was checked against the files before it was acted on. Its three declared departures from the specification were adjudicated on 18 December 2026, as specification Amendment 1 and MAIN Section 11.8: four operator groups (adopted); the RQ1 primary as a difference-in-differences (adopted); a single-group RQ2 primary (rejected, with Shapley values kept and a conjunctive claim rule added). It is **not frozen** and authorizes nothing.
+**v2 study protocol (18 December 2026)** — [`V2_STUDY_PROTOCOL.md`](V2_STUDY_PROTOCOL.md), candidate v0.5. It was drafted, then revised after two independent adversarial review passes. Every finding was checked against the files before it was acted on. Its three declared departures from the specification were adjudicated on 18 December 2026, as specification Amendment 1 and MAIN Section 11.8: four operator groups (adopted); the RQ1 primary as a difference-in-differences (adopted); a single-group RQ2 primary (rejected, with Shapley values kept and a conjunctive claim rule added). Amendment 2 (specification §12, MAIN §11.9) then fixed the study's scope and definitions: drift terminology, label assumption, threat model, task and rule class, transparency and time. The protocol pre-registers an outcome-to-claim map (§8.7). The concept level is now closed; only G1's technical review items remain open (protocol §14). It is **not frozen** and authorizes nothing.
 
 **Next action (from 18 December 2026):**
 1. **V2-G1.** Independent G1 review of the candidate, including the eight open items in its §14. Then freeze it, with a hash and a JSON manifest.

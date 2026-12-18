@@ -27,7 +27,7 @@
   - the unadopted v1 proposal (PR #25) and its Amendment 1 (PR #26).
 - **The user also stated two things:**
   - The current implementation may be redone. The study is therefore specified here on its own terms, not as an increment to the frozen Stage-10A design.
-  - The project title has changed. The new title is not yet recorded in the repository. Until the user supplies it, §8 carries only a provisional title.
+  - The project title has changed. On 18 December 2026 the user asked Claude to set it. It is recorded in §8.
 
 ---
 
@@ -185,7 +185,7 @@ The knockout set may be repeated for M-per if compute allows.
 - how maintenance moves the hybrid along its accuracy–transparency trade-off;
 - when fused rule authority helps or harms.
 
-**Title:** to be supplied by the user. The provisional working title, a suggestion only, is *"Stale Symbolic Authority: A Controlled Study of Rule-Layer Maintenance in Partially Interpretable Network Intrusion Detection under Concept Drift"*.
+**Title (set 18 December 2026, at the user's request):** *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*. Wording rule: plain, descriptive terms only. A change of title is recorded in the methodology ledger.
 
 **Publication target:** Q1 requires D3's second dataset, the D1 knockouts replicating across scenarios, and the D4 synthesis. Without them, the realistic ceiling is Q2.
 

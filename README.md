@@ -1,6 +1,8 @@
 # Concept-Drift IDS
 
-Research code for an adaptive neuro-symbolic network intrusion-detection system with concept-drift-driven symbolic rule evolution.
+**Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift**
+
+Research code for a hybrid network intrusion detector in which a symbolic rule layer shares decisions with an adaptive neural detector, studying how the rule layer should be maintained under concept drift. The governing research gap is in [`RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md`](RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md).
 
 
 ## Stage-9.5 status and next-phase boundary — 31 October 2026

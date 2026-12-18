@@ -6,7 +6,7 @@
 [`RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md`](RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md) is now the governing research gap and research-question set.
 - It was adopted by the user's adjudication after an adversarial defense-panel review and literature rounds 5–6 (`LITERATURE_WATCH.md`, 18 December 2026).
 - It supersedes the MAIN gap wording within its scope (`GOVERNING_SOURCES.md`) and the unadopted v1 proposal of 16 December 2026.
-- The user has stated that the implementation may be redone and that the project title has changed. The new title is still to be recorded.
+- The user has stated that the implementation may be redone and that the project title has changed. Project title: *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*.
 - **Consequence for the plan:** the next scientific step is a v2 study protocol under the specification's §6. It is not the release of the frozen Stage-10A design.
 - The frozen 10A protocol, manifest and accepted prerequisites stay frozen artifacts. Their reuse must be decided explicitly in that protocol.
 - Treatment HOLD and every G3 prohibition are unchanged.

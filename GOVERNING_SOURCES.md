@@ -11,11 +11,13 @@ This file records the exact project-source documents governing future work. The 
 
 ## Repository-resident governing specification (adopted 18 December 2026)
 
-| Scope | Document | SHA-256 at adoption | Size (bytes) | Role |
+| Scope | Document | SHA-256 (current) | Size (bytes) | Role |
 | --- | --- | --- | ---: | --- |
-| Research gap, research questions, novelty boundary, claim rules, design requirements | [`RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md`](RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md) | `439c19296b6e8feededf0b337e958f76f43324efad6960783a7e94381598d0c2` | 20,459 | Governing. On the matters in its scope it supersedes the MAIN gap wording, by the user's adjudication of 18 December 2026 |
+| Research gap, research questions, novelty boundary, claim rules, design requirements | [`RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md`](RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md) | `b1e7abafd41f9b9913af1337ccd27130930bc09b603df31b53f514479e42ce1b` | 20,430 | Governing. On the matters in its scope it supersedes the MAIN gap wording, by the user's adjudication of 18 December 2026 |
 
 On matters inside that scope, this specification governs over MAIN and the Reconciled plan until MAIN is revised to match. On every other matter, MAIN and the Reconciled plan keep the precedence below. The MAIN `.docx` itself is unchanged. When the user revises it, the update rule below applies, and this row records the reconciliation.
+
+Hash history: `439c1929…` (20,459 bytes) at adoption (PR #27); current hash after the project title was recorded in §8 (no change to gap, RQs or requirements).
 
 Update-rule assessment for this change:
 1. The hash is recorded above.

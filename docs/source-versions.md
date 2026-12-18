@@ -9,3 +9,12 @@
 | Post-Stage-9 plan | 71,456 | `94107be9dd29d054e5586a203919f933e47e199f145927863999990f621ca8c7` |
 
 The later plan retained all 312 nonempty Word body paragraphs in order and appended 610. Its sections R and V are referenced by Stage 10A governance. Text comparison alone does not resolve scientific implications. Apply the register’s change procedure before promoting revised scientific scope. Keep the original documents private.
+
+## 18 December 2026 revision
+
+Both Word sources were revised to carry research gap v2 and are registered in [`GOVERNING_SOURCES.md`](../GOVERNING_SOURCES.md), together with the superseded identities. The register's change procedure was applied, so the register lag described above is closed. The new MAIN adds 51 body paragraphs: Section 11 and the in-place revisions. The new plan adds 3 paragraphs and revises 5.
+
+| Document | Bytes | SHA-256 |
+|---|---:|---|
+| MAIN doctrine, 18 December 2026 | 63,917 | `d48ac985d67ae06058d1f2bf7c5c1875ae0ac07a31bdd04b9f99e17d70dc6e24` |
+| Post-Stage-9 plan, 18 December 2026 | 72,434 | `2e948eff45d709204f2d7d15951d6333ae350c3e0670fce73464f51ee16f1070` |

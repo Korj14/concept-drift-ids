@@ -3106,3 +3106,13 @@ Link targets in maintained documents were updated. Frozen documents and old ledg
 **Change.** Every workflow that installs Python 3.11.9 on `ubuntu-latest` now runs on `ubuntu-22.04`. That is eight workflows: the Stage-9.5 assurance, transport-probe and Stage-1 reconstruction workflows, and the Stage-10A receipt, byte-gate, custody, pilot and kernel-preflight workflows. The Research contract and Stage-10 pre-outcome workflows already used `ubuntu-22.04`.
 
 No test, threshold, manifest or evidence changed. No frozen record cites these workflow files. Past receipts are bound to their run IDs, not to the workflow file contents.
+
+## 19 December 2026 — Repository loose ends
+
+**Map links.** Five links in `REPOSITORY_MAP.md` named files that exist only on the integration branch (`CLAUDE.md`, `docs/decision-history.md`, `docs/source-versions.md`, the S v0.2 review). On this branch they did not resolve. They now point at those files on `stage10a-migration-integration`.
+
+**Resume.** The resume asked the owner to remove the consumed `STAGE10A_ORIGINAL_CHECKPOINT_LINKS_JSON` secret. On 19 December 2026 that secret was in neither the repository secrets nor the `stage10a-checkpoint-verification` environment secrets, so the request is recorded as done.
+
+**Branches.** Fourteen topic branches whose pull requests were merged into this branch were deleted. Their commits remain in this branch's history and on their pull-request pages. Stage branches holding accepted milestones were kept.
+
+No finding, test, threshold, manifest or frozen record changed.

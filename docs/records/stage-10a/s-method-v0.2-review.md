@@ -2,7 +2,7 @@
 
 13 December 2026 · Review evidence for the candidate at bcd95bac · No approval or release authority
 
-The governing [current state](STAGE10A_CURRENT_STATE_AND_RESUME.md) remains on stage10a-governance. This review is scoped to the implementation branch. It leaves the primary arms, statistical family, checkpoints and frozen manifests unchanged.
+The governing [current state](../../current-state.md) remains on stage10a-governance. This review is scoped to the implementation branch. It leaves the primary arms, statistical family, checkpoints and frozen manifests unchanged.
 
 ## Findings for scientific review
 

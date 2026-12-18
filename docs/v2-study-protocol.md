@@ -6,7 +6,7 @@
 
 **Governed by:**
 - MAIN as revised on 18 December 2026 (Sections 3 and 11);
-- [`RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md`](RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md) (the specification).
+- [`docs/research-gap-v2.md`](research-gap-v2.md) (the specification).
 
 "D1–D7" and "claim rules" below refer to the specification.
 

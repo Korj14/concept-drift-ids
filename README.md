@@ -2,20 +2,10 @@
 
 **Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift**
 
-Research code for a hybrid network intrusion detector in which a symbolic rule layer shares decisions with an adaptive neural detector, studying how the rule layer should be maintained under concept drift. The governing research gap is in [`RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md`](RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md).
+Research code for a hybrid network intrusion detector in which a symbolic rule layer shares decisions with an adaptive neural detector, studying how the rule layer should be maintained under concept drift. The governing research gap is in [`docs/research-gap-v2.md`](docs/research-gap-v2.md).
 
+**Where things are:** [`REPOSITORY_MAP.md`](REPOSITORY_MAP.md). **Current state:** [`docs/current-state.md`](docs/current-state.md).
 
-## Start here
-
-Read the [current state and next action](STAGE10A_CURRENT_STATE_AND_RESUME.md) first. The [governance branch](https://github.com/Korj14/concept-drift-ids/blob/stage10a-governance/STAGE10A_CURRENT_STATE_AND_RESUME.md) resolves conflicting state. This integration branch brings that snapshot together with the implementation. The accepted milestone remains on main.
-
-| Task | Starting point |
-|---|---|
-| Open this checkout in Claude | [Project instructions](CLAUDE.md) |
-| Understand the research design | [Doctrine](RESEARCH_DOCTRINE.md) and [source versions](docs/source-versions.md) |
-| Trace decisions, failures and corrections | [Decision history](docs/history.md) and [archived records](archive/stage9_5/README.md) |
-| Locate implementation and verification | [Source](src/concept_drift_ids/), [Stage 10 tools](tools/stage10/), [tests](tests/) |
-| Check reproducibility | [Manifests](data/manifests/), [frozen results](results/frozen/) and [repository governance](REPOSITORY_GOVERNANCE.md) |
 
 The dated notes below retain earlier milestones. Interpret stage-specific status and next-step language at its recorded date.
 
@@ -23,7 +13,7 @@ The dated notes below retain earlier milestones. Interpret stage-specific status
 
 **Stage 9.5 Q1 technical assurance: COMPLETED and explicitly accepted on 30 October 2026**, evaluated at `cdc4b5eaea7e337802f93563b708b89f3025c3d8`. The technical evaluation commit is distinct from the subsequent repository merge and does not constitute Stage-10 execution release.
 
-The **current administrative/status interpretation** is recorded in [`STAGE9_5_TERMINAL_ACCEPTANCE_ADMINISTRATIVE_RECONCILIATION_2026_10_31.md`](STAGE9_5_TERMINAL_ACCEPTANCE_ADMINISTRATIVE_RECONCILIATION_2026_10_31.md). The original [`STAGE9_5_Q1_FORMAL_CLOSURE.md`](STAGE9_5_Q1_FORMAL_CLOSURE.md) remains the earlier *formal-closure candidate*, preserved unchanged for provenance; its pre-v1.3 audit assessment is not the final terminal technical verdict. PR [#21](https://github.com/Korj14/concept-drift-ids/pull/21) is **MERGED into `main`** via the preservation-of-history merge commit `957f907fd5e2d7f9964ae90f60b18f4094d68031`. Its verified administrative integration status is in [`STAGE9_5_REPOSITORY_INTEGRATION_CLOSURE_2026_10_31.md`](STAGE9_5_REPOSITORY_INTEGRATION_CLOSURE_2026_10_31.md); Stage-10A scientific execution is still on HOLD.
+The **current administrative/status interpretation** is recorded in [`docs/records/stage-9.5/terminal-acceptance.md`](docs/records/stage-9.5/terminal-acceptance.md). The original [`docs/records/stage-9.5/formal-closure-candidate.md`](docs/records/stage-9.5/formal-closure-candidate.md) remains the earlier *formal-closure candidate*, preserved unchanged for provenance; its pre-v1.3 audit assessment is not the final terminal technical verdict. PR [#21](https://github.com/Korj14/concept-drift-ids/pull/21) is **MERGED into `main`** via the preservation-of-history merge commit `957f907fd5e2d7f9964ae90f60b18f4094d68031`. Its verified administrative integration status is in [`docs/records/stage-9.5/repository-integration-closure.md`](docs/records/stage-9.5/repository-integration-closure.md); Stage-10A scientific execution is still on HOLD.
 
 The **16–17 October Stage-9.5-1 failed/blocked reconstruction and its two external-byte blockers were genuine at that historical date**, not the current technical outcome. The later independently verified original-byte recovery (5/5 checkpoints; 145/145 archive descriptor requirements), deterministic historical replay, and ordered claim/reporting/hostile-review checks resolved the current Class-A assurance disposition without deleting the historical negative reports. At terminal acceptance there were **zero current unresolved Class A**; one historical Class-A record remains retained. The old overall red GitHub Actions jobs and known hosted-runner/static negative findings must continue to be reported accurately.
 
@@ -68,7 +58,7 @@ The frozen project code reconstructs generated artifacts from those source files
 
 ## Pre-Stage 3 status
 
-`PRE_STAGE_3_READINESS.md` records the frozen implementation decisions.
+`docs/records/pre-stage-3-readiness.md` records the frozen implementation decisions.
 
 `GOVERNING_SOURCES.md` pins the exact SHA-256 identities of the two governing project-source documents. `RESEARCH_DOCTRINE.md` is the repository-visible summary of those governing sources. `MAIN - Concept_Drift_NIDS_Research_Gap_Doctrine.docx` remains the highest scientific authority; `Reconciled_Pre-Stage_3_and_Stage_3_Implementation_Plan.docx` is the authoritative operational protocol where it does not conflict with MAIN.
 

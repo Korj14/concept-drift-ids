@@ -1,6 +1,6 @@
 # Governing source version comparison
 
-14 December 2026 · Evidence for reconciliation with the [source register](../GOVERNING_SOURCES.md). The [governance resume](../STAGE10A_CURRENT_STATE_AND_RESUME.md) gives precedence. Keep the registered implementation plan attached to its original freezes.
+14 December 2026 · Evidence for reconciliation with the [source register](../GOVERNING_SOURCES.md). The [governance resume](current-state.md) gives precedence. Keep the registered implementation plan attached to its original freezes.
 
 | Document | Bytes | SHA-256 |
 |---|---:|---|

@@ -1,8 +1,8 @@
 # Research decision history
 
-This index points to the underlying records. Each date identifies a Git commit, which can differ from the experiment date. Source links point to the evidence available in the migration snapshot. For the active phase use the [resume](../STAGE10A_CURRENT_STATE_AND_RESUME.md).
+This index points to the underlying records. Each date identifies a Git commit, which can differ from the experiment date. Source links point to the evidence available in the migration snapshot. For the active phase use the [current state](current-state.md).
 
-[Methodology ledger](../METHODOLOGY_LEDGER.md) · [Experiment controls](../EXPERIMENT_CONTROL_REGISTER.md) · [Stage 9.5 archive](../archive/stage9_5/README.md)
+[Methodology ledger](../METHODOLOGY_LEDGER.md) · [Experiment controls](../EXPERIMENT_CONTROL_REGISTER.md) · [Stage 9.5 records](records/stage-9.5/) · [Repository map](../REPOSITORY_MAP.md)
 
 | Git date and revision | Finding or decision | Evidence |
 |---|---|---|

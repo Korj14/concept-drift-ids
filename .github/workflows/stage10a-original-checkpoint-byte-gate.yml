@@ -17,7 +17,7 @@ concurrency:
 jobs:
   checkpoint-identity-only:
     if: github.repository == 'Korj14/concept-drift-ids' && github.ref == 'refs/heads/stage10a-governance'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 20
     environment:
       name: stage10a-checkpoint-verification

@@ -1,6 +1,6 @@
 # Research gap v2 — governing specification
 
-**Status:** ADOPTED, governing. On 18 December 2026 the user adjudicated a revision of the research gap and research questions. This document records the result. It supersedes the gap wording in `MAIN - Concept_Drift_NIDS_Research_Gap_Doctrine.docx` (as mirrored in `RESEARCH_DOCTRINE.md`), and it supersedes the unadopted proposal `STAGE10A_GAP_REVISION_AND_S_REGISTRY_ADDITIONS_PROPOSAL_2026_12_16.md` together with its Amendment 1.
+**Status:** ADOPTED, governing. On 18 December 2026 the user adjudicated a revision of the research gap and research questions. This document records the result. It supersedes the gap wording in `MAIN - Concept_Drift_NIDS_Research_Gap_Doctrine.docx` (as mirrored in `RESEARCH_DOCTRINE.md`), and it supersedes the unadopted [proposal of 16 December 2026](https://github.com/Korj14/concept-drift-ids/blob/56b59faa71be2d4195a600855cad65be925d62d9/STAGE10A_GAP_REVISION_AND_S_REGISTRY_ADDITIONS_PROPOSAL_2026_12_16.md) (retired from the tree; this link is its last version) together with its Amendment 1.
 
 **Scope of authority:** the research gap, the research questions, the novelty boundary, the claim rules, and the design requirements that follow from them (§6). Everything else in MAIN and the Reconciled plan continues to govern until MAIN is revised.
 
@@ -260,7 +260,7 @@ Items read at abstract level, or transcribed from web pages, must be read in ful
 
 **Adjudicated by:** Claude, on the project owner's explicit delegation ("assess, then you decide"), 18 December 2026.
 
-**Trigger.** The v2 study protocol candidate (`V2_STUDY_PROTOCOL.md`, v0.3, §14) declared three departures from this specification. Two independent adversarial reviews had examined them.
+**Trigger.** The v2 study protocol candidate (`docs/v2-study-protocol.md`, v0.3, §14) declared three departures from this specification. Two independent adversarial reviews had examined them.
 
 **Evidence.**
 - The accepted lifecycle protocol (`D_SYMBOLIC_LIFECYCLE_PROTOCOL.md`, §§11, 13.1 and 23).

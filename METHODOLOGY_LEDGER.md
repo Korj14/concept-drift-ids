@@ -3072,3 +3072,27 @@ Still open: G1's technical review items (the group mapping, the blinded re-estim
 **Pins:** updated.
 
 No accepted evidence or frozen artifact changed. Treatment HOLD stands.
+
+## 18 December 2026 — Documentation restructure: retired eclipsed records, renamed unbound documents, added a repository map
+
+**Decision:** At the owner's request, the documentation was slimmed, renamed to a standard, and given a single navigation page. No scientific content, accepted evidence or frozen artifact changed. Treatment HOLD stands.
+
+**Rule applied.** A document is *bound* if any code, test, CI workflow or frozen manifest or result cites it by path. Bound documents keep their exact path and bytes, because accepted Stage 8–9 code verifies its governing documents by path and hash, and frozen manifests record them. Only unbound documents were deleted or renamed.
+
+**Retired** (each wholly replaced by a newer document; its last version stays readable at a permanent link listed in `REPOSITORY_MAP.md`):
+- the 16 December gap-revision proposal, superseded by the v2 specification;
+- R/S prospective method v0.1, superseded by v0.2;
+- the 1 November pre-compaction resume snapshot (one resume only);
+- the Stage-9.5 retrospective working notes, which the retrospective replaced at closure.
+
+**Renamed.** 50 unbound documents moved to `docs/`, with lower-case, dateless names:
+- the resume is now `docs/current-state.md`;
+- the specification is now `docs/research-gap-v2.md`;
+- the v2 protocol is now `docs/v2-study-protocol.md`;
+- Stage-9.5 and Stage-10A records are in `docs/records/<stage>/`.
+
+Link targets in maintained documents were updated. Frozen documents and old ledger entries keep their original wording; the map's rename table resolves the old names.
+
+**MAIN.** Its two repository-copy pointers now name `docs/research-gap-v2.md`. MAIN is now `358f9e1b…` (was `c53a2c41…`, archived privately), and the pins are updated. The specification's hash changed only through its move and one link (register hash history).
+
+**Added.** `REPOSITORY_MAP.md`, whose only function is to say where things are.

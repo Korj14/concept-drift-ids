@@ -1,6 +1,6 @@
 # Research gap v2 — study protocol
 
-**Version:** candidate v0.4, 18 December 2026. v0.1 was drafted the same day and revised twice after two independent adversarial review passes. v0.4 applies the adjudication of the three declared departures (§15).
+**Version:** candidate v0.5, 18 December 2026. v0.1 was drafted the same day and revised after two independent adversarial review passes. v0.4 applied specification Amendment 1, and v0.5 applies Amendment 2 together with the concept-level decisions in §14 (§15).
 
 **Status:** CANDIDATE for G1 scientific review. **Not frozen.** This protocol authorizes no execution, treatment, RELEASE or checkpoint deserialization. It does not alter accepted evidence or frozen artifacts.
 
@@ -177,7 +177,8 @@ The accepted construction is kept only in reproduction mode (§10).
 | Authority weight | λ = 0.5; 0.7; 0.9 | Re-scoring only, with the threshold re-selected on development data | F, M-drift, M-per (all seeds) |
 | Validation gate | on; accept-all | Phase B only | M-drift^acc, M-per^acc |
 | Label latency | 5,000; 0; 10,000 rows (the accepted sensitivity levels) | New Phase A per level | N, F, M-drift, M-per |
-| Detector capacity | B1; **B2** | New Phase A; R0 re-distilled from B2 | N, F, M-drift, M-per |
+| Evidence horizon (master obligation 8) | generation and validation windows of 10,000; 5,000; 15,000 rows | Phase B only | M-drift, M-per |
+| Detector capacity | B1 MLP; **B2 FT-Transformer** | New Phase A; R0 re-distilled from B2 | N, F, M-drift, M-per |
 
 **P2 is independent of the detector.**
 - The initial rules are a depth-4 tree fitted to training labels on the 12 features with the highest mutual information with the training label.
@@ -187,12 +188,15 @@ The accepted construction is kept only in reproduction mode (§10).
 
 **Accept-all.** Every structurally valid candidate is published. Withdrawal of incumbents still applies.
 
-**B2** is a tabular residual MLP (the ResNet baseline of Gorishniy et al., NeurIPS 2021):
-- 3 blocks, width 256, batch normalisation, dropout 0.10;
+**B2** is an FT-Transformer (Gorishniy et al., NeurIPS 2021). Each feature is embedded as a token and processed with self-attention. That is a materially different inductive bias from the MLP, as master obligation 13 requires. Configuration, the published default:
+- 3 blocks, token dimension 192, 8 attention heads;
+- feed-forward factor 4/3; attention dropout 0.2, feed-forward dropout 0.1, residual dropout 0;
 - trained with the same training budget and early-stopping rule as B1;
-- adapted with exactly B1's adaptation hyperparameters.
+- adapted with B1's adaptation hyperparameters.
 
-Whether B2 is materially different enough for master obligation 13 is a G1 question (§14).
+**Explainer.** P1 extraction and maintenance use SHAP. For B2 they use GradientExplainer, because DeepExplainer does not support attention layers. Everything else is identical to B1: sample sizes, seeds and feature selection. The change of explainer is part of the capacity contrast and is declared as such.
+
+**Compute fallback.** If synthetic timing at V2-3 shows that B2 is infeasible, B2 becomes the tabular residual MLP: 3 blocks, width 256, batch normalisation, dropout 0.10. This is decided before RELEASE and recorded. Master obligation 13 is then declared unmet, and no architecture claim beyond the MLP family is made.
 
 **SC5.** Latency levels are expressed in SC5's own time units in its scenario protocol.
 
@@ -386,6 +390,34 @@ No fixed n is adequate across the plausible range of SDs. The seed count is ther
 - A seed with any failed arm is excluded from every within-seed contrast, and the exclusion is reported.
 - If more than 10% of a scenario's seeds fail, that scenario's confirmatory tests are void. It is reported descriptively only and is excluded from the synthesis.
 
+### 8.7 Outcome-to-claim map (pre-registered)
+
+This map fixes, before any outcome exists, what the manuscript says for each pattern of results (specification §12, S7). It applies at the synthesis level when the claim criteria of §8.4 are met, and otherwise per scenario. RQ1 and RQ2 lead in every pattern.
+
+**Core pattern (RQ1, recovery and RQ5)**
+
+| Pattern | Headline |
+|---|---|
+| **A.** H1 positive; M-drift − F > 0; H5 interval includes 0 or lies above it | "A rule layer sharing authority with an adaptive detector goes stale at a measurable cost. Maintenance recovers that cost, keeping a rule-based account for a stated share of decisions at no detectable detection loss against the detector alone." |
+| **B.** H1 positive; M-drift − F > 0; H5 interval below 0 | "Stale rule authority costs detection. Maintenance reduces the cost but does not remove it. Rule authority has a residual price, and RQ4 quantifies the trade it buys." This is the cautionary result; it is reported as the finding, not hidden. |
+| **C.** H1 not positive | "Under these drifts, rule-layer staleness did not measurably cost detection beyond the cost of fusion itself." RQ2 is reported without any recovery claim. The contribution narrows to the RQ1 staleness trajectories, RQ4 and the RQ5 sign. |
+
+**Overlays**
+
+| Overlay | Wording |
+|---|---|
+| **RQ2**, withdrawal dominance confirmed (§8.1 rule) | "Most of the recovery comes from withdrawing stale rules and handing their rows back to the adaptive detector, not from learning new rules." |
+| **RQ2**, not confirmed | Attribution is reported as estimated. No dominance wording. |
+| **RQ3**, equivalent | "Timing rule maintenance by the supervised drift signal gave no benefit over a fixed schedule, mirroring the model-retraining literature." |
+| **RQ3**, superior | "Maintenance timed with detector updates by the supervised signal outperformed a fixed schedule." No attribution to drift detection as such. |
+| **RQ3**, inferior | "A fixed schedule outperformed signal-timed maintenance." |
+| **RQ3**, inconclusive | "The study could not distinguish the two within ±0.03 MCC." |
+
+**Scope qualifiers**
+- If scenarios disagree, there is no general headline. Each scenario's pattern is reported, and the heterogeneity is the result.
+- If SC5 is absent or disagrees, every headline carries "on CIC-IDS2017 streams".
+- Every headline carries the scope of specification §12: delayed complete labels, non-adversarial drift, binary flow detection and transparency as rule coverage.
+
 ## 9. Information timing and integrity (D5, D7)
 
 **Information timing:**
@@ -497,15 +529,15 @@ It departs from master v1.1 and the accepted protocols in six places, each requi
 | 7 Withdrawal / authority sensitivity | Knockouts and λ |
 | 9 MCSC triangulation | Family B and the RQ4 outcomes |
 | 11 Comparator clock | M-per, M-lag and M-lf |
-| 13 Second backbone | B2 (G1 to confirm adequacy) |
+| 13 Second backbone | B2 FT-Transformer (residual-MLP fallback, §6) |
 | 14 Label-free monitor | M-lf |
 | 15 Novelty refresh | Literature re-run January–February 2027 and before submission |
-| **8 Evidence-horizon sensitivity** | **Not adopted.** No v2 claim depends on the horizon, because every maintained arm uses the same horizon. *Proposed adjudication; G1 to confirm* |
-| **10 Bootstrap granularity** | **Not adopted.** v2 inference is at seed level with n ≥ 40 and uses no within-seed bootstrap. *Proposed adjudication; G1 to confirm* |
-| **12 Operational stress** | **Not adopted.** No operational or deployment claim is made. *Proposed adjudication; G1 to confirm* |
+| 8 Evidence-horizon sensitivity | **Adopted** as a Phase-B factor (§6): windows of 5,000, 10,000 and 15,000 rows |
+| 10 Bootstrap granularity | **Not adopted** (decided 18 December 2026). v2 inference is at seed level with n ≥ 40 and uses no within-seed bootstrap |
+| 12 Operational stress | **Not adopted** (decided 18 December 2026). No operational or deployment claim is made (specification §12) |
 
 **Claim boundaries:**
-- All claim rules in specification §2 apply.
+- All claim rules in specification §2 apply. So do the scope and definitions in specification §12: drift terminology and scenario mechanism labels; complete delayed labels; a non-adversarial threat model; binary flow classification with conjunctive rules and convex fusion; transparency as rule coverage; and logical time.
 - **Within CIC-IDS2017.** SC1–SC4 results describe fixed pseudo-chronological CIC-IDS2017 streams. They are not natural production drift.
 - **Generality.** No claim holds across environments without SC5.
 - **Architecture.** No claim of architecture invariance holds beyond B1 and B2.
@@ -523,16 +555,19 @@ These are left open for the reviewer. None is decided by default.
 
 G1 may still challenge these decisions. Any change would need a further recorded amendment.
 
-**Open questions:**
+**Concept-level decisions (18 December 2026).** These were taken on the project owner's standing delegation, after a concept-level audit:
+- **Endpoint families.** Holm runs within two separate families, MCC and MCSC. They are different constructs, detection and transparency, and their claims are always stated separately. The familywise error across both, at most 0.10, is stated with every result.
+- **Margins.** 0.03 MCC and 0.05 MCSC are kept as declared judgements (§8.1).
+- **B2** is the FT-Transformer, with a declared fallback (§6).
+- **Master obligations.** 8 is adopted as a factor; 10 and 12 are not adopted (§13).
+- **Scope and definitions** are fixed by specification §12, and **interpretation** by §8.7.
 
-1. The four-group mapping in §3, including the atomic treatment of replacements and the assignment of §§16–17 re-evaluation to G_add.
-2. Holm within two separate endpoint families, with a familywise error of at most 0.10 across both, against a single Holm over all six hypotheses. H2 and H2m have no pilot, so the power of the Shapley difference is unknown.
-3. The margins: 0.03 MCC, and 0.05 MCSC.
-4. The blinded re-estimation rule, its bounds of 40 and 120, and what n_final reveals.
-5. The common evidence rule, which replaces the accepted M-drift evidence construction.
-6. Whether B2 meets master obligation 13.
-7. The proposed non-adoption of master obligations 8, 10 and 12.
-8. Whether the V2-G2b reproduction should be granted a scoped RELEASE, or replaced by the synthetic fixture.
+**Left for G1.** These are technical review items:
+1. the four-group mapping in §3, including the atomic treatment of replacements and the assignment of §§16–17 re-evaluation to G_add;
+2. the blinded re-estimation rule, its bounds of 40 and 120, and what n_final reveals;
+3. the common evidence rule, which replaces the accepted M-drift evidence construction.
+
+**Left for the project owner at V2-G2b.** A scoped RELEASE for the reproduction run, or acceptance of the synthetic-fixture substitute. This is a permission to deserialize historical checkpoints, so it is never inferred.
 
 ## 15. Revision record
 
@@ -574,3 +609,12 @@ G1 may still challenge these decisions. Any change would need a further recorded
 - **§3 and §14** now cite the amendment instead of asking G1 to confirm the departures.
 
 No other design element changed. G1 must still review the whole of v0.4 before it is frozen.
+
+**v0.4 → v0.5 (18 December 2026).** A concept-level audit found ten items used but undefined or open. They are settled as follows:
+- **Scope and definitions** are fixed in specification Amendment 2 (§12) and MAIN §11.9: drift terminology and mechanism labels, labels, threat model, task and rule class, transparency, and time.
+- **Outcome-to-claim map** added (§8.7).
+- **B2** changed from the residual MLP to the FT-Transformer, with the residual MLP as fallback.
+- **Master obligation 8** adopted as an evidence-horizon factor.
+- **Open items** 2, 3, 6 and 7 decided (§14).
+
+G1 must still review the whole of v0.5 before it is frozen.

@@ -3040,3 +3040,35 @@ Its operational content for Stages 3 to 10 stands as the protocol of record for 
 **Pins:** `governance.py` updated.
 
 **Protocol:** revised to candidate v0.4. It is still not frozen. G1 may challenge these decisions, and any change would need a further recorded amendment. No accepted evidence or frozen artifact changed. Treatment HOLD stands.
+
+## 18 December 2026 — Amendment 2 to research gap v2: scope and definitions; protocol v0.5
+
+**Decision:** Claude ran a concept-level audit of MAIN, the specification and protocol v0.4 for terms and boundaries that were used but not fixed. It settled them on the project owner's standing delegation.
+
+**Amendment 2** (specification §12, MAIN §11.9). It supersedes nothing, but narrows how the gap and the title are read:
+- **Drift.** "Concept drift" is used in the broad joint-distribution sense (Gama et al. 2014). Scenarios are labelled by construction mechanism. "Real concept drift" is claimed only with an outcome-independent diagnostic. Prior-probability shift is not covered. This narrows MAIN §1.4.
+- **Labels.** Complete and correct labels, released after a fixed delay.
+- **Threat model.** Non-adversarial drift.
+- **Task.** Binary flow classification, with conjunctive rules of at most 4 conditions and convex fusion with conflict abstention.
+- **Transparency.** Rule coverage; no human-comprehension claims.
+- **Time.** Logical time in rows.
+- **Interpretation.** Fixed in advance, with RQ1 and RQ2 leading and the venue chosen after the results.
+
+**Protocol v0.5:**
+- outcome-to-claim map (§8.7);
+- B2 changed to the FT-Transformer, with the residual MLP as a declared compute fallback, because the residual MLP was doubtful for master obligation 13;
+- master obligation 8 adopted as an evidence-horizon factor (windows of 5,000, 10,000 and 15,000 rows); obligations 10 and 12 not adopted;
+- two Holm endpoint families and the margins decided.
+
+Still open: G1's technical review items (the group mapping, the blinded re-estimation, the common evidence rule), and the owner's permission for the V2-G2b reproduction run.
+
+**New hashes:**
+
+| Document | Was | Now |
+|---|---|---|
+| MAIN | `a7e0f2e4…` (archived privately) | `c53a2c41…`, 65,601 bytes |
+| Specification | `4d6c8bd1…` | `eaedc8a1…`, 26,647 bytes |
+
+**Pins:** updated.
+
+No accepted evidence or frozen artifact changed. Treatment HOLD stands.

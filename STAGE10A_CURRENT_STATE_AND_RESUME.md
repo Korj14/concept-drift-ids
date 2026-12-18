@@ -1,6 +1,6 @@
 # Stage 10A — CURRENT_STATE_AND_RESUME
 
-**Role:** HOT, sole changing-state authority. **Updated:** 18 December 2026. **Branch:** `stage10a-governance`. **Active phase:** prospective R/S scientific freeze and integrated G2 execution readiness. **Stage-10A treatment execution: HOLD.** No original neural checkpoint deserialization, real C/D/D-periodic treatment, Phase-C outcome access, or scientific RELEASE is authorized. Do not claim scientific progress from synthetic CI tests.
+**Role:** HOT, sole changing-state authority. **Updated:** 18 December 2026. **Branch:** `stage10a-governance`. **Active phase:** v2 study design, step V2-0. The concept level is closed (research gap v2 with Amendments 1–2, in MAIN and the specification). The v2 study protocol is candidate v0.5, awaiting independent G1 review; it is not frozen. The pre-v2 phase ("prospective R/S scientific freeze and integrated G2 execution readiness") is superseded for planning; its artifacts stay frozen. **Stage-10A treatment execution: HOLD. No v2 execution is authorized.** No original neural checkpoint deserialization, real C/D/D-periodic treatment, Phase-C outcome access, or scientific RELEASE is authorized. Do not claim scientific progress from synthetic CI tests.
 
 ## Research gap v2 adopted (18 December 2026)
 [`RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md`](RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md) is now the governing research gap and research-question set.

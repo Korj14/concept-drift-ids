@@ -1,6 +1,20 @@
 from __future__ import annotations
 
+# Current governing Word sources (revision of 18 December 2026: research gap v2).
+# See GOVERNING_SOURCES.md for scope, precedence and the update rule.
 CURRENT_GOVERNING_SOURCE_HASHES = {
+    "MAIN - Concept_Drift_NIDS_Research_Gap_Doctrine.docx": (
+        "d48ac985d67ae06058d1f2bf7c5c1875ae0ac07a31bdd04b9f99e17d70dc6e24"
+    ),
+    "Reconciled_Pre-Stage_3_and_Stage_3_Implementation_Plan_Post_Stage9_Stage9_5_Gate.docx": (
+        "2e948eff45d709204f2d7d15951d6333ae350c3e0670fce73464f51ee16f1070"
+    ),
+}
+
+# Registered current set from October 2026 until 18 December 2026. It governed
+# the artifacts frozen in that period (Stage 8, 9, 9.5 and Stage-10A/B/C
+# protocols); those artifacts keep these identities and must not be rewritten.
+OCTOBER_2026_GOVERNING_SOURCE_HASHES = {
     "MAIN - Concept_Drift_NIDS_Research_Gap_Doctrine.docx": (
         "c3f1fed692ff0478c221925fca5c311380617a993e7ebf0021af2e05a362ab66"
     ),

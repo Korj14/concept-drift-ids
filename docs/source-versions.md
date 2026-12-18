@@ -26,3 +26,11 @@ MAIN gained Section 11.8 and amended §§11.2 and 11.4. It now has 364 body para
 | Document | Bytes | SHA-256 |
 |---|---:|---|
 | MAIN doctrine, with Amendment 1 | 64,645 | `a7e0f2e4d55a9c9e837ab794be9438e5c3cc46a34b9ab62df0fdfdb344b5f52c` |
+
+## 18 December 2026 — Amendment 2
+
+MAIN gained Section 11.9 on scope and definitions. It now has 373 body paragraphs (9 added). The Reconciled plan is unchanged.
+
+| Document | Bytes | SHA-256 |
+|---|---:|---|
+| MAIN doctrine, with Amendments 1–2 | 65,601 | `c53a2c418fe6bb4771cc0ac84f3c333fb515b81ccfe22e9eebd7e23153401328` |

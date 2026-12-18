@@ -1,6 +1,6 @@
 # Research gap v2 — study protocol
 
-**Version:** candidate v0.5, 18 December 2026. v0.1 was drafted the same day and revised after two independent adversarial review passes. v0.4 applied specification Amendment 1, and v0.5 applies Amendment 2 together with the concept-level decisions in §14 (§15).
+**Version:** candidate v0.6, 19 December 2026. v0.1 was drafted on 18 December and revised after two independent adversarial review passes. v0.4 applied specification Amendment 1, v0.5 applied Amendment 2 together with the concept-level decisions in §14, and v0.6 aligns wording with MAIN (§15).
 
 **Status:** CANDIDATE for G1 scientific review. **Not frozen.** This protocol authorizes no execution, treatment, RELEASE or checkpoint deserialization. It does not alter accepted evidence or frozen artifacts.
 
@@ -79,7 +79,7 @@ Every arm in this section runs on the same Phase-A trajectory per scenario and s
 | **N** | none (λ = 1) | — | Neural-only reference |
 | **F** | R0, frozen | — | Frozen-rule comparator; the empty coalition |
 | **M-drift** | R0, all groups | Events of the shared supervised neural-error monitor, which also trigger neural updates | Primary maintained arm; the full coalition |
-| **M-per** | R0, all groups | Four logical clocks equally spaced over the stream, the accepted schedule (`D_TRIGGER_ABLATION_PROTOCOL.md` §5) | Primary schedule comparator |
+| **M-per** | R0, all groups | Four logical clocks equally spaced over the stream, the accepted schedule (`D_TRIGGER_ABLATION_PROTOCOL.md` §5) | Primary schedule comparator, budget-matched to M-drift: the same cap of 4 opportunities and the same evidence rule (§5.4) |
 | **M-lag** | R0, all groups | Each *opened* M-drift opportunity's clock plus 10,000 rows. M-lag therefore opens exactly as many opportunities as M-drift | Secondary: separates timing by the drift signal from immediacy after a neural update |
 | **M-lf** | R0, all groups | Events of the label-free input-shift monitor (§5.3), which does not trigger neural updates | Secondary trigger-signal contrast (D2) |
 | **K-{S}** | R0, groups S on | as M-drift | The 14 non-empty proper subsets S of {G_add, G_wd, G_re, G_cr}; RQ2 |
@@ -87,7 +87,7 @@ Every arm in this section runs on the same Phase-A trajectory per scenario and s
 - **What the M-drift − M-per contrast measures.** It contrasts maintenance timed by the shared supervised drift signal with maintenance on a fixed schedule, under one evidence rule (§5.4).
 - **M-drift is synchronised with neural updates.** The specification (§5.1) says the M-drift signal is the one that triggers the neural updates. An M-drift advantage is therefore reported as an advantage of *maintenance timed with detector updates by the supervised signal*. It is not attributed to drift detection as such.
 - **M-lag and M-lf are descriptive only.** They describe how the effect changes when the timing is shifted, or when the signal type is changed. No causal attribution rule rests on them.
-- **Opportunity counts are reported, not matched.** Opened, completed, superseded and censored transactions are reported per arm. A sensitivity analysis restricted to seeds in which M-drift and M-per completed the same number of transactions is reported descriptively.
+- **The budget is matched by cap and evidence rule; realised counts are reported, not forced equal.** Opened, completed, superseded and censored transactions are reported per arm. A sensitivity analysis restricted to seeds in which M-drift and M-per completed the same number of transactions is reported descriptively.
 
 ## 5. Shared design
 
@@ -480,11 +480,11 @@ No D2 factor may be dropped by this protocol. Dropping one breaches specificatio
 
 | ID | Scenario | Role |
 |---|---|---|
-| SC1 | Sudden benign-source shift (Stage-8 primary) | Hypothesis-generating: reported in full, pooled only in sensitivity |
-| SC2 | Same-family attack-pattern shift, DoS GoldenEye (10A definition) | Confirmatory |
-| SC3 | Gradual benign-source shift (10B definition); post region from ramp start | Confirmatory |
-| SC4 | Unseen attack family, Bot (10C definition) | Confirmatory |
-| SC5 | Independent dataset with natural temporal order | Confirmatory; the only environmental replication |
+| SC1 | Sudden covariate shift of the benign source (Stage-8 primary) | Hypothesis-generating: reported in full, pooled only in sensitivity |
+| SC2 | Class-conditional attack shift within one family, DoS GoldenEye (10A definition) | Confirmatory |
+| SC3 | Gradual covariate shift of the benign source (10B definition); post region from ramp start | Confirmatory |
+| SC4 | Introduction of an unseen attack family, Bot (10C definition) | Confirmatory |
+| SC5 | Independent dataset with natural temporal order (natural drift) | Confirmatory; the only environmental replication |
 
 SC1–SC4 are pseudo-chronological CIC-IDS2017 streams. Corrected CIC-IDS2017 variants may only be added as labelled sensitivity analyses.
 
@@ -502,7 +502,7 @@ SC1–SC4 are pseudo-chronological CIC-IDS2017 streams. Corrected CIC-IDS2017 va
    - latency in SC5's own time units;
    - SC5's own fixed schedule for M-per, derived as in trigger-ablation §5 from SC5's stream length;
    - either a reference split giving comparable pre and post regions, or a declaration that SC5 is analysed separately (§8.4).
-5. **If no candidate is eligible,** SC5 is dropped. The environmental claim narrows, and the Q1 target in specification §8 is reassessed.
+5. **If no candidate is eligible,** dropping SC5 breaches specification D3 (MAIN §11.4) and requires a specification-level adjudication by the project owner. Only if that adjudication allows it is SC5 dropped; the environmental claim then narrows, and the Q1 target in specification §8 is reassessed.
 
 ## 13. Relation to the master protocol v1.1 and claim boundaries
 
@@ -554,6 +554,8 @@ These are left open for the reviewer. None is decided by default.
 - **D-3, single-group RQ2 primary: rejected.** Shapley values stay primary, with the conjunctive claim rule in §8.1.
 
 G1 may still challenge these decisions. Any change would need a further recorded amendment.
+
+**Declared for G1: seed counts in the factor modules.** MAIN §11.4 D4 asks for seeds chosen by power, at least 10 per scenario. The factor modules (§6) use 10 seeds without a power calculation, because they are estimation-only and make no confirmatory test. This protocol reads D4's power requirement as applying to the confirmatory families. G1 should confirm that reading or require a power-based count.
 
 **Concept-level decisions (18 December 2026).** These were taken on the project owner's standing delegation, after a concept-level audit:
 - **Endpoint families.** Holm runs within two separate families, MCC and MCSC. They are different constructs, detection and transparency, and their claims are always stated separately. The familywise error across both, at most 0.10, is stated with every result.
@@ -618,3 +620,11 @@ No other design element changed. G1 must still review the whole of v0.4 before i
 - **Open items** 2, 3, 6 and 7 decided (§14).
 
 G1 must still review the whole of v0.5 before it is frozen.
+
+**v0.5 → v0.6 (19 December 2026).** An alignment check against MAIN found wording that had drifted. No design choice changed:
+- M-per is stated as budget-matched (same opportunity cap and evidence rule), as MAIN §3 requires;
+- scenarios carry MAIN §11.9's construction-mechanism labels;
+- dropping SC5 is stated as a breach of D3 needing the owner's adjudication, as dropping a D2 factor already was;
+- the factor modules' unpowered seed count is declared for G1 against D4 (§14).
+
+G1 reviews v0.6.

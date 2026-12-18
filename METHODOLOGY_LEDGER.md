@@ -2949,3 +2949,7 @@ closes; source-only success does not unlock Stage-10 outcomes.
 Stage 8/9 results become exploratory motivation for the registered priors, not confirmatory evidence for v2.
 
 **Next:** a v2 study protocol under §6, frozen before any outcome is seen. The user has stated that the implementation may be redone. Reuse of 10A artifacts must be decided explicitly in that protocol. The MAIN `.docx` revision and the new project title are pending with the user.
+
+## 18 December 2026 — Project title recorded
+
+At the user's request, the project title is set to *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*. It is recorded in §8 of the v2 specification, in the resume and in the README. The title replaces the provisional suggestion in the adopted specification. The gap, the research questions, the claim rules and the design requirements are unchanged. The specification's hash in `GOVERNING_SOURCES.md` is updated accordingly.

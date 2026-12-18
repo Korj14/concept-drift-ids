@@ -2984,3 +2984,30 @@ Its operational content for Stages 3 to 10 stands as the protocol of record for 
 - Frozen artifacts keep the source hashes that governed them.
 - The previous Word sources are archived under `private/history/`.
 - The documents passed OOXML schema validation. No LibreOffice was available, so they were not rendered visually.
+
+## 18 December 2026 — v2 study protocol drafted (candidate v0.3, not frozen)
+
+**Decision:** Claude drafted `V2_STUDY_PROTOCOL.md` under specification §6, as the user directed ("go ahead with the v2 study protocol").
+
+**Before drafting:**
+- Readiness was checked. Governance and migration branches are in sync. MAIN, the Reconciled plan and the specification hashes match the register. CI is green and no PRs are open.
+- Pilot effect sizes were computed from the accepted Stage-8/9 per-seed results. These are exploratory and were used for planning only.
+
+**Review.** v0.1 had an independent adversarial review: 3 blockers, 11 major findings and 7 minor findings. Each factual claim was verified against the lifecycle protocol, the resume and the frozen results.
+
+**v0.2 changes:**
+- a complete four-group operator mapping, with the identity "all groups off = F";
+- H1 redefined as a difference-in-differences, because the pilot showed a pre-region fusion cost of +0.034;
+- H2 redefined as single operator groups added to F;
+- Holm within separate MCC and MCSC families;
+- blinded sample-size re-estimation with n between 40 and 120;
+- a common evidence rule across maintained arms;
+- disjoint seed blocks per scenario;
+- P2 rule provenance made independent of the detector;
+- a scoped RELEASE required for the reproduction gate.
+
+**Second review pass, and v0.3:**
+- The second pass found 11 new defects. One was a blocker: v0.2's checkpoint snapshot would have superseded every drift-triggered transaction. v0.3 adopts the accepted trigger-ablation §6 ordering.
+- v0.3 also declares three departures from the specification for adjudication (D-1 to D-3 in protocol §14). Until adjudicated, they are proposals, not decisions.
+
+**Status:** G1 candidate. It is not frozen, and it authorizes no execution or checkpoint deserialization. Accepted evidence and frozen Stage-10A artifacts are unchanged. Treatment HOLD stands.

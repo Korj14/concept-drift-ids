@@ -3116,3 +3116,15 @@ No test, threshold, manifest or evidence changed. No frozen record cites these w
 **Branches.** Fourteen topic branches whose pull requests were merged into this branch were deleted. Their commits remain in this branch's history and on their pull-request pages. Stage branches holding accepted milestones were kept.
 
 No finding, test, threshold, manifest or frozen record changed.
+
+## 19 December 2026 — Documents aligned with MAIN
+
+**Check.** At the user's request, every maintained document was checked against MAIN, especially Section 3 (the exact gap wording). An independent read-only reviewer did the substance check, and each finding was verified against the texts before any edit. `RESEARCH_DOCTRINE.md` and the Reconciled plan already reproduced Section 3 word for word.
+
+**Divergences found and corrected (MAIN wording adopted; MAIN keeps priority 1):**
+- **Specification (`docs/research-gap-v2.md`).** Its "exact wording" section used a list layout with the five questions rephrased; it now reproduces MAIN Section 3 verbatim. Its status note still said it superseded MAIN; it now says it is MAIN's repository copy. Its contribution statement had dropped qualifiers that MAIN calls part of the novelty boundary (flow-level, validated, shared decision authority, delayed labels, budget-matched, rule-layer maintenance); it now follows MAIN's executive doctrine. MAIN §11.3's Stage-9 correction (rules do not improve detection over neural-only) was missing and is added. Kill condition (d) named one author's framework where MAIN names governed symbolic forgetting generally.
+- **Study protocol (`docs/v2-study-protocol.md`, now candidate v0.6).** M-per is stated as budget-matched (same cap and evidence rule); scenarios carry MAIN §11.9's mechanism labels; dropping SC5 is stated as a breach of D3 needing the owner's adjudication; the factor modules' unpowered seed count is declared for G1 against D4. No design choice changed.
+- **Resume, `RESEARCH_DOCTRINE.md`, README.** The resume and README no longer call the specification the gap's home, and pre-v2 Stage-10A passages are marked as context. The doctrine names the registered priority-2 plan, lists MAIN §11.5's two missing novelty prohibitions, and states that the C-versus-D consequences are pre-v2 framing under MAIN §11.2, §11.3 and §11.9.
+- **Reconciled plan.** Its stale pointer now names `docs/research-gap-v2.md`. Its research-alignment §A no longer presents the v1 conjunction (endogenous drift trigger and lifecycle) as the current target. Its revision note marks Sections B to E and the C-versus-D framing as the Stage 3–10 design. "Attack-pattern/real concept drift" is now "class-conditional attack shift" (MAIN §11.9). The plan is now `e859f2d4…`, 72,569 bytes; it was `2e948eff…`, 72,434 bytes, archived privately. The pins are updated.
+
+MAIN itself is unchanged. No finding, frozen record, test threshold or accepted result changed.

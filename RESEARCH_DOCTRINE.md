@@ -3,7 +3,7 @@
 This repository is governed by two project-source documents, in the following order:
 
 1. `MAIN - Concept_Drift_NIDS_Research_Gap_Doctrine.docx` — highest scientific authority.
-2. `Reconciled_Pre-Stage_3_and_Stage_3_Implementation_Plan.docx` — authoritative operational protocol where it does not conflict with MAIN.
+2. `Reconciled_Pre-Stage_3_and_Stage_3_Implementation_Plan_Post_Stage9_Stage9_5_Gate.docx` (the registered priority-2 source; earlier versions are listed in `GOVERNING_SOURCES.md`) — authoritative operational protocol where it does not conflict with MAIN.
 
 If an implementation convenience conflicts with MAIN, the implementation must change unless new scientific evidence justifies a documented doctrine revision. If MAIN is silent on an engineering detail, the Reconciled implementation plan governs. Frozen experimental artifacts are never silently rewritten after outcomes are known; a legitimate revision creates a new version, states the rationale, and preserves the earlier audit trail.
 
@@ -15,7 +15,12 @@ The wording below mirrors MAIN Section 3 as revised on 18 December 2026. The res
 
 Prior work has separately demonstrated concept-drift-aware adaptation of predictive intrusion-detection models; online and evolving fuzzy, belief-rule and other interpretable detectors, including rule growing, pruning, merging and recall; neuro-symbolic intrusion detection; distillation of neural intrusion detectors into decision-tree or signature rules; validated, versioned and rollback-capable rule lifecycles; drift- or alarm-triggered regeneration of rule tables, including in programmable data planes; the decay, low productivity and rare purging of signature and filter rules in production; static hybrid models in which an interpretable rule layer covers part of the input and defers the rest to a black-box model; and, for model retraining, comparisons of drift-triggered and scheduled updating under delayed labels. Governed forgetting of symbolic authority in neurosymbolic systems has also been proposed conceptually. However, there is no controlled empirical evidence for a hybrid flow-level network intrusion detector in which a validated symbolic rule layer shares decision authority with an adaptive neural detector on (1) how the rule layer's validity, and its fidelity to the adapting detector, decay rule by rule under concept drift with delayed labels, and what stale symbolic authority costs relative to the same adaptive detector alone; (2) which lifecycle operations (addition and refinement, demotion and retirement, reactivation) recover that cost, as established by counterfactual operator knockouts against a frozen-rule arm; (3) whether a drift signal adds value over a budget-matched schedule for maintaining a rule layer, as distinct from retraining a model; (4) how maintenance moves the hybrid along its accuracy–transparency trade-off over time; and (5) under what conditions fused rule authority helps rather than harms the adaptive detector. Each is assessed on a shared adaptive neural trajectory against a neural-only reference, a frozen-rule comparator and a budget-matched periodic comparator.
 
-The binding consequences below still apply where they are consistent with this wording. Where they conflict, MAIN Section 11 governs. The main conflicts are the arm set (neural-only, frozen, drift-maintained, budget-matched periodic and operator-knockout arms), the seed count, and programme-level inference.
+The binding consequences below still apply where they are consistent with this wording. Where they conflict, MAIN Section 11 governs. The main conflicts are:
+- the arm set: neural-only, frozen, drift-maintained, budget-matched periodic and operator-knockout arms;
+- the primary estimands: RQ1 (staleness as a difference-in-differences) and RQ2 (Shapley attribution over operator knockouts) lead the contribution. The C-versus-D contrast below is pre-v2 framing; in v2, System C is the frozen-rule comparator and System D a maintained arm;
+- the seed count and programme-level inference;
+- the corrections in MAIN Section 11.3, including that a claim that rules improve detection over the adaptive neural model is unsupported;
+- the scope bounds in MAIN Section 11.9: scenarios are labelled by construction mechanism, no result is called real concept drift without a pre-registered diagnostic, labels are complete and delayed, drift is non-adversarial, and transparency means rule coverage.
 
 ### Pre-revision wording (historical)
 
@@ -23,7 +28,7 @@ Prior work has separately demonstrated concept-drift-aware adaptation of predict
 
 ## Binding scientific consequences
 
-- Broad novelty claims such as “first adaptive neuro-symbolic IDS”, “first rule-evolving IDS”, or “first drift-aware IDS” are prohibited.
+- Broad novelty claims such as “first adaptive neuro-symbolic IDS”, “first rule-evolving IDS”, “first drift-aware IDS”, “first study of rule staleness” or “first symbolic-forgetting framework” are prohibited.
 - Primary System C is adaptive neural + active but frozen initial symbolic rule base `R_0`.
 - System D uses identical neural adaptation but permits symbolic evolution from `R_0` to `R_t`.
 - The primary C-versus-D treatment difference is symbolic rule evolution. Drift event, adaptation evidence, neural starting state, neural update procedure/budget, preprocessing, fusion mechanism, label availability, evaluation windows, and compute backend must be matched wherever feasible.

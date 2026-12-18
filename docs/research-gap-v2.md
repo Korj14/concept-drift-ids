@@ -1,8 +1,8 @@
 # Research gap v2 — governing specification
 
-**Status:** ADOPTED, governing. On 18 December 2026 the user adjudicated a revision of the research gap and research questions. This document records the result. It supersedes the gap wording in `MAIN - Concept_Drift_NIDS_Research_Gap_Doctrine.docx` (as mirrored in `RESEARCH_DOCTRINE.md`), and it supersedes the unadopted [proposal of 16 December 2026](https://github.com/Korj14/concept-drift-ids/blob/56b59faa71be2d4195a600855cad65be925d62d9/STAGE10A_GAP_REVISION_AND_S_REGISTRY_ADDITIONS_PROPOSAL_2026_12_16.md) (retired from the tree; this link is its last version) together with its Amendment 1.
+**Status:** ADOPTED, governing through MAIN. On 18 December 2026 the user adjudicated a revision of the research gap and research questions. This document records the result. MAIN (`MAIN - Concept_Drift_NIDS_Research_Gap_Doctrine.docx`) now carries the gap in its Section 3 and the research questions, corrections, design requirements and claim rules in its Section 11. This document is MAIN's repository copy and adds the estimands, construct definitions and design detail. MAIN keeps priority 1, and a divergence between the two is a stop for explicit adjudication. This revision superseded the MAIN gap wording dated before 18 December 2026 (as then mirrored in `RESEARCH_DOCTRINE.md`), and it supersedes the unadopted [proposal of 16 December 2026](https://github.com/Korj14/concept-drift-ids/blob/56b59faa71be2d4195a600855cad65be925d62d9/STAGE10A_GAP_REVISION_AND_S_REGISTRY_ADDITIONS_PROPOSAL_2026_12_16.md) (retired from the tree; this link is its last version) together with its Amendment 1.
 
-**Scope of authority:** the research gap, the research questions, the novelty boundary, the claim rules, and the design requirements that follow from them (§6). Everything else in MAIN and the Reconciled plan continues to govern until MAIN is revised.
+**Scope of authority:** the research gap, the research questions, the novelty boundary, the claim rules, and the design requirements that follow from them (§6). Everything else is governed by the rest of MAIN and by the Reconciled plan.
 
 **What this document does not authorize:**
 - It authorizes no execution, treatment or RELEASE.
@@ -48,27 +48,9 @@ Findings:
 
 ## 2. Governing gap — exact wording
 
-> Prior work has separately demonstrated:
-> - concept-drift-aware adaptation of predictive intrusion-detection models;
-> - online and evolving fuzzy, belief-rule and other interpretable detectors, including rule growing, pruning, merging and recall;
-> - neuro-symbolic intrusion detection;
-> - distillation of neural intrusion detectors into decision-tree or signature rules;
-> - validated, versioned and rollback-capable rule lifecycles;
-> - drift- or alarm-triggered regeneration of rule tables, including in programmable data planes;
-> - the decay, low productivity and rare purging of signature and filter rules in production;
-> - static hybrid models in which an interpretable rule layer covers part of the input and defers the rest to a black-box model;
-> - for model retraining, comparisons of drift-triggered and scheduled updating under delayed labels.
->
-> Governed forgetting of symbolic authority in neurosymbolic systems has also been proposed conceptually.
->
-> However, there is no controlled empirical evidence for a hybrid flow-level network intrusion detector in which a validated symbolic rule layer shares decision authority with an adaptive neural detector, on these five questions:
-> 1. How do the rule layer's validity, and its fidelity to the adapting detector, decay rule by rule under concept drift with delayed labels, and what does stale symbolic authority cost relative to the same adaptive detector alone?
-> 2. Which lifecycle operations (addition and refinement, demotion and retirement, reactivation) recover that cost, as established by counterfactual operator knockouts against a frozen-rule arm?
-> 3. Does a drift signal add value over a budget-matched schedule for maintaining a rule layer, as distinct from retraining a model?
-> 4. How does maintenance move the hybrid along its accuracy–transparency trade-off over time?
-> 5. Under what conditions does fused rule authority help rather than harm the adaptive detector?
->
-> Each is assessed on a shared adaptive neural trajectory, against a neural-only reference, a frozen-rule comparator and a budget-matched periodic comparator.
+This is MAIN Section 3, word for word.
+
+> Prior work has separately demonstrated concept-drift-aware adaptation of predictive intrusion-detection models; online and evolving fuzzy, belief-rule and other interpretable detectors, including rule growing, pruning, merging and recall; neuro-symbolic intrusion detection; distillation of neural intrusion detectors into decision-tree or signature rules; validated, versioned and rollback-capable rule lifecycles; drift- or alarm-triggered regeneration of rule tables, including in programmable data planes; the decay, low productivity and rare purging of signature and filter rules in production; static hybrid models in which an interpretable rule layer covers part of the input and defers the rest to a black-box model; and, for model retraining, comparisons of drift-triggered and scheduled updating under delayed labels. Governed forgetting of symbolic authority in neurosymbolic systems has also been proposed conceptually. However, there is no controlled empirical evidence for a hybrid flow-level network intrusion detector in which a validated symbolic rule layer shares decision authority with an adaptive neural detector on (1) how the rule layer's validity, and its fidelity to the adapting detector, decay rule by rule under concept drift with delayed labels, and what stale symbolic authority costs relative to the same adaptive detector alone; (2) which lifecycle operations (addition and refinement, demotion and retirement, reactivation) recover that cost, as established by counterfactual operator knockouts against a frozen-rule arm; (3) whether a drift signal adds value over a budget-matched schedule for maintaining a rule layer, as distinct from retraining a model; (4) how maintenance moves the hybrid along its accuracy–transparency trade-off over time; and (5) under what conditions fused rule authority helps rather than harms the adaptive detector. Each is assessed on a shared adaptive neural trajectory against a neural-only reference, a frozen-rule comparator and a budget-matched periodic comparator.
 
 **Claim rules (binding):**
 - Broad novelty claims stay prohibited. Examples: "first adaptive neuro-symbolic IDS", "first rule-evolving IDS", "first study of rule staleness", "first framework for symbolic forgetting".
@@ -121,6 +103,7 @@ All estimands are per scenario. Each is a paired seed-level difference in post-s
 3. **Row-strata decomposition cannot isolate operators.** Operator claims require counterfactual knockout arms.
 4. **RQ3 and RQ4 framing.** As in §2's claim rules.
 5. **Statistics.** With n = 5 seeds and Holm correction over three endpoints, the smallest attainable adjusted p is 0.09375. A confirmatory family designed this way cannot reject at 0.05. The v2 design must be able to reject (§6).
+6. **Rules do not improve detection.** In the Stage 9 λ = 1 evidence, the frozen-symbolic hybrid was worse than neural-only in all five seeds. A claim that rules improve detection over the adaptive neural model is unsupported. The rule layer is justified as an inspectable, versioned decision surface whose cost and maintenance are the objects of study (MAIN §11.3).
 
 ## 6. Design requirements for the v2 study
 
@@ -144,7 +127,7 @@ The knockout set may be repeated for M-per if compute allows.
 - detector capacity: at least two detector classes.
 
 **D3. Scenarios:**
-- at least three controlled drift types (for example benign-source regime shift, same-family attack-pattern shift, gradual drift, unseen attack);
+- at least three controlled drift types (for example sudden or gradual covariate shift of the benign source, class-conditional attack shift, introduction of an unseen attack family; labels per §12);
 - **an independent second flow dataset** with natural temporal order, chosen against the frozen S10-04 criteria;
 - corrected CIC-IDS2017 variants count as sensitivity analyses, not as environments.
 
@@ -180,13 +163,13 @@ The knockout set may be repeated for M-per if compute allows.
 
 ## 8. Contribution statement and title
 
-**Contribution (one sentence):** a controlled, longitudinal account of how a partially interpretable network intrusion detector behaves under concept drift. It covers:
-- how its rule layer loses validity and fidelity rule by rule;
-- what that stale authority costs against the same adaptive detector alone;
-- which lifecycle operations recover the cost, by counterfactual knockouts;
-- whether drift-triggered maintenance beats a matched schedule;
+**Contribution (MAIN's wording):** a controlled, longitudinal empirical account of a hybrid flow-level NIDS in which a validated symbolic rule layer shares decision authority with an adaptive neural detector. It covers:
+- how the rule layer loses validity and fidelity under drift with delayed labels;
+- what stale symbolic authority costs relative to the same adaptive detector alone;
+- which lifecycle operations recover that cost;
+- whether a drift signal adds value over a budget-matched schedule for rule-layer maintenance;
 - how maintenance moves the hybrid along its accuracy–transparency trade-off;
-- when fused rule authority helps or harms.
+- when fused rule authority helps rather than harms.
 
 **Title (set 18 December 2026, at the user's request):** *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*. Wording rule: plain, descriptive terms only. A change of title is recorded in the methodology ledger.
 
@@ -204,7 +187,7 @@ The knockout set may be repeated for M-per if compute allows.
 - (a) runs frozen-rule and maintained-rule arms on a shared adaptive detector with rule-layer quality outcomes over time;
 - (b) compares drift-triggered with budget-matched periodic *rule-layer* maintenance;
 - (c) runs combinatorial operator knockouts against a frozen-rule arm;
-- (d) empirically implements Shahzad's framework in intrusion detection.
+- (d) empirically implements governed symbolic forgetting in intrusion detection (the framing proposed by Shahzad 2026).
 
 Any one of these requires the affected research question to be reassessed, not hidden.
 

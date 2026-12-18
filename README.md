@@ -2,7 +2,7 @@
 
 **Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift**
 
-Research code for a hybrid network intrusion detector in which a symbolic rule layer shares decisions with an adaptive neural detector, studying how the rule layer should be maintained under concept drift. The governing research gap is in [`docs/research-gap-v2.md`](docs/research-gap-v2.md).
+Research code for a hybrid flow-level network intrusion detector in which a validated symbolic rule layer shares decision authority with an adaptive neural detector. Under concept drift with delayed labels, it studies how the rule layer goes stale, what that costs, and how maintenance recovers it. The governing research gap is MAIN Section 3; its repository copy is [`docs/research-gap-v2.md`](docs/research-gap-v2.md).
 
 **Where things are:** [`REPOSITORY_MAP.md`](REPOSITORY_MAP.md). **Current state:** [`docs/current-state.md`](docs/current-state.md).
 

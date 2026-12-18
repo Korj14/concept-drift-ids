@@ -34,3 +34,11 @@ MAIN gained Section 11.9 on scope and definitions. It now has 373 body paragraph
 | Document | Bytes | SHA-256 |
 |---|---:|---|
 | MAIN doctrine, with Amendments 1–2 | 65,601 | `c53a2c418fe6bb4771cc0ac84f3c333fb515b81ccfe22e9eebd7e23153401328` |
+
+## 18 December 2026 — specification pointers
+
+MAIN's two references to the repository copy of the specification now give its new path, `docs/research-gap-v2.md`. No other text changed.
+
+| Document | Bytes | SHA-256 |
+|---|---:|---|
+| MAIN doctrine, with Amendments 1–2 | 65,523 | `358f9e1b49355e39fdf1e1180a1b831542e22463bc5bb01586a413b2ccdfbb1e` |

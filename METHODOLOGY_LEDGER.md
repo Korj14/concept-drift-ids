@@ -3011,3 +3011,32 @@ Its operational content for Stages 3 to 10 stands as the protocol of record for 
 - v0.3 also declares three departures from the specification for adjudication (D-1 to D-3 in protocol §14). Until adjudicated, they are proposals, not decisions.
 
 **Status:** G1 candidate. It is not frozen, and it authorizes no execution or checkpoint deserialization. Accepted evidence and frozen Stage-10A artifacts are unchanged. Treatment HOLD stands.
+
+## 18 December 2026 — Amendment 1 to research gap v2: three protocol departures adjudicated
+
+**Adjudicated by:** Claude, on the project owner's explicit delegation ("assess, then you decide").
+
+**Trigger:** the v2 study protocol candidate v0.3, §14, declared three departures from the specification.
+
+**Decisions** (full reasons in specification §11 and MAIN §11.8):
+
+| # | Decision | Reason |
+|---|---|---|
+| D-1 | **Adopted:** four operator groups (G_cr, confidence refresh, added); 14 knockout arms | Without G_cr, "all off" does not reproduce F (lifecycle §§11, 13.1, 23) |
+| D-2 | **Adopted:** the RQ1 primary is the pre/post difference-in-differences of N − F | Pilot pre-region N − F was +0.034 against +0.071 post, so the post-only estimand overstates staleness. It is kept as the total cost of rule authority |
+| D-3 | **Rejected:** Shapley values stay the RQ2 primary | A two-arm primary would discard the combinatorial design. The tilt of Shapley credit toward withdrawal is controlled by a conjunctive claim rule: the single-group contrast must agree in sign, and φ(G_wd) must be the largest |
+
+**Superseded:**
+- specification §3 (RQ1 primary estimand), §4 (operator groups) and §6 D1 (knockout count 6 → 14);
+- MAIN §11.2 (RQ1, RQ2) and §11.4 (D1).
+
+**New hashes:**
+
+| Document | Was | Now |
+|---|---|---|
+| MAIN | `d48ac985…`, 63,917 bytes (archived in `private/history/`) | `a7e0f2e4…`, 64,645 bytes |
+| Specification | `b1e7abaf…` | `4d6c8bd1…`, 23,077 bytes |
+
+**Pins:** `governance.py` updated.
+
+**Protocol:** revised to candidate v0.4. It is still not frozen. G1 may challenge these decisions, and any change would need a further recorded amendment. No accepted evidence or frozen artifact changed. Treatment HOLD stands.

@@ -16,10 +16,10 @@ This page only says where things are. Project state is in [the current state](do
 | The research gap, questions and claim rules | MAIN, `private/governing/MAIN - Concept_Drift_NIDS_Research_Gap_Doctrine.docx` (not in Git), and its repository copy [`docs/research-gap-v2.md`](docs/research-gap-v2.md) |
 | The v2 study design: arms, hypotheses, analysis, gates | [`docs/v2-study-protocol.md`](docs/v2-study-protocol.md) |
 | Which document versions govern, with hashes | [`GOVERNING_SOURCES.md`](GOVERNING_SOURCES.md) |
-| Why something was decided | [`METHODOLOGY_LEDGER.md`](METHODOLOGY_LEDGER.md), the full append-only record. On the integration branch, [`docs/decision-history.md`](docs/decision-history.md) indexes it by commit |
-| How MAIN and the plan changed between versions | [`docs/source-versions.md`](docs/source-versions.md) (integration branch) |
+| Why something was decided | [`METHODOLOGY_LEDGER.md`](METHODOLOGY_LEDGER.md), the full append-only record. On the integration branch, [`docs/decision-history.md`](https://github.com/Korj14/concept-drift-ids/blob/stage10a-migration-integration/docs/decision-history.md) indexes it by commit |
+| How MAIN and the plan changed between versions | [`docs/source-versions.md`](https://github.com/Korj14/concept-drift-ids/blob/stage10a-migration-integration/docs/source-versions.md) (integration branch) |
 | Literature review results | [`LITERATURE_WATCH.md`](LITERATURE_WATCH.md), the dated search log and verdicts. Full notes, papers and search records are in `private/literature-review/` (not in Git) |
-| Instructions for Claude sessions | [`CLAUDE.md`](CLAUDE.md) (integration branch) |
+| Instructions for Claude sessions | [`CLAUDE.md`](https://github.com/Korj14/concept-drift-ids/blob/stage10a-migration-integration/CLAUDE.md) (integration branch) |
 | Setup and the Python environment | [`README.md`](README.md) |
 
 ## Private material (git-ignored, local only)
@@ -139,8 +139,8 @@ Older records and the frozen root documents cite documents by their former names
 | [`STAGE10A_S10_04_SECOND_ENVIRONMENT_ELIGIBILITY_V1.md`](https://github.com/Korj14/concept-drift-ids/blob/56b59faa71be2d4195a600855cad65be925d62d9/STAGE10A_S10_04_SECOND_ENVIRONMENT_ELIGIBILITY_V1.md) | [`docs/records/stage-10a/second-environment-eligibility.md`](docs/records/stage-10a/second-environment-eligibility.md) |
 | [`STAGE10A_SHARED_WRITER_SYNTHETIC_ENGINEERING_CONTRACT_2026_10_31.md`](https://github.com/Korj14/concept-drift-ids/blob/56b59faa71be2d4195a600855cad65be925d62d9/STAGE10A_SHARED_WRITER_SYNTHETIC_ENGINEERING_CONTRACT_2026_10_31.md) | [`docs/records/stage-10a/shared-writer-contract.md`](docs/records/stage-10a/shared-writer-contract.md) |
 | [`STAGE10A_STAGE8_LAYOUT_PROVENANCE_SCHEMA_CANDIDATE_2026_10_31.md`](https://github.com/Korj14/concept-drift-ids/blob/56b59faa71be2d4195a600855cad65be925d62d9/STAGE10A_STAGE8_LAYOUT_PROVENANCE_SCHEMA_CANDIDATE_2026_10_31.md) | [`docs/records/stage-10a/provenance-layout-schema.md`](docs/records/stage-10a/provenance-layout-schema.md) |
-| [`docs/history.md`](https://github.com/Korj14/concept-drift-ids/blob/4b8aea4cf24bf528f27bbacae7f67081904c6401/docs/history.md) | [`docs/decision-history.md`](docs/decision-history.md) |
-| [`STAGE10A_S_REVIEW_2026_12_13.md`](https://github.com/Korj14/concept-drift-ids/blob/4b8aea4cf24bf528f27bbacae7f67081904c6401/STAGE10A_S_REVIEW_2026_12_13.md) | [`docs/records/stage-10a/s-method-v0.2-review.md`](docs/records/stage-10a/s-method-v0.2-review.md) |
+| [`docs/history.md`](https://github.com/Korj14/concept-drift-ids/blob/4b8aea4cf24bf528f27bbacae7f67081904c6401/docs/history.md) | [`docs/decision-history.md`](https://github.com/Korj14/concept-drift-ids/blob/stage10a-migration-integration/docs/decision-history.md) |
+| [`STAGE10A_S_REVIEW_2026_12_13.md`](https://github.com/Korj14/concept-drift-ids/blob/4b8aea4cf24bf528f27bbacae7f67081904c6401/STAGE10A_S_REVIEW_2026_12_13.md) | [`docs/records/stage-10a/s-method-v0.2-review.md`](https://github.com/Korj14/concept-drift-ids/blob/stage10a-migration-integration/docs/records/stage-10a/s-method-v0.2-review.md) |
 
 The 22 Stage-9.5 point corrections that sat in `archive/stage9_5/` on the integration branch moved to `docs/records/stage-9.5/` under the same new names. That folder's index was replaced by this map.
 

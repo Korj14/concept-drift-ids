@@ -42,3 +42,11 @@ MAIN's two references to the repository copy of the specification now give its n
 | Document | Bytes | SHA-256 |
 |---|---:|---|
 | MAIN doctrine, with Amendments 1–2 | 65,523 | `358f9e1b49355e39fdf1e1180a1b831542e22463bc5bb01586a413b2ccdfbb1e` |
+
+## 19 December 2026 — Reconciled plan aligned with MAIN
+
+The plan's research-alignment section A no longer presents the v1 conjunction as the current target. Its revision note marks Sections B to E and the C-versus-D framing as the Stage 3–10 design. "Attack-pattern/real concept drift" is now "class-conditional attack shift", per MAIN Section 11.9, and its pointer names `docs/research-gap-v2.md`. MAIN is unchanged. The previous plan is archived as `private/history/Plan_2026-12-18_v2_2e948eff.docx`.
+
+| Document | Bytes | SHA-256 |
+|---|---:|---|
+| Reconciled plan (post-Stage-9 §R/§V, v2-aligned) | 72,569 | `e859f2d45ce2bd4d49797f4567b8cf1c0d9eead17ee20510316c8fd5dcb6ee3c` |

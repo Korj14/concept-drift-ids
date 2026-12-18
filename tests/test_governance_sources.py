@@ -11,7 +11,7 @@ from concept_drift_ids.governance import (
 def test_current_governing_source_hashes_are_pinned() -> None:
     assert CURRENT_GOVERNING_SOURCE_HASHES == {
         "MAIN - Concept_Drift_NIDS_Research_Gap_Doctrine.docx": (
-            "d48ac985d67ae06058d1f2bf7c5c1875ae0ac07a31bdd04b9f99e17d70dc6e24"
+            "a7e0f2e4d55a9c9e837ab794be9438e5c3cc46a34b9ab62df0fdfdb344b5f52c"
         ),
         "Reconciled_Pre-Stage_3_and_Stage_3_Implementation_Plan_Post_Stage9_Stage9_5_Gate.docx": (
             "2e948eff45d709204f2d7d15951d6333ae350c3e0670fce73464f51ee16f1070"

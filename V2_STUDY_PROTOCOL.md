@@ -1,6 +1,6 @@
 # Research gap v2 — study protocol
 
-**Version:** candidate v0.3, 18 December 2026. v0.1 was drafted the same day, then revised twice after two independent adversarial review passes (§15).
+**Version:** candidate v0.4, 18 December 2026. v0.1 was drafted the same day and revised twice after two independent adversarial review passes. v0.4 applies the adjudication of the three declared departures (§15).
 
 **Status:** CANDIDATE for G1 scientific review. **Not frozen.** This protocol authorizes no execution, treatment, RELEASE or checkpoint deserialization. It does not alter accepted evidence or frozen artifacts.
 
@@ -68,7 +68,7 @@ The accepted lifecycle protocol (`D_SYMBOLIC_LIFECYCLE_PROTOCOL.md`) defines sta
 - **All groups off is F.** It publishes nothing, which is identical to F. The accepted lifecycle §23 confirms that F has "no confidence refresh". V2-G2a must prove this identity on every synthetic fixture.
 - **All groups on is M-drift.**
 - **Reactivation depends on other groups.** G_re can act only on rules demoted or retired in the published state. That happens through G_wd, or through an atomic G_add replacement or re-evaluation. Coalitions with G_re but without either are structurally equal to the same coalition without G_re. This is reported as a structural property, not as a finding.
-- **Departure from specification D1.** D1 names three groups. The accepted operator has a fourth publishable effect, confidence refresh, and without it the identity "all groups off = F" fails. This protocol therefore uses four groups and runs 14 knockout arms. G1 is asked to confirm this departure (§14).
+- **Four groups.** The accepted operator has a fourth publishable effect, confidence refresh. Without it the identity "all groups off = F" fails. Four groups and 14 knockout arms were adopted by specification Amendment 1 (D-1, 18 December 2026).
 
 ## 4. Arms
 
@@ -247,7 +247,7 @@ The seed is the unit. Windows, rules, transactions and bootstrap draws are never
 | H | RQ | Estimand | Test | Registered prior |
 |---|---|---|---|---|
 | **H1** | RQ1 | **Cost of staleness**: Δ₁ = [MCC(N) − MCC(F)]_post − [MCC(N) − MCC(F)]_pre (difference-in-differences) | one-sided, Δ₁ > 0 | positive (pilot +0.037) |
-| **H2** | RQ2 | **Withdrawal against addition, each alone**: Δ₂ = MCC(K-{G_wd}) − MCC(K-{G_add}), post region | two-sided | positive (withdrawal dominance) |
+| **H2** | RQ2 | **Shapley attribution**: Δ₂ = φ(G_wd) − φ(G_add), the exact four-player Shapley values of post-region MCC | two-sided | positive (withdrawal dominance) |
 | **H3** | RQ3 | **Timing**: Δ₃ = MCC(M-drift) − MCC(M-per), post region | equivalence within ±0.03 (TOST) | equivalence |
 | **H5** | RQ5 | **Sign of maintained rule authority**: Δ₅ = MCC(M-drift) − MCC(N), post region | two-sided | uncertain (pilot −0.012) |
 
@@ -255,12 +255,17 @@ The seed is the unit. Windows, rules, transactions and bootstrap draws are never
 
 | H | RQ | Estimand | Test |
 |---|---|---|---|
-| **H2m** | RQ2 | MCSC(K-{G_wd}) − MCSC(K-{G_add}), post region | two-sided |
+| **H2m** | RQ2 | φ_MCSC(G_wd) − φ_MCSC(G_add), post region | two-sided |
 | **H3m** | RQ3 | MCSC(M-drift) − MCSC(M-per), post region | equivalence within ±0.05 (TOST) |
 
 **Why H1 is a difference-in-differences.** In the pilot, N − F was already +0.034 in the pre region, about half of the post-region value of +0.071. Post-region N − F therefore mixes the cost of fusing *fresh* rules with the cost of *stale* rules. The total post-region N − F is reported beside H1 as "cost of rule authority", and only the DiD may be called the cost of staleness.
 
-**Why H2 compares single groups added to F.** Each of the two arms adds one group to F, with G_re and G_cr off. Neither arm can take credit for reactivation, so the structural dependency of G_re on withdrawal (§3) does not bias the contrast toward G_wd. Shapley values and full-context effects v(all) − v(all∖g) are secondary (§8.3), and their known bias is stated with them.
+**H2 uses Shapley values, with a conjunctive claim rule** (specification Amendment 1, D-3 rejected). Shapley values use all 16 coalitions, so the primary estimand uses the whole knockout design. Shapley's equal division of an interaction is the standard fair-attribution rule. Because G_re acts only after G_wd or G_add (§3), however, it can tilt credit toward withdrawal. So **withdrawal dominance** is claimed (for MCC, and likewise for MCSC with H2m) only if all three of these hold:
+1. H2 rejects with Δ₂ > 0;
+2. the **single-group contrast** MCC(K-{G_wd}) − MCC(K-{G_add}) has a positive point estimate, and its 95% interval is not entirely below 0. Each of these arms adds one group to F, with the other groups off;
+3. φ(G_wd) has the largest point estimate of the four groups.
+
+If H2 rejects but condition 2 or 3 fails, the result is reported as "withdrawal receives more Shapley credit than addition, but not robustly".
 
 **Margins.**
 - **The 0.03 MCC margin for H3 is a judgement.** It is half the pilot effect of maintenance itself (M-drift − F, +0.060), and of the same order as the neural-only detector's between-seed SD of post-region MCC (0.026). Both anchors come from the hypothesis-generating pilot and do not derive the margin. G1 is asked to confirm it (§14).
@@ -301,6 +306,7 @@ These are estimation-only, with intervals and no claims based on p-values:
 - total post-region N − F;
 - M-lag − M-drift, M-lf − M-drift and M-lf − M-per;
 - exact four-player Shapley values, with interactions, for MCC and MCSC. These are reported with the caveat that Shapley credit moves part of G_re's conditional effect to the groups it depends on, G_wd and G_add;
+- the single-group contrasts v({g}) − v(∅) for each group, and v({G_wd}) − v({G_add}) (also used in the H2 claim rule);
 - full-context effects v(all) − v(all∖g);
 - all factor contrasts (§6);
 - the completed-transaction-matched sensitivity (§4);
@@ -510,21 +516,17 @@ It departs from master v1.1 and the accepted protocols in six places, each requi
 
 These are left open for the reviewer. None is decided by default.
 
-**Departures from the governing specification.** CLAUDE.md rule 5 requires explicit adjudication of these, with reason, date and evidence. They are proposed here, and each needs G1 review and then the project owner's adjudication, recorded in the methodology ledger:
-- **D-1. D1 names three operator groups; the protocol uses four.**
-  - Reason: the accepted operator publishes confidence refresh, and without it the identity "all off = F" fails.
-  - Evidence: lifecycle §§11, 13.1 and 23.
-- **D-2. Specification §3 makes MCC(N) − MCC(F) the RQ1 primary; the protocol uses the pre/post difference-in-differences.**
-  - Reason: the pilot pre-region N − F was +0.034 of the post-region +0.071, so the post-only estimand mixes the cost of fresh-rule fusion with the cost of staleness.
-  - The specification's estimand is kept and reported as "cost of rule authority".
-- **D-3. Specification §3 makes the Shapley value of each group the RQ2 primary; the protocol uses single groups added to F, with Shapley values secondary.**
-  - Reason: G_re acts only after G_wd or G_add, so Shapley values move credit toward the prior.
-  - Evidence: the review of v0.1, and pilot reactivation counts of 0 in 5 of 5 seeds.
+**Departures from the governing specification: adjudicated.** Protocol v0.3 declared three departures. On 18 December 2026 Claude adjudicated them on the project owner's explicit delegation, and they are recorded as specification Amendment 1 and MAIN Section 11.8:
+- **D-1, four operator groups: adopted.**
+- **D-2, RQ1 primary as a difference-in-differences: adopted.**
+- **D-3, single-group RQ2 primary: rejected.** Shapley values stay primary, with the conjunctive claim rule in §8.1.
+
+G1 may still challenge these decisions. Any change would need a further recorded amendment.
 
 **Open questions:**
 
 1. The four-group mapping in §3, including the atomic treatment of replacements and the assignment of §§16–17 re-evaluation to G_add.
-2. Holm within two separate endpoint families, with a familywise error of at most 0.10 across both, against a single Holm over all six hypotheses.
+2. Holm within two separate endpoint families, with a familywise error of at most 0.10 across both, against a single Holm over all six hypotheses. H2 and H2m have no pilot, so the power of the Shapley difference is unknown.
 3. The margins: 0.03 MCC, and 0.05 MCSC.
 4. The blinded re-estimation rule, its bounds of 40 and 120, and what n_final reveals.
 5. The common evidence rule, which replaces the accepted M-drift evidence construction.
@@ -565,3 +567,10 @@ These are left open for the reviewer. None is decided by default.
 - **Margin.** It is now stated as a judgement.
 
 **Status.** The v0.3 changes have not been through a third review pass. G1 must review the whole of v0.3 before it is frozen.
+
+**v0.3 → v0.4 (18 December 2026).** The three declared departures were adjudicated: D-1 and D-2 adopted, D-3 rejected. The specification (Amendment 1, §11) and MAIN (Section 11.8) record the decisions.
+- **H2 and H2m** return to Shapley values. The conjunctive withdrawal-dominance rule is added (§8.1).
+- **Single-group contrasts** move to §8.3.
+- **§3 and §14** now cite the amendment instead of asking G1 to confirm the departures.
+
+No other design element changed. G1 must still review the whole of v0.4 before it is frozen.

@@ -85,8 +85,8 @@ All estimands are per scenario. Each is a paired seed-level difference in post-s
 
 | RQ | Primary estimand | Secondary / descriptive | Expected direction (registered prior) |
 |---|---|---|---|
-| RQ1 | **Cost of stale authority:** MCC(neural-only) − MCC(frozen-rule hybrid) | Per-rule validity `V_r(w)` and fidelity `F_r(w)` (§4); four-state occupancy over time; time to first invalidity; share of covered decisions made by invalid rules; withdrawal lag and false withdrawals | Positive cost (Stage 9 exploratory: frozen rules worse than neural-only in 5/5 seeds) |
-| RQ2 | Shapley value of each operator group {G_add, G_wd, G_re} for post-shift MCC and MCSC | Pairwise interactions; the row-strata decomposition as a consistency check only (the retained stratum is zero by construction) | G_wd largest; this **runs against** the prior literature, where removal usually contributed less than learning, so non-replication is reportable |
+| RQ1 | **Cost of staleness** (amended, §11): [MCC(neural-only) − MCC(frozen-rule hybrid)]_post − [same]_pre, a difference-in-differences. The post-shift difference alone is reported as the total cost of rule authority | Per-rule validity `V_r(w)` and fidelity `F_r(w)` (§4); four-state occupancy over time; time to first invalidity; share of covered decisions made by invalid rules; withdrawal lag and false withdrawals | Positive cost (Stage 9 exploratory: frozen rules worse than neural-only in 5/5 seeds) |
+| RQ2 | Shapley value of each operator group {G_add, G_wd, G_re, G_cr} (amended, §11) for post-shift MCC and MCSC. Withdrawal dominance is claimed only if the single-group contrast (G_wd alone − G_add alone, each added to the frozen arm) agrees in sign | Pairwise interactions; the row-strata decomposition as a consistency check only (the retained stratum is zero by construction) | G_wd largest; this **runs against** the prior literature, where removal usually contributed less than learning, so non-replication is reportable |
 | RQ3 | MCC and MCSC, drift-triggered − budget-matched periodic | Trigger timing against the evaluator-only boundary: fires, lead/lag, pre- and post-boundary publications, opportunities consumed without change | Null or periodic ≥ drift (model-level norm; Stage 8/9 exploratory) |
 | RQ4 | Area between per-window MCC and coverage trajectories, per arm | Coverage/transparency; MCSC; fidelity; churn between rule-layer versions; compatibility; temporal consistency of explanations | Maintenance raises MCC and lowers coverage |
 | RQ5 | Sign and size of MCC(hybrid, maintained) − MCC(neural-only), across moderators | Moderators: rule provenance, authority weight, label latency, detector capacity | Surrogate rules help only on "valid but unfaithful" rows; label-induced rules help more |
@@ -105,7 +105,10 @@ All estimands are per scenario. Each is a paired seed-level difference in post-s
 - **Operator groups:**
   - G_add: addition and refinement;
   - G_wd: demotion and retirement;
-  - G_re: reactivation.
+  - G_re: reactivation;
+  - G_cr: confidence refresh of retained rules (added by amendment, §11).
+
+  The complete mapping of lifecycle transitions to groups is fixed in the study protocol.
   Precedent for recall of deactivated rules: eT2Class, Pratama et al. 2016.
 - **Validation gate.** Candidate generation and acceptance are separate. Sadeghian et al. (2026) found that removing a validation gate *raised* utility on 11 of 13 model-retraining streams, so the gate is itself a sensitivity factor (§6).
 - **Coverage / transparency.** Following Wang & Lin 2021 and Frost et al. 2024. MCSC is reported as the class-balanced refinement.
@@ -128,7 +131,7 @@ These requirements bind any new or redone implementation. The concrete protocol 
 - F: frozen rules;
 - M-drift: maintained, drift-triggered;
 - M-per: maintained, budget-matched schedule;
-- K: knockout arms — M-drift with every non-empty proper subset of {G_add, G_wd, G_re} disabled. That is 6 arms; all-off equals F and all-on equals M-drift.
+- K: knockout arms — M-drift with every non-empty proper subset of {G_add, G_wd, G_re, G_cr} enabled. That is 14 arms (amended, §11; previously 6 over three groups); all-off equals F and all-on equals M-drift.
 
 The knockout set may be repeated for M-per if compute allows.
 
@@ -252,3 +255,25 @@ Any one of these requires the affected research question to be reassessed, not h
 - Ostrowski, Kaczmarek-Majer & Alonso-Moral, IPMU 2026, doi:10.1007/978-3-032-28994-0_36 [full text]
 
 Items read at abstract level, or transcribed from web pages, must be read in full before any manuscript use.
+
+## 11. Amendment 1 (18 December 2026)
+
+**Adjudicated by:** Claude, on the project owner's explicit delegation ("assess, then you decide"), 18 December 2026.
+
+**Trigger.** The v2 study protocol candidate (`V2_STUDY_PROTOCOL.md`, v0.3, §14) declared three departures from this specification. Two independent adversarial reviews had examined them.
+
+**Evidence.**
+- The accepted lifecycle protocol (`D_SYMBOLIC_LIFECYCLE_PROTOCOL.md`, §§11, 13.1 and 23).
+- The accepted Stage-8 per-seed results (`results/frozen/cd_primary_v1/phase_c_offline_evaluation_v1_1/`).
+- The two review passes, recorded in the protocol's §15.
+
+**Decisions.**
+
+| # | Departure | Decision | Reason | Supersedes |
+|---|---|---|---|---|
+| D-1 | Four operator groups instead of three | **Adopted** | Confidence refresh of retained rules is published by the accepted operator, but it belongs to none of the three original groups. Without a fourth group, disabling all groups does not reproduce F, and the knockout design has no valid baseline (lifecycle §23: F has "no confidence refresh"). | §4 operator groups; §6 D1 knockout count (6 → 14) |
+| D-2 | RQ1 primary as a pre/post difference-in-differences | **Adopted** | In the pilot, N − F was +0.034 before the shift, against +0.071 after it (5 seeds). The post-only difference mixes the cost of fusing fresh rules with the cost of staleness. The superseded estimand is kept, as the total cost of rule authority. | §3 RQ1 primary estimand |
+| D-3 | RQ2 primary as single-group contrasts, with Shapley secondary | **Rejected** | The combinatorial knockout design is the claimed contribution, and a primary test on 2 of its 16 arms would discard it. Shapley's equal split of interactions is the standard fair-attribution rule. Its tilt toward withdrawal, which arises because reactivation depends on prior withdrawal, is controlled by a conjunctive claim rule: withdrawal dominance requires the single-group contrast to agree in sign. | Nothing; §3 RQ2 gains the conjunctive rule |
+
+MAIN Section 11 carries the same amendment (its Section 11.8). The rows changed above are marked "amended".
+

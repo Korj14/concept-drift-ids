@@ -2953,3 +2953,34 @@ Stage 8/9 results become exploratory motivation for the registered priors, not c
 ## 18 December 2026 — Project title recorded
 
 At the user's request, the project title is set to *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*. It is recorded in §8 of the v2 specification, in the resume and in the README. The title replaces the provisional suggestion in the adopted specification. The gap, the research questions, the claim rules and the design requirements are unchanged. The specification's hash in `GOVERNING_SOURCES.md` is updated accordingly.
+
+## 18 December 2026 — MAIN and the Reconciled plan revised to research gap v2
+
+**Decision:** Claude revised the governing Word sources so that they carry research gap v2 themselves. The user directed this, stating that Claude drives the project.
+
+**MAIN** is now `d48ac985…`, 63,917 bytes; it was `c3f1fed6…`, 58,895 bytes. Changes:
+- new title and date;
+- revised status paragraph, executive contribution and binding interpretation;
+- Section 3: the v2 gap wording, with the 7 October wording kept as history;
+- Doctrine 1: the novelty bullet;
+- Doctrine 3: a neural-only reference arm is now required;
+- Doctrine 6: the trigger signal must be named, and a schedule-favouring result is the expected outcome;
+- Section 5: the old conjunction is marked superseded;
+- Section 6: arm-set and power items;
+- Section 7: four new checklist items;
+- new Section 11: decision record, RQ1–RQ5, corrections, design requirements, claim rules, residual risks, references [L16]–[L25].
+
+**Reconciled plan (post-Stage-9 §R/§V)** is now `2e948eff…`, 72,434 bytes; it was `94107be9…`, 71,456 bytes. Changes:
+- a revision note;
+- the §A gap wording, with the old wording kept as history;
+- a required neural-only reference arm and the knockout arms.
+
+Its operational content for Stages 3 to 10 stands as the protocol of record for existing evidence.
+
+**Register lag closed:** `GOVERNING_SOURCES.md` now registers the post-Stage-9 plan. It previously listed `05378ef1…` while the resume cited `94107be9…`.
+
+**Update-rule assessment:**
+- Classification: a prospective scope revision. No restart-triggering defect, and no accepted evidence altered.
+- Frozen artifacts keep the source hashes that governed them.
+- The previous Word sources are archived under `private/history/`.
+- The documents passed OOXML schema validation. No LibreOffice was available, so they were not rendered visually.

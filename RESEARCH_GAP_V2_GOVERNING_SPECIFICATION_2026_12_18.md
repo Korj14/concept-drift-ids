@@ -277,3 +277,54 @@ Items read at abstract level, or transcribed from web pages, must be read in ful
 
 MAIN Section 11 carries the same amendment (its Section 11.8). The rows changed above are marked "amended".
 
+
+## 12. Amendment 2 (18 December 2026): scope and definitions
+
+**Adjudicated by:** Claude, on the project owner's standing delegation ("you are the driver"), after a concept-level audit of MAIN, this specification and the study protocol.
+
+**Reason.** These terms and boundaries were used but never fixed. Each could be read more broadly than the evidence will support. Fixing them now, before any v2 outcome, prevents interpretation after the fact.
+
+**Supersedes:** nothing. It narrows how §§2–3 and the title are read.
+
+**S1. Drift terminology.**
+- "Concept drift", in the title and the gap, is used in the broad stream-learning sense: a change over time in the joint distribution of inputs and labels (Gama et al., *ACM Computing Surveys* 46(4), 2014). The dataset-shift types are those of Moreno-Torres et al. (*Pattern Recognition* 45(1), 2012).
+- Each scenario is labelled by its **construction mechanism**:
+  - SC1: sudden covariate shift of the benign source;
+  - SC2: class-conditional shift of one attack family;
+  - SC3: gradual covariate shift of the benign source;
+  - SC4: introduction of an unseen attack family;
+  - SC5: natural drift, mechanism not asserted.
+- No result may be described as "real concept drift" (a change in P(y | x)) unless a pre-registered, outcome-independent diagnostic establishes it.
+- Prior-probability shift is **not** studied, because every scenario holds attack prevalence near-constant. No claim covers it.
+
+**S2. Labels.**
+- Findings assume **complete and correct labels, released after a fixed delay**.
+- Label scarcity, selective or budgeted labelling, label noise and partial verification are out of scope.
+- RQ1 validity, and every maintained arm, depend on this assumption. It is stated wherever results are reported.
+
+**S3. Threat model.**
+- Drift is non-adversarial.
+- These are out of scope: attackers adapting to the rule layer or the detector; poisoning of labels, replay or rule maintenance; and evasion.
+- No robustness-to-attack claim is made.
+
+**S4. Task, rule class and authority.**
+- The task is binary (benign / attack) classification of flow records.
+- The rule layer is a set of conjunctive, axis-aligned rules of at most 4 conditions over flow features.
+- Rule authority is convex score fusion (weight λ) on covered rows, with abstention to the detector on cross-class conflict.
+- Other rule formalisms, multiclass detection and other ways of sharing authority (override, gating, cascades, deferral learning) are not studied. RQ5 is conditional on this fusion.
+
+**S5. Transparency construct.**
+- "Transparency" means the share of decisions made with rule authority, i.e. coverage (Wang & Lin 2021). It is refined by MCSC and qualified by fidelity.
+- No claim is made about human comprehension, trust or analyst workload.
+- Manuscripts use "transparency (rule coverage)" or "rule-decided share". They never use unqualified "explainability".
+
+**S6. Time.**
+- In SC1–SC4, time is logical (row index), and latency, windows and schedules are measured in rows.
+- No claim is made in wall-clock or deployment time. SC5 states its own time units.
+
+**S7. Interpretation is fixed in advance.**
+- The headline that each pattern of results supports is pre-registered in the study protocol (§8.7) before any outcome.
+- RQ1 and RQ2 (the cost of stale authority, and what recovers it) lead the contribution whatever their result. RQ3–RQ5 qualify it.
+- The venue is chosen after the results, against the same map, so that venue ambition cannot shape the analysis.
+
+MAIN Section 11.9 carries the same amendment.

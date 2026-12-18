@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   original-source-only:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 45
     env:
       PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}

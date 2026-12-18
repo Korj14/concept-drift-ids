@@ -345,7 +345,7 @@ jobs:
 
 
   work-package-order-gate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     outputs:
       later_packages_unlocked: ${{ steps.gate.outputs.later_packages_unlocked }}
     steps:

@@ -3096,3 +3096,13 @@ Link targets in maintained documents were updated. Frozen documents and old ledg
 **MAIN.** Its two repository-copy pointers now name `docs/research-gap-v2.md`. MAIN is now `358f9e1b…` (was `c53a2c41…`, archived privately), and the pins are updated. The specification's hash changed only through its move and one link (register hash history).
 
 **Added.** `REPOSITORY_MAP.md`, whose only function is to say where things are.
+
+## 18 December 2026 — CI runner pinned to Ubuntu 22.04
+
+**Problem.** GitHub moved `ubuntu-latest` to Ubuntu 26.04, which has no Python 3.11.9. The project freezes 3.11.9 exactly. As a result:
+- the Stage-9.5 work-package order gate failed during setup on PR #34;
+- the three assurance jobs that depend on it were skipped.
+
+**Change.** Every workflow that installs Python 3.11.9 on `ubuntu-latest` now runs on `ubuntu-22.04`. That is eight workflows: the Stage-9.5 assurance, transport-probe and Stage-1 reconstruction workflows, and the Stage-10A receipt, byte-gate, custody, pilot and kernel-preflight workflows. The Research contract and Stage-10 pre-outcome workflows already used `ubuntu-22.04`.
+
+No test, threshold, manifest or evidence changed. No frozen record cites these workflow files. Past receipts are bound to their run IDs, not to the workflow file contents.

@@ -6,8 +6,8 @@ This file records the exact project-source documents governing future work. The 
 
 | Priority | Source document | SHA-256 | Size (bytes) | Role |
 | ---: | --- | --- | ---: | --- |
-| 1 | `MAIN - Concept_Drift_NIDS_Research_Gap_Doctrine.docx` | `c3f1fed692ff0478c221925fca5c311380617a993e7ebf0021af2e05a362ab66` | 58,895 | Highest scientific authority: research gap, causal logic, retrospective-assumption doctrine, publication-level control standard, evidentiary conditions |
-| 2 | `Reconciled_Pre-Stage_3_and_Stage_3_Implementation_Plan.docx` | `05378ef14437f037bab0aa77853a16980b4fc60ac303398acc1cc293bdd32bdb` | 56,775 | Authoritative operational protocol, including retrospective audit, B robustness closure, pre-C/D freeze gates and later validation obligations |
+| 1 | `MAIN - Concept_Drift_NIDS_Research_Gap_Doctrine.docx` (revision of 18 December 2026: research gap v2) | `d48ac985d67ae06058d1f2bf7c5c1875ae0ac07a31bdd04b9f99e17d70dc6e24` | 63,917 | Highest scientific authority: research gap, causal logic, retrospective-assumption doctrine, publication-level control standard, evidentiary conditions |
+| 2 | `Reconciled_Pre-Stage_3_and_Stage_3_Implementation_Plan_Post_Stage9_Stage9_5_Gate.docx` (post-Stage-9 §R/§V, revised 18 December 2026 for research gap v2) | `2e948eff45d709204f2d7d15951d6333ae350c3e0670fce73464f51ee16f1070` | 72,434 | Authoritative operational protocol, including retrospective audit, B robustness closure, pre-C/D freeze gates and later validation obligations |
 
 ## Repository-resident governing specification (adopted 18 December 2026)
 
@@ -15,7 +15,7 @@ This file records the exact project-source documents governing future work. The 
 | --- | --- | --- | ---: | --- |
 | Research gap, research questions, novelty boundary, claim rules, design requirements | [`RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md`](RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md) | `b1e7abafd41f9b9913af1337ccd27130930bc09b603df31b53f514479e42ce1b` | 20,430 | Governing. On the matters in its scope it supersedes the MAIN gap wording, by the user's adjudication of 18 December 2026 |
 
-On matters inside that scope, this specification governs over MAIN and the Reconciled plan until MAIN is revised to match. On every other matter, MAIN and the Reconciled plan keep the precedence below. The MAIN `.docx` itself is unchanged. When the user revises it, the update rule below applies, and this row records the reconciliation.
+MAIN was revised on 18 December 2026 to carry this gap: Section 3 holds the exact wording, and the new Section 11 holds the research questions, corrections, design requirements, claim rules and residual risks. The Reconciled plan was revised to match. MAIN and this specification are now consistent. MAIN keeps priority 1. This specification is the detailed repository copy of the estimands, construct definitions and design requirements. If the two ever diverge, that is a stop for explicit adjudication.
 
 Hash history: `439c1929…` (20,459 bytes) at adoption (PR #27); current hash after the project title was recorded in §8 (no change to gap, RQs or requirements).
 
@@ -26,6 +26,18 @@ Update-rule assessment for this change:
 4. All frozen artifacts are preserved.
 5. `METHODOLOGY_LEDGER.md` carries the entry.
 6. This register is committed before any further scientific milestone.
+
+### Superseded current-authority identities
+
+These were the current authority set before the 18 December 2026 revision. They governed every artifact frozen between their registration and that date: Stage 8, Stage 9, Stage 9.5, and the Stage 10A/B/C protocols and manifests. Archived copies are kept under `private/history/`.
+
+| Source document | SHA-256 | Size (bytes) | Period |
+| --- | --- | ---: | --- |
+| `MAIN - Concept_Drift_NIDS_Research_Gap_Doctrine.docx` (doctrine of 7 October 2026) | `c3f1fed692ff0478c221925fca5c311380617a993e7ebf0021af2e05a362ab66` | 58,895 | until 18 December 2026 |
+| `Reconciled_Pre-Stage_3_and_Stage_3_Implementation_Plan.docx` (registered priority 2) | `05378ef14437f037bab0aa77853a16980b4fc60ac303398acc1cc293bdd32bdb` | 56,775 | until the post-Stage-9 §R/§V revision |
+| `Reconciled_..._Post_Stage9_Stage9_5_Gate.docx` (post-Stage-9 §R/§V; cited by the resume, but never registered here before 18 December 2026) | `94107be9dd29d054e5586a203919f933e47e199f145927863999990f621ca8c7` | 71,456 | until 18 December 2026 |
+
+The 94107be9 plan was the operative priority-2 source cited by the resume, but this register still listed 05378ef1. That register lag is closed by this revision.
 
 ## Historical authority set for already-frozen A/B evidence
 

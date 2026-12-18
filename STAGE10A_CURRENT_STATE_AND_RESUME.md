@@ -5,14 +5,14 @@
 ## Research gap v2 adopted (18 December 2026)
 [`RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md`](RESEARCH_GAP_V2_GOVERNING_SPECIFICATION_2026_12_18.md) is now the governing research gap and research-question set.
 - It was adopted by the user's adjudication after an adversarial defense-panel review and literature rounds 5–6 (`LITERATURE_WATCH.md`, 18 December 2026).
-- It supersedes the MAIN gap wording within its scope (`GOVERNING_SOURCES.md`) and the unadopted v1 proposal of 16 December 2026.
+- It supersedes the unadopted v1 proposal of 16 December 2026. MAIN and the Reconciled plan were revised on 18 December 2026 to carry it; their new hashes are in `GOVERNING_SOURCES.md`.
 - The user has stated that the implementation may be redone and that the project title has changed. Project title: *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*.
 - **Consequence for the plan:** the next scientific step is a v2 study protocol under the specification's §6. It is not the release of the frozen Stage-10A design.
 - The frozen 10A protocol, manifest and accepted prerequisites stay frozen artifacts. Their reuse must be decided explicitly in that protocol.
 - Treatment HOLD and every G3 prohibition are unchanged.
 
 ## Authority and precedence
-MAIN doctrine (research gap and RQs: v2 specification) > reconciled implementation plan including post-Stage-9 §R/§V > frozen Stage-10+ master v1.1 > frozen Stage-10A GoldenEye protocol + manifest > accepted Stage-8/9/9.5 evidence > this current-state snapshot > WARM reviews > COLD history. Higher-authority frozen treatment definitions cannot be changed through this state document. A material authority conflict is an explicit stop and scientific adjudication, not a silent blend. Superseded checkpoints and rejected candidates are historical evidence, not active state. The former long HOT snapshot is preserved in `archive/stage10a/STAGE10A_CURRENT_STATE_PRE_COMPACTION_2026_11_01.md` (COLD, **non-governing**).
+MAIN doctrine (revised 18 December 2026 to research gap v2; detail in the v2 specification) > reconciled implementation plan including post-Stage-9 §R/§V > frozen Stage-10+ master v1.1 > frozen Stage-10A GoldenEye protocol + manifest > accepted Stage-8/9/9.5 evidence > this current-state snapshot > WARM reviews > COLD history. Higher-authority frozen treatment definitions cannot be changed through this state document. A material authority conflict is an explicit stop and scientific adjudication, not a silent blend. Superseded checkpoints and rejected candidates are historical evidence, not active state. The former long HOT snapshot is preserved in `archive/stage10a/STAGE10A_CURRENT_STATE_PRE_COMPACTION_2026_11_01.md` (COLD, **non-governing**).
 
 ## Accepted invariants / completed prerequisites
 - Stage 9.5 technical acceptance closed, latest closure `cdc4b5eaea7e337802f93563b708b89f3025c3d8`. Do not reopen immutable Stage-8/9 outcomes or original methods.

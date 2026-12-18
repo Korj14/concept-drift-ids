@@ -18,3 +18,11 @@ Both Word sources were revised to carry research gap v2 and are registered in [`
 |---|---:|---|
 | MAIN doctrine, 18 December 2026 | 63,917 | `d48ac985d67ae06058d1f2bf7c5c1875ae0ac07a31bdd04b9f99e17d70dc6e24` |
 | Post-Stage-9 plan, 18 December 2026 | 72,434 | `2e948eff45d709204f2d7d15951d6333ae350c3e0670fce73464f51ee16f1070` |
+
+## 18 December 2026 — Amendment 1
+
+MAIN gained Section 11.8 and amended §§11.2 and 11.4. It now has 364 body paragraphs (5 added). The Reconciled plan is unchanged.
+
+| Document | Bytes | SHA-256 |
+|---|---:|---|
+| MAIN doctrine, with Amendment 1 | 64,645 | `a7e0f2e4d55a9c9e837ab794be9438e5c3cc46a34b9ab62df0fdfdb344b5f52c` |

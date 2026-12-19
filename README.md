@@ -1,0 +1,21 @@
+# Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift
+
+A study of a network intrusion detector in which a validated rule layer shares decisions with an adaptive neural detector. It asks how those rules go stale as traffic changes, and what maintaining them is worth.
+
+**Where the project stands:** [`docs/status.md`](docs/status.md).
+
+| Document | What it is |
+|---|---|
+| [`docs/status.md`](docs/status.md) | Stages and steps: what is done, what is not |
+| [`docs/research-gap.md`](docs/research-gap.md) | The research gap, research questions, claim rules and design requirements (governing) |
+| [`docs/literature-review.md`](docs/literature-review.md) | The literature review behind the gap |
+| [`docs/study-protocol.md`](docs/study-protocol.md) | The study design (draft) |
+| [`docs/decision-log.md`](docs/decision-log.md) | Decisions in force, with dates and reasons |
+
+**Not in the repository:**
+- `private/`: literature notes and papers;
+- `data/`: datasets.
+
+Both are ignored by Git.
+
+**Earlier work** (October–December 2026, under an earlier design) is archived on the `archive` branch and is not used.

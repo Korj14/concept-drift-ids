@@ -1,0 +1,58 @@
+# Project status
+
+**Updated:** 19 December 2026. This page is the only statement of where the project stands. Read it first.
+
+**Title:** *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*
+
+The project runs in stages, one after another, like a waterfall. A stage starts only when the stage before it is complete.
+
+## Where we are
+
+**Stage 2, Design. Step 2.1 (complete the study protocol) is in progress. Nothing has been implemented or run.**
+
+| Stage | What it produces | State |
+|---|---|---|
+| 1. Research definition | Title, literature review, research gap and questions, scope | **Complete** (with the open literature items below) |
+| 2. Design | A complete, reviewed, frozen study protocol and scenario specifications | **In progress** |
+| 3. Implementation | Code, tested on synthetic data | Not started |
+| 4. Compute planning | A compute budget from synthetic timing | Not started |
+| 5. Experiments | All runs recorded | Not started |
+| 6. Verification | Integrity and completeness checked before outcomes are read | Not started |
+| 7. Analysis and write-up | Results and manuscript | Not started |
+
+## Stage 1: Research definition — complete
+
+| Step | State | Proof |
+|---|---|---|
+| 1.1 Title | Done, 18 December 2026 | [`research-gap.md`](research-gap.md), header |
+| 1.2 Literature review | Done, with a provisional close: six rounds, 15–18 December 2026 | [`literature-review.md`](literature-review.md) |
+| 1.3 Research gap and research questions | Done, adopted by the owner on 18 December 2026 | [`research-gap.md`](research-gap.md) §§1–3 |
+| 1.4 Amendment 1 (operator groups, RQ1 estimand, RQ2 primary) | Done, 18 December 2026, decided by Claude on the owner's delegation | [`research-gap.md`](research-gap.md) §9 |
+| 1.5 Amendment 2 (scope and definitions) | Done, 18 December 2026, decided by Claude on the owner's delegation | [`research-gap.md`](research-gap.md) §10 |
+
+**Checked on 19 December 2026:**
+- The gap wording in [`research-gap.md`](research-gap.md) §2 is word-for-word identical to the owner's MAIN document, Section 3; the comparison was run by script.
+- The title is the same in every document.
+
+**What "complete" does not mean here:**
+- The literature review has known gaps. Some full texts are unread (Young & Ji, whose reply to a request is pending; pClass, GENEFIS and PANFIS; CLEX; Lebichot et al.; Delany & Bridge), and Web of Science and Scopus could not be searched. Any of these could narrow one research question ([`research-gap.md`](research-gap.md) §8).
+- A re-run of the search is due between mid-January and mid-February 2027, and again before submission.
+- No one outside this project has reviewed stage 1. The review panel and both amendments were Claude's work, on the owner's delegation.
+
+## Stage 2: Design — in progress
+
+| Step | State | Proof or what is missing |
+|---|---|---|
+| 2.1 Study protocol complete | **In progress.** Draft v0.7 exists | [`study-protocol.md`](study-protocol.md). Its §14 lists 16 items still to be specified or justified |
+| 2.2 Scenario specifications SC1–SC4 | Not started | Study protocol §14, item 6 |
+| 2.3 SC5 selection criteria, selection and specification | Not started | Study protocol §14, item 7. An earlier assessment (UGR'16) is in the archive, as input only |
+| 2.4 Independent review of the design | Not started | Two adversarial passes by Claude agents reviewed drafts v0.1–v0.3; these do not count as independent review |
+| 2.5 Design frozen, with a recorded hash | Not started | — |
+
+## Stages 3–7 — not started
+
+Nothing has been coded, run or measured for this study.
+
+## Earlier work (archived)
+
+Between October and December 2026, the project ran under an earlier design, with its own code, experiments and governance. On 19 December 2026 the owner decided to archive all of it and not to use its results (decision log, 19 December 2026). It is preserved, unchanged, on the `archive` branch, with every old branch tip and tag kept as an `archive/…` tag. Nothing in this branch depends on it.

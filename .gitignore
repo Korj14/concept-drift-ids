@@ -1,0 +1,14 @@
+# Private material and datasets stay out of Git
+private/
+data/
+
+# Local outputs and tooling
+artifacts/
+outputs/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+.DS_Store

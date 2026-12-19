@@ -56,7 +56,7 @@ This page only says where things are. Project state is in [the current state](do
 | Stage 9: robustness | `STAGE9_PRESPECIFIED_ROBUSTNESS_PROTOCOL.md`, `STAGE9_IMPLEMENTATION.md`, `STAGE9_V1_1_EXECUTION_CORRECTION.md`, `STAGE9_ROBUSTNESS_INTERPRETATION.md` |
 | Stage 9.5: independent assurance | Protocol `STAGE9_5_Q1_INDEPENDENT_ASSURANCE_PROTOCOL.md`. Work-package freezes, closures and corrections are in `STAGE9_5_*.md` at the root. Final disposition: [`docs/records/stage-9.5/terminal-acceptance.md`](docs/records/stage-9.5/terminal-acceptance.md). Other closures, blockers and point corrections are in [`docs/records/stage-9.5/`](docs/records/stage-9.5/). Retrospective: `STAGE9_5_ASSURANCE_DIVERSION_RETROSPECTIVE.md` |
 | Stage 10 replication plan before v2 (frozen, not current) | Master `STAGE10_PLUS_MASTER_REPLICATION_SENSITIVITY_PROTOCOL_V1_1.md` (v1 kept as history); scenario protocols `STAGE10A_GOLDENEYE_…`, `STAGE10B_GRADUAL_BENIGN_…`, `STAGE10C_UNSEEN_BOT_…`; S-method candidate `STAGE10A_RS_S_METHOD_FREEZE_CANDIDATE_V0_2_2026_11_01.md`. Stage-10A engineering reviews and the second-environment eligibility criteria (which v2 uses for SC5): [`docs/records/stage-10a/`](docs/records/stage-10a/) |
-| v2 study (current) | [`docs/research-gap-v2.md`](docs/research-gap-v2.md), [`docs/v2-study-protocol.md`](docs/v2-study-protocol.md) |
+| v2 study (current) | [`docs/research-gap-v2.md`](docs/research-gap-v2.md), [`docs/v2-study-protocol.md`](docs/v2-study-protocol.md); SC5 dataset selection: [`docs/records/v2/sc5-dataset-selection.md`](docs/records/v2/sc5-dataset-selection.md) |
 
 ## Code, data and results
 

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "v2-sc5-dataset-selection-v1",
+  "date": "2026-12-19",
+  "status": "selection_frozen_source_facts_only",
+  "record": "docs/records/v2/sc5-dataset-selection.md",
+  "governing": {
+    "study_protocol": "docs/v2-study-protocol.md",
+    "study_protocol_version": "candidate v0.6 (not frozen)",
+    "protocol_section": "12",
+    "criteria_manifest": "data/manifests/stage10a_s10_04_independent_environment_eligibility_v1.json",
+    "criteria_manifest_modified": false
+  },
+  "selection": {
+    "selected_dataset_id": "ugr16",
+    "selected_dataset_name": "UGR'16",
+    "producer": "NESG, University of Granada",
+    "reference": "Macia-Fernandez et al., UGR'16: a new dataset for the evaluation of cyclostationarity-based network IDSs, Computers & Security, 2018",
+    "source_url": "https://nesg.ugr.es/nesg-ugr16/",
+    "rule_applied": "strongest_independent_environment_provenance_then_least_distortive_feature_mapping",
+    "decided_by": "Claude on the project owner's standing delegation",
+    "independently_reviewed": false,
+    "fallback_order": ["litnet2020", "kyoto2006plus", "unsw_nb15"],
+    "void_conditions": [
+      "producer_terms_forbid_research_use",
+      "labelled_files_unobtainable_or_byte_identity_unfixable",
+      "calibration_months_hold_no_attack_labelled_flows",
+      "published_files_lack_documented_labels"
+    ]
+  },
+  "candidates": [
+    {"id": "ugr16", "verdict": "eligible_selected", "reason": "production ISP network with real users; continuous natural chronology March-August 2016"},
+    {"id": "litnet2020", "verdict": "eligible_in_principle_fallback_1", "reason": "real academic network; attack origin disputed; rule-defined labels without documented validation"},
+    {"id": "kyoto2006plus", "verdict": "eligible_in_principle_fallback_2", "reason": "real honeypot traffic over 2006-2015; benign class is one mail and DNS server; tool-derived labels"},
+    {"id": "unsw_nb15", "verdict": "eligible_narrowed_claim_fallback_3", "reason": "independent but emulated lab; TTL label leakage; 31 hours whose sessions differ mainly in attack rate"},
+    {"id": "cse_cic_ids2018", "verdict": "rejected", "hard_exclusion": "insufficiently_distinct_operating_context_for_independent_claim", "reason": "same producer, benign generator, flow tool family and attack tooling as CIC-IDS2017"},
+    {"id": "ctu13", "verdict": "rejected", "reason": "disjoint hour-long captures; most flows unlabelled background"},
+    {"id": "mawilab", "verdict": "rejected", "exclusion": "unverifiable_labels (S10-04 record, mandatory exclusions)", "reason": "labels are anomaly-detector ensemble output, not ground truth"},
+    {"id": "cidds", "verdict": "screened_not_ranked", "reason": "emulated network; real-traffic part not binary-labelled"},
+    {"id": "cesnet_tls_year22_timeseries24", "verdict": "rejected", "reason": "no attack/benign flow labels"}
+  ],
+  "commitments_for_sc5_protocol": {
+    "mechanism_label": "natural drift of production ISP background traffic, with scheduled injection of synthetic attacks in the test months",
+    "binary_target_attack": ["dos", "scan11", "scan44", "nerisbotnet", "spam", "sshscan", "udpscan"],
+    "binary_target_benign": ["background", "blacklist"],
+    "label_strings_confirmed": false,
+    "labels_used_as_published": true,
+    "features": "native NetFlow fields only; no harmonization to CIC-IDS2017; IP addresses not features",
+    "claim_scope": "same design, different feature semantics",
+    "volume_reduction": "deterministic, label-blind, fixed rate; weeks chosen from the producer's published schedule only",
+    "time_units": "logical rows in flow-timestamp order, with minute equivalents",
+    "pooling": "only if the SC5 protocol defines comparable pre and post regions; otherwise reported separately"
+  },
+  "safety": {
+    "data_downloaded": false,
+    "detector_trained": false,
+    "arm_scored": false,
+    "v2_outcomes_exist": false,
+    "treatment_release": false,
+    "download_requires_user_permission": true
+  }
+}

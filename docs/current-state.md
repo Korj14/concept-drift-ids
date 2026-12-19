@@ -32,7 +32,7 @@ MAIN doctrine (revised 18 December 2026 to research gap v2; detail in the v2 spe
 
 **Next action (from 18 December 2026):**
 1. **V2-G1.** Independent G1 review of the candidate, including the items left open in its §14 and the declared reading of D4 for the factor modules. Then freeze it, with a hash and a JSON manifest.
-2. **V2-1.** SC5 second-dataset selection from source facts only, under the frozen S10-04 criteria. Then the SC5 scenario protocol.
+2. **V2-1.** SC5 second-dataset selection from source facts only, under the frozen S10-04 criteria. **Selection made on 19 December 2026: UGR'16** (Spanish ISP production NetFlow, March–August 2016), with void conditions and a fixed fallback order (LITNET-2020, Kyoto 2006+, UNSW-NB15). CSE-CIC-IDS2018 is rejected as insufficiently distinct from CIC-IDS2017. Record: [`docs/records/v2/sc5-dataset-selection.md`](records/v2/sc5-dataset-selection.md). Not independently reviewed; G1 is asked to check it. Next: the source audit, which needs the user's permission to download the chosen weeks (about 77 GB of disk is free, so not all of the dataset fits). Then the SC5 scenario protocol with all 19 master pre-outcome fields.
 3. **V2-2.** v2 harness implementation and its synthetic acceptance tests (V2-G2a).
 
 Steps 2 and 3 need no outcomes and may run in parallel with G1. Execution needs V2-G3, an explicit RELEASE. The V2-G2b reproduction run needs its own scoped RELEASE, because it deserializes the historical checkpoints. The paragraph below describes the pre-v2 next action and stays as context for G2 engineering, which remains useful whatever is reused.

@@ -3128,3 +3128,22 @@ No finding, test, threshold, manifest or frozen record changed.
 - **Reconciled plan.** Its stale pointer now names `docs/research-gap-v2.md`. Its research-alignment §A no longer presents the v1 conjunction (endogenous drift trigger and lifecycle) as the current target. Its revision note marks Sections B to E and the C-versus-D framing as the Stage 3–10 design. "Attack-pattern/real concept drift" is now "class-conditional attack shift" (MAIN §11.9). The plan is now `e859f2d4…`, 72,569 bytes; it was `2e948eff…`, 72,434 bytes, archived privately. The pins are updated.
 
 MAIN itself is unchanged. No finding, frozen record, test threshold or accepted result changed.
+
+## 19 December 2026 — SC5 second-dataset selection (V2-1): UGR'16
+
+**Decision.** UGR'16 (NESG, University of Granada; production NetFlow v9 from a Spanish ISP, March–August 2016) is selected as SC5 under protocol v0.6 §12 and the frozen S10-04 criteria. The selection used source facts only. No dataset was downloaded, no detector trained and no arm scored. Claude made it on the project owner's standing delegation. It is not independently reviewed, and the G1 reviewer is asked to check it.
+
+**Reason.** Among eligible candidates, UGR'16 has the strongest independent-environment provenance: real users' traffic on a production network, continuously time-ordered over months. Its weakness is label quality. The benign class is unverified background, and Camacho et al. (arXiv 2305.19770) document an unlabelled anomaly in the June training data and mislabelled attack-pattern flows in the test months. Labels are used as published, and this caveat is stated with every SC5 result.
+
+**Rejections and ranks.**
+- *Rejected:*
+  - CSE-CIC-IDS2018: insufficiently distinct operating context (same producer, benign generator, flow tool family and attack tooling as CIC-IDS2017);
+  - CTU-13: no continuous chronology, most flows unlabelled;
+  - MAWILab: detector-ensemble labels;
+  - CESNET datasets: no attack labels.
+- *Screened, not ranked:* CIDDS.
+- *Fallbacks, in fixed order if a void condition is met:* LITNET-2020, Kyoto 2006+, UNSW-NB15.
+
+**Fixed now for the SC5 scenario protocol:** the mechanism label; the binary target mapping (blacklist flows benign); native NetFlow features without harmonization; label-blind volume reduction; time in logical rows.
+
+**Evidence:** `docs/records/v2/sc5-dataset-selection.md`; `data/manifests/v2_sc5_dataset_selection_v1.json`. The frozen S10-04 criteria manifest is unchanged.

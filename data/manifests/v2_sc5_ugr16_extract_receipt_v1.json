@@ -1,0 +1,2371 @@
+{
+ "schema_version": 1,
+ "id": "v2-sc5-ugr16-extract-receipt-v1",
+ "date": "2026-12-19",
+ "status": "source_audit_receipt_no_outcomes",
+ "record": "docs/records/v2/sc5-ugr16-source-audit.md",
+ "selection_manifest": "data/manifests/v2_sc5_dataset_selection_v1.json",
+ "downloaded_with_user_permission": "2026-12-19",
+ "local_root": "data/raw/ugr16 (git-ignored)",
+ "file_count": 127,
+ "total_bytes": 3171007185,
+ "row_format": {
+  "fields": 13,
+  "header": false,
+  "columns_inferred": [
+   "te",
+   "td",
+   "sa",
+   "da",
+   "sp",
+   "dp",
+   "pr",
+   "flg",
+   "fwd",
+   "stos",
+   "pkt",
+   "byt",
+   "label"
+  ],
+  "columns_confirmed_by_producer": false,
+  "timestamp": "YYYY-MM-DD HH:MM:SS, 1 s resolution"
+ },
+ "safety": {
+  "detector_trained": false,
+  "arm_scored": false,
+  "v2_outcomes_exist": false,
+  "weekly_full_csv_downloaded": false
+ },
+ "files": [
+  {
+   "path": "data/raw/ugr16/attack/august/week1/attack_ts_august_week1.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week1/attack_ts_august_week1.csv",
+   "bytes": 419842,
+   "sha256": "1b757514933bcc7cab08bd3398dfc8d9ce2dfdd4de4118f5e5c960c20eb8cc5c"
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week1/blacklist_august_week1_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week1/blacklist_august_week1_csv.tar.gz",
+   "bytes": 28885740,
+   "sha256": "fe74b04933e34d2b1451ba5a61a9a3a6f2c30c7f3296cf8a0dc52db7f587eefa",
+   "members": [
+    {
+     "name": "august/week1/blacklist_flows_cut.csv",
+     "bytes": 234940551,
+     "rows": 2466836,
+     "field_counts": {
+      "13": 2466836
+     },
+     "labels": {
+      "blacklist": 2466836
+     },
+     "ts_min": "2016-08-01 00:10:14",
+     "ts_max": "2016-08-08 00:10:56",
+     "order_inversions": 320065
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week1/botnet_august_week1_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week1/botnet_august_week1_csv.tar.gz",
+   "bytes": 8620288,
+   "sha256": "9dac2b057fe9f648beee87a5b8962aae2059c43d56b31cab38f3d327122112f8",
+   "members": [
+    {
+     "name": "august/week1/botnet_flows_cut.csv",
+     "bytes": 94047359,
+     "rows": 992575,
+     "field_counts": {
+      "13": 992575
+     },
+     "labels": {
+      "nerisbotnet": 992575
+     },
+     "ts_min": "2016-08-01 08:59:02",
+     "ts_max": "2016-08-07 21:59:58",
+     "order_inversions": 41817
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week1/dos_august_week1_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week1/dos_august_week1_csv.tar.gz",
+   "bytes": 17803289,
+   "sha256": "7d95b6e0a09093a334422239ec93509eab004cb29486382ec0489237668fb0ce",
+   "members": [
+    {
+     "name": "august/week1/dos_flows_cut.csv",
+     "bytes": 448434233,
+     "rows": 5093132,
+     "field_counts": {
+      "13": 5093132
+     },
+     "labels": {
+      "dos": 5093132
+     },
+     "ts_min": "2016-08-01 07:59:44",
+     "ts_max": "2016-08-07 20:29:32",
+     "order_inversions": 5415
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week1/scan11_august_week1_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week1/scan11_august_week1_csv.tar.gz",
+   "bytes": 1985437,
+   "sha256": "ff3c2b7c1f452d99dcd6190bf5ee6d33bc865b48497b6706b55b447fed8e9976",
+   "members": [
+    {
+     "name": "august/week1/scan11_flows_cut.csv",
+     "bytes": 50122390,
+     "rows": 539018,
+     "field_counts": {
+      "13": 539018
+     },
+     "labels": {
+      "scan11": 539018
+     },
+     "ts_min": "2016-08-01 08:39:44",
+     "ts_max": "2016-08-07 20:42:32",
+     "order_inversions": 197
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week1/scan44_august_week1_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week1/scan44_august_week1_csv.tar.gz",
+   "bytes": 9502874,
+   "sha256": "71ffbe896a0c0c159eb3200479cb9ef133adf0c24ac696f7e3a9b74535f3b574",
+   "members": [
+    {
+     "name": "august/week1/scan44_flows_cut.csv",
+     "bytes": 230353675,
+     "rows": 2477203,
+     "field_counts": {
+      "13": 2477203
+     },
+     "labels": {
+      "scan44": 2477203
+     },
+     "ts_min": "2016-08-01 08:49:44",
+     "ts_max": "2016-08-07 20:52:40",
+     "order_inversions": 601
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week1/spam_august_week1_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week1/spam_august_week1_csv.tar.gz",
+   "bytes": 215406385,
+   "sha256": "73e44834e31080f79103704219ad4aed5d75cbca8604a4d264b642ff1f5c437e",
+   "members": [
+    {
+     "name": "august/week1/spam_flows_cut.csv",
+     "bytes": 2787962076,
+     "rows": 27970000,
+     "field_counts": {
+      "13": 27970000
+     },
+     "labels": {
+      "anomaly-spam": 27970000
+     },
+     "ts_min": "2016-08-01 19:42:22",
+     "ts_max": "2016-08-08 00:10:37",
+     "order_inversions": 1819729
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week1/sshscan_august_week1_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week1/sshscan_august_week1_csv.tar.gz",
+   "bytes": 462,
+   "sha256": "5b5c3360d7a959ad59b3634553e83a80ea6d0a9615fc57c4554fe62cc81ae2b8",
+   "members": [
+    {
+     "name": "august/week1/sshscan_flows_cut.csv",
+     "bytes": 1597,
+     "rows": 16,
+     "field_counts": {
+      "13": 16
+     },
+     "labels": {
+      "anomaly-sshscan": 16
+     },
+     "ts_min": "2016-08-01 07:35:19",
+     "ts_max": "2016-08-05 14:53:27",
+     "order_inversions": 1
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week1/udpscan_august_week1_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week1/udpscan_august_week1_csv.tar.gz",
+   "bytes": 4107077,
+   "sha256": "e260b9cfe0dfee3a7669be0e882d4f757005fcc675f9b1a2fbbd1f7defb3d0f5",
+   "members": [
+    {
+     "name": "august/week1/udpscan_flows_cut.csv",
+     "bytes": 102558755,
+     "rows": 990231,
+     "field_counts": {
+      "13": 990231
+     },
+     "labels": {
+      "anomaly-udpscan": 990231
+     },
+     "ts_min": "2016-08-01 04:10:22",
+     "ts_max": "2016-08-01 17:23:36",
+     "order_inversions": 21600
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week2/attack_ts_august_week2.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week2/attack_ts_august_week2.csv",
+   "bytes": 423460,
+   "sha256": "782ffecfeffbc71df728f7ed12f73369f35d592e867a9a42d7fa0b1b1c106fbd"
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week2/blacklist_august_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week2/blacklist_august_week2_csv.tar.gz",
+   "bytes": 56142056,
+   "sha256": "9425af59cf32e645bdc35e304848615c1599844cd303c13e09968e5b6d350380",
+   "members": [
+    {
+     "name": "august/week2/blacklist_flows_cut.csv",
+     "bytes": 556227521,
+     "rows": 5731251,
+     "field_counts": {
+      "13": 5731251
+     },
+     "labels": {
+      "blacklist": 5731251
+     },
+     "ts_min": "2016-08-08 00:10:04",
+     "ts_max": "2016-08-15 00:11:25",
+     "order_inversions": 615576
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week2/botnet_august_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week2/botnet_august_week2_csv.tar.gz",
+   "bytes": 485432,
+   "sha256": "678ba4134768ed467d280b07c17bc665d63ed8f3bc9b65ebb51b76d53b46e2de",
+   "members": [
+    {
+     "name": "august/week2/botnet_flows_cut.csv",
+     "bytes": 7706326,
+     "rows": 81918,
+     "field_counts": {
+      "13": 81918
+     },
+     "labels": {
+      "nerisbotnet": 81918
+     },
+     "ts_min": "2016-08-08 22:59:00",
+     "ts_max": "2016-08-08 23:59:54",
+     "order_inversions": 1322
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week2/dos_august_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week2/dos_august_week2_csv.tar.gz",
+   "bytes": 3760071,
+   "sha256": "cdee16d3e656102a93149a686edd7170e343e59d06e87e117d8713ae2a2b51f9",
+   "members": [
+    {
+     "name": "august/week2/dos_flows_cut.csv",
+     "bytes": 90592481,
+     "rows": 1028245,
+     "field_counts": {
+      "13": 1028245
+     },
+     "labels": {
+      "dos": 1028245
+     },
+     "ts_min": "2016-08-08 08:34:40",
+     "ts_max": "2016-08-09 11:49:13",
+     "order_inversions": 37154
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week2/scan11_august_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week2/scan11_august_week2_csv.tar.gz",
+   "bytes": 539289,
+   "sha256": "ad633bd6ab11b03d6e08d05c004a8c70b1c914bdee70a1f42794b83ef7ab1670",
+   "members": [
+    {
+     "name": "august/week2/scan11_flows_cut.csv",
+     "bytes": 13069195,
+     "rows": 140541,
+     "field_counts": {
+      "13": 140541
+     },
+     "labels": {
+      "scan11": 140541
+     },
+     "ts_min": "2016-08-08 09:03:57",
+     "ts_max": "2016-08-09 11:11:50",
+     "order_inversions": 300
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week2/scan44_august_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week2/scan44_august_week2_csv.tar.gz",
+   "bytes": 2068381,
+   "sha256": "25c84a31cbd29ce2fe775f558962c0429ee6b99d43086affa607928407e3dbad",
+   "members": [
+    {
+     "name": "august/week2/scan44_flows_cut.csv",
+     "bytes": 50908742,
+     "rows": 547468,
+     "field_counts": {
+      "13": 547468
+     },
+     "labels": {
+      "scan44": 547468
+     },
+     "ts_min": "2016-08-08 08:24:07",
+     "ts_max": "2016-08-09 11:20:23",
+     "order_inversions": 96
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week2/spam_august_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week2/spam_august_week2_csv.tar.gz",
+   "bytes": 294967860,
+   "sha256": "998c2f4f82e4a1475562f36b4d950ad476dddbea2f96b4033b4b5e0141784989",
+   "members": [
+    {
+     "name": "august/week2/spam_flows_cut.csv",
+     "bytes": 3668674778,
+     "rows": 36796714,
+     "field_counts": {
+      "13": 36796714
+     },
+     "labels": {
+      "anomaly-spam": 36796714
+     },
+     "ts_min": "2016-08-08 00:10:01",
+     "ts_max": "2016-08-15 00:11:25",
+     "order_inversions": 2994315
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week2/sshscan_august_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week2/sshscan_august_week2_csv.tar.gz",
+   "bytes": 312,
+   "sha256": "3f4cfae861fed623f64a17464278143f2b16c8f3a01d997476a52da035a63731",
+   "members": [
+    {
+     "name": "august/week2/sshscan_flows_cut.csv",
+     "bytes": 506,
+     "rows": 5,
+     "field_counts": {
+      "13": 5
+     },
+     "labels": {
+      "anomaly-sshscan": 5
+     },
+     "ts_min": "2016-08-12 00:43:59",
+     "ts_max": "2016-08-13 14:28:23",
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week2/udpscan_august_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week2/udpscan_august_week2_csv.tar.gz",
+   "bytes": 141,
+   "sha256": "6c6d52ea3d5c33c7e3a0c6e3c4df79a13322945cce45290d9d1ab41eb1e1e9bd",
+   "members": [
+    {
+     "name": "august/week2/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week3/attack_ts_august_week3.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week3/attack_ts_august_week3.csv",
+   "bytes": 423460,
+   "sha256": "786148dc6530cd2d72e61090a0ed31ba11d2910fbf5b4158779db2721c02bb6b"
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week3/blacklist_august_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week3/blacklist_august_week3_csv.tar.gz",
+   "bytes": 51690432,
+   "sha256": "d498cd659f3e4864c3b4abf9a4ace0f454a1f6bf1dc0390d5a7331c834ae561e",
+   "members": [
+    {
+     "name": "august/week3/blacklist_flows_cut.csv",
+     "bytes": 495045859,
+     "rows": 5152402,
+     "field_counts": {
+      "13": 5152402
+     },
+     "labels": {
+      "blacklist": 5152402
+     },
+     "ts_min": "2016-08-15 00:11:21",
+     "ts_max": "2016-08-22 00:11:57",
+     "order_inversions": 526089
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week3/spam_august_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week3/spam_august_week3_csv.tar.gz",
+   "bytes": 56576710,
+   "sha256": "92a2140b26944c5aa45c71d93f99b0804bd182cd81a4fae2bcb5865cbc6f7f3b",
+   "members": [
+    {
+     "name": "august/week3/spam_flows_cut.csv",
+     "bytes": 702540393,
+     "rows": 7059331,
+     "field_counts": {
+      "13": 7059331
+     },
+     "labels": {
+      "anomaly-spam": 7059331
+     },
+     "ts_min": "2016-08-15 00:11:26",
+     "ts_max": "2016-08-22 00:08:53",
+     "order_inversions": 458227
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week3/sshscan_august_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week3/sshscan_august_week3_csv.tar.gz",
+   "bytes": 531,
+   "sha256": "90575935ab58008025dd2ab0b496391610df2877a71515001eb63ada0b24a651",
+   "members": [
+    {
+     "name": "august/week3/sshscan_flows_cut.csv",
+     "bytes": 2004,
+     "rows": 20,
+     "field_counts": {
+      "13": 20
+     },
+     "labels": {
+      "anomaly-sshscan": 20
+     },
+     "ts_min": "2016-08-15 03:20:52",
+     "ts_max": "2016-08-21 05:47:12",
+     "order_inversions": 1
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week3/udpscan_august_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week3/udpscan_august_week3_csv.tar.gz",
+   "bytes": 141,
+   "sha256": "0fb5ca9fac7f7f17c40c40b185bc67fffee14b00ae58be879b5a1a54d523e326",
+   "members": [
+    {
+     "name": "august/week3/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week4/attack_ts_august_week4.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week4/attack_ts_august_week4.csv",
+   "bytes": 100,
+   "sha256": "4fa9546b49fa9f220e9f0d3e2be7a21b5bbc312d727875ad3086779e99cd1237"
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week4/blacklist_august_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week4/blacklist_august_week4_csv.tar.gz",
+   "bytes": 36040510,
+   "sha256": "1771b0174caf0a747e9adf3877d27be524d9b23d72a3aa298c34cdd6617f157c",
+   "members": [
+    {
+     "name": "august/week4/blacklist_flows_cut.csv",
+     "bytes": 291882625,
+     "rows": 3074279,
+     "field_counts": {
+      "13": 3074279
+     },
+     "labels": {
+      "blacklist": 3074279
+     },
+     "ts_min": "2016-08-22 00:11:57",
+     "ts_max": "2016-08-29 00:12:35",
+     "order_inversions": 357004
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week4/spam_august_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week4/spam_august_week4_csv.tar.gz",
+   "bytes": 40220972,
+   "sha256": "96b1f12e7d7321e23e2091bffb19870ccc32ce4035e240ef1dcbd86cf744e036",
+   "members": [
+    {
+     "name": "august/week4/spam_flows_cut.csv",
+     "bytes": 524826136,
+     "rows": 5287316,
+     "field_counts": {
+      "13": 5287316
+     },
+     "labels": {
+      "anomaly-spam": 5287316
+     },
+     "ts_min": "2016-08-22 10:07:10",
+     "ts_max": "2016-08-28 23:16:24",
+     "order_inversions": 149309
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week4/sshscan_august_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week4/sshscan_august_week4_csv.tar.gz",
+   "bytes": 431,
+   "sha256": "400ebac7f28084879813b152df999c11bb4457a775137f1c0f08ee80338c9fcf",
+   "members": [
+    {
+     "name": "august/week4/sshscan_flows_cut.csv",
+     "bytes": 1205,
+     "rows": 12,
+     "field_counts": {
+      "13": 12
+     },
+     "labels": {
+      "anomaly-sshscan": 12
+     },
+     "ts_min": "2016-08-23 18:54:01",
+     "ts_max": "2016-08-28 15:15:03",
+     "order_inversions": 1
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week4/udpscan_august_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week4/udpscan_august_week4_csv.tar.gz",
+   "bytes": 141,
+   "sha256": "7d1d6e9696e8f9f15ada10abd9171ea5791c44a9e688fb1be9652979a28a29f3",
+   "members": [
+    {
+     "name": "august/week4/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week5/attack_ts_august_week5.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week5/attack_ts_august_week5.csv",
+   "bytes": 23956,
+   "sha256": "4fd9caf75e825d4abd6538c7bd7bf87089b58dc4d652122dcb59153f42191a58"
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week5/blacklist_august_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week5/blacklist_august_week5_csv.tar.gz",
+   "bytes": 1598044,
+   "sha256": "df510c70b88158523c3641dd9fd198fe170c74fa4dec0e244e1d9b07cc1dd27a",
+   "members": [
+    {
+     "name": "august/week5/blacklist_flows_cut.csv",
+     "bytes": 12971014,
+     "rows": 136567,
+     "field_counts": {
+      "13": 136567
+     },
+     "labels": {
+      "blacklist": 136567
+     },
+     "ts_min": "2016-08-29 00:12:21",
+     "ts_max": "2016-08-29 09:27:47",
+     "order_inversions": 18797
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week5/spam_august_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week5/spam_august_week5_csv.tar.gz",
+   "bytes": 139,
+   "sha256": "093d9b3a54d2c4ec378b8e086f71d3ea100ca97265024b09c5075c02051ab22c",
+   "members": [
+    {
+     "name": "august/week5/spam_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week5/sshscan_august_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week5/sshscan_august_week5_csv.tar.gz",
+   "bytes": 226,
+   "sha256": "e940f77054506c1dfdd84274edd600fe20e8fa71b7c051cf71b6104c6c21a734",
+   "members": [
+    {
+     "name": "august/week5/sshscan_flows_cut.csv",
+     "bytes": 101,
+     "rows": 1,
+     "field_counts": {
+      "13": 1
+     },
+     "labels": {
+      "anomaly-sshscan": 1
+     },
+     "ts_min": "2016-08-29 01:08:01",
+     "ts_max": "2016-08-29 01:08:01",
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/august/week5/udpscan_august_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/august/week5/udpscan_august_week5_csv.tar.gz",
+   "bytes": 141,
+   "sha256": "230d7bedc63d76030eb7bc1f6b35ec6690f35d42f7b416d5e25f4be3a6061e8d",
+   "members": [
+    {
+     "name": "august/week5/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/july/week5/attack_ts_july_week5.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/july/week5/attack_ts_july_week5.csv",
+   "bytes": 260652,
+   "sha256": "d2812214e7494d5ae0465dc7db555ca26064ee321e57f212d03f700da7dbde14"
+  },
+  {
+   "path": "data/raw/ugr16/attack/july/week5/blacklist_july_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/july/week5/blacklist_july_week5_csv.tar.gz",
+   "bytes": 18145042,
+   "sha256": "e345bd4ebb048df7a0d8d4ed407624cc6380215590114cef1b2da27cc6a982b0",
+   "members": [
+    {
+     "name": "july/week5/blacklist_flows_cut.csv",
+     "bytes": 138416657,
+     "rows": 1452608,
+     "field_counts": {
+      "13": 1452608
+     },
+     "labels": {
+      "blacklist": 1452608
+     },
+     "ts_min": "2016-07-27 13:43:29",
+     "ts_max": "2016-08-01 00:10:27",
+     "order_inversions": 200874
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/july/week5/botnet_july_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/july/week5/botnet_july_week5_csv.tar.gz",
+   "bytes": 5410727,
+   "sha256": "23e46d1112de2dda5620ab284d38e76e96c99085e4e3fa8880a6fe2265b57a21",
+   "members": [
+    {
+     "name": "july/week5/botnet_flows_cut.csv",
+     "bytes": 57556983,
+     "rows": 607036,
+     "field_counts": {
+      "13": 607036
+     },
+     "labels": {
+      "nerisbotnet": 607036
+     },
+     "ts_min": "2016-07-28 00:59:07",
+     "ts_max": "2016-07-31 07:59:58",
+     "order_inversions": 26990
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/july/week5/dos_july_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/july/week5/dos_july_week5_csv.tar.gz",
+   "bytes": 10925936,
+   "sha256": "6e842a6c5d7ed516055b9544cabf38f91c686f9a293f713806e240814bb5ac34",
+   "members": [
+    {
+     "name": "july/week5/dos_flows_cut.csv",
+     "bytes": 276023555,
+     "rows": 3134728,
+     "field_counts": {
+      "13": 3134728
+     },
+     "labels": {
+      "dos": 3134728
+     },
+     "ts_min": "2016-07-27 23:59:51",
+     "ts_max": "2016-07-31 19:32:32",
+     "order_inversions": 3616
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/july/week5/scan11_july_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/july/week5/scan11_july_week5_csv.tar.gz",
+   "bytes": 1194446,
+   "sha256": "960900eb393a95d9ac8a0eb2f6216df827e78b879c45f7ae0a36ef35130bcc4a",
+   "members": [
+    {
+     "name": "july/week5/scan11_flows_cut.csv",
+     "bytes": 30046211,
+     "rows": 323120,
+     "field_counts": {
+      "13": 323120
+     },
+     "labels": {
+      "scan11": 323120
+     },
+     "ts_min": "2016-07-28 00:39:52",
+     "ts_max": "2016-07-31 19:12:51",
+     "order_inversions": 222
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/july/week5/scan44_july_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/july/week5/scan44_july_week5_csv.tar.gz",
+   "bytes": 5678497,
+   "sha256": "c5a098ac35efcd219fec0347b8c4a0eb1f21dd30940489ac571a61d7ce8d97ca",
+   "members": [
+    {
+     "name": "july/week5/scan44_flows_cut.csv",
+     "bytes": 139158221,
+     "rows": 1496504,
+     "field_counts": {
+      "13": 1496504
+     },
+     "labels": {
+      "scan44": 1496504
+     },
+     "ts_min": "2016-07-28 00:49:52",
+     "ts_max": "2016-07-31 19:08:17",
+     "order_inversions": 313
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/july/week5/spam_july_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/july/week5/spam_july_week5_csv.tar.gz",
+   "bytes": 3852063,
+   "sha256": "2d5763e6b43024f3adad4b59098d19caf786a51d4c5e537ca5f561bd84fa566c",
+   "members": [
+    {
+     "name": "july/week5/spam_flows_cut.csv",
+     "bytes": 49193196,
+     "rows": 503658,
+     "field_counts": {
+      "13": 503658
+     },
+     "labels": {
+      "anomaly-spam": 503658
+     },
+     "ts_min": "2016-07-27 14:10:50",
+     "ts_max": "2016-07-29 13:54:05",
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/july/week5/sshscan_july_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/july/week5/sshscan_july_week5_csv.tar.gz",
+   "bytes": 429,
+   "sha256": "e4aa9223c34361160898cf801ba09909431dcae00844babce3dd82b9f7e94b7e",
+   "members": [
+    {
+     "name": "july/week5/sshscan_flows_cut.csv",
+     "bytes": 1013,
+     "rows": 10,
+     "field_counts": {
+      "13": 10
+     },
+     "labels": {
+      "anomaly-sshscan": 10
+     },
+     "ts_min": "2016-07-29 11:52:31",
+     "ts_max": "2016-07-31 20:31:07",
+     "order_inversions": 2
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/attack/july/week5/udpscan_july_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/attack/july/week5/udpscan_july_week5_csv.tar.gz",
+   "bytes": 140,
+   "sha256": "ee058d675ce1e581ec7b0b2de44dff86ba609480fdc237f0602894b73235c25b",
+   "members": [
+    {
+     "name": "july/week5/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week2/attack_ts_april_week2.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week2/attack_ts_april_week2.csv",
+   "bytes": 302500,
+   "sha256": "238d4e992f34f8d176b1bdc6d794f399abf28d2239b1ae0f830a85dadb11bb70"
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week2/blacklist_april_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week2/blacklist_april_week2_csv.tar.gz",
+   "bytes": 20397072,
+   "sha256": "00bdbee7f4769d68986e7cda709dcc1960381ed2a4da8a9bdd5b6d01efe04f42",
+   "members": [
+    {
+     "name": "april/week2/blacklist_flows_cut.csv",
+     "bytes": 166067864,
+     "rows": 1737583,
+     "field_counts": {
+      "13": 1737583
+     },
+     "labels": {
+      "blacklist": 1737583
+     },
+     "ts_min": "2016-04-06 17:20:44",
+     "ts_max": "2016-04-11 00:01:44",
+     "order_inversions": 306868
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week2/spam_april_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week2/spam_april_week2_csv.tar.gz",
+   "bytes": 3321080,
+   "sha256": "59e641a695569b1d29c4fa2d2b40dae09b5d19b06fbdd0acacb6400232318c55",
+   "members": [
+    {
+     "name": "april/week2/spam_flows_cut.csv",
+     "bytes": 37437324,
+     "rows": 380458,
+     "field_counts": {
+      "13": 380458
+     },
+     "labels": {
+      "anomaly-spam": 380458
+     },
+     "ts_min": "2016-04-06 18:25:53",
+     "ts_max": "2016-04-10 23:03:44",
+     "order_inversions": 43648
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week2/sshscan_april_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week2/sshscan_april_week2_csv.tar.gz",
+   "bytes": 56002350,
+   "sha256": "1489d0bf3d27d722d9deae167a7f3723cb28e57e2cfe05dcda9f85588feb9564",
+   "members": [
+    {
+     "name": "april/week2/sshscan_flows_cut.csv",
+     "bytes": 464492724,
+     "rows": 4548664,
+     "field_counts": {
+      "13": 4548664
+     },
+     "labels": {
+      "anomaly-sshscan": 4548664
+     },
+     "ts_min": "2016-04-10 12:09:17",
+     "ts_max": "2016-04-11 00:01:52",
+     "order_inversions": 1479839
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week2/udpscan_april_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week2/udpscan_april_week2_csv.tar.gz",
+   "bytes": 140,
+   "sha256": "b1890331cbfdf8a944cd97322b69a25011508d4988852e2ddbb27300a6c43143",
+   "members": [
+    {
+     "name": "april/week2/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week3/attack_ts_april_week3.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week3/attack_ts_april_week3.csv",
+   "bytes": 423460,
+   "sha256": "0208790e11e14d7557b0589743312918354f50c1140a56e08c02652ce69ba3d0"
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week3/blacklist_april_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week3/blacklist_april_week3_csv.tar.gz",
+   "bytes": 35446482,
+   "sha256": "c70d81515f9826b9a1733b9ffa55db0855aa274455419046010be27024a80d8d",
+   "members": [
+    {
+     "name": "april/week3/blacklist_flows_cut.csv",
+     "bytes": 288423112,
+     "rows": 3017793,
+     "field_counts": {
+      "13": 3017793
+     },
+     "labels": {
+      "blacklist": 3017793
+     },
+     "ts_min": "2016-04-11 00:01:41",
+     "ts_max": "2016-04-18 00:02:12",
+     "order_inversions": 536521
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week3/spam_april_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week3/spam_april_week3_csv.tar.gz",
+   "bytes": 28015149,
+   "sha256": "b56be795c2870c4046e82af4910878073c310ae3093de7bab86f2b6bd197d556",
+   "members": [
+    {
+     "name": "april/week3/spam_flows_cut.csv",
+     "bytes": 326030659,
+     "rows": 3284097,
+     "field_counts": {
+      "13": 3284097
+     },
+     "labels": {
+      "anomaly-spam": 3284097
+     },
+     "ts_min": "2016-04-11 10:46:35",
+     "ts_max": "2016-04-15 19:18:57",
+     "order_inversions": 639241
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week3/sshscan_april_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week3/sshscan_april_week3_csv.tar.gz",
+   "bytes": 832310131,
+   "sha256": "ef57a4dcb18c5a43d11b762a713aae2666b370426f4f2349263a1cd0bb9bd21f",
+   "members": [
+    {
+     "name": "april/week3/sshscan_flows_cut.csv",
+     "bytes": 7164637530,
+     "rows": 70283544,
+     "field_counts": {
+      "13": 70283544
+     },
+     "labels": {
+      "anomaly-sshscan": 70283544
+     },
+     "ts_min": "2016-04-11 00:01:45",
+     "ts_max": "2016-04-18 00:02:25",
+     "order_inversions": 22187411
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week3/udpscan_april_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week3/udpscan_april_week3_csv.tar.gz",
+   "bytes": 141,
+   "sha256": "77f8a18c43e62d405ac2130866b9ca51b6f0e915e28ffe80c15115776d722ffe",
+   "members": [
+    {
+     "name": "april/week3/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week4/attack_ts_april_week4.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week4/attack_ts_april_week4.csv",
+   "bytes": 423460,
+   "sha256": "bcace92857cf515d9b4e754084f4a564dfe262c0f71a79672f44c4e00de2e63d"
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week4/blacklist_april_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week4/blacklist_april_week4_csv.tar.gz",
+   "bytes": 40542720,
+   "sha256": "3d7daa1e5e6c98776ce3224b2b0038b879b5ac89a441000e3a995dc0c4ec67c9",
+   "members": [
+    {
+     "name": "april/week4/blacklist_flows_cut.csv",
+     "bytes": 348260659,
+     "rows": 3639624,
+     "field_counts": {
+      "13": 3639624
+     },
+     "labels": {
+      "blacklist": 3639624
+     },
+     "ts_min": "2016-04-18 00:02:04",
+     "ts_max": "2016-04-25 00:02:54",
+     "order_inversions": 623567
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week4/spam_april_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week4/spam_april_week4_csv.tar.gz",
+   "bytes": 878,
+   "sha256": "02865a0ff5048d0c1c3e567dd6cda5d181af0a627b1dddd4c524d39a1b1dc9e4",
+   "members": [
+    {
+     "name": "april/week4/spam_flows_cut.csv",
+     "bytes": 4049,
+     "rows": 41,
+     "field_counts": {
+      "13": 41
+     },
+     "labels": {
+      "anomaly-spam": 41
+     },
+     "ts_min": "2016-04-18 11:47:58",
+     "ts_max": "2016-04-24 12:57:29",
+     "order_inversions": 4
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week4/sshscan_april_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week4/sshscan_april_week4_csv.tar.gz",
+   "bytes": 361848474,
+   "sha256": "cf6a0edbbbd34eaf9fbbcc40ec8d4a24cefe770cf562e911a286ad70102adf60",
+   "members": [
+    {
+     "name": "april/week4/sshscan_flows_cut.csv",
+     "bytes": 3095142265,
+     "rows": 30447595,
+     "field_counts": {
+      "13": 30447595
+     },
+     "labels": {
+      "anomaly-sshscan": 30447595
+     },
+     "ts_min": "2016-04-18 00:02:08",
+     "ts_max": "2016-04-22 20:12:57",
+     "order_inversions": 9828996
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week4/udpscan_april_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week4/udpscan_april_week4_csv.tar.gz",
+   "bytes": 141,
+   "sha256": "479b80e4ce3df7e2b4ce894800915980113a057e5eee5836bc495e05a7a7c3f2",
+   "members": [
+    {
+     "name": "april/week4/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week5/attack_ts_april_week5.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week5/attack_ts_april_week5.csv",
+   "bytes": 362980,
+   "sha256": "49f60ecafc782f0d01fe39b57c170ec3a79f76110df5e7e3de9f54bfa65d9e48"
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week5/blacklist_april_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week5/blacklist_april_week5_csv.tar.gz",
+   "bytes": 32497406,
+   "sha256": "18b7fc6b324cddefa37757b2c7cfe00d9d21469ffc8fc44f8281bc0e2fa73565",
+   "members": [
+    {
+     "name": "april/week5/blacklist_flows_cut.csv",
+     "bytes": 268730224,
+     "rows": 2811020,
+     "field_counts": {
+      "13": 2811020
+     },
+     "labels": {
+      "blacklist": 2811020
+     },
+     "ts_min": "2016-04-25 00:02:03",
+     "ts_max": "2016-05-01 00:03:21",
+     "order_inversions": 487825
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week5/spam_april_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week5/spam_april_week5_csv.tar.gz",
+   "bytes": 1047282,
+   "sha256": "bccc41307d884ef5df492e6ee1df671beb546c4c1c44021d910727b547e76222",
+   "members": [
+    {
+     "name": "april/week5/spam_flows_cut.csv",
+     "bytes": 9621121,
+     "rows": 96744,
+     "field_counts": {
+      "13": 96744
+     },
+     "labels": {
+      "anomaly-spam": 96744
+     },
+     "ts_min": "2016-04-25 11:47:48",
+     "ts_max": "2016-04-29 11:59:00",
+     "order_inversions": 28877
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week5/sshscan_april_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week5/sshscan_april_week5_csv.tar.gz",
+   "bytes": 339,
+   "sha256": "59727c54622e0be055f0893b3379e6fd2edae9a1d703248d30e7cd45622e347a",
+   "members": [
+    {
+     "name": "april/week5/sshscan_flows_cut.csv",
+     "bytes": 785,
+     "rows": 8,
+     "field_counts": {
+      "13": 8
+     },
+     "labels": {
+      "anomaly-sshscan": 8
+     },
+     "ts_min": "2016-04-27 00:03:18",
+     "ts_max": "2016-04-30 20:12:03",
+     "order_inversions": 1
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/april/week5/udpscan_april_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/april/week5/udpscan_april_week5_csv.tar.gz",
+   "bytes": 141,
+   "sha256": "93b71f24967923a6535c731eda188624b00958aa0d89ff7cc156fc1c7f3d9020",
+   "members": [
+    {
+     "name": "april/week5/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week1/attack_ts_june_week1.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week1/attack_ts_june_week1.csv",
+   "bytes": 309700,
+   "sha256": "8df48b1101c372726c059e0b365de11d900d62965a6fccb0f425d9209a793a8b"
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week1/blacklist_june_week1_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week1/blacklist_june_week1_csv.tar.gz",
+   "bytes": 37104665,
+   "sha256": "6945c3d53dce5fe815bc85732ded68633997fcea54826933c4c49a0c2fc27c27",
+   "members": [
+    {
+     "name": "june/week1/blacklist_flows_cut.csv",
+     "bytes": 341094866,
+     "rows": 3610677,
+     "field_counts": {
+      "13": 3610677
+     },
+     "labels": {
+      "blacklist": 3610677
+     },
+     "ts_min": "2016-06-01 00:05:09",
+     "ts_max": "2016-06-06 00:05:59",
+     "order_inversions": 450121
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week1/spam_june_week1_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week1/spam_june_week1_csv.tar.gz",
+   "bytes": 2051,
+   "sha256": "6cc3309b707ec82e2ed4daac358b137b374eaa662b85f989dff7a115dd513b86",
+   "members": [
+    {
+     "name": "june/week1/spam_flows_cut.csv",
+     "bytes": 12896,
+     "rows": 132,
+     "field_counts": {
+      "13": 132
+     },
+     "labels": {
+      "anomaly-spam": 132
+     },
+     "ts_min": "2016-06-02 03:15:43",
+     "ts_max": "2016-06-05 12:15:01",
+     "order_inversions": 23
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week1/sshscan_june_week1_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week1/sshscan_june_week1_csv.tar.gz",
+   "bytes": 717,
+   "sha256": "18ea58dae823c5b255b138a0eceacf2e8e49cfbafd95c771f2a90d3068480eaf",
+   "members": [
+    {
+     "name": "june/week1/sshscan_flows_cut.csv",
+     "bytes": 5619,
+     "rows": 56,
+     "field_counts": {
+      "13": 56
+     },
+     "labels": {
+      "anomaly-sshscan": 56
+     },
+     "ts_min": "2016-06-01 00:43:27",
+     "ts_max": "2016-06-05 23:56:49",
+     "order_inversions": 6
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week1/udpscan_june_week1_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week1/udpscan_june_week1_csv.tar.gz",
+   "bytes": 139,
+   "sha256": "997ad84d490df7f23dfd743bfa06ad76375bbebf7e17eef523cf6c9953b87432",
+   "members": [
+    {
+     "name": "june/week1/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week2/attack_ts_june_week2.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week2/attack_ts_june_week2.csv",
+   "bytes": 433540,
+   "sha256": "d0fb38473f8396ebc229b6b53827bb5a9bc1bbbff4067f539c44c7b95eee6a78"
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week2/blacklist_june_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week2/blacklist_june_week2_csv.tar.gz",
+   "bytes": 85877605,
+   "sha256": "d2dcf2c38d6f38087b906ea31d79b0648a5f44e248962721f77f7c695aacaf02",
+   "members": [
+    {
+     "name": "june/week2/blacklist_flows_cut.csv",
+     "bytes": 886815861,
+     "rows": 9579648,
+     "field_counts": {
+      "13": 9579648
+     },
+     "labels": {
+      "blacklist": 9579648
+     },
+     "ts_min": "2016-06-06 00:06:00",
+     "ts_max": "2016-06-13 00:06:14",
+     "order_inversions": 926613
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week2/spam_june_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week2/spam_june_week2_csv.tar.gz",
+   "bytes": 4308,
+   "sha256": "13115e13d767c105a880bdf0fbdc759e808cb8cf217ab5c2c2d96231c44fa52c",
+   "members": [
+    {
+     "name": "june/week2/spam_flows_cut.csv",
+     "bytes": 29440,
+     "rows": 300,
+     "field_counts": {
+      "13": 300
+     },
+     "labels": {
+      "anomaly-spam": 300
+     },
+     "ts_min": "2016-06-06 11:45:33",
+     "ts_max": "2016-06-12 12:58:33",
+     "order_inversions": 52
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week2/sshscan_june_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week2/sshscan_june_week2_csv.tar.gz",
+   "bytes": 1233,
+   "sha256": "fb79348a6f864690e302a1054e0a93f404a54d3319a530e1ac5d5d8913d528b8",
+   "members": [
+    {
+     "name": "june/week2/sshscan_flows_cut.csv",
+     "bytes": 10917,
+     "rows": 109,
+     "field_counts": {
+      "13": 109
+     },
+     "labels": {
+      "anomaly-sshscan": 109
+     },
+     "ts_min": "2016-06-06 00:27:42",
+     "ts_max": "2016-06-12 07:09:32",
+     "order_inversions": 7
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week2/udpscan_june_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week2/udpscan_june_week2_csv.tar.gz",
+   "bytes": 139,
+   "sha256": "02ea53fdb3a359ba53326169630206f1e2e4037d8f8b22a7e5f40c2b3f65498b",
+   "members": [
+    {
+     "name": "june/week2/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week3/attack_ts_june_week3.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week3/attack_ts_june_week3.csv",
+   "bytes": 433540,
+   "sha256": "058b55acb1aca9a0ea69c5428c59ac00f9a240e8536ca6a7d882924891e09d19"
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week3/blacklist_june_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week3/blacklist_june_week3_csv.tar.gz",
+   "bytes": 154712704,
+   "sha256": "d8ef5ba695b136b41be4fd4f3d296bb8cffa754e6cfd851ebc6bb0e9b7bba4e9",
+   "members": [
+    {
+     "name": "june/week3/blacklist_flows_cut.csv",
+     "bytes": 1734035440,
+     "rows": 18823462,
+     "field_counts": {
+      "13": 18823462
+     },
+     "labels": {
+      "blacklist": 18823462
+     },
+     "ts_min": "2016-06-13 00:06:09",
+     "ts_max": "2016-06-20 00:07:08",
+     "order_inversions": 1304934
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week3/spam_june_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week3/spam_june_week3_csv.tar.gz",
+   "bytes": 12880,
+   "sha256": "538d64a1b891a379eb33a757a576185e8dd6f7512916aff78790eb3c275c05c3",
+   "members": [
+    {
+     "name": "june/week3/spam_flows_cut.csv",
+     "bytes": 94626,
+     "rows": 961,
+     "field_counts": {
+      "13": 961
+     },
+     "labels": {
+      "anomaly-spam": 961
+     },
+     "ts_min": "2016-06-13 12:40:31",
+     "ts_max": "2016-06-19 20:09:59",
+     "order_inversions": 129
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week3/sshscan_june_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week3/sshscan_june_week3_csv.tar.gz",
+   "bytes": 805,
+   "sha256": "6f4e4ecf243b7cc4fb97559a7368da94a9ea8e4416f9509ac5e3737f065a6d3a",
+   "members": [
+    {
+     "name": "june/week3/sshscan_flows_cut.csv",
+     "bytes": 4603,
+     "rows": 45,
+     "field_counts": {
+      "13": 45
+     },
+     "labels": {
+      "anomaly-sshscan": 45
+     },
+     "ts_min": "2016-06-13 15:00:32",
+     "ts_max": "2016-06-19 19:16:50",
+     "order_inversions": 2
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week3/udpscan_june_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week3/udpscan_june_week3_csv.tar.gz",
+   "bytes": 140,
+   "sha256": "ff63f769d97ee031ebe3bcba0040f952393399d23c1a42a7fd02a7a402688d37",
+   "members": [
+    {
+     "name": "june/week3/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week4/attack_ts_june_week4.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week4/attack_ts_june_week4.csv",
+   "bytes": 419264,
+   "sha256": "2439445a94d4601e6f9c9f4c51db350c2803a473795c3f40590dd4f05e513116"
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week4/blacklist_june_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week4/blacklist_june_week4_csv.tar.gz",
+   "bytes": 180218267,
+   "sha256": "76d7d6bebdcdcdafab8c55fea4e2bbf5937ac933bd6f01cd107e0b28af186982",
+   "members": [
+    {
+     "name": "june/week4/blacklist_flows_cut.csv",
+     "bytes": 2069550731,
+     "rows": 22476156,
+     "field_counts": {
+      "13": 22476156
+     },
+     "labels": {
+      "blacklist": 22476156
+     },
+     "ts_min": "2016-06-20 00:06:59",
+     "ts_max": "2016-06-26 18:27:00",
+     "order_inversions": 1342449
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week4/spam_june_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week4/spam_june_week4_csv.tar.gz",
+   "bytes": 126860597,
+   "sha256": "215f8da255419002c041fe9bd627409d82ba6c27cb013f7764c4d9c9b0032576",
+   "members": [
+    {
+     "name": "june/week4/spam_flows_cut.csv",
+     "bytes": 1428511736,
+     "rows": 14301347,
+     "field_counts": {
+      "13": 14301347
+     },
+     "labels": {
+      "anomaly-spam": 14301347
+     },
+     "ts_min": "2016-06-20 12:14:40",
+     "ts_max": "2016-06-26 17:50:13",
+     "order_inversions": 1561564
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week4/sshscan_june_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week4/sshscan_june_week4_csv.tar.gz",
+   "bytes": 612,
+   "sha256": "afa38beda4418a61281d5420d415bb08a955301a4e4301f011e5e85f0672264e",
+   "members": [
+    {
+     "name": "june/week4/sshscan_flows_cut.csv",
+     "bytes": 3132,
+     "rows": 31,
+     "field_counts": {
+      "13": 31
+     },
+     "labels": {
+      "anomaly-sshscan": 31
+     },
+     "ts_min": "2016-06-20 03:40:50",
+     "ts_max": "2016-06-25 13:24:42",
+     "order_inversions": 1
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/june/week4/udpscan_june_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/june/week4/udpscan_june_week4_csv.tar.gz",
+   "bytes": 139,
+   "sha256": "69247fa8c25bd734aaf948b25762e137cbe2d1d0461ed7b1acb3cdba12be15ba",
+   "members": [
+    {
+     "name": "june/week4/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/march/week3/attack_ts_march_week3.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/march/week3/attack_ts_march_week3.csv",
+   "bytes": 149583,
+   "sha256": "6918607d516aa51a6e90fd2ff3e9bea9ee9bfdb0797c00226a34e53bfe085b81"
+  },
+  {
+   "path": "data/raw/ugr16/normal/march/week3/blacklist_march_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/march/week3/blacklist_march_week3_csv.tar.gz",
+   "bytes": 11964784,
+   "sha256": "9588d860b5e59963dff38de82ca6bd7ed14b2a5470e32b045a186b75cf4ec547",
+   "members": [
+    {
+     "name": "march/week3/blacklist_flows_cut.csv",
+     "bytes": 107585518,
+     "rows": 1126922,
+     "field_counts": {
+      "13": 1126922
+     },
+     "labels": {
+      "blacklist": 1126922
+     },
+     "ts_min": "2016-03-18 10:52:41",
+     "ts_max": "2016-03-21 00:00:12",
+     "order_inversions": 183941
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/march/week3/spam_march_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/march/week3/spam_march_week3_csv.tar.gz",
+   "bytes": 6635189,
+   "sha256": "6959a330f69fb2c3b894914c1be75a2dce9558f2e147894468c0018eb3eda3bd",
+   "members": [
+    {
+     "name": "march/week3/spam_flows_cut.csv",
+     "bytes": 83363457,
+     "rows": 840320,
+     "field_counts": {
+      "13": 840320
+     },
+     "labels": {
+      "anomaly-spam": 840320
+     },
+     "ts_min": "2016-03-18 11:21:19",
+     "ts_max": "2016-03-20 20:35:47",
+     "order_inversions": 102875
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/march/week3/sshscan_march_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/march/week3/sshscan_march_week3_csv.tar.gz",
+   "bytes": 525,
+   "sha256": "5b74f5355546374b3950bf3ce21649e7fed921503cbb2b07e784a0093d6d0cfe",
+   "members": [
+    {
+     "name": "march/week3/sshscan_flows_cut.csv",
+     "bytes": 1601,
+     "rows": 15,
+     "field_counts": {
+      "13": 15
+     },
+     "labels": {
+      "anomaly-sshscan": 15
+     },
+     "ts_min": "2016-03-18 18:57:14",
+     "ts_max": "2016-03-20 16:07:07",
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/march/week3/udpscan_march_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/march/week3/udpscan_march_week3_csv.tar.gz",
+   "bytes": 140,
+   "sha256": "ff8b90d9da97baf2fe8f41ddd4c078fe4940aa8c2e5e9b8464fef897361822d3",
+   "members": [
+    {
+     "name": "march/week3/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/march/week4/attack_ts_march_week4.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/march/week4/attack_ts_march_week4.csv",
+   "bytes": 417133,
+   "sha256": "c7fb95d6bcf98030e6d6759e8ced257b5c57d8ba70df768afe017962781ff334"
+  },
+  {
+   "path": "data/raw/ugr16/normal/march/week4/blacklist_march_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/march/week4/blacklist_march_week4_csv.tar.gz",
+   "bytes": 31643170,
+   "sha256": "7c662edb9410672d338bbd5698d4d39d72b0fea97e82bcb0edb8d4d8c2478838",
+   "members": [
+    {
+     "name": "march/week4/blacklist_flows_cut.csv",
+     "bytes": 250143023,
+     "rows": 2623457,
+     "field_counts": {
+      "13": 2623457
+     },
+     "labels": {
+      "blacklist": 2623457
+     },
+     "ts_min": "2016-03-21 00:00:04",
+     "ts_max": "2016-03-28 00:00:42",
+     "order_inversions": 504868
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/march/week4/spam_march_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/march/week4/spam_march_week4_csv.tar.gz",
+   "bytes": 22281597,
+   "sha256": "83731e95d47bf42807c9c9d4c09b232b99825d86c47b725331055b1bcdeab59f",
+   "members": [
+    {
+     "name": "march/week4/spam_flows_cut.csv",
+     "bytes": 263002587,
+     "rows": 2651069,
+     "field_counts": {
+      "13": 2651069
+     },
+     "labels": {
+      "anomaly-spam": 2651069
+     },
+     "ts_min": "2016-03-21 00:15:53",
+     "ts_max": "2016-03-27 20:01:51",
+     "order_inversions": 380734
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/march/week4/sshscan_march_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/march/week4/sshscan_march_week4_csv.tar.gz",
+   "bytes": 1212,
+   "sha256": "4ff7e210ee202a82d1599d4bb30e336f6a6b68ab4b6b025ccbef32f0f279fe4d",
+   "members": [
+    {
+     "name": "march/week4/sshscan_flows_cut.csv",
+     "bytes": 7675,
+     "rows": 75,
+     "field_counts": {
+      "13": 75
+     },
+     "labels": {
+      "anomaly-sshscan": 75
+     },
+     "ts_min": "2016-03-21 10:33:36",
+     "ts_max": "2016-03-27 20:34:18",
+     "order_inversions": 4
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/march/week4/udpscan_march_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/march/week4/udpscan_march_week4_csv.tar.gz",
+   "bytes": 141,
+   "sha256": "2ab5a2900d71a90ec376f58950a843227e83cf2c4858ee229be542d4b5bf8cb2",
+   "members": [
+    {
+     "name": "march/week4/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/march/week5/attack_ts_march_week5.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/march/week5/attack_ts_march_week5.csv",
+   "bytes": 242020,
+   "sha256": "3245d55f45fc5900808ca2bbf639c60bcf8fb8d83cd3f3d8bf03e1d920d6761a"
+  },
+  {
+   "path": "data/raw/ugr16/normal/march/week5/blacklist_march_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/march/week5/blacklist_march_week5_csv.tar.gz",
+   "bytes": 21194661,
+   "sha256": "ad605b8e8eaa124e425bb9c571f6ae4fad5340006ae58946ba873d2b265016c9",
+   "members": [
+    {
+     "name": "march/week5/blacklist_flows_cut.csv",
+     "bytes": 169777970,
+     "rows": 1780832,
+     "field_counts": {
+      "13": 1780832
+     },
+     "labels": {
+      "blacklist": 1780832
+     },
+     "ts_min": "2016-03-28 00:00:43",
+     "ts_max": "2016-05-17 05:56:10",
+     "order_inversions": 333849
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/march/week5/spam_march_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/march/week5/spam_march_week5_csv.tar.gz",
+   "bytes": 5431747,
+   "sha256": "29ef6f9feaba96e4b54692252bbfa6c4077d859918bc9120dc9fe7fd6ba1cb01",
+   "members": [
+    {
+     "name": "march/week5/spam_flows_cut.csv",
+     "bytes": 67250262,
+     "rows": 676271,
+     "field_counts": {
+      "13": 676271
+     },
+     "labels": {
+      "anomaly-spam": 676271
+     },
+     "ts_min": "2016-03-28 00:23:36",
+     "ts_max": "2016-03-31 18:39:28",
+     "order_inversions": 78544
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/march/week5/sshscan_march_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/march/week5/sshscan_march_week5_csv.tar.gz",
+   "bytes": 424,
+   "sha256": "851f23b39eab3dce0de7cd507165110bccfe50e4763564302a3bb80169ef21ca",
+   "members": [
+    {
+     "name": "march/week5/sshscan_flows_cut.csv",
+     "bytes": 1300,
+     "rows": 13,
+     "field_counts": {
+      "13": 13
+     },
+     "labels": {
+      "anomaly-sshscan": 13
+     },
+     "ts_min": "2016-03-28 05:03:08",
+     "ts_max": "2016-03-31 13:36:33",
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/march/week5/udpscan_march_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/march/week5/udpscan_march_week5_csv.tar.gz",
+   "bytes": 141,
+   "sha256": "e1eccdcf6d07e1569935f0e1ce47274da21fb697411eac5c1131fb1be19da380",
+   "members": [
+    {
+     "name": "march/week5/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week1/attack_ts_may_week1.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week1/attack_ts_may_week1.csv",
+   "bytes": 60580,
+   "sha256": "5730e13700916d1550445ef30debec4dee67201de5f14a450b2b77651c21c1c2"
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week1/blacklist_may_week1_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week1/blacklist_may_week1_csv.tar.gz",
+   "bytes": 5007112,
+   "sha256": "ddce7838d4e660ad3bef4b100cab2cdc7440d59c70991ebf99b3e7e10d4f2ab5",
+   "members": [
+    {
+     "name": "may/week1/blacklist_flows_cut.csv",
+     "bytes": 43408196,
+     "rows": 456765,
+     "field_counts": {
+      "13": 456765
+     },
+     "labels": {
+      "blacklist": 456765
+     },
+     "ts_min": "2016-05-01 00:03:10",
+     "ts_max": "2016-05-02 00:03:23",
+     "order_inversions": 68020
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week1/spam_may_week1_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week1/spam_may_week1_csv.tar.gz",
+   "bytes": 137,
+   "sha256": "ef36ec1e8771ac476fe35ba37a24bd0f93246eb3ef45e79f9b67bfb8a797c022",
+   "members": [
+    {
+     "name": "may/week1/spam_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week1/sshscan_may_week1_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week1/sshscan_may_week1_csv.tar.gz",
+   "bytes": 244,
+   "sha256": "cbef227b896fb75cf22c9966f5797c3c4eabd2219664eb286156ab832d550299",
+   "members": [
+    {
+     "name": "may/week1/sshscan_flows_cut.csv",
+     "bytes": 204,
+     "rows": 2,
+     "field_counts": {
+      "13": 2
+     },
+     "labels": {
+      "anomaly-sshscan": 2
+     },
+     "ts_min": "2016-05-01 12:05:34",
+     "ts_max": "2016-05-01 12:05:34",
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week1/udpscan_may_week1_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week1/udpscan_may_week1_csv.tar.gz",
+   "bytes": 138,
+   "sha256": "9ce377b0ee883a11a3067ee835df7ea1024e6baf4542f5edccb9581817a16c3c",
+   "members": [
+    {
+     "name": "may/week1/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week2/attack_ts_may_week2.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week2/attack_ts_may_week2.csv",
+   "bytes": 423460,
+   "sha256": "d074677c2b455d81e89d4ccf699ddc7aee829e41ea3d5797c3eb695e32e4ff60"
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week2/blacklist_may_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week2/blacklist_may_week2_csv.tar.gz",
+   "bytes": 44694806,
+   "sha256": "2659de2ec63d87364032afa312506c7166592a2bb23d997a77d0e74d35c56fd6",
+   "members": [
+    {
+     "name": "may/week2/blacklist_flows_cut.csv",
+     "bytes": 401362735,
+     "rows": 4203652,
+     "field_counts": {
+      "13": 4203652
+     },
+     "labels": {
+      "blacklist": 4203652
+     },
+     "ts_min": "2016-05-02 00:03:22",
+     "ts_max": "2016-05-09 00:03:55",
+     "order_inversions": 629495
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week2/spam_may_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week2/spam_may_week2_csv.tar.gz",
+   "bytes": 1992050,
+   "sha256": "03523ebbc1516edd6e499c16c984a7b8ad97d1b1b56023e8044f80d9df6beb7f",
+   "members": [
+    {
+     "name": "may/week2/spam_flows_cut.csv",
+     "bytes": 17398760,
+     "rows": 174265,
+     "field_counts": {
+      "13": 174265
+     },
+     "labels": {
+      "anomaly-spam": 174265
+     },
+     "ts_min": "2016-05-02 12:23:57",
+     "ts_max": "2016-05-06 09:50:14",
+     "order_inversions": 50875
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week2/sshscan_may_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week2/sshscan_may_week2_csv.tar.gz",
+   "bytes": 272,
+   "sha256": "c723f566539390a49c266525a56a42f8d978a0047bc11ab5d0881ef391c3277b",
+   "members": [
+    {
+     "name": "may/week2/sshscan_flows_cut.csv",
+     "bytes": 394,
+     "rows": 4,
+     "field_counts": {
+      "13": 4
+     },
+     "labels": {
+      "anomaly-sshscan": 4
+     },
+     "ts_min": "2016-05-05 12:28:57",
+     "ts_max": "2016-05-06 02:00:50",
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week2/udpscan_may_week2_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week2/udpscan_may_week2_csv.tar.gz",
+   "bytes": 140,
+   "sha256": "2ce9096598b7eff0adb60a410dd4002d8b86651a77d65bf78d76d51acc63829a",
+   "members": [
+    {
+     "name": "may/week2/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week3/attack_ts_may_week3.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week3/attack_ts_may_week3.csv",
+   "bytes": 423460,
+   "sha256": "62a0a1cfd9776cebcf9ddf896f6f86d5166a2aed8f00a1e737008bca78ca9a27"
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week3/blacklist_may_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week3/blacklist_may_week3_csv.tar.gz",
+   "bytes": 42039922,
+   "sha256": "2493200598c227a1dfbc1f658812a28299e0f272e519fe10f6d15dd49c41736a",
+   "members": [
+    {
+     "name": "may/week3/blacklist_flows_cut.csv",
+     "bytes": 365753942,
+     "rows": 3835431,
+     "field_counts": {
+      "13": 3835431
+     },
+     "labels": {
+      "blacklist": 3835431
+     },
+     "ts_min": "2016-05-09 00:03:53",
+     "ts_max": "2016-05-16 00:04:33",
+     "order_inversions": 552099
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week3/spam_may_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week3/spam_may_week3_csv.tar.gz",
+   "bytes": 2414034,
+   "sha256": "c17e18bc4063a314759bbd8980c0cc74f2104cb272af3a38bb556bb1f8ec53ef",
+   "members": [
+    {
+     "name": "may/week3/spam_flows_cut.csv",
+     "bytes": 20379914,
+     "rows": 203693,
+     "field_counts": {
+      "13": 203693
+     },
+     "labels": {
+      "anomaly-spam": 203693
+     },
+     "ts_min": "2016-05-09 18:46:25",
+     "ts_max": "2016-05-15 11:37:34",
+     "order_inversions": 67000
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week3/sshscan_may_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week3/sshscan_may_week3_csv.tar.gz",
+   "bytes": 224,
+   "sha256": "8b112c5252cf252c0d58e86e01fbc993624291a523d61b0fab552b46042e3c1d",
+   "members": [
+    {
+     "name": "may/week3/sshscan_flows_cut.csv",
+     "bytes": 101,
+     "rows": 1,
+     "field_counts": {
+      "13": 1
+     },
+     "labels": {
+      "anomaly-sshscan": 1
+     },
+     "ts_min": "2016-05-14 16:45:56",
+     "ts_max": "2016-05-14 16:45:56",
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week3/udpscan_may_week3_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week3/udpscan_may_week3_csv.tar.gz",
+   "bytes": 140,
+   "sha256": "54066e178cc7e14ff6c590d3e6e0bca8db0fe643ce9809151b977463b79167e4",
+   "members": [
+    {
+     "name": "may/week3/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week4/attack_ts_may_week4.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week4/attack_ts_may_week4.csv",
+   "bytes": 423460,
+   "sha256": "2a00a65fad302f24f96733c59318bc6719680bdb69adac2a1869350051e04a95"
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week4/blacklist_may_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week4/blacklist_may_week4_csv.tar.gz",
+   "bytes": 38872608,
+   "sha256": "21fe14f1061bb6b064c11b4b7be26ce8e3eceb6c6b19f81790fafa6c48c2d400",
+   "members": [
+    {
+     "name": "may/week4/blacklist_flows_cut.csv",
+     "bytes": 316367696,
+     "rows": 3311559,
+     "field_counts": {
+      "13": 3311559
+     },
+     "labels": {
+      "blacklist": 3311559
+     },
+     "ts_min": "2016-05-16 00:03:43",
+     "ts_max": "2016-05-23 00:04:54",
+     "order_inversions": 569812
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week4/spam_may_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week4/spam_may_week4_csv.tar.gz",
+   "bytes": 13844135,
+   "sha256": "8f6b498a9b9e10fd831cd2b7c39f96eff9b3f76ef60573e6b809a80380d27f65",
+   "members": [
+    {
+     "name": "may/week4/spam_flows_cut.csv",
+     "bytes": 123541327,
+     "rows": 1234677,
+     "field_counts": {
+      "13": 1234677
+     },
+     "labels": {
+      "anomaly-spam": 1234677
+     },
+     "ts_min": "2016-05-16 10:49:14",
+     "ts_max": "2016-05-22 23:59:57",
+     "order_inversions": 297324
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week4/sshscan_may_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week4/sshscan_may_week4_csv.tar.gz",
+   "bytes": 247,
+   "sha256": "82961dcadb611fa598d6746df36e0e665e7042f3a27f70a6370af36962e0791a",
+   "members": [
+    {
+     "name": "may/week4/sshscan_flows_cut.csv",
+     "bytes": 204,
+     "rows": 2,
+     "field_counts": {
+      "13": 2
+     },
+     "labels": {
+      "anomaly-sshscan": 2
+     },
+     "ts_min": "2016-05-21 18:20:48",
+     "ts_max": "2016-05-21 18:20:48",
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week4/udpscan_may_week4_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week4/udpscan_may_week4_csv.tar.gz",
+   "bytes": 140,
+   "sha256": "ee6049b90383287e69c916139cbab31cf3921115db4e880473d9b918a0b4c9b2",
+   "members": [
+    {
+     "name": "may/week4/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week5/attack_ts_may_week5.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week5/attack_ts_may_week5.csv",
+   "bytes": 427933,
+   "sha256": "ea8982bf37b35dbad96777a8199a078b63a9d1247944ef9bac60676ed9900d26"
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week5/blacklist_may_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week5/blacklist_may_week5_csv.tar.gz",
+   "bytes": 33613228,
+   "sha256": "ba705fd71216e9fbd92f2472c2217bec2aa289e58e706f998a9fc78dba90b409",
+   "members": [
+    {
+     "name": "may/week5/blacklist_flows_cut.csv",
+     "bytes": 264488961,
+     "rows": 2778772,
+     "field_counts": {
+      "13": 2778772
+     },
+     "labels": {
+      "blacklist": 2778772
+     },
+     "ts_min": "2016-05-23 00:04:22",
+     "ts_max": "2016-05-30 00:05:32",
+     "order_inversions": 493500
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week5/spam_may_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week5/spam_may_week5_csv.tar.gz",
+   "bytes": 4895,
+   "sha256": "b6652343e5fbbe48c0edcb56e0956bf8339374bc82b6f6d73554c800073b1728",
+   "members": [
+    {
+     "name": "may/week5/spam_flows_cut.csv",
+     "bytes": 58209,
+     "rows": 588,
+     "field_counts": {
+      "13": 588
+     },
+     "labels": {
+      "anomaly-spam": 588
+     },
+     "ts_min": "2016-05-23 00:09:57",
+     "ts_max": "2016-05-29 10:55:58",
+     "order_inversions": 22
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week5/sshscan_may_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week5/sshscan_may_week5_csv.tar.gz",
+   "bytes": 319,
+   "sha256": "9b9c09c2cce0fec083cdbdbe915221ef015b03c7537f2415cb37578912387b01",
+   "members": [
+    {
+     "name": "may/week5/sshscan_flows_cut.csv",
+     "bytes": 820,
+     "rows": 8,
+     "field_counts": {
+      "13": 8
+     },
+     "labels": {
+      "anomaly-sshscan": 8
+     },
+     "ts_min": "2016-05-26 17:04:55",
+     "ts_max": "2016-05-28 05:07:07",
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week5/udpscan_may_week5_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week5/udpscan_may_week5_csv.tar.gz",
+   "bytes": 139,
+   "sha256": "32463855dc4a48b68f64e966636702bdca61fb3b2d5e07719516765ec46c8ad2",
+   "members": [
+    {
+     "name": "may/week5/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week6/attack_ts_may_week6.csv",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week6/attack_ts_may_week6.csv",
+   "bytes": 123940,
+   "sha256": "b51279797d3f86cae8286138e69b6dbbd30cf6dbba542de26b3dc4a933c4f61e"
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week6/blacklist_may_week6_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week6/blacklist_may_week6_csv.tar.gz",
+   "bytes": 10178352,
+   "sha256": "16060778a8566cbcabf43729330705ed80fd216dabf141382c00385c6f12366b",
+   "members": [
+    {
+     "name": "may/week6/blacklist_flows_cut.csv",
+     "bytes": 81838089,
+     "rows": 859494,
+     "field_counts": {
+      "13": 859494
+     },
+     "labels": {
+      "blacklist": 859494
+     },
+     "ts_min": "2016-05-30 00:05:26",
+     "ts_max": "2016-06-01 00:05:47",
+     "order_inversions": 141509
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week6/spam_may_week6_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week6/spam_may_week6_csv.tar.gz",
+   "bytes": 589,
+   "sha256": "f954cd90efeb4f5eb4a3b70f7fd609fccf7b1f78710d79ef7616964260a4a097",
+   "members": [
+    {
+     "name": "may/week6/spam_flows_cut.csv",
+     "bytes": 2155,
+     "rows": 22,
+     "field_counts": {
+      "13": 22
+     },
+     "labels": {
+      "anomaly-spam": 22
+     },
+     "ts_min": "2016-05-30 10:58:38",
+     "ts_max": "2016-05-31 13:30:12",
+     "order_inversions": 3
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week6/sshscan_may_week6_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week6/sshscan_may_week6_csv.tar.gz",
+   "bytes": 242,
+   "sha256": "d239c4478eb0c4a8392c688e9a0e891efd7d689d960a37fdf351e3be614cb4fc",
+   "members": [
+    {
+     "name": "may/week6/sshscan_flows_cut.csv",
+     "bytes": 198,
+     "rows": 2,
+     "field_counts": {
+      "13": 2
+     },
+     "labels": {
+      "anomaly-sshscan": 2
+     },
+     "ts_min": "2016-05-31 22:24:01",
+     "ts_max": "2016-05-31 22:24:01",
+     "order_inversions": 0
+    }
+   ]
+  },
+  {
+   "path": "data/raw/ugr16/normal/may/week6/udpscan_may_week6_csv.tar.gz",
+   "url": "https://nesg.ugr.es/nesg-ugr16/download/normal/may/week6/udpscan_may_week6_csv.tar.gz",
+   "bytes": 139,
+   "sha256": "0ad2dab8f25ddf9624963b55e61a669749bbb353cc1904cf7a4941210472b91c",
+   "members": [
+    {
+     "name": "may/week6/udpscan_flows_cut.csv",
+     "bytes": 0,
+     "rows": 0,
+     "field_counts": {},
+     "labels": {},
+     "ts_min": null,
+     "ts_max": null,
+     "order_inversions": 0
+    }
+   ]
+  }
+ ]
+}

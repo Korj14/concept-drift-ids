@@ -3147,3 +3147,27 @@ MAIN itself is unchanged. No finding, frozen record, test threshold or accepted 
 **Fixed now for the SC5 scenario protocol:** the mechanism label; the binary target mapping (blacklist flows benign); native NetFlow features without harmonization; label-blind volume reduction; time in logical rows.
 
 **Evidence:** `docs/records/v2/sc5-dataset-selection.md`; `data/manifests/v2_sc5_dataset_selection_v1.json`. The frozen S10-04 criteria manifest is unchanged.
+
+## 19 December 2026 — SC5 source audit, part 1 (UGR'16 label extracts)
+
+**What was done.** With the user's permission, the producer's 127 per-label extract and attack-timing files (3,171,007,185 bytes) were downloaded into git-ignored `data/raw/ugr16/` and hashed. Every archive was read in memory for its rows, labels and time range. No detector was trained and no arm was scored.
+
+**Findings.**
+- All 328,880,751 extract rows have 13 nfdump CSV fields, with 1-second timestamps.
+- The label strings match the producer's timing files.
+- Calibration holds 23.8 million spam and 105.3 million SSH-scan rows.
+- The injected DoS, scan and botnet attacks fall between 27 July and 9 August.
+- Rows are not time-ordered within files.
+
+**Void conditions.** None is met, so the UGR'16 selection stands.
+
+**Corrections to the frozen selection record** (recorded here and in the audit, not by editing it):
+- the data is two blocks, 18 March – 26 June (less 1–5 April) and 27 July – 29 August, with a one-month gap, not one continuous span;
+- the detected UDP scans occur only on 1 August.
+
+**Fixed for the SC5 protocol.**
+- Every available week is used, with one label-blind sampling rate, so no week is chosen from the now-known label counts.
+- The stream is ordered by timestamp, with ties broken by file and line order.
+- Seeing the per-week label counts before fixing the split is disclosed for G1.
+
+**Evidence:** `docs/records/v2/sc5-ugr16-source-audit.md`; `data/manifests/v2_sc5_ugr16_extract_receipt_v1.json`.

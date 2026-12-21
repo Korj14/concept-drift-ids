@@ -179,9 +179,9 @@ All opportunities in all maintained arms use one **common evidence rule**, so po
 | $`F`$ | never | $`\emptyset`$ | Frozen-rule comparator |
 | $`M`$-drift | at events of the shared supervised drift monitor | $`G`$ (all four) | Primary maintained arm |
 | $`M`$-per | four equally spaced logical clocks | $`G`$ | Budget-matched schedule |
-| $`K`$-$`S`$ | as $`M`$-drift | each non-empty proper subset $`S \subset G`$ (14 arms) | Counterfactual knockouts |
+| $`K\text{-}S`$ | as $`M`$-drift | each non-empty proper subset $`S \subset G`$ (14 arms) | Counterfactual knockouts |
 
-By construction, $`K`$-$`\emptyset \equiv F`$ and $`K`$-$`G \equiv M`$-drift.
+By construction, $`K\text{-}\emptyset \equiv F`$ and $`K\text{-}G \equiv M`$-drift.
 
 ### 3.5.6 Constructs
 
@@ -232,7 +232,7 @@ Crossing the two gives the four determinate states of Table 1.3.
 \mathrm{MCSC} = \tfrac{1}{2}\big( \mathrm{CSC}_0 + \mathrm{CSC}_1 \big).
 ```
 
-**Shapley value of operator group $`g`$** (Shapley, 1953), where $`v(S)`$ is a post-region outcome (MCC or MCSC) of arm $`K`$-$`S`$:
+**Shapley value of operator group $`g`$** (Shapley, 1953), where $`v(S)`$ is a post-region outcome (MCC or MCSC) of arm $`K\text{-}S`$:
 
 ```math
 \varphi_g = \sum_{S \subseteq G \setminus \{g\}} \frac{|S|! \, (|G| - |S| - 1)!}{|G|!} \Big[ v(S \cup \{g\}) - v(S) \Big], \qquad |G| = 4.

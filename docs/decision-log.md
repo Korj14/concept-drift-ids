@@ -67,3 +67,14 @@ The decisions in force, newest last. Each records its date, who decided, and why
   - The SC5 dataset assessment of 19 December 2026 is archived. SC5 selection is redone against new criteria.
   - The owner's MAIN document is archived. [`research-gap.md`](research-gap.md) is now the governing document. Its gap wording was checked to be identical to MAIN Section 3.
 - **Supersedes:** every governance rule, gate and record of the earlier work.
+
+## 19 December 2026 — Thesis written alongside the work
+
+- **Decided by:** the owner.
+- **What:**
+  - Work in progress (Stage 2) is put on hold until the Stage 1 parts of the thesis are written.
+  - From now on, when a stage finishes, its part of the thesis is written.
+  - The first parts are the title, contents, provisional abstract, introduction, literature review, problem statement and proposed solution.
+  - The text is deliberately long, with many tables and diagrams. It can be condensed later.
+- **Why:** to remove any doubt about which stage the project is in.
+- **Consequence:** the draft is in [`thesis/`](../thesis/00-front-matter.md). Writing it exposed a missing case in the outcome-to-claim map, now protocol §14 item 17.

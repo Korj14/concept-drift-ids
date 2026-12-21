@@ -472,6 +472,10 @@ These must be completed before the design review. Items 1–8 were previously ta
 15. Whether D4's "seeds chosen by power" covers the 10-seed factor modules. This draft reads it as applying to the confirmatory families only.
 16. Whether to keep Amendment 1. Changing it needs a recorded amendment.
 
+**Found while writing the thesis (22 December 2026):**
+
+17. The outcome-to-claim map does not name the case where H1 is positive but M-drift − F is not above 0. The map must cover it before the design is frozen.
+
 ## 15. Revision record
 
 - **v0.1–v0.6 (18–19 December 2026).** Drafted by Claude. Revised after two adversarial review passes by separate Claude review agents (21 and 11 findings), and after Amendments 1 and 2. These were not independent human reviews.

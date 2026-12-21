@@ -40,7 +40,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 **What "complete" does not mean here:**
 - The literature review has known gaps. Some full texts are unread (Young & Ji, whose reply to a request is pending; pClass, GENEFIS and PANFIS; CLEX; Lebichot et al.; Delany & Bridge), and Web of Science and Scopus could not be searched. Any of these could narrow one research question ([`research-gap.md`](research-gap.md) §8).
 - A re-run of the search is due between mid-January and mid-February 2027, and again before submission.
-- The background citations in the thesis (Part B of its references) were written from general knowledge and are not yet checked against the publishers' records.
+- The thesis references were checked on 22 December 2026 for bibliographic accuracy only. All 63 background works exist as cited. In Part A, 431 of 927 entries lead to a confirmed record; the other 496 still need checking by hand (many are patents, theses, repositories, or works the search recorded only by name). Nobody has yet checked that each work supports the sentence citing it.
 - No one outside this project has reviewed stage 1. The review panel and both amendments were Claude's work, on the owner's delegation.
 
 ## Stage 2: Design — on hold

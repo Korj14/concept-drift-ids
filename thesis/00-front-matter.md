@@ -4,7 +4,7 @@
 
 **Status:** working draft, 22 December 2026. Each chapter is written when the stage of work it reports is finished. Stage 1 (research definition) is finished, so Chapters 1 to 3 are written, and Chapter 4 is written as an outline. **No experiment has been run, and this draft reports no results.**
 
-**Use of AI.** The text of this draft, the literature searches behind it and the design review panel were produced with an AI assistant (Claude) under the author's direction. The review has had no independent human check, and the background citations have not yet been checked against the publishers' records (see [References](references.md)).
+**Use of AI.** The text of this draft, the literature searches behind it and the design review panel were produced with an AI assistant (Claude) under the author's direction. The review has had no independent human check, and the citations have been checked for bibliographic accuracy only, not for whether each work supports the sentence citing it (see [References](references.md)).
 
 ---
 
@@ -54,7 +54,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | Chapter 6 — Results | Not started (Stages 5–7) |
 | Chapter 7 — Discussion | Not started (Stage 7) |
 | Chapter 8 — Conclusion | Not started (Stage 7) |
-| [References](references.md) | Started; background entries to be verified |
+| [References](references.md) | Background entries checked; some search entries still incomplete |
 | [Lists of tables and figures](lists-of-tables-and-figures.md) | Up to date with this draft |
 
 ### Detailed contents

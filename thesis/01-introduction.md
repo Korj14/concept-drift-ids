@@ -28,11 +28,11 @@ Learning-based detectors promise to generalise beyond the signatures that someon
 
 ## 1.2 Concept drift: the detector's world does not stand still
 
-In the stream-learning literature, **concept drift** is a change over time in the joint distribution $P_t(X, y)$ of inputs $X$ and labels $y$ (Gama et al., 2014). Moreno-Torres et al. (2012) unify the related vocabulary of **dataset shift** and distinguish:
+In the stream-learning literature, **concept drift** is a change over time in the joint distribution $`P_t(X, y)`$ of inputs $`X`$ and labels $`y`$ (Gama et al., 2014). Moreno-Torres et al. (2012) unify the related vocabulary of **dataset shift** and distinguish:
 
-- **covariate shift**: $P(X)$ changes while $P(y \mid X)$ does not;
-- **prior-probability shift**: $P(y)$ changes;
-- **concept shift** (often called "real" concept drift): $P(y \mid X)$ changes.
+- **covariate shift**: $`P(X)`$ changes while $`P(y \mid X)`$ does not;
+- **prior-probability shift**: $`P(y)`$ changes;
+- **concept shift** (often called "real" concept drift): $`P(y \mid X)`$ changes.
 
 Drift is also described by its temporal shape: **sudden** (abrupt), **gradual** (old and new concepts alternate during a transition), **incremental** (a continuous slide), and **recurring** (old concepts return) (Gama et al., 2014; Webb et al., 2016; Lu et al., 2019).
 
@@ -113,7 +113,7 @@ flowchart TB
 
 Four features of this architecture matter for everything that follows.
 
-1. **Shared decision authority.** On the rows a rule covers, the final score is a convex combination of the neural probability and the rule's symbolic score, with weight $\lambda$ on the neural part. Elsewhere, the neural detector decides alone. The rule layer therefore *changes decisions*; it is not a commentary on them.
+1. **Shared decision authority.** On the rows a rule covers, the final score is a convex combination of the neural probability and the rule's symbolic score, with weight $`\lambda`$ on the neural part. Elsewhere, the neural detector decides alone. The rule layer therefore *changes decisions*; it is not a commentary on them.
 2. **An adaptive neural detector.** The neural detector is updated over time in response to drift. The rule layer and the detector therefore evolve on **different clocks**, unless the rule layer is deliberately maintained.
 3. **A small, readable rule class.** Rules are conjunctions of at most four axis-aligned conditions on flow features, the kind a depth-4 decision tree produces. They are short enough to read.
 4. **Abstention on conflict.** When rules of different classes cover the same row, the rule layer abstains and the neural detector decides. Withdrawing a rule hands its rows back to the neural detector.
@@ -251,11 +251,11 @@ flowchart TB
 
 | RQ | Question (short form) | Primary estimand (Chapter 4 defines each term) | Expected direction, from the literature |
 |---|---|---|---|
-| **RQ1** | How do the rule layer's validity and fidelity decay, rule by rule, under drift with delayed labels, and what does stale symbolic authority cost relative to the same adaptive detector alone? | Difference-in-differences: $[\text{MCC}(N) - \text{MCC}(F)]_{\text{post}} - [\text{MCC}(N) - \text{MCC}(F)]_{\text{pre}}$ | A positive cost |
+| **RQ1** | How do the rule layer's validity and fidelity decay, rule by rule, under drift with delayed labels, and what does stale symbolic authority cost relative to the same adaptive detector alone? | Difference-in-differences: $`[\text{MCC}(N) - \text{MCC}(F)]_{\text{post}} - [\text{MCC}(N) - \text{MCC}(F)]_{\text{pre}}`$ | A positive cost |
 | **RQ2** | Which lifecycle operations (addition and refinement, demotion and retirement, reactivation, confidence refresh) recover that cost? | Shapley value of each operator group, from counterfactual knockouts against a frozen-rule arm | None registered. Prior ablations found removal contributing less than learning |
-| **RQ3** | Does a drift signal add value over a budget-matched schedule for maintaining a rule layer, as distinct from retraining a model? | $\text{MCC}(M\text{-drift}) - \text{MCC}(M\text{-per})$, tested for equivalence within ±0.03 | Null, or schedule at least as good (the model-retraining norm) |
+| **RQ3** | Does a drift signal add value over a budget-matched schedule for maintaining a rule layer, as distinct from retraining a model? | $`\text{MCC}(M\text{-drift}) - \text{MCC}(M\text{-per})`$, tested for equivalence within ±0.03 | Null, or schedule at least as good (the model-retraining norm) |
 | **RQ4** | How does maintenance move the hybrid along its accuracy–transparency trade-off over time? | Area between the per-window MCC and coverage trajectories of each arm and the frozen arm | Maintenance raises MCC and lowers coverage |
-| **RQ5** | Under what conditions does fused rule authority help rather than harm the adaptive detector? | Sign and size of $\text{MCC}(\text{maintained hybrid}) - \text{MCC}(N)$, across moderators | Uncertain. Surrogate rules may help only where they are valid but unfaithful; label-induced rules may help more |
+| **RQ5** | Under what conditions does fused rule authority help rather than harm the adaptive detector? | Sign and size of $`\text{MCC}(\text{maintained hybrid}) - \text{MCC}(N)`$, across moderators | Uncertain. Surrogate rules may help only where they are valid but unfaithful; label-induced rules may help more |
 
 Here *N* is the neural-only detector, *F* the hybrid with frozen rules, *M-drift* the hybrid with drift-triggered rule maintenance, and *M-per* the hybrid with rule maintenance on a budget-matched schedule. **MCC** is the Matthews correlation coefficient (Matthews, 1975), a single-number summary of binary classification that remains informative under class imbalance (Chicco & Jurman, 2020).
 
@@ -285,7 +285,7 @@ The scope was fixed in Amendment 2 to the research gap (18 December 2026), befor
 
 | Dimension | In scope | Out of scope | Consequence for claims |
 |---|---|---|---|
-| Drift | Non-adversarial change in $P_t(X, y)$, labelled by construction mechanism: sudden or gradual covariate shift of the benign source; class-conditional shift of one attack family; introduction of an unseen attack family; natural drift in an independent dataset | Adversarial adaptation to the detector or rules; prior-probability shift (attack prevalence held near-constant in controlled scenarios) | No robustness-to-attack claim; no prevalence-change claim; no result is called "real concept drift" without an outcome-independent diagnostic |
+| Drift | Non-adversarial change in $`P_t(X, y)`$, labelled by construction mechanism: sudden or gradual covariate shift of the benign source; class-conditional shift of one attack family; introduction of an unseen attack family; natural drift in an independent dataset | Adversarial adaptation to the detector or rules; prior-probability shift (attack prevalence held near-constant in controlled scenarios) | No robustness-to-attack claim; no prevalence-change claim; no result is called "real concept drift" without an outcome-independent diagnostic |
 | Labels | Complete and correct labels released after a fixed delay | Label scarcity, selective or budgeted labelling, label noise, partial verification | Every maintained arm and RQ1 validity depend on this assumption |
 | Task | Binary (benign or attack) classification of flow records | Multiclass detection; packet-payload inspection; host-based detection | Results speak to binary flow detection only |
 | Rule class | Conjunctive, axis-aligned rules of at most four conditions | Other formalisms (fuzzy, belief-rule, first-order, signatures with payload patterns) | Other rule formalisms are discussed in Chapter 2, not tested |

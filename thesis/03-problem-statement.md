@@ -120,34 +120,38 @@ The gap statement names three lifecycle operation groups. The research questions
 
 Let a scenario be a time-ordered stream of flow records
 
-$$\mathcal{S} = \big( (x_t, y_t) \big)_{t=1}^{T}, \qquad x_t \in \mathbb{R}^{d}, \quad y_t \in \{0, 1\},$$
+```math
+\mathcal{S} = \big( (x_t, y_t) \big)_{t=1}^{T}, \qquad x_t \in \mathbb{R}^{d}, \quad y_t \in \{0, 1\},
+```
 
-where $y_t = 1$ denotes an attack. Time $t$ is **logical time**, the row index (Amendment 2, S6). The label $y_t$ is **released** at time $t + L$, where $L$ is the label latency, in rows. At time $t$, the set of **matured labels** is $\{ y_u : u + L \le t \}$.
+where $`y_t = 1`$ denotes an attack. Time $`t`$ is **logical time**, the row index (Amendment 2, S6). The label $`y_t`$ is **released** at time $`t + L`$, where $`L`$ is the label latency, in rows. At time $`t`$, the set of **matured labels** is $`\{ y_u : u + L \le t \}`$.
 
-A scenario has an evaluator-only **boundary** $b$ where its controlled change begins. The **pre region** is $\{t < b\}$ and the **post region** is $\{t \ge b\}$. For a gradual shift, $b$ is the start of the ramp. The boundary is never available to any detector, scheduler, updater or operator.
+A scenario has an evaluator-only **boundary** $`b`$ where its controlled change begins. The **pre region** is $`\{t < b\}`$ and the **post region** is $`\{t \ge b\}`$. For a gradual shift, $`b`$ is the start of the ramp. The boundary is never available to any detector, scheduler, updater or operator.
 
 ### 3.5.2 Neural detector
 
-The neural detector is a parametric model $f_\theta : \mathbb{R}^d \to [0, 1]$ giving the neural probability of attack $p_N(x) = f_\theta(x)$. Its parameters change over time, $\theta_t$, piecewise constant between **neural updates**. Updates are triggered by a supervised error monitor on matured labels. The deployed neural decision is $\hat{y}^{N}_t = \mathbb{1}[p_N(x_t) \ge \tau_N]$. The sequence $(\theta_t)_{t=1}^{T}$ is the **neural trajectory**. It is computed once per scenario and seed, without any rule layer, and fixed.
+The neural detector is a parametric model $`f_\theta : \mathbb{R}^d \to [0, 1]`$ giving the neural probability of attack $`p_N(x) = f_\theta(x)`$. Its parameters change over time, $`\theta_t`$, piecewise constant between **neural updates**. Updates are triggered by a supervised error monitor on matured labels. The deployed neural decision is $`\hat{y}^{N}_t = \mathbb{1}[p_N(x_t) \ge \tau_N]`$. The sequence $`(\theta_t)_{t=1}^{T}`$ is the **neural trajectory**. It is computed once per scenario and seed, without any rule layer, and fixed.
 
 ### 3.5.3 Rules and rule layer
 
-A **rule** $r$ is a triple $(\mathrm{cond}_r, c_r, q_r)$:
-- $\mathrm{cond}_r(x) = \bigwedge_{k=1}^{m_r} \big( x_{j_k} \,\square_k\, a_k \big)$ is a conjunction of $m_r \le 4$ axis-aligned conditions, with $\square_k \in \{\le, >\}$;
-- $c_r \in \{0, 1\}$ is the rule's class;
-- $q_r \in [0, 1]$ is its confidence.
+A **rule** $`r`$ is a triple $`(\mathrm{cond}_r, c_r, q_r)`$:
+- $`\mathrm{cond}_r(x) = \bigwedge_{k=1}^{m_r} \big( x_{j_k} \,\square_k\, a_k \big)`$ is a conjunction of $`m_r \le 4`$ axis-aligned conditions, with $`\square_k \in \{\le, >\}`$;
+- $`c_r \in \{0, 1\}`$ is the rule's class;
+- $`q_r \in [0, 1]`$ is its confidence.
 
-The **rule layer** at time $t$ is the set $\mathcal{R}_t$ of **active** rules. The cover of a row is
+The **rule layer** at time $`t`$ is the set $`\mathcal{R}_t`$ of **active** rules. The cover of a row is
 
-$$\mathrm{Cov}_t(x) = \{ r \in \mathcal{R}_t : \mathrm{cond}_r(x) \text{ is true} \}.$$
+```math
+\mathrm{Cov}_t(x) = \{ r \in \mathcal{R}_t : \mathrm{cond}_r(x) \text{ is true} \}.
+```
 
-A row is **resolved-covered** if $\mathrm{Cov}_t(x) \neq \emptyset$ and all rules in it share the same class. If rules of different classes cover it, the rule layer **abstains**. The symbolic score $p_R(x) \in [0,1]$ is derived from the classes and confidences of the covering rules. Its exact aggregation is part of the lifecycle-operator specification, which is completed and frozen in Stage 2 (study protocol §14, item 1).
+A row is **resolved-covered** if $`\mathrm{Cov}_t(x) \neq \emptyset`$ and all rules in it share the same class. If rules of different classes cover it, the rule layer **abstains**. The symbolic score $`p_R(x) \in [0,1]`$ is derived from the classes and confidences of the covering rules. Its exact aggregation is part of the lifecycle-operator specification, which is completed and frozen in Stage 2 (study protocol §14, item 1).
 
 ### 3.5.4 Hybrid decision
 
-For fusion weight $\lambda \in [0, 1]$ (primary value 0.5), the hybrid score and decision are
+For fusion weight $`\lambda \in [0, 1]`$ (primary value 0.5), the hybrid score and decision are
 
-$$
+```math
 s_t =
 \begin{cases}
 \lambda \, p_N(x_t) + (1 - \lambda) \, p_R(x_t) & \text{if } x_t \text{ is resolved-covered by } \mathcal{R}_t,\\[2pt]
@@ -155,70 +159,84 @@ p_N(x_t) & \text{otherwise,}
 \end{cases}
 \qquad
 \hat{y}_t = \mathbb{1}[ s_t \ge \tau_\lambda ],
-$$
+```
 
-where $\tau_\lambda$ is selected on development data before the stream. Rows in the first case are **decided with rule authority**. Setting $\lambda = 1$ gives the neural-only detector $N$.
+where $`\tau_\lambda`$ is selected on development data before the stream. Rows in the first case are **decided with rule authority**. Setting $`\lambda = 1`$ gives the neural-only detector $`N`$.
 
 ### 3.5.5 Maintenance policy
 
-A **maintenance policy** $\pi$ decides two things:
+A **maintenance policy** $`\pi`$ decides two things:
 - **when** a rule-maintenance opportunity opens: never; at drift-signal events; on a fixed schedule;
-- **which** lifecycle transitions may be published: a subset $S \subseteq G = \{G_{add}, G_{wd}, G_{re}, G_{cr}\}$.
+- **which** lifecycle transitions may be published: a subset $`S \subseteq G = \{G_{add}, G_{wd}, G_{re}, G_{cr}\}`$.
 
-All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream (study protocol draft v0.7, §5.4). Applied to the fixed neural trajectory and the initial rule layer $\mathcal{R}_0$, a policy yields a rule-layer trajectory $(\mathcal{R}^{\pi}_t)$ and a decision sequence $(\hat{y}^{\pi}_t)$.
+All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream (study protocol draft v0.7, §5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
 
 **Table 3.4 — The arms as maintenance policies**
 
-| Arm | When opportunities open | Permitted groups $S$ | Role |
+| Arm | When opportunities open | Permitted groups $`S`$ | Role |
 |---|---|---|---|
-| $N$ | — (no rule layer; $\lambda = 1$) | — | Neural-only reference |
-| $F$ | never | $\emptyset$ | Frozen-rule comparator |
-| $M$-drift | at events of the shared supervised drift monitor | $G$ (all four) | Primary maintained arm |
-| $M$-per | four equally spaced logical clocks | $G$ | Budget-matched schedule |
-| $K$-$S$ | as $M$-drift | each non-empty proper subset $S \subset G$ (14 arms) | Counterfactual knockouts |
+| $`N`$ | — (no rule layer; $`\lambda = 1`$) | — | Neural-only reference |
+| $`F`$ | never | $`\emptyset`$ | Frozen-rule comparator |
+| $`M`$-drift | at events of the shared supervised drift monitor | $`G`$ (all four) | Primary maintained arm |
+| $`M`$-per | four equally spaced logical clocks | $`G`$ | Budget-matched schedule |
+| $`K`$-$`S`$ | as $`M`$-drift | each non-empty proper subset $`S \subset G`$ (14 arms) | Counterfactual knockouts |
 
-By construction, $K$-$\emptyset \equiv F$ and $K$-$G \equiv M$-drift.
+By construction, $`K`$-$`\emptyset \equiv F`$ and $`K`$-$`G \equiv M`$-drift.
 
 ### 3.5.6 Constructs
 
 **Matthews correlation coefficient** over a set of rows, from the confusion counts:
 
-$$\mathrm{MCC} = \frac{TP \cdot TN - FP \cdot FN}{\sqrt{(TP+FP)(TP+FN)(TN+FP)(TN+FN)}}.$$
+```math
+\mathrm{MCC} = \frac{TP \cdot TN - FP \cdot FN}{\sqrt{(TP+FP)(TP+FN)(TN+FP)(TN+FN)}}.
+```
 
-**Wilson lower bound.** For $k$ successes in $n$ trials, with $\hat{p} = k/n$ and one-sided $z = 1.645$:
+**Wilson lower bound.** For $`k`$ successes in $`n`$ trials, with $`\hat{p} = k/n`$ and one-sided $`z = 1.645`$:
 
-$$\mathrm{WL}(k, n) = \frac{\hat{p} + \frac{z^2}{2n} - z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}.$$
+```math
+\mathrm{WL}(k, n) = \frac{\hat{p} + \frac{z^2}{2n} - z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}.
+```
 
-The Wilson upper bound $\mathrm{WU}(k, n)$ takes $+z$ in place of $-z$.
+The Wilson upper bound $`\mathrm{WU}(k, n)`$ takes $`+z`$ in place of $`-z`$.
 
-**Per-rule validity in window $w$.** Let $C_r(w)$ be the rows rule $r$ covered in window $w$ whose labels have matured by the end of window $w+1$. Then
+**Per-rule validity in window $`w`$.** Let $`C_r(w)`$ be the rows rule $`r`$ covered in window $`w`$ whose labels have matured by the end of window $`w+1`$. Then
 
-$$V_r(w) = \mathrm{WL}\big( \#\{ t \in C_r(w) : y_t = c_r \},\; |C_r(w)| \big).$$
+```math
+V_r(w) = \mathrm{WL}\big( \left\lvert \{ t \in C_r(w) : y_t = c_r \} \right\rvert,\; |C_r(w)| \big).
+```
 
-**Per-rule fidelity in window $w$.** Let $D_r(w)$ be all rows rule $r$ covered in window $w$. Then
+**Per-rule fidelity in window $`w`$.** Let $`D_r(w)`$ be all rows rule $`r`$ covered in window $`w`$. Then
 
-$$F_r(w) = \mathrm{WL}\big( \#\{ t \in D_r(w) : \hat{y}^{N}_t = c_r \},\; |D_r(w)| \big),$$
+```math
+F_r(w) = \mathrm{WL}\big( \left\lvert \{ t \in D_r(w) : \hat{y}^{N}_t = c_r \} \right\rvert,\; |D_r(w)| \big),
+```
 
-using the neural decision deployed and stored at row $t$.
+using the neural decision deployed and stored at row $`t`$.
 
-**Rule state.** With validity threshold $\nu$ and fidelity threshold $\phi$ (draft values $\nu = 0.80$ and $\phi = 0.90$), and a minimum of 25 covered rows:
-- a rule is *valid* if $V_r(w) \ge \nu$, *invalid* if the Wilson upper bound is below $\nu$, and *indeterminate* otherwise;
-- *faithful*, *unfaithful* and *indeterminate* follow by the same construction against $\phi$;
+**Rule state.** With validity threshold $`\nu`$ and fidelity threshold $`\phi`$ (draft values $`\nu = 0.80`$ and $`\phi = 0.90`$), and a minimum of 25 covered rows:
+- a rule is *valid* if $`V_r(w) \ge \nu`$, *invalid* if the Wilson upper bound is below $`\nu`$, and *indeterminate* otherwise;
+- *faithful*, *unfaithful* and *indeterminate* follow by the same construction against $`\phi`$;
 - below the minimum support, the state is NA.
 
 Crossing the two gives the four determinate states of Table 1.3.
 
-**Coverage**, the transparency measure, over a set of rows $W$:
+**Coverage**, the transparency measure, over a set of rows $`W`$:
 
-$$\mathrm{Cov}(W) = \frac{1}{|W|} \sum_{t \in W} \mathbb{1}[\, x_t \text{ decided with rule authority} \,].$$
+```math
+\mathrm{Cov}(W) = \frac{1}{|W|} \sum_{t \in W} \mathbb{1}[\, x_t \text{ decided with rule authority} \,].
+```
 
-**Macro correct symbolic coverage (MCSC).** For class $c \in \{0, 1\}$, let $\mathrm{CSC}_c$ be the share of rows with $y_t = c$ that receive a resolved, *correct* symbolic prediction. Uncovered, abstained and symbolically wrong rows count as zero. Then
+**Macro correct symbolic coverage (MCSC).** For class $`c \in \{0, 1\}`$, let $`\mathrm{CSC}_c`$ be the share of rows with $`y_t = c`$ that receive a resolved, *correct* symbolic prediction. Uncovered, abstained and symbolically wrong rows count as zero. Then
 
-$$\mathrm{MCSC} = \tfrac{1}{2}\big( \mathrm{CSC}_0 + \mathrm{CSC}_1 \big).$$
+```math
+\mathrm{MCSC} = \tfrac{1}{2}\big( \mathrm{CSC}_0 + \mathrm{CSC}_1 \big).
+```
 
-**Shapley value of operator group $g$** (Shapley, 1953), where $v(S)$ is a post-region outcome (MCC or MCSC) of arm $K$-$S$:
+**Shapley value of operator group $`g`$** (Shapley, 1953), where $`v(S)`$ is a post-region outcome (MCC or MCSC) of arm $`K`$-$`S`$:
 
-$$\varphi_g = \sum_{S \subseteq G \setminus \{g\}} \frac{|S|! \, (|G| - |S| - 1)!}{|G|!} \Big[ v(S \cup \{g\}) - v(S) \Big], \qquad |G| = 4.$$
+```math
+\varphi_g = \sum_{S \subseteq G \setminus \{g\}} \frac{|S|! \, (|G| - |S| - 1)!}{|G|!} \Big[ v(S \cup \{g\}) - v(S) \Big], \qquad |G| = 4.
+```
 
 ### 3.5.7 The problem, formally
 
@@ -228,11 +246,11 @@ For each scenario, with seeds as the inferential unit and every quantity a paire
 
 | Sub-problem | Estimand | Hypothesis test |
 |---|---|---|
-| P1 (RQ1) | $\Delta_1 = [\mathrm{MCC}(N) - \mathrm{MCC}(F)]_{\text{post}} - [\mathrm{MCC}(N) - \mathrm{MCC}(F)]_{\text{pre}}$, together with the trajectories of $V_r(w)$, $F_r(w)$ and the rule states | H1: $\Delta_1 > 0$ (one-sided in the draft; to be justified or made two-sided in Stage 2) |
-| P2 (RQ2) | $\Delta_2 = \varphi_{G_{wd}} - \varphi_{G_{add}}$ for post-region MCC; the same for MCSC | H2, H2m: two-sided, with a conjunctive claim rule for "withdrawal dominance" |
-| P3 (RQ3) | $\Delta_3 = \mathrm{MCC}(M\text{-drift}) - \mathrm{MCC}(M\text{-per})$, post region; the same for MCSC | H3: equivalence within ±0.03 MCC (TOST); H3m: equivalence within ±0.05 MCSC |
-| P4 (RQ4) | The area between the per-window MCC trajectories of each arm and of $F$, and the same for coverage, post region | Estimation only, with a joint 95% bootstrap region over seeds |
-| P5 (RQ5) | $\Delta_5 = \mathrm{MCC}(M\text{-drift}) - \mathrm{MCC}(N)$, post region, and its variation across moderators | H5: two-sided |
+| P1 (RQ1) | $`\Delta_1 = [\mathrm{MCC}(N) - \mathrm{MCC}(F)]_{\text{post}} - [\mathrm{MCC}(N) - \mathrm{MCC}(F)]_{\text{pre}}`$, together with the trajectories of $`V_r(w)`$, $`F_r(w)`$ and the rule states | H1: $`\Delta_1 > 0`$ (one-sided in the draft; to be justified or made two-sided in Stage 2) |
+| P2 (RQ2) | $`\Delta_2 = \varphi_{G_{wd}} - \varphi_{G_{add}}`$ for post-region MCC; the same for MCSC | H2, H2m: two-sided, with a conjunctive claim rule for "withdrawal dominance" |
+| P3 (RQ3) | $`\Delta_3 = \mathrm{MCC}(M\text{-drift}) - \mathrm{MCC}(M\text{-per})`$, post region; the same for MCSC | H3: equivalence within ±0.03 MCC (TOST); H3m: equivalence within ±0.05 MCSC |
+| P4 (RQ4) | The area between the per-window MCC trajectories of each arm and of $`F`$, and the same for coverage, post region | Estimation only, with a joint 95% bootstrap region over seeds |
+| P5 (RQ5) | $`\Delta_5 = \mathrm{MCC}(M\text{-drift}) - \mathrm{MCC}(N)`$, post region, and its variation across moderators | H5: two-sided |
 
 **Figure 3.1 — The formal problem as a pipeline**
 
@@ -256,7 +274,7 @@ flowchart LR
 
 *Problem.* Measure, rule by rule and window by window, how validity and fidelity evolve after drift when the rule layer is frozen. Measure what the stale rule layer costs relative to the same adaptive detector without rules.
 
-*Why a difference-in-differences.* Fusing rules can cost detection **before** any drift, for example if fusion with fresh rules is itself slightly harmful. The post-region difference $N - F$ alone would then mix the cost of fusing *fresh* rules with the cost of *stale* rules. Subtracting the pre-region difference isolates the change attributable to the period after drift (Amendment 1, D-2). The post-only difference is still reported, labelled the **cost of rule authority**.
+*Why a difference-in-differences.* Fusing rules can cost detection **before** any drift, for example if fusion with fresh rules is itself slightly harmful. The post-region difference $`N - F`$ alone would then mix the cost of fusing *fresh* rules with the cost of *stale* rules. Subtracting the pre-region difference isolates the change attributable to the period after drift (Amendment 1, D-2). The post-only difference is still reported, labelled the **cost of rule authority**.
 
 **Figure 3.2 — Schematic of the difference-in-differences (invented shape, not data)**
 
@@ -269,13 +287,13 @@ xychart-beta
     line [0.89, 0.89, 0.89, 0.70, 0.72, 0.73, 0.74]
 ```
 
-*Reading the schematic.* The upper line is the neural-only arm $N$ and the lower line is the frozen-rule hybrid $F$. Before the boundary the gap between them is small; this is the pre-region cost of fusion. After the boundary $N$ adapts and recovers while $F$ is held back by stale rules. $\Delta_1$ is the post-region gap minus the pre-region gap. **The values are invented to show the reading; they are not results.**
+*Reading the schematic.* The upper line is the neural-only arm $`N`$ and the lower line is the frozen-rule hybrid $`F`$. Before the boundary the gap between them is small; this is the pre-region cost of fusion. After the boundary $`N`$ adapts and recovers while $`F`$ is held back by stale rules. $`\Delta_1`$ is the post-region gap minus the pre-region gap. **The values are invented to show the reading; they are not results.**
 
 ### P2 — Which operations recover the cost (RQ2)
 
 *Problem.* Among the four operator groups, attribute the recovery of post-region detection (and of MCSC) to each group.
 
-*Why Shapley over knockouts.* The groups interact. Reactivation can act only on rules that something else withdrew; addition can replace an incumbent. A single-group ablation therefore depends on which other groups are present. The Shapley value averages each group's marginal contribution over all $2^3 = 8$ coalitions of the other groups, using all $2^4 = 16$ arms. Because reactivation depends on withdrawal, Shapley credit can tilt toward withdrawal; the conjunctive claim rule (Chapter 4) guards against reading that tilt as dominance.
+*Why Shapley over knockouts.* The groups interact. Reactivation can act only on rules that something else withdrew; addition can replace an incumbent. A single-group ablation therefore depends on which other groups are present. The Shapley value averages each group's marginal contribution over all $`2^3 = 8`$ coalitions of the other groups, using all $`2^4 = 16`$ arms. Because reactivation depends on withdrawal, Shapley credit can tilt toward withdrawal; the conjunctive claim rule (Chapter 4) guards against reading that tilt as dominance.
 
 **Figure 3.3 — The 16 coalitions of operator groups (knockout lattice)**
 
@@ -317,7 +335,7 @@ flowchart BT
 
 *Why equivalence testing.* For model retraining, the literature mostly finds schedules at least as good as triggers (Chapter 2, §2.9). The informative question is therefore whether the two are **equivalent within a margin that matters**, not merely whether they differ. A two one-sided tests (TOST) procedure (Schuirmann, 1987) supports a positive claim of equivalence.
 
-*Confound fixed by design.* In the primary drift-triggered arm, the drift signal is the same one that triggers neural updates. An $M$-drift advantage is therefore an advantage of **maintenance timed with detector updates by the supervised signal**, not of drift detection as such. Two secondary arms help interpret it. $M$-lag delays each $M$-drift opportunity by 10,000 rows; $M$-lf uses a label-free input-shift signal that does not trigger neural updates.
+*Confound fixed by design.* In the primary drift-triggered arm, the drift signal is the same one that triggers neural updates. An $`M`$-drift advantage is therefore an advantage of **maintenance timed with detector updates by the supervised signal**, not of drift detection as such. Two secondary arms help interpret it. $`M`$-lag delays each $`M`$-drift opportunity by 10,000 rows; $`M`$-lf uses a label-free input-shift signal that does not trigger neural updates.
 
 ### P4 — The accuracy–transparency trajectory (RQ4)
 
@@ -329,7 +347,7 @@ flowchart BT
 
 *Problem.* Determine the sign and size of the maintained hybrid's difference from the neural-only detector, and how it varies with:
 - rule provenance (distilled from the detector, or induced from labels);
-- authority weight $\lambda$;
+- authority weight $`\lambda`$;
 - label latency;
 - detector capacity.
 
@@ -345,9 +363,9 @@ Each sub-problem has an answer whatever the data show. Table 3.6 lists the possi
 
 | Sub-problem | Possible outcome | Statement licensed |
 |---|---|---|
-| P1 | $\Delta_1 > 0$, rejected under Holm | "Stale rule authority costs detection beyond the cost of fusion itself" |
+| P1 | $`\Delta_1 > 0`$, rejected under Holm | "Stale rule authority costs detection beyond the cost of fusion itself" |
 | P1 | Not rejected | "Under these drifts, staleness did not measurably cost detection beyond the cost of fusion"; RQ2 is then reported without any recovery claim |
-| P2 | H2 rejects with $\Delta_2 > 0$, the single-group contrast agrees, and $\varphi_{G_{wd}}$ is the largest | "Most of the recovery comes from withdrawing stale rules" |
+| P2 | H2 rejects with $`\Delta_2 > 0`$, the single-group contrast agrees, and $`\varphi_{G_{wd}}`$ is the largest | "Most of the recovery comes from withdrawing stale rules" |
 | P2 | H2 rejects, but either of the other two conditions fails | "Withdrawal receives more Shapley credit than addition, but not robustly" |
 | P2 | Not rejected | Attribution reported as estimated; no dominance wording |
 | P3 | Equivalent | "Timing by the drift signal gave no benefit over a fixed schedule" |

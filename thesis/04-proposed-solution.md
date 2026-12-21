@@ -267,7 +267,7 @@ The P2 (label-induced) gate drops both fidelity criteria. The accept-all level o
 
 **Threats from the literature** (Chapter 2, §2.9):
 - A label-free gate can fire on benign shifts (Solozobov, 2026).
-- Features with the largest covariate shift may be anti-correlated with those whose class relationship changes (Pacheco & Pedroso, 2026), so a $P(X)$ gate can miss the drift that matters.
+- Features with the largest covariate shift may be anti-correlated with those whose class relationship changes (Pacheco & Pedroso, 2026), so a $`P(X)`$ gate can miss the drift that matters.
 
 M-lf is therefore secondary and descriptive.
 
@@ -460,7 +460,7 @@ flowchart TD
     E & F --> G["Rule never changed after step 2"]
 ```
 
-The lumped variance $s^2_b$ is never smaller than the true variance, so using it is conservative. The power of H1, H2, H5 and the Family-B hypotheses at n = 40 is unknown, and stated as such. The re-estimation's type-I error and power are simulated on synthetic data before the design is frozen.
+The lumped variance $`s^2_b`$ is never smaller than the true variance, so using it is conservative. The power of H1, H2, H5 and the Family-B hypotheses at n = 40 is unknown, and stated as such. The re-estimation's type-I error and power are simulated on synthetic data before the design is frozen.
 
 ### 4.12.6 Missing and failed runs
 

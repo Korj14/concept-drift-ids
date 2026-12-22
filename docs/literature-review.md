@@ -297,7 +297,7 @@ Consequences:
 - **ADF-RL 2026** (IEEE 11502823): a neural detector plus an agent that adds, changes and removes firewall rules; compared only with a static firewall.
 - **CyberSentinel 2024** (arXiv 2412.16693): deletes old blacklist rules by age or last use.
 - **Tandon & Chan, KDD 2007**: in intrusion detection, removing contradicted rules lost detections that down-weighting kept.
-- **AVFDR** (Kosina & Gama): removing rules on drift lowered error on three of five streams and raised it on two.
+- **AVFDR** (Kosina & Gama): removing rules on drift lowered error on three of five streams and raised it on two. **AMRules** (Duarte, Gama & Bifet 2016, read later the same day): no significant difference with or without removal.
 
 **What this changes in the reading of the field:**
 - Removing rules by age or poor performance is *already built* in intrusion detection. What was not found is a test of what removal contributes on its own, in a hybrid with an adapting neural detector.

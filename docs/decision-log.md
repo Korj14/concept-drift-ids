@@ -209,3 +209,17 @@ The decisions in force, newest last. Each records its date, who decided, and why
   - `docs/study-protocol.md`: `11724f1f8f52884dd8b899f296bd1b6fa10ad0feaeb2d7f64a4b305a0c7b32fa`
   - `docs/research-gap.md`: `8b9faf9e25094a155f90b6d7ff4874cd52a406d5d1fab2d36adabb289ccfaba5`
 - **Replaces:** the hashes in the entry "Design frozen", and proposals 1–5 of the entry "Round 7", which are now carried out. Git tag `design-v1.1`.
+
+## 22 December 2026 — Loose ends worked through: sources read, references settled
+
+- **Decided by:** Claude, on the owner's instruction to start on the loose ends that need no input.
+- **Decided:**
+  - 18 references that could not be identified in any index are removed from the thesis, with the 30 passages that named them. None carried an argument. [`references.md`](../thesis/references.md) lists them.
+  - The 32 bundled entries are split, merged, or listed separately as groups that are not evidence.
+- **Found while reading:**
+  - *INSOMNIA.* The thesis said it handles delayed labels. It does not: it treats the time an update takes and the cost of labels. Corrected.
+  - *AMRules, journal version.* It switches rule removal off. Removal made no significant difference, and did slightly worse on average. This speaks against a large benefit of removal in RQ2.
+  - *Liu et al. (2022).* It supports the cleaning rules of protocol 1.1.
+  - The count of unchecked passages given earlier (283) was wrong. It was 286.
+- **Unchanged:** the research gap and the study protocol. The gap already concedes tests of rule removal inside rule learners, and already calls the prior evidence for RQ2 mixed. AMRules has no neural detector and no intrusion data, so no kill condition is met.
+- **Replaces:** nothing. Open items: [`loose-ends.md`](loose-ends.md).

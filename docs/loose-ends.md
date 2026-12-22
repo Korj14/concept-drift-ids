@@ -13,7 +13,6 @@ Everything from Stages 1 and 2 that could not be closed, as of 22 December 2026.
 | L3 | **Independent review of the design** | Postponed by the owner | A reviewer completes Part 1 of [`design-review.md`](design-review.md) | Owner | Best before Stage 5 |
 | L4 | **HOIDS** (De Paola et al., 2026), doi 10.1016/j.jnca.2026.104556. A hybrid online detector; bears on the comparator design | Closed access; the owner has requested a copy | The full text, then a reading | Owner, then Claude | Submission |
 | L5 | **Delany & Bridge (2007)**: compares retention and forgetting policies | Only the abstract could be opened | The chapter (ICCBR 2007, LNCS 4626) | Owner or Claude | Submission |
-| L24 | **Liu et al. (2022)**, doi 10.1109/CNS56114.2022.9947235: the error study behind the corrected CIC-IDS2017. Bears on SC1–SC4 | Only the abstract and the authors' online documentation were read | The paper, through the library (IEEE) | Claude | Building the scenarios (Stage 3) |
 | L25 | **The corrected dataset is not downloaded,** so its row counts are unknown. SC1–SC4 may not all be buildable from it | It needs the owner's approval of the download | The files, their hash and the supply counts | Owner approves, Claude does it | The corrected-data runs (Stage 5) |
 
 ## 2. Literature coverage
@@ -24,17 +23,16 @@ Everything from Stages 1 and 2 that could not be closed, as of 22 December 2026.
 | L7 | **Scopus and Lens** | No institutional access; Lens repeats its verification step | Access, or a stated limitation | Owner | Submission |
 | L8 | **Regional databases and late-2026 conference programmes** | Only partly covered | Included in the re-run (L6), or a stated limitation | Claude | Submission |
 | L9 | **Forward citations** of Frost et al., Matsuno, Suzuki, Visman, RuleGuild, HOIDS and Oluwakemi et al. | Not swept | A sweep during the re-run (L6) | Claude | Submission |
-| L10 | **Works read only as abstracts:** INSOMNIA, Helios, Axon, AMRules (journal version), FedTrident, Olaymi, Qian et al., Pawlicki et al., Ventorim Nunes et al., SFC-NIDS, DyNA-IDS, Keinan et al., and the LNCS version of Simonetto et al. (the workshop version was read) | No full text through the library | The full texts, or the reading level stays stated | Claude | Submission |
+| L10 | **Works read only as abstracts:** Helios, Axon, FedTrident, Olaymi, Qian et al., Pawlicki et al., SFC-NIDS, DyNA-IDS, Keinan et al., and the LNCS version of Simonetto et al. (the workshop version was read) | No full text through the library | The full texts, or the reading level stays stated | Claude | Submission |
 | L11 | **Watch list:** the QuickSign group, and new work on maintaining distilled rules | Continuing | Checked at each re-run | Claude | Each re-run |
 
 ## 3. Records and passages in the thesis
 
 | # | Item | Why it is open | What closes it | Who | Needed before |
 |---|---|---|---|---|---|
-| L12 | **42 references without a confirmed record** ("No record found" and not "Identified since" in [`references.md`](../thesis/references.md)) | Not found in Crossref or Google Scholar | A record for each, or the reference is removed | Claude | Submission |
-| L13 | **283 passages** that could not be compared with their source | The source could not be opened | Opened, reworded or removed | Claude | Submission |
-| L14 | **29 background works** known only from their record | No abstract was available | Each opened | Claude | Submission |
-| L15 | **32 entries that are bundles or pointers,** not single works | Written that way in the search notes | Split into single works, or removed | Claude | Submission |
+| L12 | **7 references without a confirmed record** ("No record found" and not "Identified since" in [`references.md`](../thesis/references.md)): five Chinese records, one Russian and one Portuguese thesis | Seen in a university or CNKI catalogue, not in Crossref or Google Scholar. The Portuguese one is known by its number only | Each catalogue record opened again, or the reference is removed | Claude | Submission |
+| L13 | **166 passages** in 84 entries that could not be compared with their source. The largest: Simonetto et al. (18, read in the workshop version) | The source could not be opened | Opened, reworded or removed | Claude | Submission |
+| L14 | **14 background works** known only from their record (5) or a one-line summary (9) | No abstract was available | Each opened | Claude | Submission |
 | L16 | **Full texts searched, not read through** | Time | The works a chapter leans on are read in full | Claude | Submission |
 | L17 | **No de-duplicated count of search records and no exclusion log** | Not kept during rounds 1–6; cannot be rebuilt | Stays a stated limitation (thesis §2.1.13) | – | – |
 
@@ -56,4 +54,18 @@ Everything from Stages 1 and 2 that could not be closed, as of 22 December 2026.
 
 ## Closed
 
-None yet.
+Closed on 22 December 2026. The proof is in the commit "Close loose ends: sources read, references settled".
+
+| # | Item | Result |
+|---|---|---|
+| L24 | Liu et al. (2022), the error study of CIC-IDS2017 | Read in full. It supports the cleaning rules and the planned analysis on corrected data in protocol 1.1. No change needed (thesis §2.12) |
+| L15 | 32 bundled entries | Split, merged, or moved to a separate list of 14 groups that are not used as evidence |
+
+Reduced, not closed:
+
+| # | Before | Now | What happened |
+|---|---|---|---|
+| L10 | 13 works | 10 | INSOMNIA, the AMRules journal version and Ventorim Nunes et al. read in full |
+| L12 | 42 | 7 | 18 identified, 18 removed; one bundled thesis became a single entry without a record |
+| L13 | 286 (first given as 283) | 166 | 88 compared with a source opened since, 30 removed with their references, 2 with a placeholder |
+| L14 | 29 | 14 | 15 read at abstract level or in part |

@@ -2,7 +2,7 @@
 
 > **Manuscript status.** Written in outline at the close of Stage 1, and in full on 22 December 2026, when the design was completed and frozen. Two kinds of content appear, and each statement is marked by its source:
 > - **[Decided]** — fixed in Stage 1 by the research gap's design requirements D1–D7 and Amendments 1 to 3 ([`docs/research-gap.md`](../docs/research-gap.md)). These do not change without a recorded amendment.
-> - **[Protocol]** — taken from the study protocol, version 1.0 ([`docs/study-protocol.md`](../docs/study-protocol.md)), frozen on 22 December 2026. Several reviews by AI agents have corrected it, but **no independent person has reviewed it**; the author postponed that review. Any later change is a recorded amendment.
+> - **[Protocol]** — taken from the study protocol, version 1.1 ([`docs/study-protocol.md`](../docs/study-protocol.md)), frozen on 22 December 2026 and amended the same day (§4.14.2). Several reviews by AI agents have corrected it, but **no independent person has reviewed it**; the author postponed that review. Any later change is a recorded amendment.
 >
 > Where the two differ, the protocol decides. No component of the solution has been implemented or run. The numbers in this chapter are counts of raw data, calculations from the design, or invented examples, and each is labelled.
 
@@ -518,7 +518,7 @@ M-lf is therefore secondary and descriptive.
 | ID | Mechanism label (Amendment 2) | Dataset | Role |
 |---|---|---|---|
 | SC1 | Sudden covariate shift of the benign source | CIC-IDS2017 (constructed stream) | Hypothesis-generating; pooled only in sensitivity analyses |
-| SC2 | Class-conditional shift of one attack family (DoS GoldenEye, from short to long flows) | CIC-IDS2017 | Confirmatory |
+| SC2 | Class-conditional shift of one attack family (DoS GoldenEye, from fully answered to not fully answered) | CIC-IDS2017 | Confirmatory |
 | SC3 | Gradual covariate shift of the benign source; post region from the start of the ramp | CIC-IDS2017 | Confirmatory |
 | SC4 | Introduction of an unseen attack family (FTP-Patator) | CIC-IDS2017 | Confirmatory |
 | SC5 | Natural drift (mechanism not asserted) | APPRAISE, in natural time order | Confirmatory; the only environmental replication |
@@ -541,20 +541,22 @@ The first four scenarios are **constructed** [Protocol, protocol §11.1–11.2].
 | ID | Benign traffic from | Attacks before the change | What changes at row 40,000 |
 |---|---|---|---|
 | SC1 | Monday | DoS Hulk and DDoS, half each | HTTPS, absent until then, becomes 25% of benign traffic at once |
-| SC2 | Wednesday | DoS Hulk 37.5%, DDoS 37.5%, *short* GoldenEye flows 25% | The GoldenEye flows become *long* ones |
+| SC2 | Wednesday | DoS Hulk 37.5%, DDoS 37.5%, GoldenEye flows that the server answered *in full* 25% | The GoldenEye flows become ones that the server did *not* answer in full |
 | SC3 | Tuesday | DoS Hulk and DDoS, half each | As SC1, but HTTPS rises evenly to 25% over 30,000 rows |
-| SC4 | Thursday | DoS Hulk and DDoS, half each | FTP-Patator, a password-guessing attack never seen before, becomes 25% of attacks |
+| SC4 | Thursday morning and Friday morning | DoS Hulk and DDoS, half each | FTP-Patator, a password-guessing attack never seen before, becomes 25% of attacks |
 
-**How the rows are chosen.** Broken rows, repeated rows, and rows whose features appear under both labels are removed first. The remaining rows are sorted by a hash of their content and taken from the top. This is as good as a random draw, but anyone can repeat it exactly. No row is used twice, in one scenario or across scenarios.
+**How the rows are chosen.** Broken rows, repeated rows, and rows whose features appear under both labels are removed first. Attack rows in which the attacker sent no payload are dropped too: they are failed attempts or leftovers of the extraction tool, not attacks. The remaining rows are sorted by a hash of their content and taken from the top. This is as good as a random draw, but anyone can repeat it exactly. No row is used twice, in one scenario or across scenarios.
 
 **Choices that the data forced**, all made from row counts and feature values, without training any detector:
 - *HTTPS instead of another day.* The first idea was to change the day from which benign traffic comes. That hardly changes the traffic. The typical distance between feature distributions (the median Kolmogorov–Smirnov distance, where 0 means identical and 1 means no overlap) was only 0.03 to 0.07. Bringing in HTTPS at its natural share gives 0.12 to 0.14.
 - *FTP-Patator instead of Bot.* After cleaning, the Bot family has 1,412 rows, and 2,000 are needed.
-- *Long and short GoldenEye.* The two halves differ clearly (median distance 0.45). They were made by splitting on flow duration, so this is a constructed shift and not an observed change in attacker behaviour.
+- *GoldenEye by the server's answer.* The first version split this family into short and long flows. A quarter of its flows (2,572 of 10,286) have no attacker payload. Without them, the short and long halves hardly differ: the median distance falls from 0.40 to 0.09. Most of that change was therefore an artefact of bad flows. The new split follows two natural groups: 5,129 flows in which the server returned the full page, and 2,585 in which it returned less. Their median distance is 0.41. It is still a constructed shift, but it resembles an attack that starts to overload its target.
+- *Two mornings for SC4.* Thursday afternoon holds a port scan that the dataset labels benign. Thursday morning alone has too few rows (140,865 of the 180,000 needed), so Friday morning's 157,378 are added. No other scenario uses them.
+- *DoS Hulk stays.* The tool was set up wrongly by the makers of the dataset. Only Hulk and DDoS have enough rows to be the main attacks, so it cannot be replaced. "DoS Hulk" here means the recorded flood of web requests, not a working Hulk attack.
 
 **What these scenarios cannot show.** None of them returns to an earlier state. A small effect of reactivation therefore says nothing about recurring drift. In SC1 and SC3 the new traffic is benign, so it can make attack rules wrong but cannot make a benign rule less precise.
 
-**Known errors.** CIC-IDS2017 (Sharafaldin, Lashkari & Ghorbani, 2018) has documented labelling and feature-extraction errors (Engelen, Rimmer & Joosen, 2021; Lanvin et al., 2023). Corrected variants may be used **only** as labelled sensitivity analyses [Protocol §11].
+**Known errors.** CIC-IDS2017 (Sharafaldin, Lashkari & Ghorbani, 2018) has documented labelling and feature-extraction errors (Engelen, Rimmer & Joosen, 2021; Liu et al., 2022; Lanvin et al., 2023). The choices above remove the ones that matter most here. To test what is left, SC1–SC4 are built again from the corrected dataset of Liu et al. (2022) and run with arms N, F, M-drift and M-per on the first 10 seeds of each block. This is a planned sensitivity analysis: it gives estimates only, is never pooled, and never replaces a primary result [Protocol §11.2].
 
 ### 4.9.2 Choosing the independent dataset
 
@@ -946,9 +948,9 @@ Three qualifiers apply to every headline:
 
 ## 4.14 What is decided and what is still open
 
-Writing this thesis alongside the work, and a critical reading by AI reviewers, produced a list of 31 open points in the draft design. Draft v0.8 of the protocol settled 25 of them on 22 December 2026, and five more that came up on the way. Draft v0.9, of the same day, selected the independent dataset and corrected the errors found by three further AI reviews. After a fourth, version 1.0 was frozen. Table 4.36 shows the state of each point. The decisions were taken by the AI assistant on the author's instruction, and nobody independent has checked them.
+Writing this thesis alongside the work, and a critical reading by AI reviewers, produced a list of 31 open points in the draft design. Draft v0.8 of the protocol settled 25 of them on 22 December 2026, and five more that came up on the way. Draft v0.9, of the same day, selected the independent dataset and corrected the errors found by three further AI reviews. After a fourth, version 1.0 was frozen. Version 1.1 amends it (§4.14.2). Table 4.36 shows the state of each point. The decisions were taken by the AI assistant on the author's instruction, and nobody independent has checked them.
 
-**Table 4.36 — The design points, and how each was settled ([Protocol], version 1.0)**
+**Table 4.36 — The design points, and how each was settled ([Protocol], version 1.1)**
 
 | # | Point | Settled as | State |
 |---|---|---|---|
@@ -989,13 +991,13 @@ Writing this thesis alongside the work, and a critical reading by AI reviewers, 
 | 35 | *New:* different explainers for B1 and B2 | One explainer | Settled |
 | 36 | *New:* synthesis intervals are not adjusted for multiplicity | Stated with every result | Settled |
 
-For points 12 to 16, the proposed answer is in force until a reviewer changes it. Four further questions go to the reviewer: whether the SC5 criteria were applied fairly; whether adding HR, which makes the strictest test level 0.01 instead of 0.0125, is right; whether the follow-up update is reasonable; and whether 500 flows per hour is a fair sample of SC5.
+For points 12 to 16, the proposed answer is in force until a reviewer changes it. Six further questions go to the reviewer: whether the SC5 criteria were applied fairly; whether adding HR, which makes the strictest test level 0.01 instead of 0.0125, is right; whether the follow-up update is reasonable; whether 500 flows per hour is a fair sample of SC5; whether SC2's change by the server's answer is a fair shift of one attack family; and whether two pooled mornings, and dropping attack flows without payload, are right for SC1–SC4.
 
 **Figure 4.14 — What is done, and what can still change the design**
 
 ```mermaid
 flowchart TB
-    P["Protocol 1.0 with SC1–SC5<br/>(steps 2.1–2.3)"] --> F["Design frozen, hash recorded<br/>(step 2.5)"]
+    P["Protocol 1.1 with SC1–SC5<br/>(steps 2.1–2.3)"] --> F["Design frozen, hash recorded<br/>(step 2.5)"]
     F --> I["Stage 3 may start"]
     I --> E["Stage 5: experiments"]
     R["Independent review by a person<br/>(step 2.4, postponed)"] -. "changes only by<br/>recorded amendment" .-> F
@@ -1020,6 +1022,12 @@ AI agents have attacked the design in several rounds. They are not independent r
 | Equivalence could rest on a few seeds | False equivalence in up to 16% of cases, instead of 1% | The label "seed-dependent" (§4.12.3) |
 | Two parts of the claim map contradicted each other (also in the first corrected version) | The headline could have been chosen after the results, or never given | One rule for how the map is read (§4.12.8) |
 | A relearned rule was dropped if an old copy existed (first corrected version of v0.9) | A failed rule could have stayed active, and relearning would have been credited to reactivation | Candidates are not compared with rules that are out (§4.6.4) |
+
+### 4.14.2 What was amended after the freeze
+
+The design was frozen on 22 December 2026 as version 1.0 and amended the same day. The literature check had opened published error studies of CIC-IDS2017, and three of its errors reached into SC1–SC4. No detector had been trained, so no outcome could have influenced the changes. They are: the payload rule; a new definition of SC2's change; a new benign source for SC4; and a planned analysis on the corrected dataset (all in §4.9.1). The arms, estimands, hypotheses, tests, margins and seeds did not change.
+
+**The lesson of SC2.** Version 1.0 chose its shift by a large distance between two sets of flows, without asking what caused it. The cause was mostly broken flows. Had the study run that way, SC2 would have measured how rules cope with extraction errors.
 
 ---
 
@@ -1070,7 +1078,7 @@ flowchart TB
 | Statistical conclusion | Few seeds cannot reject after correction | At least 10 seeds; blinded re-estimation from 40 |
 | Statistical conclusion | Multiple families | Holm within each; familywise error across both (≤ 0.135, all labels counted) stated |
 | External | CIC-IDS2017 streams are constructed, and share a network, a capture week and two attack families | SC5 as the only environmental replication; synthesis read as a summary across these streams |
-| External | CIC-IDS2017 label and feature errors | Corrected variants as labelled sensitivity analyses |
+| External | CIC-IDS2017 label and feature errors | Payload rule and choice of half-days (§4.9.1); planned sensitivity analysis on the corrected dataset |
 | External | SC5's attacks were staged, from five machines | Addresses are not used as features; stated with every SC5 result |
 | Construct | SC5's labelling method was inferred from the data | A person confirms it in the paper before any SC5 run |
 | Statistical conclusion | A test returns a number although no maintenance took place | "Not evaluable" fixed in advance (§4.12.3) |
@@ -1102,4 +1110,4 @@ flowchart TB
 
 ## 4.18 Chapter summary
 
-The solution to a lack of controlled evidence is a controlled study. One adaptive detector history per seed is shared by every arm, so that rule-maintenance policies can be compared with everything else held still. Four switchable groups of operations make recovery attributable, a common budget and evidence rule make trigger and schedule comparable, and an analysis plan written beforehand decides what each pattern of results will be allowed to mean. The arms, factors, estimands and integrity requirements are decided. The evidence rule, the operator mapping, the tests, the margins, the seed rule and all five scenarios are specified in version 1.0 of the protocol, which is frozen. Two checks by a person are outstanding: how the independent dataset was labelled, which must be read before that dataset is used, and an independent review of the whole, which was postponed. Nothing has been implemented or run.
+The solution to a lack of controlled evidence is a controlled study. One adaptive detector history per seed is shared by every arm, so that rule-maintenance policies can be compared with everything else held still. Four switchable groups of operations make recovery attributable, a common budget and evidence rule make trigger and schedule comparable, and an analysis plan written beforehand decides what each pattern of results will be allowed to mean. The arms, factors, estimands and integrity requirements are decided. The evidence rule, the operator mapping, the tests, the margins, the seed rule and all five scenarios are specified in version 1.1 of the protocol, which is frozen. Two checks by a person are outstanding: how the independent dataset was labelled, which must be read before that dataset is used, and an independent review of the whole, which was postponed. Nothing has been implemented or run.

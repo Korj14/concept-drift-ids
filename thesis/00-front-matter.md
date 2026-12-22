@@ -49,7 +49,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | [Chapter 1 — Introduction](01-introduction.md) | Written (Stage 1) |
 | [Chapter 2 — Literature review](02-literature-review/README.md) | Written (Stage 1) |
 | [Chapter 3 — Problem statement](03-problem-statement.md) | Written (Stage 1) |
-| [Chapter 4 — Proposed solution and methodology](04-proposed-solution.md) | Written (Stage 2), from the frozen protocol 1.0; not independently reviewed |
+| [Chapter 4 — Proposed solution and methodology](04-proposed-solution.md) | Written (Stage 2), from the frozen protocol 1.1; not independently reviewed |
 | Chapter 5 — Implementation and verification | Not started (Stages 3–4) |
 | Chapter 6 — Results | Not started (Stages 5–7) |
 | Chapter 7 — Discussion | Not started (Stage 7) |
@@ -342,6 +342,7 @@ flowchart TB
   - [4.13 Information timing, blinding and integrity](04-proposed-solution.md#413-information-timing-blinding-and-integrity)
   - [4.14 What is decided and what is still open](04-proposed-solution.md#414-what-is-decided-and-what-is-still-open)
     - [4.14.1 What the reviews by AI agents changed](04-proposed-solution.md#4141-what-the-reviews-by-ai-agents-changed)
+    - [4.14.2 What was amended after the freeze](04-proposed-solution.md#4142-what-was-amended-after-the-freeze)
   - [4.15 Traceability: from research question to claim](04-proposed-solution.md#415-traceability-from-research-question-to-claim)
   - [4.16 Initial threats to validity](04-proposed-solution.md#416-initial-threats-to-validity)
   - [4.17 Data, ethics and reproducibility](04-proposed-solution.md#417-data-ethics-and-reproducibility)

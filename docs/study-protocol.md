@@ -1,11 +1,13 @@
 # Study protocol
 
-**Version:** 1.0, 22 December 2026. **Status:** FROZEN, **without review by an independent person**. The owner postponed that review on 22 December 2026 (decision log). SC5 is conditional on the check in §11.4. The hash of this file is in the decision log. From here on, every change is a dated amendment, listed in §15 and in the decision log.
-**Governed by:** [`research-gap.md`](research-gap.md). "D1–D7" and "Amendment 1" to "Amendment 3" refer to it.
+**Version:** 1.1, 22 December 2026 (version 1.0 with the dated amendment in §15). **Status:** FROZEN, **without review by an independent person**. The owner postponed that review on 22 December 2026 (decision log). SC5 is conditional on the check in §11.4. The hash of this file is in the decision log. From here on, every change is a dated amendment, listed in §15 and in the decision log.
+**Governed by:** [`research-gap.md`](research-gap.md). "D1–D7" and "Amendment 1" to "Amendment 4" refer to it.
 
 **What this document is.** The concrete study design required by the research gap. It must be complete and frozen before any experiment runs. Review by an independent person is postponed, not done; a change it leads to is a recorded amendment.
 
 **What changed in v0.9 and v1.0.** The independent dataset is selected and specified (§11.3–11.5). Four adversarial reviews by Claude agents found flaws, which are fixed; §15 and [`design-review.md`](design-review.md) list them. No detector was trained, no rule was built and no outcome was computed. The only data used were row counts and feature values of raw files.
+
+**What changed in v1.1.** How SC1–SC4 are built: attack flows without attacker payload are removed, SC2 changes in a different way, SC4 takes its benign traffic from other half-days, and one analysis on a corrected version of the dataset is now planned (§11.1–11.2, §15). Nothing else changed.
 
 ---
 
@@ -165,7 +167,7 @@ Every maintained arm uses one evidence rule, whatever opens its opportunities.
 - **Disjoint seed blocks per scenario:** SC1 1000–1119, SC2 2000–2119, SC3 3000–3119, SC4 4000–4119, SC5 5000–5119. Each block is used in ascending order. The first n₀ = 40 are always run, and §8.5 fixes how many more.
 - **What a seed controls:** detector initialisation, dropout, minibatch order, surrogate fitting, attribution sampling, replay and anchor sampling, and the phase of the M-per clocks. The data stream is fixed per scenario.
 - **Scope of inference.** Inference is **conditional on each fixed stream**. Seed-level intervals describe algorithmic variability on that stream. They are not a sampling distribution over environments.
-- **Shared structure.** SC1–SC4 share no row, and each takes its benign traffic from a different capture day (§11). They still share one network, one capture week, one flow extractor and two attack families, so they are not independent environments. This limits the synthesis (§8.4).
+- **Shared structure.** SC1–SC4 share no row, and no two of them take benign traffic from the same capture day (§11). They still share one network, one capture week, one flow extractor and two attack families, so they are not independent environments. This limits the synthesis (§8.4).
 
 ### 5.6 Lifecycle operator
 
@@ -389,6 +391,7 @@ Estimation-only, with intervals and no claims based on p-values:
 - full-context effects v(all) − v(all∖g);
 - all factor contrasts (§6);
 - the completed-transaction-matched sensitivity (§4);
+- the corrected-data sensitivity (§11.2);
 - MCC(M-per) − MCC(F), and the pre-to-post change of M-drift − F;
 - F, M-drift and M-per with the threshold re-selected for each λ (§5.1).
 
@@ -495,7 +498,7 @@ In patterns C, D and E, the H5 result is reported beside the headline.
 |---|---|
 | **RQ2**, withdrawal dominance with the "most" condition (§8.1) | "Most of the improvement over frozen rules comes from withdrawing rules that failed validation, which hands their rows back to the adaptive detector, and more than from learning new rules." |
 | **RQ2**, withdrawal dominance only | "Withdrawing rules that failed validation contributed the largest share of the improvement over frozen rules." |
-| **RQ2**, addition dominance | The same two wordings, for adding and refining rules. This agrees with prior ablations |
+| **RQ2**, addition dominance | The same two wordings, for adding and refining rules. This agrees with most prior ablations; the evidence is mixed (Amendment 4) |
 | **RQ2**, H2 rejects but dominance fails | "[Group] receives more Shapley credit than [the other], but not robustly." |
 | **RQ2**, H2 does not reject | Attribution is reported as estimated. No dominance wording |
 | **H2m** | "In terms of class-balanced correct rule coverage, addition contributed more than withdrawal, partly by construction"; or "withdrawal contributed more than addition"; or "no difference shown" |
@@ -536,7 +539,7 @@ The project runs in stages, one after another. [`status.md`](status.md) shows wh
 | 2. Design | This protocol completed (§14); scenario specifications SC1–SC5; freeze | The protocol and scenario specifications are complete and frozen with a recorded hash. Independent review is postponed, and this is stated wherever the design is described |
 | 3. Implementation | The harness: Phase A and B, group flags, the common evidence rule, M-per, M-lag and M-lf, P2, B2, analysis code, blinded re-estimation | The synthetic tests pass. They show Phase-A/B isolation, that all-off equals F and all-on equals M-drift, the coalition identities, that publishing any unmapped effect fails, the null and planted-effect analysis tests, and the simulated operating characteristics of the re-estimation |
 | 4. Compute planning | Compute budget from synthetic timing only | A recorded plan. If it is infeasible, reduce in this order: (1) λ = 0.7 and 0.9 on the first 10 seeds only; (2) M-lag, then M-lf, on the first 10 seeds only; (3) n_max of §8.5, never below 40, fixed before Stage 5. No D2 factor may be dropped |
-| 5. Experiments | The first 40 seeds of each block, for every arm; blinded re-estimation; no SC5 run before the labelling check of §11.4 is recorded; remaining seeds; everything recorded | All runs recorded, failures included |
+| 5. Experiments | The first 40 seeds of each block, for every arm; the corrected-data runs (§11.2); blinded re-estimation; no SC5 run before the labelling check of §11.4 is recorded; remaining seeds; everything recorded | All runs recorded, failures included |
 | 6. Verification | Integrity, isolation and completeness checked before any outcome is read | A verification record |
 | 7. Analysis and write-up | Exactly as §8 | The manuscript |
 
@@ -557,7 +560,8 @@ The project runs in stages, one after another. [`status.md`](status.md) shows wh
 **Source.** The eight CSV files of the `MachineLearningCVE` release, fixed by SHA-256 when the scenarios are built. In order:
 1. remove rows with a non-finite value or a negative flow duration;
 2. compare rows on all feature columns except `Destination Port`. Keep the first of identical rows, taking the files in this order: Monday, Tuesday, Wednesday, Thursday morning, Thursday afternoon, Friday morning, Friday afternoon PortScan, Friday afternoon DDoS; and remove every row whose feature values occur under both a benign and an attack label;
-3. for the service split, remove benign rows whose feature values occur, among the rows left by step 1, both with and without port 443.
+3. remove attack rows whose `Total Length of Fwd Packets` is 0. The attacker sent no payload in them. The authors of the corrected dataset (Liu et al., CNS 2022) label such flows "attempted", not attack. They are dropped, not relabelled;
+4. for the service split, remove benign rows whose feature values occur, among the rows left by step 1, both with and without port 443.
 
 Feature values are compared as the exact text in the file, joined by commas.
 
@@ -572,7 +576,7 @@ Feature values are compared as the exact text in the file, joined by commas.
 
 **Order.** The stream is filled in blocks of 2,000 rows, each with exactly 200 attacks and the family and service shares given below. Positions within a block are a random permutation, fixed per scenario: NumPy's PCG64 generator, seeded with the first 64 bits (read big-endian) of the SHA-256 of `"v2:<scenario>:order"`. Training and development rows are ordered in the same way. Prevalence is therefore near-constant in every window.
 
-**Exact strings.** "Feature values" always means all feature columns except `Destination Port`, in file order. The pool names are `benign-nohttps-monday`, `benign-nohttps-tuesday`, `benign-https-monday`, `benign-https-tuesday`, `benign-all-wednesday`, `benign-all-thursday`, `dos-hulk`, `ddos`, `goldeneye-short`, `goldeneye-long` and `ftp-patator`. `<scenario>` is `SC1` to `SC5`.
+**Exact strings.** "Feature values" always means all feature columns except `Destination Port`, in file order. The pool names are `benign-nohttps-monday`, `benign-nohttps-tuesday`, `benign-https-monday`, `benign-https-tuesday`, `benign-all-wednesday`, `benign-all-thursday-friday-mornings`, `dos-hulk`, `ddos`, `goldeneye-answered`, `goldeneye-unanswered` and `ftp-patator`. `<scenario>` is `SC1` to `SC5`.
 
 **Exact order within a block.** Before the permutation, a block lists its attack rows and then its benign rows, each by pool in the order just given, and within a pool in hash order. One generator, `numpy.random.Generator(numpy.random.PCG64(seed))`, serves a scenario. It draws `permutation(2000)` once per block: training blocks first, then development, then the stream. Position j of the block receives row `perm[j]`.
 
@@ -587,11 +591,11 @@ The resulting lists of source rows are stored and hashed when they are built.
 | ID | Benign source | Attacks before the boundary | What changes at row 40,000 |
 |---|---|---|---|
 | SC1 | Monday | DoS Hulk 50%, DDoS 50% | Benign flows to port 443 (HTTPS), absent from training, development and the pre region, become 25% of benign traffic at once |
-| SC2 | Wednesday | DoS Hulk 37.5%, DDoS 37.5%, *short* DoS GoldenEye 25% | The GoldenEye flows become *long* ones: the family is split by flow duration: short is below 11,588,797 µs, long is at or above it |
+| SC2 | Wednesday | DoS Hulk 37.5%, DDoS 37.5%, *fully answered* DoS GoldenEye 25% | The GoldenEye flows become *not fully answered*: the family is split by what the server sent back. Fully answered means `Total Length of Bwd Packets` of at least 11,632 bytes, the size of the full page; not fully answered means less |
 | SC3 | Tuesday | DoS Hulk 50%, DDoS 50% | As SC1, but the HTTPS share rises evenly from 0 to 25% over 30,000 rows (rows 40,000–69,999) and then stays. Block k = 1 … 15 of the ramp holds 15(2k − 1) HTTPS rows |
-| SC4 | Thursday | DoS Hulk 50%, DDoS 50% | FTP-Patator, absent before, becomes 25% of attacks; Hulk and DDoS fall to 37.5% each |
+| SC4 | Thursday morning and Friday morning, pooled | DoS Hulk 50%, DDoS 50% | FTP-Patator, absent before, becomes 25% of attacks; Hulk and DDoS fall to 37.5% each |
 
-In SC2 and SC4 the benign mix is drawn from the day as it is, without a service split.
+In SC2 and SC4 the benign mix is drawn from the pool as it is, without a service split.
 
 **Supply after cleaning** (counted 22 December 2026):
 
@@ -599,21 +603,24 @@ In SC2 and SC4 the benign mix is drawn from the day as it is, without a service 
 |---|---|---|
 | Benign without HTTPS: Monday; Tuesday | 326,609; 287,981 | 162,000; about 165,000 |
 | Benign HTTPS: Monday; Tuesday | 131,514; 91,389 | 18,000; about 15,000 |
-| Benign, all services: Wednesday; Thursday | 379,437; 331,631 | 180,000 each |
-| DoS Hulk; DDoS | 172,712; 128,011 | 36,500 each over SC1–SC4 |
-| GoldenEye, short; long | 5,143; 5,143 | 3,000; 2,000 |
-| FTP-Patator | 5,931 | 2,000 |
+| Benign, all services: Wednesday; Thursday and Friday mornings | 379,437; 298,243 (140,865 + 157,378) | 180,000 each |
+| DoS Hulk; DDoS | 164,845; 128,011 | 36,500 each over SC1–SC4 |
+| GoldenEye, fully answered; not | 5,129; 2,585 | 3,000; 2,000 |
+| FTP-Patator | 5,915 | 2,000 |
 
 **Why these choices.** They rest on row counts and feature distributions only. No detector was trained.
 - *HTTPS, not another day.* Changing only the day hardly changes benign traffic: the median Kolmogorov–Smirnov distance over the features was 0.03 to 0.07 in samples. Adding HTTPS at its natural share (29% on Monday, 24% on Tuesday) gives 0.14 and 0.12.
-- *GoldenEye by duration.* The halves differ clearly (median distance 0.45). They were made by selecting on one feature, so this is a constructed shift, not an observed change in attacker behaviour.
+- *GoldenEye by the server's answer, not by duration.* Version 1.0 split the family into short and long flows. A quarter of its flows (2,572 of 10,286) carry no attacker payload. Without them, the short and long halves hardly differ: the median distance falls from 0.40 to 0.09, both computed the same way. So most of that shift was an artefact. The answer sizes form two separate groups instead: 5,129 flows with the full page, and 2,585 with 4,154 bytes or less. Their median distance is 0.41, and 33 of the 58 varying features differ by at least 0.3. This is still a constructed shift. It resembles an attack that starts to overload its target.
+- *Two mornings for SC4.* Version 1.0 used all of Thursday. Its afternoon holds a port scan that the dataset labels benign (Lanvin et al. 2023; Liu et al. 2022, who place its rounds after 14:00 local time). Thursday morning alone has 140,865 usable benign rows, too few. Friday morning has 157,378, no scenario used it, and no unlabelled scan is reported there. A check agrees: benign flows to unusual ports below 1024 number 790, over 133 ports, on Thursday afternoon, against 4 and 2 in the two mornings.
+- *DoS Hulk stays.* Its tool was set up wrongly: it closed connections instead of keeping them open (Engelen et al. 2021). Only Hulk and DDoS have the 10,000 rows per scenario that a main attack family needs, so it cannot be replaced. Liu et al. also keep the label, because the traffic is anomalous. In this study "DoS Hulk" means the recorded flood of web requests, not a working Hulk attack.
 - *FTP-Patator, not Bot.* Bot has 1,412 usable rows and PortScan 1,850; 2,000 are needed. FTP-Patator is the largest remaining family, and it is a password-guessing attack, unlike the two flooding attacks in training.
 
 **Limits stated in advance:**
 - *No recurring drift.* No scenario returns to an earlier state, so G_re can act mainly on rules withdrawn by a borderline failure. A small reactivation effect here says nothing about recurring drift.
 - *Where staleness can show.* In SC1 and SC3 the new traffic is benign. It can make attack rules wrong and any rule unfaithful, but it cannot lower the precision of a benign rule.
 - *Few rules may carry most coverage.* One large benign rule can cover most of the stream. Withdrawing it then removes most coverage in one step, so coverage and MCSC may be close to all-or-nothing within a seed. Seed-level distributions are shown, not only means.
-- *Label errors* are known in CIC-IDS2017. Corrected variants may be added only as labelled sensitivity analyses.
+- *Label errors* are known in CIC-IDS2017. The rules above remove the ones that matter most here, and the analysis below tests what is left.
+- *The payload rule has a side effect.* No attack row has zero forward payload, so a rule that calls such flows benign is always right in SC1–SC4. It is reported if it appears.
 - *Removing duplicates* removes most PortScan rows and many Hulk rows. The streams do not reproduce the dataset's traffic volumes.
 
 ### 11.3 SC5: selection criteria
@@ -685,6 +692,11 @@ The whole stream has 443,500 rows and 46,533 attacks (10.5%): 40,165 reconnaissa
 - *Drift may be mild.* Reconnaissance stays the main attack throughout. DDoS fills about one day and password guessing is rare. SC5 may show no cost of staleness, and that would be reported as found.
 - *Prevalence is not constant.* It is near 9% in most windows and reaches 83% in one. No claim is made about prevalence change (Amendment 2, S1).
 - *A special network.* It carries much building-control traffic. SC5 is one more environment, not a sample of environments.
+
+**Planned sensitivity analysis on corrected data.** SC1–SC4 are built again, by the same recipe, from the improved CIC-IDS2017 of Liu et al. (CNS 2022, doi:10.1109/CNS56114.2022.9947235), which re-extracts the flows and corrects the labels.
+- *Data:* flows marked "attempted" are dropped. The dataset's version and hash, its feature list, its own full-page size for SC2 and its supply counts are recorded before any run. A scenario whose supply is too small is reported as not built. Partitions are not shrunk.
+- *Arms:* N, F, M-drift and M-per, from the primary configuration, on the first 10 seeds of each block.
+- *Reading:* estimation only. The estimates for RQ1, HR, RQ3 and RQ5 stand beside those of the same seeds on the original data. It is never pooled, and it never replaces a primary result. If the sign of an estimate differs, this is stated beside the primary result.
 
 ## 12. Claim boundaries
 
@@ -762,6 +774,8 @@ All decisions below were taken by Claude on 22 December 2026, on the owner's ins
 | 38 | Is adding HR to Family A right? It lowers the strictest level from 0.0125 to 0.01 | Yes. The map cannot speak of recovery without testing it |
 | 39 | Is the follow-up update (§5.2) reasonable? It gives M-drift two opportunities per detected change | Yes. Without it, signal-timed maintenance would act once, on evidence from before the shift |
 | 40 | Is 500 flows per hour (§11.5) a fair way to sample SC5? | Yes. It keeps the mix within each hour, and weakens only the bursts |
+| 41 | Is SC2's new change, by the server's answer, a fair class-conditional shift (§11.2)? | Yes. The two groups are natural ones. But the split uses a feature that the detector also sees |
+| 42 | Are two pooled mornings a fair benign source for SC4, and is dropping attack flows without payload right (§11.1–11.2)? | Yes. Row order is random, so the two days bring no change of their own |
 
 **Postponed:** the review by an independent person. **Before any SC5 run:** the labelling section of the APPRAISE paper (§11.4).
 
@@ -773,3 +787,12 @@ All decisions below were taken by Claude on 22 December 2026, on the owner's ins
 - **v0.8 (22 December 2026).** Items 1–6, 8–11 and 17–36 settled, and the SC5 criteria fixed. These change the design: one threshold for all arms; class-specific precision bars; a simpler gate; hypothesis HR added to Family A; H1 two-sided; new claim-map patterns D and E; FTP-Patator instead of Bot; constructed streams with disjoint rows. Drafted by Claude; not independently reviewed.
 - **v0.9 (22 December 2026).** APPRAISE selected and specified as SC5. Fixes after two reviews by Claude agents: a follow-up update after each detected change; no cancelling of transactions; one stated order of events, with publication in it; rules withdrawn only when shown to be bad; replaced rules no longer reactivated in the same step; rules for degenerate and non-evaluable results; stricter synthesis and equivalence claims; a claim map without contradictions; net corrected decisions for the RQ5 moderator; exact reconstruction rules for SC1–SC4. A third agent then reviewed the corrected text, and its 15 main findings were corrected as well: how the synthesis picks a pattern, relearned rules, true familywise error bounds, failure streaks and hash recipes. Not reviewed by an independent person.
 - **v1.0 (22 December 2026). Frozen.** Corrections after a fourth review by a Claude agent: a new rule for seed-dependent equivalence; precedence of "not evaluable"; H5 when there are no initial rules; exact strings and orders for building SC1–SC4; n_max defined. The owner postponed the review by an independent person, so the freeze no longer waits for it. The labelling check for SC5 must come before any SC5 run.
+- **v1.1 (22 December 2026). Dated amendment to the frozen design.** By Claude, on the owner's instruction to make the changes proposed after Round 7. No detector trained and no outcome computed; the choices rest on row counts, feature values and published error studies.
+  1. Attack flows without attacker payload are removed from SC1–SC4 (§11.1).
+  2. SC2's change is defined by the server's answer, not by flow duration: most of the old change was an artefact (§11.2).
+  3. SC4's benign traffic comes from Thursday and Friday mornings, not all of Thursday, whose afternoon holds an unlabelled port scan (§11.2).
+  4. DoS Hulk is kept, with the reason stated (§11.2).
+  5. A sensitivity analysis on the corrected dataset is planned instead of optional (§11.2).
+  6. The wording for a result that favours adding rules calls the prior evidence mixed (§8.7), following Amendment 4 of the research gap.
+
+  Arms, estimands, hypotheses, tests, margins and seeds are unchanged.

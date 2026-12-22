@@ -251,7 +251,7 @@ Consequences:
   - Single-operator ablations are routine: SSF (INFOCOM 2025); S3PAFES; eT2RFNN (IEEE TFS 2017, full text: one group off at a time, no combinations); Elwell & Polikar 2009.
   - Shapley-over-knockouts is old (Keinan et al. 2004).
   - eT2Class (IEEE TFS 2016) is the precedent for rule recall.
-  - **No combinatorial knockouts against a frozen-rule arm on a shared adaptive detector.** Prior ablations found removal contributing *less* than learning, so a withdrawal-dominant result would run against the norm.
+  - **No combinatorial knockouts against a frozen-rule arm on a shared adaptive detector.** Prior ablations found removal contributing *less* than learning, so a withdrawal-dominant result would run against the norm. (Round 7 found this evidence to be mixed; Amendment 4.)
 - **Trigger vs schedule (RQ3): well studied for models, open for rule layers.**
   - Simonetto et al. 2025 (LNCS, 15 detectors vs periodic retraining under delays; schedules strong at small budgets);
   - Sadeghian et al., arXiv 2611.02251 (retrain/alert/rollback under label delay; not budget-matched; removing its validation gate raised utility on 11 of 13 streams);
@@ -306,6 +306,6 @@ Consequences:
 
 **The data behind SC1–SC4.** Two published error studies of CIC-IDS2017 were opened (Engelen et al. 2021; Lanvin et al. 2023). They report a large unlabelled port scan on Thursday afternoon, a misconfigured DoS Hulk attack, duplicated packets, and flows split by the extraction tool (thesis §2.12).
 
-**Verdict:** no kill condition is shown to be met. (d) stays unresolved until CRISPR-AF is read. The gap wording was not changed; proposed changes await the owner.
+**Verdict:** no kill condition is shown to be met. (d) stays unresolved until CRISPR-AF is read. The changes that follow from this round were made on 22 December 2026: Amendment 4 of the gap, and version 1.1 of the protocol (decision log).
 
 **Still not covered:** Scopus; regional databases beyond the earlier rounds; forward citations of Frost, Matsuno, Suzuki, Visman, RuleGuild, HOIDS and Oluwakemi et al.; the works listed in thesis §2.1.11.1 as abstract only. The re-run of January–February 2027 stands.

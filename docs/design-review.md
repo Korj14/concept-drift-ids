@@ -1,6 +1,6 @@
 # Design review: pack for the independent reviewer, and record of earlier checks
 
-**Updated:** 22 December 2026. **Reviews:** [`study-protocol.md`](study-protocol.md), version 1.0, against [`research-gap.md`](research-gap.md).
+**Updated:** 22 December 2026. **Reviews:** [`study-protocol.md`](study-protocol.md), version 1.1, against [`research-gap.md`](research-gap.md).
 
 **No independent person has reviewed the design yet.** The owner postponed that review on 22 December 2026, and the design was frozen without it. The review is still useful before Stage 5, while no outcome exists. Everything in Part 2 was done by Claude agents. They found real errors, but they come from the same kind of system that wrote the design and may share its blind spots. They do not count as step 2.4 of [`status.md`](status.md).
 
@@ -12,7 +12,7 @@
 
 **What to do:**
 1. **Read the labelling section of the APPRAISE paper** (doi:10.1145/3600160.3605094, free to read in a browser). In the data file, every attack flow comes from one of five source addresses, and these addresses have no benign flow. *Does the paper describe labelling that fits this?* If not, the dataset is dropped (protocol §11.4).
-2. **Answer the nine questions** below.
+2. **Answer the eleven questions** below.
 3. **Look for what nobody asked.** The most useful finding is a way in which the study could produce a wrong or empty answer.
 
 | Protocol §14 | Question | Answer | Change needed |
@@ -26,6 +26,8 @@
 | 38 | Is adding hypothesis HR right? | | |
 | 39 | Is the follow-up update reasonable? | | |
 | 40 | Is 500 flows per hour a fair sample of SC5? | | |
+| 41 | Is SC2's change, by the server's answer, a fair shift of one attack family? | | |
+| 42 | Are two pooled mornings a fair benign source for SC4, and is dropping attack flows without payload right? | | |
 
 **Outcome.** One of: *sound*, *sound after the listed changes*, or *not sound*. With the reviewer's name, date and any connection to the author.
 

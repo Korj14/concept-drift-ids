@@ -1,6 +1,6 @@
 # Loose ends
 
-Everything from Stages 1 and 2 that could not be closed, as of 22 December 2026. We return to this list after the gap and design changes that follow Round 7 (decision log). An item leaves the list only with proof: a document, a commit or a recorded decision. Closed items move to the last section.
+Everything from Stages 1 and 2 that could not be closed, as of 22 December 2026. The gap and design changes that follow Round 7 have been made (decision log), so this list is next. An item leaves the list only with proof: a document, a commit or a recorded decision. Closed items move to the last section.
 
 **Who** names the person who has to act. "Claude" items need no input, only time or access.
 
@@ -13,6 +13,8 @@ Everything from Stages 1 and 2 that could not be closed, as of 22 December 2026.
 | L3 | **Independent review of the design** | Postponed by the owner | A reviewer completes Part 1 of [`design-review.md`](design-review.md) | Owner | Best before Stage 5 |
 | L4 | **HOIDS** (De Paola et al., 2026), doi 10.1016/j.jnca.2026.104556. A hybrid online detector; bears on the comparator design | Closed access; the owner has requested a copy | The full text, then a reading | Owner, then Claude | Submission |
 | L5 | **Delany & Bridge (2007)**: compares retention and forgetting policies | Only the abstract could be opened | The chapter (ICCBR 2007, LNCS 4626) | Owner or Claude | Submission |
+| L24 | **Liu et al. (2022)**, doi 10.1109/CNS56114.2022.9947235: the error study behind the corrected CIC-IDS2017. Bears on SC1–SC4 | Only the abstract and the authors' online documentation were read | The paper, through the library (IEEE) | Claude | Building the scenarios (Stage 3) |
+| L25 | **The corrected dataset is not downloaded,** so its row counts are unknown. SC1–SC4 may not all be buildable from it | It needs the owner's approval of the download | The files, their hash and the supply counts | Owner approves, Claude does it | The corrected-data runs (Stage 5) |
 
 ## 2. Literature coverage
 

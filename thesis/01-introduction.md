@@ -491,7 +491,7 @@ The five questions, in full. Each concerns a hybrid flow-level network intrusion
 | RQ | Short form | Primary estimand (Chapter 4 defines each term) | Expected direction, from the literature |
 |---|---|---|---|
 | **RQ1** | Does staleness occur, and what does it cost? | Difference-in-differences: $`[\text{MCC}(N) - \text{MCC}(F)]_{\text{post}} - [\text{MCC}(N) - \text{MCC}(F)]_{\text{pre}}`$ | A positive cost |
-| **RQ2** | Which operations recover it? | Shapley value of each operator group, from counterfactual knockouts against a frozen-rule arm | None registered. Prior ablations mostly found removal contributing less than learning; the evidence is mixed |
+| **RQ2** | Which operations recover it? | Shapley value of each operator group, from counterfactual knockouts against a frozen-rule arm | None registered. The evidence is mixed: prior ablations mostly found removal contributing less than learning, but not all did |
 | **RQ3** | Trigger or schedule? | $`\text{MCC}(M\text{-drift}) - \text{MCC}(M\text{-per})`$, tested for equivalence within ±0.03 (margin of the frozen protocol) | Null, or schedule at least as good (the model-retraining norm) |
 | **RQ4** | What happens to the trade-off? | Two signed areas against the frozen arm: one between MCC trajectories, one between coverage trajectories | Maintenance raises MCC and lowers coverage |
 | **RQ5** | When does rule authority help? | Sign and size of $`\text{MCC}(\text{maintained hybrid}) - \text{MCC}(N)`$, across moderators | Sign open. Surrogate rules are expected to help only where they are valid but unfaithful; label-induced rules are expected to help more |
@@ -719,7 +719,7 @@ The wider point concerns maintenance as such. Sculley et al. (2015) argued that 
 | 1 Introduction | Motivation, problem, aim, research questions, scope, contributions | **Written (Stage 1)** |
 | 2 Literature review | Background and an adversarial review of prior work, organised in strands | **Written (Stage 1)** |
 | 3 Problem statement | The exact gap, decomposed and formalised | **Written (Stage 1)** |
-| 4 Proposed solution | The study design that answers the research questions | **Written in full (Stage 2)**, from the frozen protocol 1.0; not independently reviewed |
+| 4 Proposed solution | The study design that answers the research questions | **Written in full (Stage 2)**, from the frozen protocol 1.1; not independently reviewed |
 | 5 Implementation and verification | The software and its synthetic verification | Not started (Stage 3) |
 | 6 Results | The pre-registered analyses | Not started (Stages 5–7) |
 | 7 Discussion | Interpretation, threats to validity, implications | Not started (Stage 7) |

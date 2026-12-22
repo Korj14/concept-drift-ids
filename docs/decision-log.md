@@ -187,3 +187,25 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Why 4 and 5 matter now:** they are best settled before Stage 3 builds the scenarios. A change is a dated amendment with a new hash.
 - **Corrects:** the counts in the entry of 22 December 2026 on the trigger-against-schedule studies (23 studies with a verdict, 4 for the trigger). They are now 21 and 2; the other counts stand. The expected direction of RQ3 is unchanged.
 - **Replaces:** nothing.
+
+## 22 December 2026 — Changes after Round 7: gap Amendment 4 and protocol 1.1
+
+- **Decided by:** Claude, on the owner's instruction to track the remaining loose ends and then make the changes proposed in the entry "Round 7".
+- **First:** what could not be closed is listed in [`loose-ends.md`](loose-ends.md).
+- **Research gap, Amendment 4** (§13):
+  - the gap wording concedes one thing more: built intrusion detectors already remove or down-weight rules by age or poor performance. Its qualifiers and its five open questions are unchanged;
+  - "governed" is defined, and a kill condition (e) is added for a test of rule removal beside an adapting neural detector;
+  - the prior evidence for RQ2 is called mixed. The expected direction of RQ3 is unchanged;
+  - an analysis on a corrected CIC-IDS2017 is required.
+- **Study protocol, version 1.1** (§15), for SC1–SC4 only:
+  - attack flows in which the attacker sent no payload are removed;
+  - SC2's change is now from fully answered to not fully answered GoldenEye flows. The old change, short to long, was mostly an artefact: without the flows that carry no payload, the median distance falls from 0.40 to 0.09. The new one is 0.41;
+  - SC4 takes its benign traffic from Thursday and Friday mornings (298,243 usable rows), not from all of Thursday;
+  - DoS Hulk stays, because nothing else has enough rows. The reason and its meaning are stated;
+  - the analysis on corrected data is planned instead of optional.
+- **Unchanged:** arms, estimands, hypotheses, tests, margins and seeds. No detector was trained and no outcome computed. The choices rest on row counts, feature values and published error studies.
+- **Not settled:** CRISPR-AF is still unread. If it meets condition (d) or (e), RQ2 and Amendment 4 are reassessed.
+- **SHA-256** of the files as stored in Git:
+  - `docs/study-protocol.md`: `11724f1f8f52884dd8b899f296bd1b6fa10ad0feaeb2d7f64a4b305a0c7b32fa`
+  - `docs/research-gap.md`: `8b9faf9e25094a155f90b6d7ff4874cd52a406d5d1fab2d36adabb289ccfaba5`
+- **Replaces:** the hashes in the entry "Design frozen", and proposals 1–5 of the entry "Round 7", which are now carried out. Git tag `design-v1.1`.

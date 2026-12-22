@@ -82,9 +82,9 @@ Every noun and verb in the problem sentence is used in one sense only. Table 3.1
 
 ## 3.3 The governing gap statement (exact wording)
 
-The following wording was adopted by the project owner on 18 December 2026. It is reproduced **verbatim** from the governing document ([`docs/research-gap.md`](../docs/research-gap.md) §2). **It must not be weakened in any part of this thesis or any derived publication. Shorter summaries, here and elsewhere, are for orientation only and claim nothing beyond this wording.**
+The following wording was adopted by the project owner on 18 December 2026. Amendment 4 of 22 December 2026 added one concession to its second sentence: that built detectors already remove rules. It is reproduced **verbatim** from the governing document ([`docs/research-gap.md`](../docs/research-gap.md) §2). **It must not be weakened in any part of this thesis or any derived publication. Shorter summaries, here and elsewhere, are for orientation only and claim nothing beyond this wording.**
 
-> Prior work has separately demonstrated concept-drift-aware adaptation of predictive intrusion-detection models; online and evolving fuzzy, belief-rule and other interpretable detectors, including rule growing, pruning, merging and recall; neuro-symbolic intrusion detection; distillation of neural intrusion detectors into decision-tree or signature rules; validated, versioned and rollback-capable rule lifecycles; drift- or alarm-triggered regeneration of rule tables, including in programmable data planes; the decay, low productivity and rare purging of signature and filter rules in production; static hybrid models in which an interpretable rule layer covers part of the input and defers the rest to a black-box model; and, for model retraining, comparisons of drift-triggered and scheduled updating under delayed labels. Governed forgetting of symbolic authority in neurosymbolic systems has also been proposed conceptually. However, there is no controlled empirical evidence for a hybrid flow-level network intrusion detector in which a validated symbolic rule layer shares decision authority with an adaptive neural detector on (1) how the rule layer's validity, and its fidelity to the adapting detector, decay rule by rule under concept drift with delayed labels, and what stale symbolic authority costs relative to the same adaptive detector alone; (2) which lifecycle operations (addition and refinement, demotion and retirement, reactivation) recover that cost, as established by counterfactual operator knockouts against a frozen-rule arm; (3) whether a drift signal adds value over a budget-matched schedule for maintaining a rule layer, as distinct from retraining a model; (4) how maintenance moves the hybrid along its accuracy–transparency trade-off over time; and (5) under what conditions fused rule authority helps rather than harms the adaptive detector. Each is assessed on a shared adaptive neural trajectory against a neural-only reference, a frozen-rule comparator and a budget-matched periodic comparator.
+> Prior work has separately demonstrated concept-drift-aware adaptation of predictive intrusion-detection models; online and evolving fuzzy, belief-rule and other interpretable detectors, including rule growing, pruning, merging and recall; neuro-symbolic intrusion detection; distillation of neural intrusion detectors into decision-tree or signature rules; validated, versioned and rollback-capable rule lifecycles; drift- or alarm-triggered regeneration of rule tables, including in programmable data planes; the decay, low productivity and rare purging of signature and filter rules in production; static hybrid models in which an interpretable rule layer covers part of the input and defers the rest to a black-box model; and, for model retraining, comparisons of drift-triggered and scheduled updating under delayed labels. Governed forgetting of symbolic authority in neurosymbolic systems has also been proposed conceptually, and built intrusion detectors already remove or down-weight rules by age or poor performance. However, there is no controlled empirical evidence for a hybrid flow-level network intrusion detector in which a validated symbolic rule layer shares decision authority with an adaptive neural detector on (1) how the rule layer's validity, and its fidelity to the adapting detector, decay rule by rule under concept drift with delayed labels, and what stale symbolic authority costs relative to the same adaptive detector alone; (2) which lifecycle operations (addition and refinement, demotion and retirement, reactivation) recover that cost, as established by counterfactual operator knockouts against a frozen-rule arm; (3) whether a drift signal adds value over a budget-matched schedule for maintaining a rule layer, as distinct from retraining a model; (4) how maintenance moves the hybrid along its accuracy–transparency trade-off over time; and (5) under what conditions fused rule authority helps rather than harms the adaptive detector. Each is assessed on a shared adaptive neural trajectory against a neural-only reference, a frozen-rule comparator and a budget-matched periodic comparator.
 
 **Note on clause (2).** Amendment 1 (18 December 2026) adopted a fourth operator group, **confidence refresh** of retained rules. The gap sentence was deliberately left unchanged; the research questions and the design use four groups. §3.4.4 explains why.
 
@@ -94,7 +94,7 @@ The following wording was adopted by the project owner on 18 December 2026. It i
 
 ### 3.4.1 The concession clause: what prior work has already done
 
-The gap statement concedes ten components to prior work: nine in its first sentence (K1–K9) and the conceptual proposal of governed forgetting in its second (K10). Each is credited in Chapter 2. Table 3.2 lists them with the representative works and states what each concession means for this thesis.
+The gap statement concedes ten components to prior work: nine in its first sentence (K1–K9) and one in its second (K10): that governed forgetting has been proposed conceptually, and that built detectors already remove rules. Each is credited in Chapter 2. Table 3.2 lists them with the representative works and states what each concession means for this thesis.
 
 **Table 3.2 — The ten conceded components**
 
@@ -109,7 +109,7 @@ The gap statement concedes ten components to prior work: nine in its first sente
 | K7 | The decay, low productivity and rare purging of signature and filter rules in production | Vermeer, van Eeten & Gañán (2022); Katz & Livshits (2018); Long & Evans (2026); Dhananjeyan & Kumaran (2026); Asad, Adhikari & Gashi (2024) | That rules decay is a new observation |
 | K8 | Static hybrid models in which an interpretable rule layer covers part of the input and defers the rest to a black-box model | Wang & Lin (2021); Frost et al. (2024) | That a coverage-based transparency measure or a hybrid rule/black-box model is new |
 | K9 | For model retraining, comparisons of drift-triggered and scheduled updating under delayed labels | Simonetto et al. (2025); Sadeghian et al. (2026); Ceschin et al. (2024; gated against ungated, no scheduled arm); Dasari (2026); Yang & Mathioudakis (2026, no label delay) | That comparing triggers and schedules is new |
-| K10 | Governed forgetting of symbolic authority in neurosymbolic systems, proposed conceptually | Shahzad (2026) | That the *idea* of governing symbolic authority over time is new; nor that intrusion detectors have not removed rules, since some built ones do (§2.11.2.3) |
+| K10 | Governed forgetting of symbolic authority in neurosymbolic systems, proposed conceptually; removal or down-weighting of rules by age or poor performance, in built intrusion detectors | Shahzad (2026) for the concept; Li et al. (2022), Shanthini et al. (2026), Manimekalai & Lavanya (2025) and Mittal (2024) for built detectors (§2.11.2.3) | That the *idea* of governing symbolic authority over time is new, or that removing rules in an intrusion detector is new |
 
 ### 3.4.2 The gap clause: every qualifier and what it excludes
 
@@ -119,7 +119,7 @@ The third and fourth sentences state what is missing. **Every qualifier in them 
 
 | Qualifier (exact words) | Meaning in this thesis | Prior work that occupies the claim **without** this qualifier |
 |---|---|---|
-| "no controlled empirical evidence" | An **evidence** claim, bounded by six search rounds (Chapter 2). It does not claim that no related *system* exists, and it is not a proof of non-existence | Systems with every listed ingredient exist (K1–K10) |
+| "no controlled empirical evidence" | An **evidence** claim, bounded by six search rounds and a seventh that opened works left unread (Chapter 2). It does not claim that no related *system* exists, and it is not a proof of non-existence | Systems with every listed ingredient exist (K1–K10) |
 | "hybrid" | Both a neural detector and a rule layer take part in decisions | Rule-only evolving detectors (K2); neural-only adaptive detectors (K1) |
 | "flow-level network intrusion detector" | The detector classifies network flow records as benign or attack | Alert-level triage (Visman, 2026); device-telemetry IIoT detection (DeepSense); device-type classification (LUCID); 6G resource management (LL-NS-XAI) |
 | "validated symbolic rule layer" | Rules enter decisions only after passing an acceptance gate on held-out evidence | Rule tables regenerated without validation (some data-plane work) |
@@ -239,7 +239,7 @@ A **maintenance policy** $`\pi`$ decides two things:
 - **when** a rule-maintenance opportunity opens: never; at drift-signal events; on a fixed schedule;
 - **which** lifecycle transitions may be published: a subset $`S \subseteq G = \{G_{add}, G_{wd}, G_{re}, G_{cr}\}`$.
 
-All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream, or twelve in the longer SC5 (study protocol 1.0, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
+All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream, or twelve in the longer SC5 (study protocol 1.1, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
 
 **Table 3.6 — The arms as maintenance policies**
 
@@ -369,7 +369,7 @@ Some statements about the hybrid need no experiment, because they follow from th
 - **(i) Common threshold:** $`\tau_\lambda = \tau_N = \tau`$.
 - **(ii) Score on the rule's side:** a resolved attack rule gives $`p_R(x) \ge \tau`$, and a resolved benign rule gives $`p_R(x) < \tau`$.
 
-The design is built so that both conditions hold (protocol 1.0); consequence 3 and the note after it say why that was necessary.
+The design is built so that both conditions hold (protocol 1.1); consequence 3 and the note after it say why that was necessary.
 
 **Property 1 (agreement changes nothing).** Under (i) and (ii), if the class of the covering rules equals the neural decision, then the hybrid decision equals the neural decision. *Reason:* both scores lie on the same side of $`\tau`$, and so does any weighted average of them.
 
@@ -706,7 +706,10 @@ A published or preprinted study that did any of the following would require the 
 - **(a)** runs frozen-rule and maintained-rule arms on a shared adaptive detector, with rule-layer quality outcomes over time (affects RQ1);
 - **(b)** compares drift-triggered with budget-matched periodic *rule-layer* maintenance (affects RQ3);
 - **(c)** runs combinatorial operator knockouts against a frozen-rule arm (affects RQ2);
-- **(d)** empirically implements governed symbolic forgetting in intrusion detection (affects the framing).
+- **(d)** empirically implements governed symbolic forgetting in intrusion detection (affects RQ2 and the framing). *Governed* means that a rule loses or regains authority on evidence about that rule's current quality, through a recorded and reversible step;
+- **(e)** measures what removing rules contributes on its own, beside an adapting neural detector, in intrusion detection (affects RQ2).
+
+Amendment 4 added the definition in (d) and the whole of (e). None of the built detectors opened so far meets either. MARTO (Manimekalai & Lavanya, 2025) comes closest to (e): it switches rule retirement off on its own, but has no identified adapting neural partner.
 
 ### 3.9.3 Residual uncertainty about the gap
 
@@ -737,4 +740,4 @@ The search is re-run between mid-January and mid-February 2027, and again before
 | Gap | No controlled empirical evidence on five questions (RQ1–RQ5) on a shared adaptive trajectory against neural-only, frozen-rule and budget-matched periodic comparators, plus operator knockouts |
 | Not claimed | Any novelty of mechanism; anything about human comprehension; robustness to attack |
 | Answer form | Paired, seed-level estimands with tests, margins, multiplicity control and an outcome-to-claim map, all to be pre-registered |
-| Boundaries | Assumptions A1–A7; kill conditions (a)–(d); unread items in Table 3.17 |
+| Boundaries | Assumptions A1–A7; kill conditions (a)–(e); unread items in Table 3.17 |

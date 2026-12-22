@@ -251,7 +251,7 @@ Consequences:
   - Shapley-over-knockouts is old (Keinan et al. 2004).
   - eT2Class (IEEE TFS 2016) is the precedent for rule recall.
   - **No combinatorial knockouts against a frozen-rule arm on a shared adaptive detector.** Prior ablations found removal contributing *less* than learning, so a withdrawal-dominant result would run against the norm.
-- **Trigger vs schedule (RQ3): settled for models, open for rule layers.**
+- **Trigger vs schedule (RQ3): well studied for models, open for rule layers.**
   - Simonetto et al. 2025 (LNCS, 15 detectors vs periodic retraining under delays; schedules strong at small budgets);
   - Sadeghian et al., arXiv 2611.02251 (retrain/alert/rollback under label delay; not budget-matched; removing its validation gate raised utility on 11 of 13 streams);
   - Ceschin et al., DTRAP 2024;

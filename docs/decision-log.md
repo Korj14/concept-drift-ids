@@ -86,3 +86,11 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Why:** the citation check found that the study has no scheduled arm.
 - **Consequence:** the adopted gap wording, its qualifiers, the research questions and the expected direction of RQ3 are unchanged.
 - **Supersedes:** nothing. It corrects one citation in the document adopted on 18 December 2026.
+
+## 22 December 2026 — "Largely settled" softened in the RQ3 claim rule
+
+- **Decided by:** the owner, on Claude's recommendation.
+- **What:** the RQ3 claim rule in [`research-gap.md`](research-gap.md) §2 now says that trigger-versus-schedule is "well studied" for model retraining, with schedules often at least as good as triggers, "with exceptions". It used to say "largely settled". The literature review and the thesis are changed to match, except where they record what was decided or said earlier.
+- **Why:** after the citation check, 7 of the 23 studies with a verdict favour the schedule (or updating without a trigger), 4 favour the trigger, 4 are ties with a cheaper trigger, 5 are mixed and 3 favour a learned controller (thesis §2.9).
+- **Consequence:** the adopted gap wording, its qualifiers, the research questions and the expected direction of RQ3 are unchanged.
+- **Supersedes:** the words "largely settled" in the RQ3 claim rule adopted on 18 December 2026.

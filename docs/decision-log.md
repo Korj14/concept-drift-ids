@@ -94,3 +94,35 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Why:** after the citation check, 7 of the 23 studies with a verdict favour the schedule (or updating without a trigger), 4 favour the trigger, 4 are ties with a cheaper trigger, 5 are mixed and 3 favour a learned controller (thesis §2.9).
 - **Consequence:** the adopted gap wording, its qualifiers, the research questions and the expected direction of RQ3 are unchanged.
 - **Supersedes:** the words "largely settled" in the RQ3 claim rule adopted on 18 December 2026.
+
+## 22 December 2026 — Stage 2 resumed
+
+- **Decided by:** the owner.
+- **What:** the hold on Stage 2 is lifted, and the open design points are to be settled.
+- **Why:** the Stage 1 chapters of the thesis are in place.
+- **Supersedes:** the hold in the entry "Thesis written alongside the work" (19 December 2026). The rest of that entry stays in force.
+
+## 22 December 2026 — Study protocol v0.8: the open design points settled
+
+- **Decided by:** Claude, on the owner's instruction to settle them. Not independently reviewed.
+- **What:** 25 of the 31 open items are settled, 5 are prepared for the independent reviewer, and 1 (SC5) has its criteria fixed but no dataset yet. The full list is in [`study-protocol.md`](study-protocol.md) §14. The decisions that change the design:
+  - **One decision threshold for every arm.** Before, the neural-only arm and the hybrids had different ones, which would have mixed a threshold effect into H1 and H5.
+  - **A precision bar of 0.98 for benign rules** at 10% attacks (0.80 stays for attack rules). A benign rule that covers everything is already 90% precise, so 0.80 could never show one to be stale.
+  - **A simpler acceptance gate.** The point estimates, support minimum and bootstrap criterion are dropped as redundant.
+  - **A new hypothesis, HR** (M-drift against F): is anything recovered? Family A now has five hypotheses, and its strictest test level falls from 0.0125 to 0.01.
+  - **H1 is two-sided.**
+  - **New patterns D and E** in the outcome-to-claim map, for "recovery not shown" and "maintenance did harm".
+  - **No dominance claim for MCSC,** because withdrawing a rule cannot raise MCSC except by ending a conflict.
+  - **A random phase for the periodic schedule,** drawn per seed, so that it cannot line up with the drift by luck.
+  - **SC1–SC4 are constructed streams that share no row.** FTP-Patator replaces Bot as the unseen family, because Bot has 1,412 usable rows and 2,000 are needed.
+- **Why:** each item had to be settled before the design can be reviewed and frozen. The reasons are given in the protocol.
+- **Evidence:** row counts and feature distributions of the raw CIC-IDS2017 files, and a simulation of the seed-count rule with invented, normally distributed numbers. No detector was trained and no outcome was computed.
+- **Supersedes:** in the study protocol, the rule that λ-specific thresholds are used, the numeric gate of v0.7, and the four-hypothesis Family A. Of the decisions of 18 December 2026: the MCC and MCSC families stay, with HR added to the first; the conjunctive claim rule stays, with a shown recovery required and its MCSC version dropped.
+
+## 22 December 2026 — Amendment 3 to the research gap document: when validity is measured
+
+- **Decided by:** Claude, on the owner's instruction to settle the open design points, which named this one as needing an amendment.
+- **What:** per-rule validity uses the labels of all rows a rule covered in a window, and is dated one label latency after the window ends ([`research-gap.md`](research-gap.md) §12).
+- **Why:** under the old wording, "only labels matured by window w", almost no label would have been available.
+- **Consequence:** the gap wording, its qualifiers, the research questions, the estimands and the claim rules are unchanged.
+- **Supersedes:** the words "using only labels matured by window w" in §4 of that document.

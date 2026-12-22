@@ -225,7 +225,7 @@
 | [4.8](04-proposed-solution.md) | Three ways to credit the same operations (calculated from Table 4.7) |
 | [4.9](04-proposed-solution.md) | The acceptance gate ([Draft]) |
 | [4.10](04-proposed-solution.md) | The two drift signals |
-| [4.11](04-proposed-solution.md) | Scenarios ([Decided] mechanisms; [Draft] roles and attack-family choices; specifications open) |
+| [4.11](04-proposed-solution.md) | Scenarios ([Decided] mechanisms; [Draft] roles and attack-family choices) |
 | [4.12](04-proposed-solution.md) | Factor modules ([Decided] factors; [Draft] levels and arms) |
 | [4.13](04-proposed-solution.md) | Outcomes, per scenario, seed and arm ([Decided] set, D6; [Draft] definitions) |
 | [4.14](04-proposed-solution.md) | Confirmatory hypotheses ([Decided] quantities per research question; [Draft] contrast Δ₂, families, tests and margins) |
@@ -235,9 +235,9 @@
 | [4.18](04-proposed-solution.md) | Largest seed-to-seed SD of the difference at which equivalence can be shown with power 0.80 (calculated for a true difference of 0; not based on any data) |
 | [4.19](04-proposed-solution.md) | Runs implied by the draft design (calculated from Table 4.4 and Table 4.12; five scenarios) |
 | [4.20](04-proposed-solution.md) | Core patterns of the draft outcome-to-claim map |
-| [4.21](04-proposed-solution.md) | Wording added for RQ2 and RQ3 in the draft map, with the points still open |
+| [4.21](04-proposed-solution.md) | Wording added for RQ2 and RQ3 in the draft map |
 | [4.22](04-proposed-solution.md) | Safeguards ([Decided] D5, D7; [Draft] procedures) |
-| [4.23](04-proposed-solution.md) | Open items, and the stage that closes each |
+| [4.23](04-proposed-solution.md) | The design points, and how each was settled ([Draft] v0.8) |
 | [4.24](04-proposed-solution.md) | Traceability matrix |
 | [4.25](04-proposed-solution.md) | Threats identified before any data are seen (to be revisited in Chapter 7) |
 | [4.26](04-proposed-solution.md) | Data, ethics and reproducibility commitments |
@@ -367,11 +367,11 @@
 | [4.2](04-proposed-solution.md) | Components of the hybrid detector and where each is produced |
 | [4.3](04-proposed-solution.md) | Phase A and Phase B |
 | [4.4](04-proposed-solution.md) | When each arm acts on one stream (schematic) |
-| [4.5](04-proposed-solution.md) | Rule states and transitions, with the group that publishes each ([Draft]; full specification open, §4.14 item 1) |
+| [4.5](04-proposed-solution.md) | Rule states and transitions, with the group that publishes each ([Draft]; full specification in the study protocol, §5.6) |
 | [4.6](04-proposed-solution.md) | Order of events at an opportunity opened at clock t |
 | [4.7](04-proposed-solution.md) | Scenario mechanisms as changes to the stream (schematic) |
 | [4.8](04-proposed-solution.md) | The four staleness states as a quadrant (schematic; thresholds are draft values) |
 | [4.9](04-proposed-solution.md) | Classifying an equivalence result (H3, H3m), in order of precedence |
 | [4.10](04-proposed-solution.md) | Blinded sample-size re-estimation ([Draft]; Kieser & Friede, 2003) |
-| [4.11](04-proposed-solution.md) | The open items by kind, and what they block |
+| [4.11](04-proposed-solution.md) | What remains before the design is frozen |
 | [4.12](04-proposed-solution.md) | From raw traffic to a headline: the full chain, and who may see what |

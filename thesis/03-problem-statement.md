@@ -1,6 +1,6 @@
 # Chapter 3 — Problem statement
 
-> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. The problem, the gap wording, the research questions, the constructs and the claim rules in this chapter were **adopted** on 18 December 2026 (research gap v2, with Amendments 1 and 2). They are not provisional. The numerical design parameters quoted in §§3.5–3.6 (thresholds, window sizes) belong to the draft study protocol (v0.7) and are marked as such. They are confirmed or changed when the design is frozen in Stage 2.
+> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. The problem, the gap wording, the research questions, the constructs and the claim rules in this chapter were **adopted** on 18 December 2026 (research gap v2, with Amendments 1 and 2). They are not provisional. Amendment 3 (22 December 2026) changed one of them: when validity is measured (§3.5.6). The numerical design parameters quoted in §§3.5–3.6 (thresholds, window sizes) belong to the draft study protocol (v0.8) and are marked as such. They are confirmed or changed when the design is frozen in Stage 2.
 
 ---
 
@@ -215,7 +215,7 @@ The **rule layer** at time $`t`$ is the set $`\mathcal{R}_t`$ of **active** rule
 \mathrm{Cov}_t(x) = \{ r \in \mathcal{R}_t : \mathrm{cond}_r(x) \text{ is true} \}.
 ```
 
-A row is **resolved-covered** if $`\mathrm{Cov}_t(x) \neq \emptyset`$ and all rules in it share the same class. If rules of different classes cover it, the rule layer **abstains**. The symbolic score $`p_R(x) \in [0,1]`$ is derived from the classes and confidences of the covering rules. Its exact aggregation is part of the lifecycle-operator specification, which is completed and frozen in Stage 2 (study protocol §14, item 1).
+A row is **resolved-covered** if $`\mathrm{Cov}_t(x) \neq \emptyset`$ and all rules in it share the same class. If rules of different classes cover it, the rule layer **abstains**. The symbolic score $`p_R(x) \in [0,1]`$ is derived from the classes and confidences of the covering rules. In the draft design, the most confident covering rule is used. Its confidence $`c`$ gives $`u = (c - 0.5)/0.5`$, limited to $`[0,1]`$, and the score is $`\tau + (1-\tau)u`$ for an attack rule and $`\tau - \tau u`$ for a benign rule, where $`\tau`$ is the decision threshold (study protocol, §5.6).
 
 ### 3.5.4 Hybrid decision
 
@@ -231,7 +231,7 @@ p_N(x_t) & \text{otherwise,}
 \hat{y}_t = \mathbb{1}[ s_t \ge \tau_\lambda ],
 ```
 
-where $`\tau_\lambda`$ is selected on development data before the stream. Rows in the first case are **decided with rule authority**. Setting $`\lambda = 1`$ gives the neural-only detector $`N`$, whose threshold is $`\tau_1 = \tau_N`$.
+where $`\tau_\lambda`$ is fixed on development data before the stream. The draft design uses one value, $`\tau_\lambda = \tau_N`$, for every $`\lambda`$. Rows in the first case are **decided with rule authority**. Setting $`\lambda = 1`$ gives the neural-only detector $`N`$, whose threshold is $`\tau_1 = \tau_N`$.
 
 ### 3.5.5 Maintenance policy
 
@@ -239,7 +239,7 @@ A **maintenance policy** $`\pi`$ decides two things:
 - **when** a rule-maintenance opportunity opens: never; at drift-signal events; on a fixed schedule;
 - **which** lifecycle transitions may be published: a subset $`S \subseteq G = \{G_{add}, G_{wd}, G_{re}, G_{cr}\}`$.
 
-All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream (study protocol draft v0.7, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
+All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream (study protocol draft v0.8, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
 
 **Table 3.6 — The arms as maintenance policies**
 
@@ -248,7 +248,7 @@ All opportunities in all maintained arms use one **common evidence rule**, so po
 | $`N`$ | — (no rule layer; $`\lambda = 1`$) | — | Neural-only reference |
 | $`F`$ | never | $`\emptyset`$ | Frozen-rule comparator |
 | $`M`$-drift | at events of the shared supervised drift monitor | $`G`$ (all four) | Primary maintained arm |
-| $`M`$-per | four equally spaced logical clocks | $`G`$ | Budget-matched schedule |
+| $`M`$-per | four equally spaced logical clocks, with a random phase per seed | $`G`$ | Budget-matched schedule |
 | $`K\text{-}S`$ | as $`M`$-drift | each non-empty proper subset $`S \subset G`$ (14 arms) | Counterfactual knockouts |
 
 By construction, $`K\text{-}\emptyset \equiv F`$ and $`K\text{-}G \equiv M`$-drift.
@@ -261,7 +261,7 @@ By construction, $`K\text{-}\emptyset \equiv F`$ and $`K\text{-}G \equiv M`$-dri
 \mathrm{MCC} = \frac{TP \cdot TN - FP \cdot FN}{\sqrt{(TP+FP)(TP+FN)(TN+FP)(TN+FN)}}.
 ```
 
-The expression is undefined when a window contains only one true class or one predicted class. The protocol does not yet say how such windows are scored (Table 4.23, item 27).
+The expression is undefined when a window contains only one true class or one predicted class. In the draft protocol, a window with one true class is NA, and a window with both true classes but one predicted class scores 0.
 
 **Wilson lower bound.** For $`k`$ successes in $`n`$ trials, with $`\hat{p} = k/n`$ and one-sided $`z = 1.645`$:
 
@@ -271,7 +271,7 @@ The expression is undefined when a window contains only one true class or one pr
 
 The Wilson upper bound $`\mathrm{WU}(k, n)`$ takes $`+z`$ in place of $`-z`$.
 
-**Per-rule validity in window $`w`$.** Let $`C_r(w)`$ be the rows rule $`r`$ covered in window $`w`$ whose labels have matured when window $`w`$ is evaluated, which the draft protocol sets at the end of window $`w+1`$. (With windows of 5,000 rows, no label of window $`w`$ has matured by then at the latency level of 10,000 rows. The evaluation time must therefore depend on the latency; Table 4.23, item 24.) Then
+**Per-rule validity in window $`w`$.** Let $`C_r(w)`$ be the rows rule $`r`$ covered in window $`w`$. Their labels have all matured one label latency after the window ends, and validity is dated to that row (Amendment 3). It is the evaluator's measure; no arm reads it. Then
 
 ```math
 V_r(w) = \mathrm{WL}\big( \left\lvert \{ t \in C_r(w) : y_t = c_r \} \right\rvert,\; |C_r(w)| \big).
@@ -285,10 +285,12 @@ F_r(w) = \mathrm{WL}\big( \left\lvert \{ t \in D_r(w) : \hat{y}^{N}_t = c_r \} \
 
 using the neural decision deployed and stored at row $`t`$.
 
-**Rule state.** With validity threshold $`\nu`$ and fidelity threshold $`\phi`$ (draft values $`\nu = 0.80`$ and $`\phi = 0.90`$), and a minimum of 25 covered rows:
+**Rule state.** With validity threshold $`\nu`$ and fidelity threshold $`\phi`$ (draft values: $`\nu = 0.80`$ for attack rules, $`\nu = 0.98`$ for benign rules at 10% attacks, and $`\phi = 0.90`$), and a minimum of 25 covered rows:
 - a rule is *valid* if $`V_r(w) \ge \nu`$, *invalid* if the Wilson upper bound is below $`\nu`$, and *indeterminate* otherwise;
 - *faithful*, *unfaithful* and *indeterminate* follow by the same construction against $`\phi`$;
 - below the minimum support, the state is NA.
+
+The two classes need different bars because, at 10% attacks, a benign rule that covers all traffic is already 90% precise. A bar of 0.80 could never show such a rule to be stale.
 
 Crossing the two gives the four determinate states of Table 1.9.
 
@@ -318,8 +320,8 @@ For each scenario, with seeds as the inferential unit and every quantity a paire
 
 | Sub-problem | Estimand | Hypothesis test |
 |---|---|---|
-| P1 (RQ1) | $`\Delta_1 = [\mathrm{MCC}(N) - \mathrm{MCC}(F)]_{\text{post}} - [\mathrm{MCC}(N) - \mathrm{MCC}(F)]_{\text{pre}}`$, together with the trajectories of $`V_r(w)`$, $`F_r(w)`$ and the rule states | H1: $`\Delta_1 > 0`$ (one-sided in the draft; to be justified or made two-sided in Stage 2) |
-| P2 (RQ2) | $`\Delta_2 = \varphi_{G_{wd}} - \varphi_{G_{add}}`$ for post-region MCC; the same for MCSC | H2, H2m: two-sided, with a conjunctive claim rule for "withdrawal dominance" |
+| P1 (RQ1) | $`\Delta_1 = [\mathrm{MCC}(N) - \mathrm{MCC}(F)]_{\text{post}} - [\mathrm{MCC}(N) - \mathrm{MCC}(F)]_{\text{pre}}`$, together with the trajectories of $`V_r(w)`$, $`F_r(w)`$ and the rule states | H1: two-sided; a positive $`\Delta_1`$ is expected |
+| P2 (RQ2) | $`\Delta_2 = \varphi_{G_{wd}} - \varphi_{G_{add}}`$ for post-region MCC; the same for MCSC | HR: is there a recovery, $`\mathrm{MCC}(M\text{-drift}) - \mathrm{MCC}(F) > 0`$? H2, H2m: two-sided, with a conjunctive claim rule for "dominance" in MCC |
 | P3 (RQ3) | $`\Delta_3 = \mathrm{MCC}(M\text{-drift}) - \mathrm{MCC}(M\text{-per})`$, post region; the same for MCSC | H3: equivalence within ±0.03 MCC (TOST); H3m: equivalence within ±0.05 MCSC |
 | P4 (RQ4) | The area between the per-window MCC trajectories of each arm and of $`F`$, and the same for coverage, post region | Estimation only, with a joint 95% bootstrap region over seeds |
 | P5 (RQ5) | $`\Delta_5 = \mathrm{MCC}(M\text{-drift}) - \mathrm{MCC}(N)`$, post region, and its variation across moderators | H5: two-sided |
@@ -367,7 +369,7 @@ Some statements about the hybrid need no experiment, because they follow from th
 - **(i) Common threshold:** $`\tau_\lambda = \tau_N = \tau`$.
 - **(ii) Score on the rule's side:** a resolved attack rule gives $`p_R(x) \ge \tau`$, and a resolved benign rule gives $`p_R(x) < \tau`$.
 
-Neither condition is guaranteed by the draft design; consequence 3 and the note after it say why.
+The draft design is built so that both conditions hold (draft v0.8); consequence 3 and the note after it say why that was necessary.
 
 **Property 1 (agreement changes nothing).** Under (i) and (ii), if the class of the covering rules equals the neural decision, then the hybrid decision equals the neural decision. *Reason:* both scores lie on the same side of $`\tau`$, and so does any weighted average of them.
 
@@ -459,9 +461,9 @@ Three consequences are carried into the design.
 
 1. **Invalidity alone does not cost anything relative to the detector.** A rule that is wrong exactly where the detector is wrong changes no decision; what counts is whether the detector is the more accurate of the two. The cost of staleness is therefore expected to appear mainly when the detector has learned something that the rule has not, that is, *after* neural adaptation. This sharpens RQ1: its two measures are not alternatives but jointly determine where a cost can arise.
 2. **Part of the RQ5 expectation is true by definition.** At the level of single rows, a rule can only help where it disagrees with the detector and is right. What remains empirical is how often such rows occur, whether help outweighs harm, and whether a rule's *state in the previous window* predicts it. Only the empirical part may be reported as a finding.
-3. **The neural-only and hybrid arms use different thresholds.** Condition (i) does not hold in the draft design: $`\tau_\lambda`$ is selected separately for each $`\lambda`$. Where a neural score falls between $`\tau_N`$ and $`\tau_\lambda`$, the hybrid and the neural-only arm can decide differently **even on rows no rule covers**. A comparison of $`N`$ with a hybrid therefore contains a threshold effect as well as a rule effect. Comparisons between rule-layer arms are unaffected when they share trajectory, initial rules and $`\lambda`$ (Property 5). The pre-region subtraction in $`\Delta_1`$ removes the threshold effect only as far as it is constant over time; $`\Delta_5`$ contains no such subtraction. How to separate the two, for example by also scoring the uncovered rows of both arms at one threshold, is an open item for Stage 2 (Table 4.23, item 18).
+3. **All arms must share one threshold.** Suppose $`\tau_\lambda`$ were selected separately for each $`\lambda`$, as an earlier draft had it. Where a neural score falls between $`\tau_N`$ and $`\tau_\lambda`$, the hybrid and the neural-only arm could decide differently **even on rows no rule covers**. A comparison of $`N`$ with a hybrid would then contain a threshold effect as well as a rule effect. Comparisons between rule-layer arms would be unaffected when they share trajectory, initial rules and $`\lambda`$ (Property 5). The pre-region subtraction in $`\Delta_1`$ would remove the threshold effect only as far as it is constant over time, and $`\Delta_5`$ contains no such subtraction. The draft design therefore uses the neural-only threshold for every arm, and reports re-selected thresholds as a sensitivity analysis.
 
-**Condition (ii) is not guaranteed either.** Confidence refresh may lower the confidence of a retained rule. If an attack rule is refreshed to a symbolic score of 0.30 and the neural score is 0.55, then at $`\lambda = 0.5`$ and a threshold of 0.5 the fused score is 0.425. The decision becomes *benign* although rule and detector both say *attack*. Stage 2 must either rule this out in the lifecycle operator or accept that Properties 1–3 hold only where condition (ii) does (Table 4.23, item 26).
+**Condition (ii) has to be built in as well.** Confidence refresh may lower the confidence of a retained rule. If the confidence itself were the score, and an attack rule were refreshed to a symbolic score of 0.30 and the neural score were 0.55, then at $`\lambda = 0.5`$ and a threshold of 0.5 the fused score would be 0.425. The decision would become *benign* although rule and detector both say *attack*. The score of §3.5.4 rules this out, because it always lies on the rule's own side of $`\tau`$.
 
 ---
 
@@ -577,7 +579,7 @@ flowchart LR
 
 ## 3.7 What counts as an answer
 
-Each sub-problem has an answer whatever the data show. Table 3.13 lists the possible outcomes and the statement each licenses. The full draft outcome-to-claim map is in §4.12.7; it becomes binding when the design is frozen. Where this table is more careful than the draft map, the difference is listed as an open item (Table 4.23, items 23 and 25).
+Each sub-problem has an answer whatever the data show. Table 3.13 lists the possible outcomes and the statement each licenses. The full draft outcome-to-claim map is in §4.12.7; it becomes binding when the design is frozen.
 
 **Table 3.13 — Outcomes and what they license**
 
@@ -585,9 +587,9 @@ Each sub-problem has an answer whatever the data show. Table 3.13 lists the poss
 |---|---|---|
 | P1 | $`\Delta_1 > 0`$, rejected under Holm | "Stale rule authority costs detection beyond the cost of fusion itself" |
 | P1 | Not rejected | "Under these drifts, staleness did not measurably cost detection beyond the cost of fusion"; RQ2 is then reported without any recovery claim |
-| P2 | H2 rejects with $`\Delta_2 > 0`$, the single-group contrast agrees, and $`\varphi_{G_{wd}}`$ is the largest | "Withdrawal contributed more to the recovery than any other operator group", provided a recovery was shown. ("Most of the recovery" in the draft map needs a share above one half) |
-| P2 | H2 rejects with $`\Delta_2 < 0`$ | "Addition and refinement receive more Shapley credit than withdrawal"; no dominance wording, because no such rule is registered |
-| P2 | H2 rejects with $`\Delta_2 > 0`$, but either of the other two conditions fails | "Withdrawal receives more Shapley credit than addition, but not robustly" |
+| P2 | H2 rejects with $`\Delta_2 > 0`$, the single-group contrast agrees, and $`\varphi_{G_{wd}}`$ is the largest | "Withdrawal contributed more to the recovery than any other operator group", provided HR shows a recovery. "Most of the recovery" also needs its share to be shown to exceed one half |
+| P2 | H2 rejects with $`\Delta_2 < 0`$ | The same rule with the groups exchanged: "Addition and refinement contributed more to the recovery than any other operator group" if its conditions hold; otherwise "more credit, but not robustly" |
+| P2 | H2 rejects with $`\Delta_2 > 0`$, but another condition fails | "Withdrawal receives more Shapley credit than addition, but not robustly" |
 | P2 | Not rejected | Attribution reported as estimated; no dominance wording |
 | P3 | Equivalent | "Timing by the drift signal gave no benefit over a fixed schedule as large as the margin (0.03 MCC in the draft)" |
 | P3 | Superior / inferior | "Signal-timed maintenance outperformed a schedule" / "A schedule outperformed signal-timed maintenance" |
@@ -600,11 +602,11 @@ Each sub-problem has an answer whatever the data show. Table 3.13 lists the poss
 ```mermaid
 flowchart TD
     Q1{"H1: is the cost of<br/>staleness positive?"} -- No --> C["Pattern C:<br/>staleness not shown to cost<br/>detection beyond fusion"]
-    Q1 -- Yes --> Q2{"Does maintenance recover it?<br/>(M-drift − F > 0;<br/>criterion open)"}
+    Q1 -- Yes --> Q2{"Does maintenance recover it?<br/>(HR, under Holm)"}
     Q2 -- Yes --> Q3{"H5: is maintained hybrid<br/>below neural-only<br/>(rejected under Holm)?"}
     Q3 -- "No" --> A["Pattern A:<br/>staleness costs, maintenance recovers,<br/>no detectable loss vs neural-only"]
     Q3 -- "Yes" --> B["Pattern B (cautionary):<br/>staleness costs, maintenance reduces<br/>but does not remove it"]
-    Q2 -- "No" --> B2["Reported as found:<br/>staleness costs, recovery not shown"]
+    Q2 -- "No" --> B2["Pattern D: recovery not shown<br/>Pattern E: maintenance did harm"]
     A & B & B2 & C --> O["Overlays: RQ2 dominance wording, RQ3 four-way outcome,<br/>scope qualifiers (Amendment 2), 'on CIC-IDS2017 streams' if SC5 absent or disagrees"]
 ```
 
@@ -614,12 +616,12 @@ flowchart TD
 |---|---|
 | "The frozen hybrid did worse after the drift, so staleness is costly" | The deficit may have existed before the drift; only $`\Delta_1`$ may be called the cost of staleness |
 | "The difference was not significant, so trigger and schedule are the same" | Only a rejected TOST licenses "equivalent"; otherwise the result is inconclusive |
-| "Withdrawal has the largest Shapley value, so it dominates" | The three-part claim rule must hold |
+| "Withdrawal has the largest Shapley value, so it dominates" | The full claim rule must hold, including a shown recovery |
 | "Coverage fell, so the system became less understandable" | Coverage is not comprehension |
 | "Rules helped on rows where they were right and the detector was wrong" | True by definition (§3.5.8) |
 | "It worked on four scenarios, so it generalises" | The four share one dataset; only SC5 bears on other environments |
 
-**Note on the branch "recovery not shown".** The map in the draft protocol defines patterns A, B and C. It does not name the case "H1 positive but M-drift − F not above 0" separately. The headline in that case, "staleness costs; recovery not shown", is this chapter's reading. It is listed for the Stage-2 review so that the map is closed before the design is frozen.
+**Note on the branch "recovery not shown".** Earlier drafts of the map did not name this case. Writing this chapter exposed the gap, and draft v0.8 closes it with patterns D and E and a hypothesis, HR, that tests recovery directly.
 
 ---
 

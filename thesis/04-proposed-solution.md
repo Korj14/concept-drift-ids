@@ -1,8 +1,8 @@
 # Chapter 4 — Proposed solution: a controlled study of rule-layer maintenance
 
 > **Manuscript status.** Written at the close of Stage 1 and expanded on 22 December 2026. Two kinds of content appear in this chapter, and each statement is marked by its source:
-> - **[Decided]** — fixed in Stage 1 by the research gap's design requirements D1–D7, Amendment 1 or Amendment 2 ([`docs/research-gap.md`](../docs/research-gap.md)). These do not change without a recorded amendment.
-> - **[Draft]** — taken from the study protocol, draft v0.7 ([`docs/study-protocol.md`](../docs/study-protocol.md)). It is not yet independently reviewed or frozen, and Stage 2 confirms or changes it. Items still to be specified are listed in §4.14. Protocol choices that the decision log records as in force are also marked [Draft] here, because they have not been independently reviewed.
+> - **[Decided]** — fixed in Stage 1 by the research gap's design requirements D1–D7, Amendments 1 to 3 ([`docs/research-gap.md`](../docs/research-gap.md)). These do not change without a recorded amendment.
+> - **[Draft]** — taken from the study protocol, draft v0.8 ([`docs/study-protocol.md`](../docs/study-protocol.md)). It is not yet independently reviewed or frozen, and Stage 2 confirms or changes it. §4.14 lists what v0.8 settled and what remains open. The full specifications are in the protocol; this chapter gives the outline and is completed when Stage 2 ends. Protocol choices that the decision log records as in force are also marked [Draft] here, because they have not been independently reviewed.
 >
 > No component of the solution has been implemented or run.
 
@@ -23,7 +23,7 @@ The thesis answers the five research questions with a **controlled, paired, seed
 5. Outcomes are measured per window: detection, coverage, class-balanced correct symbolic coverage, per-rule validity and per-rule fidelity.
 6. Outcomes are compared within seed and analysed under a pre-registered plan, with multiplicity control and a fixed mapping from result patterns to headline claims.
 
-There are five scenarios: four controlled CIC-IDS2017 streams and one independent dataset with natural temporal order.
+There are five scenarios: four constructed CIC-IDS2017 streams and one independent dataset with natural temporal order.
 
 ### 4.1.1 How the solution answers the problem
 
@@ -62,7 +62,7 @@ flowchart LR
     O --> X["Difference between two arms<br/>= effect of the rule-maintenance policy"]
 ```
 
-(The neural-only arm N has no rules at all, so N against a hybrid compares *having* a rule layer with not having one, together with the threshold selected for each; see §3.5.8 and Table 4.23, item 18.)
+(The neural-only arm N has no rules at all, so N against a hybrid compares *having* a rule layer with not having one. All arms share one decision threshold; see §3.5.8.)
 
 ---
 
@@ -94,14 +94,14 @@ flowchart TB
         SUR --> EX["Rule extraction"]
         EX --> GATE0["Acceptance gate"]
         GATE0 --> R0["Initial rule layer R₀<br/>(provenance P1: distilled)"]
-        B1 --> TH["Fusion threshold τ_λ<br/>selected on development data, per λ"]
+        B1 --> TH["One threshold τ for every arm<br/>(the neural-only threshold)"]
     end
     subgraph Online["During the stream"]
         X["x_t"] --> NN["Neural detector θ_t<br/>(adapted at drift events)"]
         X --> RL["Rule layer R_t"]
         NN --> FU["Fusion on resolved-covered rows:<br/>λ·p_N + (1−λ)·p_R, λ = 0.5"]
         RL --> FU
-        FU --> D["Decision ŷ_t = 1[s_t ≥ τ_λ]"]
+        FU --> D["Decision ŷ_t = 1[s_t ≥ τ]"]
     end
     R0 --> RL
     B1 --> NN
@@ -113,14 +113,14 @@ flowchart TB
 | Component | Specification | Status |
 |---|---|---|
 | Task | Binary (benign or attack) classification of flow records | [Decided] (Amendment 2, S4) |
-| Primary detector B1 | MLP, hidden layers of 128 and 64 units, ReLU, dropout 0.10, one input per flow feature | [Draft]; training settings open (§4.14) |
+| Primary detector B1 | MLP, hidden layers of 128 and 64 units, ReLU, dropout 0.10, 68 flow features; AdamW, at most 50 epochs, early stopping on development loss | [Draft] |
 | Capacity alternative B2 | FT-Transformer (Gorishniy et al., 2021): 3 blocks, token dimension 192, 8 heads; fallback is a residual MLP if infeasible | [Draft] |
 | Rule class | Conjunctive, axis-aligned, at most 4 conditions | [Decided] (Amendment 2, S4) |
 | Rule provenance P1 | Distilled: a depth-4 surrogate tree fitted to the detector's decisions | [Decided] factor; [Draft] details |
 | Rule provenance P2 | Label-induced: a depth-4 tree fitted to training labels on the 12 features with the highest mutual information with the label; no detector input; no fidelity criterion in its gate | [Draft] |
 | Authority | Convex fusion with weight λ on resolved-covered rows; abstention to the detector on cross-class conflict | [Decided] (Amendment 2, S4) |
 | λ | 0.5 primary; 0.7 and 0.9 as factor levels | [Decided] levels (D2) |
-| Explainer used in rule generation | SHAP; GradientExplainer for B2 | [Draft] |
+| Explainer used in rule generation | SHAP (GradientExplainer for both detectors) | [Draft] |
 
 ---
 
@@ -137,7 +137,7 @@ flowchart LR
         A1["Stream rows arrive<br/>test-then-update"] --> A2["Neural prediction p_N(x_t)<br/>stored"]
         A2 --> A3["Labels released after<br/>latency L = 5,000 rows"]
         A3 --> A4["ADWIN on delayed hard error<br/>δ = 0.002, checked every 32 rows"]
-        A4 -- "detection" --> A5["Neural update<br/>(replay + anchor, settings open)"]
+        A4 -- "detection" --> A5["Neural update<br/>(500 steps: half recent rows,<br/>half training rows)"]
         A5 --> A1
     end
     PA ==> FIX["Fixed neural trajectory<br/>θ_t, stored decisions, monitor events"]
@@ -154,11 +154,11 @@ flowchart LR
     end
 ```
 
-**Why this matters.** Within a scenario, seed and factor level, every arm reads the same detector states and the same stored neural decisions. A difference between two rule-layer arms with the same λ can therefore come **only** from the rule layer. A comparison with N also contains the effect of its separately selected threshold (Table 4.23, item 18). The latency and capacity modules compute their own Phase A for each level, and arms are compared within a level. A difference in the neural trajectory between any two arms is treated as a critical defect [Draft §5.2].
+**Why this matters.** Within a scenario, seed and factor level, every arm reads the same detector states and the same stored neural decisions. A difference between two rule-layer arms can therefore come **only** from the rule layer. This includes N, because every arm uses the same threshold. The latency and capacity modules compute their own Phase A for each level, and arms are compared within a level. A difference in the neural trajectory between any two arms is treated as a critical defect [Draft §5.2].
 
 **Seeds** [Draft]:
 - Disjoint seed blocks per scenario: SC1 1000–1119, SC2 2000–2119, SC3 3000–3119, SC4 4000–4119, SC5 5000–5119.
-- A seed controls detector initialisation, dropout, minibatch order, surrogate fitting, attribution and bootstrap sampling, and replay and anchor sampling. The RNG seeds for replay and anchor sampling are derived as SHA-256 of `"v2:<scenario>:<seed>:<stream>"`, truncated to 64 bits.
+- A seed controls detector initialisation, dropout, minibatch order, surrogate fitting, attribution sampling, replay and anchor sampling, and the phase of the M-per clocks. The RNG seeds for replay and anchor sampling are derived as SHA-256 of `"v2:<scenario>:<seed>:<stream>"`, truncated to 64 bits.
 - The data stream itself is fixed per scenario.
 
 ---
@@ -172,7 +172,7 @@ flowchart LR
 | **N** | none (λ = 1) | — | Neural-only reference | [Decided] |
 | **F** | R₀, frozen | — | Frozen-rule comparator; the empty coalition | [Decided] |
 | **M-drift** | R₀, all four groups | Events of the shared supervised neural-error monitor (which also trigger neural updates) | Primary maintained arm; the full coalition | [Decided] |
-| **M-per** | R₀, all four groups | Four logical clocks equally spaced over the stream | Budget-matched schedule comparator | [Decided] arm; [Draft] clocks |
+| **M-per** | R₀, all four groups | Four clocks T/6 apart (20,000 rows in SC1–SC4). The first is drawn per seed, uniformly from T/6 to T/3 (rows 20,000–39,999) | Budget-matched schedule comparator | [Decided] arm; [Draft] clocks |
 | **M-lag** | R₀, all four groups | Each opened M-drift opportunity's clock + 10,000 rows | Secondary: timing by the signal versus immediacy after a neural update | [Draft] |
 | **M-lf** | R₀, all four groups | Events of the label-free input-shift monitor (no neural update) | Secondary: trigger-signal contrast (D2) | [Decided] factor; [Draft] monitor |
 | **K-S** | R₀, groups S on | As M-drift | 14 non-empty proper subsets of {G_add, G_wd, G_re, G_cr} | [Decided] |
@@ -181,7 +181,7 @@ flowchart LR
 
 | Comparison | Isolates | Does not isolate |
 |---|---|---|
-| N against F, post minus pre | The change in the cost of rule authority after the drift | The reason a particular rule failed; a threshold effect that changes over time |
+| N against F, post minus pre | The change in the cost of rule authority after the drift | The reason a particular rule failed |
 | M-drift against F | The total value of maintenance under this policy | The contribution of single operations |
 | 16 coalitions | The contribution of each operator group, averaged over all combinations | Operations inside a group (e.g. addition from refinement) |
 | M-drift against M-per | Timing by the supervised signal, synchronised with neural updates | Drift detection as such |
@@ -223,7 +223,7 @@ timeline
 | **G_cr — confidence refresh** | Updating a retained rule's confidence at completed opportunities |
 
 **Rules of the mapping** [Draft]:
-- **Evidence does not depend on the flags.** Candidate generation, validation and bootstrap evaluation run in every maintained arm whatever the flags. The flags control only what is *published*, so the evidence is identical across knockouts.
+- **Evidence does not depend on the flags.** Candidate generation and validation run in every maintained arm whatever the flags. The flags control only what is *published*, so the evidence is identical across knockouts.
 - **The operator acts only on the published state.** A failed validation whose demotion cannot be published (G_wd off) is logged as `withdrawal_suppressed`, and the rule's failure streak does not advance.
 - **Atomic replacements are not split** across groups.
 - **Completeness.** If any effect outside this table is published, the implementation tests fail.
@@ -263,7 +263,7 @@ In this example the interactions are positive and pairwise. Effects measured alo
 
 ### 4.6.3 Rule lifecycle
 
-**Figure 4.5 — Rule states and transitions, with the group that publishes each ([Draft]; full specification open, §4.14 item 1)**
+**Figure 4.5 — Rule states and transitions, with the group that publishes each ([Draft]; full specification in the study protocol, §5.6)**
 
 ```mermaid
 stateDiagram-v2
@@ -305,9 +305,8 @@ sequenceDiagram
     Note over OP: opportunity opened LAST
     OP->>NN: snapshot the checkpoint effective for prediction t+1
     OP->>L: generation evidence: most recent 10,000 matured-label rows
-    alt fewer than 10,000 matured rows
-        OP-->>RL: insufficient_generation_rows — slot spent, nothing published
-    else enough rows
+    Note over OP: no opportunity opens before 10,000 labels have matured
+    rect rgba(128, 128, 128, 0.08)
         OP->>OP: generate candidates (depth-4 tree, ≤ 4 conditions)
         S->>NN: next 10,000 rows predicted by the snapshot (validation evidence)
         alt a different checkpoint takes effect first
@@ -323,18 +322,16 @@ sequenceDiagram
 
 | Criterion | Threshold |
 |---|---|
-| Point precision | ≥ 0.80 |
-| Wilson 95% lower bound of precision | ≥ 0.80 |
-| Point fidelity to the snapshot detector | ≥ 0.90 |
-| Wilson 95% lower bound of fidelity | ≥ 0.90 |
 | Covered rows | ≥ 25 |
-| Support | ≥ 0.001 |
-| Bootstrap persistence of the full gate | ≥ 0.90 |
+| Precision, one-sided Wilson 95% lower bound | ≥ 0.80 for an attack rule; ≥ 0.98 for a benign rule (1 − 0.2π, at an attack share π of 0.10) |
+| Fidelity to the snapshot detector, one-sided Wilson 95% lower bound | ≥ 0.90 |
 | Rule length | ≤ 4 conditions |
 
-**What the gate implies for small rules.** The lower-bound criteria are stricter than the point criteria whenever a rule covers few rows (Table 2.33). At 25 covered rows a rule must agree with the detector on every row to reach 0.90 on a one-sided 95% bound. On a *two-sided* 95% interval, the lower end for a perfect record on 25 rows is only 0.867, so no rule with 25 to 34 covered rows could ever pass. The draft states that the staleness measures use the one-sided bound but does not say which bound the gate uses. This must be fixed in Stage 2 (Table 4.23, item 19).
+**Why benign rules face a higher bar.** At 10% attacks, a benign rule that covers all traffic is already 90% precise. A bar of 0.80 would accept it, and could never show it to be stale.
 
-The P2 (label-induced) gate drops both fidelity criteria. The accept-all level of the validation-gate factor publishes every structurally valid candidate.
+**What the gate implies for small rules.** With a perfect record, an attack rule needs 25 covered rows, which is what the fidelity bound requires (Table 2.33), and a benign rule needs 133. An earlier draft added point estimates, a support minimum and a bootstrap criterion. They were dropped, because the first two never decided anything and the third tested the same uncertainty twice.
+
+The P2 (label-induced) gate drops the fidelity criterion. The accept-all level of the validation-gate factor publishes every candidate without the gate.
 
 ---
 
@@ -347,7 +344,7 @@ The P2 (label-induced) gate drops both fidelity criteria. The accept-all level o
 | Supervised neural-error monitor | Neural-only delayed hard error (matured labels) | ADWIN (Bifet & Gavaldà, 2007), δ = 0.002, checked every 32 rows | **Yes** | Phase A; M-drift; M-lag (derived); knockouts | [Decided] type (gap §4 clarification 1); [Draft] settings |
 | Label-free input-shift monitor | Squared Mahalanobis distance of preprocessed features (training mean; Ledoit–Wolf shrinkage covariance), mapped through its empirical CDF on the development partition | ADWIN, δ = 0.002, every 32 rows; reset after each detection | No | M-lf | [Draft] |
 
-**Disarm rule** [Draft]. In every triggered arm, a detection while a transaction is pending is logged and does not consume a slot.
+**Disarm rule** [Draft]. In every triggered arm, a detection while a transaction is pending, or before enough labels have matured, is logged and does not consume a slot.
 
 **Threats from the literature** (Chapter 2, §2.9):
 - A label-free gate can miss a change in $`P(y \mid X)`$ altogether: in one study it left all four label-free proxies unchanged (Solozobov, 2026; read at abstract level). It can also fire on shifts that do no harm, because it does not see errors.
@@ -359,20 +356,22 @@ M-lf is therefore secondary and descriptive.
 
 ## 4.9 Scenarios
 
-**Table 4.11 — Scenarios ([Decided] mechanisms; [Draft] roles and attack-family choices; specifications open)**
+**Table 4.11 — Scenarios ([Decided] mechanisms; [Draft] roles and attack-family choices)**
 
 | ID | Mechanism label (Amendment 2) | Dataset | Role |
 |---|---|---|---|
-| SC1 | Sudden covariate shift of the benign source | CIC-IDS2017 (pseudo-chronological stream) | Hypothesis-generating; pooled only in sensitivity analyses |
-| SC2 | Class-conditional shift of one attack family (candidate: DoS GoldenEye) | CIC-IDS2017 | Confirmatory |
+| SC1 | Sudden covariate shift of the benign source | CIC-IDS2017 (constructed stream) | Hypothesis-generating; pooled only in sensitivity analyses |
+| SC2 | Class-conditional shift of one attack family (DoS GoldenEye, from short to long flows) | CIC-IDS2017 | Confirmatory |
 | SC3 | Gradual covariate shift of the benign source; post region from the start of the ramp | CIC-IDS2017 | Confirmatory |
-| SC4 | Introduction of an unseen attack family (candidate: Bot) | CIC-IDS2017 | Confirmatory |
+| SC4 | Introduction of an unseen attack family (FTP-Patator) | CIC-IDS2017 | Confirmatory |
 | SC5 | Natural drift (mechanism not asserted) | Independent dataset with natural temporal order, to be selected | Confirmatory; the only environmental replication |
+
+**How SC1–SC4 are built** [Draft §11]. Each stream has 120,000 rows with 10% attacks, after 60,000 training and 20,000 development rows. The change begins at row 40,000, which leaves 80,000 rows for maintenance to act. In SC1 and SC3, encrypted web traffic (HTTPS) is absent before the change and becomes 25% of benign traffic, at once or over 30,000 rows. The four scenarios take their benign rows from four different capture days and share no row. The order of rows is constructed, so bursts and natural slow changes are absent. No scenario returns to an earlier state, so a small effect of reactivation says nothing about recurring drift. FTP-Patator is used because the Bot family has only 1,412 usable rows where 2,000 are needed.
 
 **CIC-IDS2017** (Sharafaldin, Lashkari & Ghorbani, 2018) has documented labelling and feature-extraction errors (Engelen, Rimmer & Joosen, 2021; Lanvin et al., 2023). Corrected variants may be used **only** as labelled sensitivity analyses [Draft §11].
 
 **SC5 selection procedure** [Draft §11]:
-1. Selection criteria are written and frozen before any candidate is chosen.
+1. Selection criteria are written before any candidate is assessed. This is done (protocol §11.3). Their author, the AI assistant, already knew the result of an earlier, archived assessment, and the reviewer is asked to check that they do not favour it.
 2. At least three candidates are assessed from source facts: CSE-CIC-IDS2018, UNSW-NB15 and a NetFlow dataset from a production network. Published label-error audits are part of the assessment.
 3. No detector is trained and no arm is scored during selection.
 4. The eligible candidate with the strongest independent-environment provenance is chosen. On a tie, the one with the least distortive feature mapping wins.
@@ -410,8 +409,8 @@ Each factor is varied one at a time from the primary configuration, on all five 
 | Factor | Levels (primary first) | What changes | Arms |
 |---|---|---|---|
 | Trigger signal | supervised error; label-free input shift; schedule | Phase B only | M-drift, M-lf, M-per (core arms, all seeds) |
-| Rule provenance | P1 distilled; P2 label-induced | Phase B only | F′, M-drift′, M-per′ (P2); M-drift° and M-per° (P1 with both fidelity criteria removed from the gate). The contrast is P2 against P1°, so origin is not confounded with the gate |
-| Authority weight | λ = 0.5; 0.7; 0.9 | Re-scoring; threshold re-selected on development data | F, M-drift, M-per (all seeds) |
+| Rule provenance | P1 distilled; P2 label-induced | Phase B only | F′, M-drift′, M-per′ (P2); M-drift° and M-per° (P1 with the fidelity criterion removed from the gate). The contrast is P2 against P1°, so origin is not confounded with the gate |
+| Authority weight | λ = 0.5; 0.7; 0.9 | Re-scoring; same threshold | F, M-drift, M-per (all seeds) |
 | Validation gate | on; accept-all | Phase B only | M-drift^acc, M-per^acc |
 | Label latency | 5,000; 0; 10,000 rows | A new Phase A per level | N, F, M-drift, M-per |
 | Evidence horizon [Draft factor, not in D2] | 10,000; 5,000; 15,000-row windows | Phase B only | M-drift, M-per |
@@ -431,7 +430,7 @@ Each factor is varied one at a time from the primary configuration, on all five 
 | Transparency | Coverage | Share of rows decided with rule authority |
 | Transparency | MCSC | Class-balanced correct symbolic coverage, with its components always reported |
 | Transparency | Churn, compatibility | Between successive published rule-layer versions (Fard et al., 2016; Bansal et al., 2019) |
-| Staleness | V_r(w), F_r(w) | Wilson lower bounds of class precision (matured labels) and of agreement with the deployed neural decision |
+| Staleness | V_r(w), F_r(w) | Wilson lower bounds of class precision (all labels of the window, once matured) and of agreement with the deployed neural decision |
 | Staleness | States | Valid/invalid/indeterminate × faithful/unfaithful/indeterminate; NA below 25 covered rows |
 | Staleness | Derived | Occupancy of each state; time to first invalid state; share of rule-authority decisions made by invalid rules; withdrawal lag; withdrawals by reason |
 | Trigger and lifecycle | Events | Detector events relative to the boundary (evaluator-only); transactions by outcome; every transition with its group; rule-layer versions |
@@ -452,7 +451,7 @@ quadrantChart
     quadrant-4 "Faithful but invalid"
 ```
 
-A rule is *valid* when its lower bound is at least 0.80 and *invalid* when its upper bound is below 0.80; the same holds for *faithful* and *unfaithful* at 0.90. Rules whose interval contains the threshold are *indeterminate*, and rules with too few rows are *NA*. Neither falls in a quadrant.
+A rule is *valid* when its lower bound is at least its class bar (0.80 for attack rules, 0.98 for benign rules) and *invalid* when its upper bound is below it; the same holds for *faithful* and *unfaithful* at 0.90. Rules whose interval contains the threshold are *indeterminate*, and rules with too few rows are *NA*. Neither falls in a quadrant.
 
 ---
 
@@ -464,7 +463,8 @@ A rule is *valid* when its lower bound is at least 0.80 and *invalid* when its u
 
 | Family | H | RQ | Estimand | Test |
 |---|---|---|---|---|
-| A (MCC) | H1 | RQ1 | Δ₁ = [MCC(N) − MCC(F)]_post − [MCC(N) − MCC(F)]_pre | One-sided, Δ₁ > 0 (justification open) |
+| A (MCC) | H1 | RQ1 | Δ₁ = [MCC(N) − MCC(F)]_post − [MCC(N) − MCC(F)]_pre | Two-sided |
+| A (MCC) | HR | RQ2 | Δ_R = MCC(M-drift) − MCC(F), post region: is anything recovered? | Two-sided |
 | A (MCC) | H2 | RQ2 | Δ₂ = φ(G_wd) − φ(G_add), exact four-player Shapley values, post region | Two-sided |
 | A (MCC) | H3 | RQ3 | Δ₃ = MCC(M-drift) − MCC(M-per), post region | Equivalence within ±0.03 (TOST) |
 | A (MCC) | H5 | RQ5 | Δ₅ = MCC(M-drift) − MCC(N), post region | Two-sided |
@@ -473,10 +473,13 @@ A rule is *valid* when its lower bound is at least 0.80 and *invalid* when its u
 
 **RQ4** is estimation-only. It reports the post-region means of ΔMCC_w and Δcoverage_w against F, the areas between trajectories, and a joint 95% bootstrap region over seeds. **The RQ5 moderator analysis** classifies each rule's state from window w − 1 evidence and scores the rows it decides in window w, so the state is not selected on the outcome being scored.
 
-**Withdrawal-dominance claim rule** [Decided, Amendment 1: agreement in sign of the single-group contrast; Draft: the other conditions]. "Withdrawal dominance" is claimed only if all three of these hold:
-1. H2 rejects with Δ₂ > 0;
-2. the single-group contrast MCC(K-{G_wd}) − MCC(K-{G_add}) has a positive point estimate, and its 95% interval is not entirely below 0 (this second part is always true when the estimate is positive, so it adds nothing; Table 4.23, item 30);
-3. φ(G_wd) has the largest point estimate of the four groups.
+**Dominance claim rule** [Decided, Amendment 1: agreement in sign of the single-group contrast; Draft: the other conditions]. "Withdrawal dominance" is claimed only if all four of these hold:
+1. HR rejects with Δ_R > 0;
+2. H2 rejects with Δ₂ > 0;
+3. the single-group contrast MCC(K-{G_wd}) − MCC(K-{G_add}) is positive;
+4. φ(G_wd) has the largest point estimate of the four groups.
+
+Addition dominance follows the same rule with the two groups exchanged. "Most of the recovery" also needs the group's share to be shown to exceed one half of Δ_R. No dominance is claimed for MCSC: withdrawing a rule cannot raise MCSC, except by ending a conflict, so a negative H2m is partly true by construction.
 
 ### 4.12.2 Tests and multiplicity
 
@@ -486,7 +489,7 @@ A rule is *valid* when its lower bound is at least 0.80 and *invalid* when its u
 |---|---|
 | Unit | The seed; windows, rules, transactions and bootstrap draws are never replicates |
 | Primary test | Paired t-test on seed-level differences, with t-intervals |
-| Equivalence | Two one-sided tests (Schuirmann, 1987), at the Holm-adjusted level. A 90% interval corresponds to α = 0.05 only (Table 4.23, item 29) |
+| Equivalence | Two one-sided tests (Schuirmann, 1987), at the Holm-adjusted level α′, reported with the matching 1 − 2α′ interval |
 | Robustness | Sign-flip randomisation test (100,000 flips, fixed RNG seed); 20%-trimmed mean |
 | Multiplicity | Holm (1979) at familywise α = 0.05, separately within Family A and within Family B, per scenario. The familywise error across both families is at most 0.10, and this is stated wherever results are reported. No gatekeeping |
 | Reporting | Effect sizes and intervals for every estimand, always |
@@ -499,9 +502,9 @@ flowchart TD
     T -- Yes --> E1{"95% CI excludes 0?"}
     E1 -- Yes --> EQ2["Equivalent, with a difference<br/>smaller than the margin"]
     E1 -- No --> EQ["Equivalent"]
-    T -- No --> U{"95% CI entirely above 0?"}
+    T -- No --> U{"99% CI (H3m: 97.5%)<br/>entirely above 0?"}
     U -- Yes --> SUP["Superior (M-drift better)"]
-    U -- No --> L{"95% CI entirely below 0?"}
+    U -- No --> L{"Same CI entirely<br/>below 0?"}
     L -- Yes --> INF["Inferior (schedule better)"]
     L -- No --> INC["Inconclusive"]
 ```
@@ -543,8 +546,9 @@ These are estimation-only and carry no p-value-based claims [Draft §8.3]:
 | Heterogeneity | τ² and I² always reported; a prediction interval only if k ≥ 4 |
 | Primary pool | SC2–SC4, plus SC5 if its pre and post regions are comparable |
 | Sensitivity pools | Adding SC1; leaving each scenario out in turn |
-| Consistent-direction claim (H1, H2, H5, H2m) | HKSJ 95% CI excludes 0, **and** the same sign in every pooled scenario (all but one if k ≥ 4), **and** no scenario's 95% CI entirely of the opposite sign, **and**, for any claim beyond CIC-IDS2017, SC5 agrees |
+| Consistent-direction claim (H1, HR, H2, H5, H2m) | HKSJ 95% CI excludes 0, **and** the same sign in every pooled scenario (all but one if k ≥ 4), **and** no scenario's 95% CI entirely of the opposite sign, **and**, for any claim beyond CIC-IDS2017, SC5 agrees |
 | Equivalence claim (H3, H3m) | HKSJ 90% CI within the margin, **and** every scenario's 90% CI within twice the margin, **and** no scenario classified superior or inferior |
+| Multiplicity | Synthesis intervals are not adjusted across estimands, and this is stated with every result |
 | Interpretation | A summary across *these streams*, not a population of environments; only SC5 bears on environmental generality |
 
 ### 4.12.5 How many seeds: blinded sample-size re-estimation
@@ -555,27 +559,27 @@ These are estimation-only and carry no p-value-based claims [Draft §8.3]:
 flowchart TD
     A["Run seeds 1–40 of each scenario's block, all arms"] --> B["Automated evaluator computes the blinded<br/>second moment of the H3 differences about 0:<br/>s²_b = Σd² / (n₀ − 1)"]
     B --> C["Output n_final only (no mean, SD or test)"]
-    C --> D{"Smallest multiple of 10 giving 0.80 TOST power<br/>at true mean 0, margin 0.03, α = 0.0125, SD = s_b"}
+    C --> D{"Smallest multiple of 10 giving 0.80 TOST power<br/>at true mean 0, margin 0.03, α = 0.01, SD = s_b"}
     D -- "≤ 120" --> E["Run seeds up to n_final (bounded to [40, 120])"]
     D -- "> 120" --> F["Run 120, declare H3 underpowered<br/>for that scenario BEFORE unblinding"]
     E & F --> G["Rule never changed after step 2"]
 ```
 
-The lumped variance $`s^2_b`$ is never smaller than the ordinary sample variance of the same differences, and on average it is not smaller than the true variance. In a single study it can still fall below the true variance, so the target power is not guaranteed (the draft protocol overstates this; Table 4.23, item 28). The power of H1, H2, H5 and the Family-B hypotheses at n = 40 is unknown, and stated as such. The re-estimation's type-I error and power are simulated on synthetic data before the design is frozen.
+The lumped variance $`s^2_b`$ is never smaller than the ordinary sample variance of the same differences, and on average it is not smaller than the true variance. In a single study it can still fall below the true variance, so the target power is not guaranteed. The idea follows Kieser and Friede (2003), but it is applied here to paired differences, so it is not their estimator. The power of H1, H2, H5 and the Family-B hypotheses at n = 40 is unknown, and stated as such. A preliminary simulation with normally distributed differences gave false-equivalence rates of 0.010 to 0.013 at a nominal 0.010, and power of at least 0.84 up to a seed-to-seed SD of 0.08 (protocol §8.5). It is repeated with the final analysis code in Stage 3.
 
 **What the seed range can resolve.** Whether the equivalence test can succeed depends on how much the difference between M-drift and M-per varies from seed to seed. That variation is unknown. Table 4.18 therefore turns the question round and states the largest seed-to-seed standard deviation at which each seed count would still give a power of 0.80.
 
 **Table 4.18 — Largest seed-to-seed SD of the difference at which equivalence can be shown with power 0.80 (calculated for a true difference of 0; not based on any data)**
 
-| Seeds | H3, margin 0.03 MCC, α = 0.0125 | H3, margin 0.03 MCC, α = 0.05 | H3m, margin 0.05 MCSC, α = 0.025 |
+| Seeds | H3, margin 0.03 MCC, α = 0.01 | H3, margin 0.03 MCC, α = 0.05 | H3m, margin 0.05 MCSC, α = 0.025 |
 |---|---|---|---|
-| 10 | 0.023 | 0.030 | 0.043 |
-| 20 | 0.036 | 0.044 | 0.065 |
-| 40 | 0.052 | 0.064 | 0.095 |
-| 80 | 0.075 | 0.091 | 0.136 |
-| 120 | 0.092 | 0.112 | 0.168 |
+| 10 | 0.022 | 0.030 | 0.043 |
+| 20 | 0.035 | 0.044 | 0.065 |
+| 40 | 0.051 | 0.064 | 0.095 |
+| 80 | 0.073 | 0.091 | 0.136 |
+| 120 | 0.090 | 0.112 | 0.168 |
 
-(α = 0.0125 is the strictest Holm level among four hypotheses in Family A, and α = 0.025 the strictest among two in Family B.) If the difference between the two arms varies by more than about nine points of MCC between seeds, even the maximum of 120 seeds would leave H3 underpowered. The design would then say so before unblinding, as Figure 4.10 requires.
+(α = 0.01 is the strictest Holm level among five hypotheses in Family A, and α = 0.025 the strictest among two in Family B.) If the difference between the two arms varies by more than about nine points of MCC between seeds, even the maximum of 120 seeds would leave H3 underpowered. The design would then say so before unblinding, as Figure 4.10 requires.
 
 **The size of the study.** The draft also implies an amount of computation, which Stage 4 must plan for. Table 4.19 counts it.
 
@@ -589,7 +593,7 @@ The lumped variance $`s^2_b`$ is never smaller than the ordinary sample variance
 | Factor modules: extra neural trajectories, 10 seeds (two latency levels, one capacity level) | 3 | 150 | 150 |
 | Factor modules: extra arms scored, 10 seeds (provenance 5, gate 2, latency 8, horizon 4, capacity 4) | 23 | 1,150 | 1,150 |
 
-Training and updating neural detectors is expected to be the main cost, and it grows with the number of *trajectories*, not with the number of arms. Sharing one trajectory among 20 arms therefore makes the comparison fair and should also help to make 14 knockout arms affordable. Generating rules, computing attributions and bootstrapping add costs that grow with the number of arms. Nothing has been timed; Stage 4 must measure it.
+Training and updating neural detectors is expected to be the main cost, and it grows with the number of *trajectories*, not with the number of arms. Sharing one trajectory among 20 arms therefore makes the comparison fair and should also help to make 14 knockout arms affordable. Generating rules and computing attributions add costs that grow with the number of arms. Nothing has been timed; Stage 4 must measure it.
 
 ### 4.12.6 Missing and failed runs
 
@@ -601,24 +605,26 @@ Training and updating neural detectors is expected to be the main cost, and it g
 
 ### 4.12.7 Outcome-to-claim map
 
-The map fixes, before any outcome exists, what may be said for each pattern of results [Draft §8.7]. Table 4.20 gives the core patterns and Table 4.21 the wording added for single questions. Items 17, 23 and 25 of Table 4.23 list what the map still lacks.
+The map fixes, before any outcome exists, what may be said for each pattern of results [Draft §8.7]. Table 4.20 gives the core patterns and Table 4.21 the wording added for single questions.
 
 **Table 4.20 — Core patterns of the draft outcome-to-claim map**
 
 | Pattern | Result | Headline in the draft |
 |---|---|---|
-| **A** | H1 positive; M-drift above F; H5 not below 0 | A rule layer sharing authority with an adaptive detector goes stale at a measurable cost. Maintenance recovers that cost, keeping a rule-based account for a stated share of decisions, at no detectable detection loss against the detector alone |
-| **B** (cautionary) | H1 positive; M-drift above F; H5 below 0 | Stale rule authority costs detection. Maintenance reduces the cost but does not remove it. Rule authority has a residual price, and RQ4 quantifies the trade it buys |
+| **A** | H1 positive; HR positive; H5 not negative | A rule layer sharing authority with an adaptive detector goes stale at a measurable cost. Maintenance recovers at least part of that cost, keeping a rule-based account for a stated share of decisions, at no detectable detection loss against the detector alone |
+| **B** (cautionary) | H1 positive; HR positive; H5 negative | Stale rule authority costs detection. Maintenance reduces the cost but does not remove it. Rule authority has a residual price, and RQ4 quantifies the trade it buys |
 | **C** | H1 not positive | Under these drifts, rule-layer staleness did not measurably cost detection beyond the cost of fusion itself. RQ2 is reported without any recovery claim |
-| Not yet in the map | H1 positive; M-drift not above F | To be written in Stage 2 (item 17). This thesis reads it as "staleness costs; recovery not shown" (§3.7) |
+| **D** | H1 positive; HR not shown | Stale rule authority costs detection, and this maintenance did not measurably recover it |
+| **E** | H1 positive; HR negative | Stale rule authority costs detection, and maintaining the rules made detection worse |
 
-**Table 4.21 — Wording added for RQ2 and RQ3 in the draft map, with the points still open**
+**Table 4.21 — Wording added for RQ2 and RQ3 in the draft map**
 
-| Question | Result | Wording in the draft | Open point |
+| Question | Result | Wording in the draft | Condition or limit |
 |---|---|---|---|
-| RQ2 | Withdrawal-dominance rule met | Most of the recovery comes from withdrawing stale rules and handing their rows back to the detector, not from learning new rules | "Most" needs a share above one half (item 23) |
-| RQ2 | Rule not met | Attribution reported as estimated; no dominance wording | No wording for H2 rejected in favour of addition (item 23) |
-| RQ3 | Equivalent | Timing maintenance by the supervised drift signal gave no benefit over a fixed schedule, mirroring the model-retraining literature | Should read "no benefit as large as the margin" (item 25) |
+| RQ2 | Withdrawal-dominance rule met | Most of the recovery comes from withdrawing stale rules and handing their rows back to the detector, not from learning new rules | Only if its share is shown to exceed one half; otherwise "the largest share" |
+| RQ2 | Addition-dominance rule met | The same two wordings, for learning new rules | Agrees with prior ablations |
+| RQ2 | Neither rule met | Attribution reported as estimated; no dominance wording | — |
+| RQ3 | Equivalent | Timing maintenance by the supervised drift signal gave no benefit as large as 0.03 MCC over a fixed schedule, in line with much of the model-retraining literature | A smaller difference may still exist |
 | RQ3 | Superior | Maintenance timed with detector updates by the supervised signal outperformed a fixed schedule | No attribution to drift detection as such |
 | RQ3 | Inferior | A fixed schedule outperformed signal-timed maintenance | — |
 | RQ3 | Inconclusive | The study could not distinguish the two within ±0.03 MCC | — |
@@ -647,54 +653,59 @@ Three qualifiers apply to every headline:
 
 ## 4.14 What is decided and what is still open
 
-**Table 4.23 — Open items, and the stage that closes each**
+Writing this thesis alongside the work, and a critical reading by AI reviewers, produced a list of 31 open points in the draft design. Draft v0.8 of the protocol settled 25 of them on 22 December 2026, and five more that came up on the way. Table 4.23 shows the state of each. The decisions were taken by the AI assistant on the author's instruction, and nobody independent has checked them.
 
-| # | Open item | Kind | Closed in |
+**Table 4.23 — The design points, and how each was settled ([Draft] v0.8)**
+
+| # | Point | Settled as | State |
 |---|---|---|---|
-| 1 | Full lifecycle operator: states, transition conditions, conflict resolution and abstention, merge and refinement, reactivation match, symbolic-score aggregation | Mechanism | Stage 2 |
-| 2 | R₀ extraction details; SHAP sample sizes; feature selection | Mechanism | Stage 2 |
-| 3 | B1 training: optimiser, learning rate, batch size, epochs, early stopping, threshold tie-break | Mechanism | Stage 2 |
-| 4 | Neural adaptation: replay buffer, anchor set, optimiser, update budget, what an update trains | Mechanism | Stage 2 |
-| 5 | Exact positions of the four M-per clocks | Mechanism | Stage 2 |
-| 6 | Scenario specifications SC1–SC4, including confirmation of the attack families | Scenario | Stage 2 |
-| 7 | SC5 criteria, selection and specification | Scenario | Stage 2 |
-| 8 | Preprocessing steps and feature set per scenario | Mechanism | Stage 2 |
-| 9 | Justification of the one-sided H1 test (otherwise two-sided) | Justification | Stage 2 |
-| 10 | Justification of the ±0.03 MCC and ±0.05 MCSC margins | Justification | Stage 2 |
-| 11 | Justification of n₀ = 40 | Justification | Stage 2 |
-| 12 | Review of the four-group mapping | Review | Stage 2 (independent review) |
-| 13 | Review of the re-estimation rule and its bounds | Review | Stage 2 |
-| 14 | Review of the common evidence rule | Review | Stage 2 |
-| 15 | Whether "seeds chosen by power" (D4) covers the 10-seed factor modules | Review | Stage 2 |
-| 16 | Whether to keep Amendment 1 | Review | Stage 2 |
-| 17 | The outcome-to-claim map does not name the case "H1 positive, but M-drift − F not above 0" (found while writing Chapter 3, §3.7) | Gap in the map | Stage 2 |
-| 18 | The neural-only arm and the hybrid arms use separately selected thresholds, so N and a hybrid can decide differently on rows no rule covers. H1 and H5 therefore contain a threshold effect that must be removed or reported (found while writing §3.5.8) | Possible confound | Stage 2 |
-| 19 | Whether the Wilson bounds in the acceptance gate are one-sided or two-sided. With a two-sided 95% interval, no rule covering 25 to 34 rows could pass the fidelity criterion. Also: if the bootstrap resamples validation rows, a rule needs about 32 covered rows to pass even with a perfect record, and the support criterion never binds beside the 25-row minimum | Mechanism | Stage 2 |
-| 20 | None of SC1–SC4 is constructed to contain recurring drift, so reactivation (G_re) may have little opportunity to act. Either a recurring segment is added, or a small G_re effect is read with this limit (found while writing §2.4.1) | Scenario | Stage 2 |
-| 21 | The post-drift region must be long enough for maintenance to take effect. At a latency of 5,000, about 30,000 rows pass before *new* rules based only on post-drift evidence can be published (Table 2.46), and about 15,000 to 20,000 before an existing rule can be withdrawn on such evidence | Scenario | Stage 2 |
-| 22 | Part of the RQ5 moderator expectation ("surrogate rules help only on valid-but-unfaithful rows") is true by definition at row level (§3.5.8). The protocol must say which part is empirical | Interpretation | Stage 2 |
-| 23 | The three-part rule for RQ2 shows the *largest* share, not "most of the recovery". The draft map also names no outcome for H2 rejected in favour of addition | Gap in the map | Stage 2 |
-| 24 | Validity is to be judged at the end of window w + 1, but at a latency of 10,000 rows no label of window w has matured by then. The gap document states a stricter rule, so a change needs a recorded amendment | Mechanism | Stage 2 |
-| 25 | How "recovery" (M-drift − F > 0) is judged; use of the Holm-adjusted result for H5; careful wording of "equivalent" | Gap in the map | Stage 2 |
-| 26 | How the confidences of several covering rules are combined, and whether a refreshed confidence may push a rule's score across the threshold (§3.5.8) | Mechanism | Stage 2 |
-| 27 | How MCC and MCSC are scored in a window with only one true or predicted class | Mechanism | Stage 2 |
-| 28 | The draft calls the blinded variance "never smaller than the true variance". It is never smaller than the *sample* variance, but can fall below the true one. Its description as the Kieser & Friede (2003) variance must also be checked, since here it is applied to paired differences | Statistics | Stage 2 |
-| 29 | Equivalence is stated with a 90% interval, which matches α = 0.05, while H3 and H3m are tested at Holm-adjusted levels. The intervals must match the tests | Statistics | Stage 2 |
-| 30 | One clause of the withdrawal-dominance rule is empty: a positive estimate can never have an interval entirely below 0 | Statistics | Stage 2 |
-| 31 | When a transaction counts as superseded: until the validation rows are *predicted* (§5.4 of the draft) or until validation has *finished* (§2 of the draft) | Mechanism | Stage 2 |
+| 1 | Lifecycle operator | Written in full (protocol §5.6) | Settled |
+| 2 | Extraction of the initial rules | Leaves of a depth-4 tree on the 12 features with the highest SHAP values | Settled |
+| 3 | Training of B1 | AdamW, at most 50 epochs, early stopping | Settled |
+| 4 | Neural adaptation | 500 steps on half recent and half training rows; a pause of one label latency between updates | Settled |
+| 5 | M-per clocks | Equally spaced, with a random phase per seed | Settled |
+| 6 | Specifications of SC1–SC4 | Written (protocol §11) | Settled |
+| 7 | SC5 | Criteria fixed; the dataset is not yet selected or specified | **Open** |
+| 8 | Preprocessing and features | 68 features, signed logarithm, standardised on training data | Settled |
+| 9 | One-sided H1 | Made two-sided | Settled |
+| 10 | Equivalence margins | Kept; 0.03 MCC equals about 5 points of recall at 10% attacks | Settled |
+| 11 | n₀ = 40 | Kept; detects a standardised effect of 0.56 at the strictest level | Settled |
+| 12 | Four-group mapping | Proposed: keep | **For the reviewer** |
+| 13 | Re-estimation rule and its bounds | Proposed: keep | **For the reviewer** |
+| 14 | Common evidence rule | Proposed: keep | **For the reviewer** |
+| 15 | Whether D4 covers the 10-seed factor modules | Proposed: no, they are estimation only | **For the reviewer** |
+| 16 | Whether to keep Amendment 1 | Proposed: keep | **For the reviewer** |
+| 17 | "H1 positive, recovery not shown" was missing from the claim map | Patterns D and E added | Settled |
+| 18 | Different thresholds for N and the hybrids | One threshold for every arm | Settled |
+| 19 | Bounds in the acceptance gate | One-sided; redundant criteria dropped | Settled |
+| 20 | No recurring drift in SC1–SC4 | Stated as a limit | Settled |
+| 21 | Length of the post region | 80,000 rows | Settled |
+| 22 | RQ5 expectation partly true by definition | Definitional and empirical parts separated | Settled |
+| 23 | Wording "most of the recovery" | Needs more than half of a shown recovery; addition dominance named | Settled |
+| 24 | When validity is measured | One label latency after the window; Amendment 3 | Settled |
+| 25 | How recovery is judged | A hypothesis of its own, HR | Settled |
+| 26 | Combining confidences | The highest confidence; the score stays on the rule's side of the threshold | Settled |
+| 27 | Windows with one class | NA, or 0 if only one class is predicted | Settled |
+| 28 | Claim about the blinded variance | Corrected | Settled |
+| 29 | Equivalence intervals | Matched to the level of the test | Settled |
+| 30 | Empty clause in the dominance rule | Removed | Settled |
+| 31 | When a transaction is superseded | Until its validation rows have been predicted | Settled |
+| 32 | *New:* a precision bar of 0.80 cannot expose a stale benign rule | A bar of 0.98 for benign rules | Settled |
+| 33 | *New:* withdrawal cannot raise MCSC | No dominance claim for MCSC | Settled |
+| 34 | *New:* an early drift signal could waste one of M-drift's four slots | It is logged without using a slot | Settled |
+| 35 | *New:* different explainers for B1 and B2 | One explainer | Settled |
+| 36 | *New:* synthesis intervals are not adjusted for multiplicity | Stated with every result | Settled |
 
-Items 17–31 were found by writing this thesis alongside the work, and by a critical reading of the draft by AI reviewers. None of them changes the gap, the research questions or a decision already taken. Each is a point that the design must settle before it is frozen.
+Two further questions go to the reviewer: whether the SC5 criteria favour the dataset chosen in the archived assessment, and whether adding HR, which makes the strictest test level 0.01 instead of 0.0125, is right.
 
-**Figure 4.11 — The open items by kind, and what they block**
+**Figure 4.11 — What remains before the design is frozen**
 
 ```mermaid
-flowchart LR
-    M["Mechanism<br/>items 1–5, 8, 19, 24, 26, 27, 31"] --> P["Protocol complete<br/>(step 2.1)"]
-    J["Justification and statistics<br/>items 9–11, 28–30"] --> P
-    C["Confound, map and<br/>interpretation<br/>items 17, 18, 22, 23, 25"] --> P
-    S["Scenarios<br/>items 6, 7, 20, 21"] --> Q["Scenario specifications<br/>(steps 2.2 and 2.3)"]
-    P --> R["Independent review<br/>items 12–16 (step 2.4)"]
-    Q --> R
+flowchart TB
+    P["Protocol draft v0.8<br/>(step 2.1)"] --> R["Independent review by a person<br/>items 12–16 and two more<br/>(step 2.4)"]
+    Q["SC1–SC4 specified<br/>(step 2.2)"] --> R
+    C["SC5 criteria fixed"] --> D["SC5 selected and specified<br/>(step 2.3)"]
+    D --> R
     R --> F["Design frozen<br/>(step 2.5)"]
     F --> I["Stage 3 may start"]
 ```
@@ -747,11 +758,11 @@ flowchart TB
 | Construct | MCSC could hide which class drives a change | Components always reported |
 | Statistical conclusion | Few seeds cannot reject after correction | At least 10 seeds; blinded re-estimation from 40 |
 | Statistical conclusion | Multiple families | Holm within each; familywise error across both (≤ 0.10) stated |
-| External | CIC-IDS2017 streams are pseudo-chronological and share data | SC5 as the only environmental replication; synthesis read as a summary across these streams |
+| External | CIC-IDS2017 streams are constructed, and share a network, a capture week and two attack families | SC5 as the only environmental replication; synthesis read as a summary across these streams |
 | External | CIC-IDS2017 label and feature errors | Corrected variants as labelled sensitivity analyses |
 | External | One rule class and one fusion rule | Scope limits (Amendment 2, S4) |
-| Internal | Neural-only and hybrid arms use different thresholds | Open: Table 4.23, item 18 |
-| Internal | A schedule may happen to line up with the drift | Open: clock positions, Table 4.23, item 5 |
+| Internal | Neural-only and hybrid arms could decide differently on uncovered rows | One threshold for every arm |
+| Internal | A schedule may happen to line up with the drift | Random phase per seed |
 | Construct | A small rule may lose "valid" status for lack of rows | Indeterminate and NA states kept separate and reported |
 | External | Complete labels are more favourable than practice | Stated with every result (Amendment 2, S2) |
 | Interpretive | Definitional truths reported as findings | §3.5.8 lists them in advance |
@@ -777,4 +788,4 @@ flowchart TB
 
 ## 4.18 Chapter summary
 
-The solution to a lack of controlled evidence is a controlled study. One adaptive detector history per seed is shared by every arm, so that rule-maintenance policies can be compared with everything else held still. Four switchable groups of operations make recovery attributable, a common budget and evidence rule make trigger and schedule comparable, and an analysis plan written beforehand decides what each pattern of results will be allowed to mean. The arms, factors, estimands and integrity requirements are decided. The evidence rule, the operator mapping, the tests, the margins and the seed rule are draft, and every item of Table 4.23 is open. Nothing has been implemented or run.
+The solution to a lack of controlled evidence is a controlled study. One adaptive detector history per seed is shared by every arm, so that rule-maintenance policies can be compared with everything else held still. Four switchable groups of operations make recovery attributable, a common budget and evidence rule make trigger and schedule comparable, and an analysis plan written beforehand decides what each pattern of results will be allowed to mean. The arms, factors, estimands and integrity requirements are decided. The evidence rule, the operator mapping, the tests, the margins and the seed rule are specified in draft v0.8 but not independently reviewed. The independent dataset is not yet selected. Nothing has been implemented or run.

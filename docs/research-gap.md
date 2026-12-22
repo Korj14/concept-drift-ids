@@ -58,7 +58,7 @@
 ## 4. Core constructs
 
 - **Hybrid.** On rows covered by a resolved rule, the fused score is λ·neural + (1 − λ)·symbolic. Elsewhere it is the neural probability. Withdrawing a rule therefore hands its rows back to the neural detector.
-- **Validity `V_r(w)`.** The Wilson lower bound of the rule's class-correctness on the rows it covers, using only labels matured by window w.
+- **Validity `V_r(w)`.** The Wilson lower bound of the rule's class-correctness on the rows it covers in window w, using the labels of all those rows once they have matured, one label latency after the window ends (Amendment 3).
 - **Fidelity `F_r(w)`.** The agreement of the rule's class with the *current* adapted neural decision on its covered rows. It needs no labels. It is an explanation-quality measure (Guidotti et al. 2018).
 - **Four states, per rule and window:**
   - valid and faithful;
@@ -267,3 +267,11 @@ Any one of these requires the affected research question to be reassessed, not h
 - Ostrowski, Kaczmarek-Majer & Alonso-Moral, IPMU 2026, doi:10.1007/978-3-032-28994-0_36 [full text]
 
 Items read only at abstract level, or transcribed from web pages, must be read in full before any manuscript use.
+
+## 12. Amendment 3 (22 December 2026): when validity is measured
+
+**Adjudicated by** Claude, on the owner's instruction to settle the open design points, which named this one as needing an amendment.
+
+- **What changes.** §4 defined validity `V_r(w)` with "only labels matured by window w". It now uses the labels of all rows the rule covered in window w, and the value is dated one label latency after the window ends.
+- **Why.** With 5,000-row windows and a latency of 5,000 rows or more, almost no label of window w has matured when w ends. The old wording left nothing to measure.
+- **What does not change.** The gap wording, its qualifiers, the research questions, the estimands and the claim rules. Validity is an evaluator's measurement. No detector, trigger or rule operator reads it, so D5 still holds: every updater uses only labels that have arrived.

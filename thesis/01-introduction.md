@@ -244,7 +244,7 @@ Four features of this architecture matter for everything that follows.
 
 ### 1.4.2 A worked example
 
-Table 1.6 follows single flows through the hybrid. The numbers are **invented** to show the mechanism. For the example only, suppose the symbolic score of an attack rule with confidence $`q`$ is $`q`$, and that of a benign rule is $`1 - q`$. The real aggregation of symbolic scores is still to be specified (Chapter 4, Table 4.23, item 1). The weight is $`\lambda = 0.5`$ and the threshold 0.5.
+Table 1.6 follows single flows through the hybrid. The numbers are **invented** to show the mechanism. For the example only, suppose the symbolic score of an attack rule with confidence $`q`$ is $`q`$, and that of a benign rule is $`1 - q`$. The draft design uses a different score, which always lies on the rule's own side of the threshold (study protocol, §5.6). The weight is $`\lambda = 0.5`$ and the threshold 0.5.
 
 **Table 1.6 — Five flows through the hybrid (invented numbers, not results)**
 
@@ -466,7 +466,7 @@ The common obstacle is **isolation**. To say what *the rule layer* costs or gain
 |---|---|---|---|
 | O1 | Establish, by an adversarial literature review, exactly which parts of the problem prior work occupies and which remain open | 1 Research definition (**complete**, with listed open items) | 2 |
 | O2 | State the research gap, research questions, constructs, claim rules and scope without ambiguity | 1 Research definition (**complete**) | 3 |
-| O3 | Specify a controlled experimental design that isolates the rule layer's contribution on a shared adaptive neural trajectory | 2 Design (begun, on hold) | 4 |
+| O3 | Specify a controlled experimental design that isolates the rule layer's contribution on a shared adaptive neural trajectory | 2 Design (in progress) | 4 |
 | O4 | Implement the hybrid detector, the rule-maintenance operator and the evaluation harness, and verify them on synthetic data | 3 Implementation | 5 (to be written) |
 | O5 | Run the pre-registered experiments on four controlled CIC-IDS2017 scenarios and one independent dataset | 5 Experiments | 6 (to be written) |
 | O6 | Analyse the results exactly as pre-registered and report them, including null and unfavourable results | 7 Analysis and write-up | 6–7 (to be written) |
@@ -525,7 +525,7 @@ A question is only worth asking if the answer could come out the other way. Tabl
 | RQ | Expectation | A result that would contradict it | What the thesis would then say |
 |---|---|---|---|
 | RQ1 | Stale rules cost detection | The difference-in-differences is not above zero | Under these drifts, staleness did not measurably cost detection beyond the cost of fusion |
-| RQ2 | None registered; the literature leans to learning over removal | Withdrawal receives most of the credit and passes the three-part claim rule | Withdrawal contributed most to the recovery (exact claim wording open, Table 4.23, item 23) |
+| RQ2 | None registered; the literature leans to learning over removal | Withdrawal receives most of the credit and passes the claim rule | Withdrawal contributed the largest share of the recovery, or "most" of it if its share is shown to exceed one half |
 | RQ3 | No benefit of the trigger | Triggered maintenance is superior | Maintenance timed with detector updates outperformed a schedule |
 | RQ4 | Detection up, coverage down | Coverage rises, or detection does not | The estimated trajectories, whatever their shape |
 | RQ5 | Sign open. Distilled rules are expected to help only on valid-but-unfaithful rows, and label-induced rules to help more | Distilled rules help equally in other states, or label-induced rules do not help more | Rule authority helped, harmed, or made no detectable difference |
@@ -623,7 +623,7 @@ The project follows a **sequential, stage-gated (waterfall) lifecycle**. Each st
 
 ```mermaid
 flowchart LR
-    S1["Stage 1<br/>Research definition<br/>✅ complete"] --> S2["Stage 2<br/>Design<br/>⏸ on hold (in progress)"]
+    S1["Stage 1<br/>Research definition<br/>✅ complete"] --> S2["Stage 2<br/>Design<br/>▶ in progress"]
     S2 --> S3["Stage 3<br/>Implementation<br/>(synthetic tests)"]
     S3 --> S4["Stage 4<br/>Compute planning"]
     S4 --> S5["Stage 5<br/>Experiments"]

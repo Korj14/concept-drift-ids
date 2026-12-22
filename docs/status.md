@@ -8,14 +8,14 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stage 1 is complete, and its part of the thesis is written. Stage 2 (Design) was started and is on hold, on the owner's instruction, until the Stage 1 chapters are in place. Nothing has been implemented or run.**
+**Stage 1 is complete, and its part of the thesis is written. Stage 2 (Design) is in progress: the study protocol is written except for the independent dataset (SC5), and it still needs that dataset, a review by an independent person, and the freeze. Nothing has been implemented or run.**
 
 The thesis is written alongside the work: when a stage finishes, its part of [`thesis/`](../thesis/00-front-matter.md) is written before the next stage goes on.
 
 | Stage | What it produces | State |
 |---|---|---|
 | 1. Research definition | Title, literature review, research gap and questions, scope | **Complete** (with the open literature items below) |
-| 2. Design | A complete, reviewed, frozen study protocol and scenario specifications | **On hold**, part-way through step 2.1 |
+| 2. Design | A complete, reviewed, frozen study protocol and scenario specifications | **In progress**: steps 2.1 and 2.2 drafted, 2.3 begun |
 | 3. Implementation | Code, tested on synthetic data | Not started |
 | 4. Compute planning | A compute budget from synthetic timing | Not started |
 | 5. Experiments | All runs recorded | Not started |
@@ -44,14 +44,14 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 - The check did not change the gap wording. It did find works that [`research-gap.md`](research-gap.md) does not name, above all a student project (dsm-t14) that compares responses to drift alarms in a rule base with a count-matched random trigger. Thesis §2.9.8 discusses it.
 - No one outside this project has reviewed stage 1. The review panel and both amendments were Claude's work, on the owner's delegation.
 
-## Stage 2: Design — on hold
+## Stage 2: Design — in progress
 
 | Step | State | Proof or what is missing |
 |---|---|---|
-| 2.1 Study protocol complete | **On hold.** Draft v0.7 exists | [`study-protocol.md`](study-protocol.md). Its §14 lists 31 items still to be specified or justified. Items 17–31 were found while writing and checking the thesis |
-| 2.2 Scenario specifications SC1–SC4 | Not started | Study protocol §14, item 6 |
-| 2.3 SC5 selection criteria, selection and specification | Not started | Study protocol §14, item 7. An earlier assessment (UGR'16) is in the archive, as input only |
-| 2.4 Independent review of the design | Not started | Two adversarial passes by Claude agents reviewed drafts v0.1–v0.3; these do not count as independent review |
+| 2.1 Study protocol complete | **Drafted**, 22 December 2026 (v0.8). Complete except for SC5 | [`study-protocol.md`](study-protocol.md) §14: of the 31 open items, 25 are settled, 5 are prepared for the independent reviewer, and 1 (SC5) is open. Five more were found and settled |
+| 2.2 Scenario specifications SC1–SC4 | **Drafted**, 22 December 2026 | [`study-protocol.md`](study-protocol.md) §11.1–11.2, checked against row counts of the raw files. The streams themselves are built in Stage 3 |
+| 2.3 SC5 selection criteria, selection and specification | **Criteria written**, 22 December 2026. Selection and specification not started | [`study-protocol.md`](study-protocol.md) §11.3. An earlier assessment (UGR'16) is in the archive, as input only |
+| 2.4 Independent review of the design | Not started. **Needs a person** | Questions prepared in the protocol, §14. Two adversarial passes by Claude agents reviewed drafts v0.1–v0.3; these do not count as independent review |
 | 2.5 Design frozen, with a recorded hash | Not started | — |
 
 ## Stages 3–7 — not started

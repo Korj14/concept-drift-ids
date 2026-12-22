@@ -13,6 +13,7 @@ A study of a network intrusion detector in which a validated rule layer shares d
 | [`docs/study-protocol.md`](docs/study-protocol.md) | The study design (version 1.0, frozen) |
 | [`docs/design-review.md`](docs/design-review.md) | Pack for the independent reviewer of the design, and record of earlier checks |
 | [`docs/decision-log.md`](docs/decision-log.md) | Decisions in force, with dates and reasons |
+| [`docs/loose-ends.md`](docs/loose-ends.md) | What Stages 1 and 2 left open, who has to act, and by when |
 
 **Not in the repository:**
 - `private/`: literature notes and papers;

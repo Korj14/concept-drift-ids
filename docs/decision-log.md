@@ -172,3 +172,18 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Before the freeze,** a fourth Claude agent checked the latest corrections and found 13 defects, all corrected ([`design-review.md`](design-review.md)). The most important: the label for unreliable equivalence results did not work, and was replaced.
 - **From now on,** every change to the design is a dated amendment, with its reason and a new hash.
 - **Consequence:** Stage 2 is complete, and Stage 3 may start.
+
+## 22 December 2026 — Round 7: loose ends closed, changes proposed but not made
+
+- **Decided by:** the owner approved the work, and that changes to the gap, methods or design come in a separate later step. Claude carried it out.
+- **What:** the open items from Stages 1 and 2 were worked through. Works that had been unread were opened, records and passages rechecked, and the thesis and the literature review corrected. Details: [`literature-review.md`](literature-review.md), Round 7, and thesis §2.1.11.1.
+- **Not changed:** [`research-gap.md`](research-gap.md) and [`study-protocol.md`](study-protocol.md). Their hashes are those of the entry "Design frozen".
+- **Proposals for the owner,** each with its evidence in the thesis:
+  1. *K10 and kill condition (d).* Say what "governed" means, and that built intrusion detectors already remove rules. The open part is an isolated test of removal beside an adapting neural detector.
+  2. *RQ2 expectation.* Call the prior evidence on removal mixed (MARTO, AVFDR, Tandon & Chan), not one-sided.
+  3. *Neighbours and unread list.* Name Li et al. (2022), ADF-RL, MARTO and CRISPR-AF; update the list in §8 of the gap; cite Dhananjeyan *and Kumaran*.
+  4. *SC4.* Its benign traffic comes from Thursday, whose afternoon holds an unlabelled port scan. Use corrected labels, or change the source: Thursday morning alone has too few usable rows (about 154,000 of the 180,000 needed).
+  5. *SC1–SC4.* Decide whether DoS Hulk stays as an attack family, and make a run on the corrected dataset planned instead of optional.
+- **Why 4 and 5 matter now:** they are best settled before Stage 3 builds the scenarios. A change is a dated amendment with a new hash.
+- **Corrects:** the counts in the entry of 22 December 2026 on the trigger-against-schedule studies (23 studies with a verdict, 4 for the trigger). They are now 21 and 2; the other counts stand. The expected direction of RQ3 is unchanged.
+- **Replaces:** nothing.

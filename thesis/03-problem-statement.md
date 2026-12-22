@@ -106,10 +106,10 @@ The gap statement concedes ten components to prior work: nine in its first sente
 | K4 | Distillation of neural intrusion detectors into decision-tree or signature rules | QuickSign (Guo et al., 2026); MEID (Fan et al., 2026) | That extracting rules from a neural NIDS is new |
 | K5 | Validated, versioned and rollback-capable rule lifecycles | RuleGuild (Anser, Ekstedt & Johnson, 2026); Adaptive In-Network Random Forests (Zaganjori et al., EuroP4 '26); patent CN122496333B | That a validated, versioned rule lifecycle is new |
 | K6 | Drift- or alarm-triggered regeneration of rule tables, including in programmable data planes | Xavier et al. (2024); COML-IDS (Golchin et al., 2024); Saqib, Elbiaze & Glitho (2025); LUCID (Lee et al., 2026); EuroP4 '26 | That drift-gated rule replacement is new |
-| K7 | The decay, low productivity and rare purging of signature and filter rules in production | Vermeer, van Eeten & Gañán (2022); Katz & Livshits (2018); Long & Evans (2026); Dhananjeyan (2026); Asad, Adhikari & Gashi (2024) | That rules decay is a new observation |
+| K7 | The decay, low productivity and rare purging of signature and filter rules in production | Vermeer, van Eeten & Gañán (2022); Katz & Livshits (2018); Long & Evans (2026); Dhananjeyan & Kumaran (2026); Asad, Adhikari & Gashi (2024) | That rules decay is a new observation |
 | K8 | Static hybrid models in which an interpretable rule layer covers part of the input and defers the rest to a black-box model | Wang & Lin (2021); Frost et al. (2024) | That a coverage-based transparency measure or a hybrid rule/black-box model is new |
 | K9 | For model retraining, comparisons of drift-triggered and scheduled updating under delayed labels | Simonetto et al. (2025); Sadeghian et al. (2026); Ceschin et al. (2024; gated against ungated, no scheduled arm); Dasari (2026); Yang & Mathioudakis (2026, no label delay) | That comparing triggers and schedules is new |
-| K10 | Governed forgetting of symbolic authority in neurosymbolic systems, proposed conceptually | Shahzad (2026) | That the *idea* of governing symbolic authority over time is new |
+| K10 | Governed forgetting of symbolic authority in neurosymbolic systems, proposed conceptually | Shahzad (2026) | That the *idea* of governing symbolic authority over time is new; nor that intrusion detectors have not removed rules, since some built ones do (§2.11.2.3) |
 
 ### 3.4.2 The gap clause: every qualifier and what it excludes
 
@@ -231,7 +231,7 @@ p_N(x_t) & \text{otherwise,}
 \hat{y}_t = \mathbb{1}[ s_t \ge \tau_\lambda ],
 ```
 
-where $`\tau_\lambda`$ is fixed on development data before the stream. The draft design uses one value, $`\tau_\lambda = \tau_N`$, for every $`\lambda`$. Rows in the first case are **decided with rule authority**. Setting $`\lambda = 1`$ gives the neural-only detector $`N`$, whose threshold is $`\tau_1 = \tau_N`$.
+where $`\tau_\lambda`$ is fixed on development data before the stream. The frozen design uses one value, $`\tau_\lambda = \tau_N`$, for every $`\lambda`$. Rows in the first case are **decided with rule authority**. Setting $`\lambda = 1`$ gives the neural-only detector $`N`$, whose threshold is $`\tau_1 = \tau_N`$.
 
 ### 3.5.5 Maintenance policy
 
@@ -261,7 +261,7 @@ By construction, $`K\text{-}\emptyset \equiv F`$ and $`K\text{-}G \equiv M`$-dri
 \mathrm{MCC} = \frac{TP \cdot TN - FP \cdot FN}{\sqrt{(TP+FP)(TP+FN)(TN+FP)(TN+FN)}}.
 ```
 
-The expression is undefined when a window contains only one true class or one predicted class. In the draft protocol, a window with one true class is NA, and a window with both true classes but one predicted class scores 0.
+The expression is undefined when a window contains only one true class or one predicted class. In the frozen protocol, a window with one true class is NA, and a window with both true classes but one predicted class scores 0.
 
 **Wilson lower bound.** For $`k`$ successes in $`n`$ trials, with $`\hat{p} = k/n`$ and one-sided $`z = 1.645`$:
 
@@ -285,7 +285,7 @@ F_r(w) = \mathrm{WL}\big( \left\lvert \{ t \in D_r(w) : \hat{y}^{N}_t = c_r \} \
 
 using the neural decision deployed and stored at row $`t`$.
 
-**Rule state.** With validity threshold $`\nu`$ and fidelity threshold $`\phi`$ (draft values: $`\nu = 0.80`$ for attack rules, $`\nu = 0.98`$ for benign rules at 10% attacks, and $`\phi = 0.90`$), and a minimum of 25 covered rows:
+**Rule state.** With validity threshold $`\nu`$ and fidelity threshold $`\phi`$ (values of the frozen protocol: $`\nu = 0.80`$ for attack rules, $`\nu = 0.98`$ for benign rules at 10% attacks, and $`\phi = 0.90`$), and a minimum of 25 covered rows:
 - a rule is *valid* if $`V_r(w) \ge \nu`$, *invalid* if the Wilson upper bound is below $`\nu`$, and *indeterminate* otherwise;
 - *faithful*, *unfaithful* and *indeterminate* follow by the same construction against $`\phi`$;
 - below the minimum support, the state is NA.
@@ -369,7 +369,7 @@ Some statements about the hybrid need no experiment, because they follow from th
 - **(i) Common threshold:** $`\tau_\lambda = \tau_N = \tau`$.
 - **(ii) Score on the rule's side:** a resolved attack rule gives $`p_R(x) \ge \tau`$, and a resolved benign rule gives $`p_R(x) < \tau`$.
 
-The draft design is built so that both conditions hold (draft v0.8); consequence 3 and the note after it say why that was necessary.
+The design is built so that both conditions hold (protocol 1.0); consequence 3 and the note after it say why that was necessary.
 
 **Property 1 (agreement changes nothing).** Under (i) and (ii), if the class of the covering rules equals the neural decision, then the hybrid decision equals the neural decision. *Reason:* both scores lie on the same side of $`\tau`$, and so does any weighted average of them.
 
@@ -436,7 +436,7 @@ B - H = n \left( \mathrm{acc}_{\text{rule}} - \mathrm{acc}_{\text{detector}} \ri
 
 where $`n`$ is the number of its covered rows and the accuracies are measured on them. A rule therefore helps where it is *more accurate than the detector*, whatever its state.
 
-**Table 3.10 — The four rule states and their possible effect on decisions, relative to the neural detector alone (under conditions (i) and (ii); thresholds of the draft)**
+**Table 3.10 — The four rule states and their possible effect on decisions, relative to the neural detector alone (under conditions (i) and (ii); thresholds of the frozen protocol)**
 
 | State | How often rule and detector disagree | Possible effect on decisions |
 |---|---|---|
@@ -591,7 +591,7 @@ Each sub-problem has an answer whatever the data show. Table 3.13 lists the poss
 | P2 | H2 rejects with $`\Delta_2 < 0`$ | The same rule with the groups exchanged: "Addition and refinement contributed more to the recovery than any other operator group" if its conditions hold; otherwise "more credit, but not robustly" |
 | P2 | H2 rejects with $`\Delta_2 > 0`$, but another condition fails | "Withdrawal receives more Shapley credit than addition, but not robustly" |
 | P2 | Not rejected | Attribution reported as estimated; no dominance wording |
-| P3 | Equivalent | "Timing by the drift signal gave no benefit over a fixed schedule as large as the margin (0.03 MCC in the draft)" |
+| P3 | Equivalent | "Timing by the drift signal gave no benefit over a fixed schedule as large as the margin (0.03 MCC)" |
 | P3 | Superior / inferior | "Signal-timed maintenance outperformed a schedule" / "A schedule outperformed signal-timed maintenance" |
 | P3 | Inconclusive | "The study could not distinguish the two within ±0.03 MCC" |
 | P4 | Any | The estimated trajectories and their joint uncertainty |
@@ -621,7 +621,7 @@ flowchart TD
 | "Rules helped on rows where they were right and the detector was wrong" | True by definition (§3.5.8) |
 | "It worked on four scenarios, so it generalises" | The four share one dataset; only SC5 bears on other environments |
 
-**Note on the branch "recovery not shown".** Earlier drafts of the map did not name this case. Writing this chapter exposed the gap, and draft v0.8 closes it with patterns D and E and a hypothesis, HR, that tests recovery directly.
+**Note on the branch "recovery not shown".** Earlier drafts of the map did not name this case. Writing this chapter exposed the gap, and the protocol closes it with patterns D and E and a hypothesis, HR, that tests recovery directly.
 
 ---
 
@@ -681,7 +681,7 @@ flowchart LR
 | A4 | Binary flow classification | Amendment 2, S4 | No claim about multiclass detection |
 | A5 | Conjunctive rules of at most four conditions, fused convexly | Amendment 2, S4 | No claim about other rule classes or authority-sharing mechanisms |
 | A6 | Logical (row) time for CIC-IDS2017 scenarios | Amendment 2, S6 | No wall-clock or deployment-time claim |
-| A7 | Inference is conditional on each fixed stream | Study protocol (draft), §5.5 | Seed-level intervals describe algorithmic variability, not a population of environments |
+| A7 | Inference is conditional on each fixed stream | Study protocol, §5.5 | Seed-level intervals describe algorithmic variability, not a population of environments |
 
 **Figure 3.10 — Which assumption carries which question**
 
@@ -714,10 +714,12 @@ A published or preprinted study that did any of the following would require the 
 
 | Item | Why unread | Could affect |
 |---|---|---|
-| Young & Ji (2025), CommNet | Closed access; author request sent 15 Dec 2026, no reply yet | RQ3 or RQ5 |
-| pClass, GENEFIS, PANFIS full texts | Closed access | RQ2's design-novelty claim |
-| CLEX (Cossu et al., 2024); Lebichot et al. (2024); Delany & Bridge (2007) | Downloads blocked | Framing of RQ3 or RQ4 |
-| Web of Science Core Collection; Scopus | No institutional access | Any |
+| CRISPR-AF (Muruganandham et al., 2026), a firewall with a "self-curating signature memory" | Open access, but the publisher refuses automated access | **Kill condition (d)**, hence RQ2 |
+| HOIDS (De Paola et al., 2026) | Closed; copy requested | The comparator design |
+| Delany & Bridge (2007) | Only the abstract could be opened | Framing of RQ2 or RQ3 |
+| Scopus | No institutional access; Web of Science was searched on 22 December 2026 with seven queries | Any |
+
+Young & Ji (2025), pClass, GENEFIS, PANFIS, CLEX and Lebichot et al. stood in this table until 22 December 2026. They have since been opened, and none meets a kill condition (§2.1.11.1).
 
 The search is re-run between mid-January and mid-February 2027, and again before submission.
 

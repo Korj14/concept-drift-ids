@@ -469,7 +469,7 @@ One transaction therefore takes 15,000 rows from opening to publication at the p
 
 **Why benign rules face a higher bar.** At 10% attacks, a benign rule that covers all traffic is already 90% precise. A bar of 0.80 would accept it, and could never show it to be stale.
 
-**What the gate implies for small rules.** With a perfect record, an attack rule needs 25 covered rows, which is what the fidelity bound requires (Table 2.33), and a benign rule needs 133. An earlier draft added point estimates, a support minimum and a bootstrap criterion. They were dropped, because the first two never decided anything and the third tested the same uncertainty twice.
+**What the gate implies for small rules.** With a perfect record, an attack rule needs 25 covered rows, which is what the fidelity bound requires (Table 2.35), and a benign rule needs 133. An earlier draft added point estimates, a support minimum and a bootstrap criterion. They were dropped, because the first two never decided anything and the third tested the same uncertainty twice.
 
 **Passing, failing, and neither.** A rule that does not pass has not necessarily failed. The gate asks whether the evidence shows the rule to be *good*. Withdrawal asks whether it shows the rule to be *bad*. Between the two lies a zone in which the evidence is too thin to say, and there the rule is left as it is.
 

@@ -2,10 +2,11 @@
 
 **What this is.** The record of the literature review behind the research gap: six adversarial search rounds, 15–18 December 2026. It supports [`research-gap.md`](research-gap.md). Full notes, papers and search records are kept privately under `private/literature-review/`, not in the repository.
 
-**Status.** The search phase closed provisionally on 16 December 2026, and rounds 5–6 (18 December 2026) tested the revised research questions.
+**Status.** The search phase closed provisionally on 16 December 2026, rounds 5–6 (18 December 2026) tested the revised research questions, and round 7 (22 December 2026) opened the works left unread. The entries for rounds 1–6 record what was known at the time; where round 7 corrects them, round 7 holds.
 
 **Pending:**
-- a reply from Young & Ji to the full-text request (CommNet 2025);
+- the full text of CRISPR-AF (Muruganandham et al., 2026), which bears on kill condition (d);
+- a copy of HOIDS (De Paola et al., 2026), requested by the owner;
 - re-running the search between mid-January and mid-February 2027, and again before submission;
 - watching the QuickSign group (arXiv 2612.02701) for follow-ups.
 
@@ -138,7 +139,7 @@ Material items added by round 4:
     - operator-triggered incremental rule updates: Genos, LINC and Helios;
     - runtime tree-version diffs: Axon (CoNEXT 2026).
 - **Cross-domain mechanism analogue.** Alayed, Tahir & Ul Hassan, LL-NS-XAI, *Electronics* 15(20):4776 (16 October 2026), 6G resource management.
-  - A Fisher-Z drift test gates revision of a causal DAG.
+  - A threshold on residuals, held for several steps, gates revision of a causal DAG. (Corrected 22 December 2026: the Fisher-Z test checks a revision before it is accepted; it is not the gate.)
   - A same-framework ablation that cannot revise the DAG loses 52% (structural drift) and 61% (ontological drift), against under 8% for the full system.
   - Frozen versus evolving only; no periodic arm; not intrusion detection.
 - **Patents (non-academic prior art).**
@@ -273,3 +274,38 @@ Consequences:
 - CLEX, Lebichot et al. 2024 and Delany & Bridge 2007 (downloads blocked).
 
 **Reopening conditions:** the four kill-or-narrow conditions in §8 of the research gap, plus a follow-up from the QuickSign group on maintaining distilled rules under drift.
+
+## 22 December 2026 — Round 7: closing the loose ends
+
+**Why:** the works listed as unread, and several figures taken from abstracts, had to be settled before the thesis relied on them.
+
+**How:** full texts through a university library (IEEE, ACM, Springer); Web of Science Core Collection, seven queries; Google Scholar and OpenCitations for forward citations. Most papers were opened and *searched* for the points used, not read through. No bot check was bypassed.
+
+**The works that had been unread:**
+
+| Work | What it shows | Kill condition met? |
+|---|---|---|
+| Young & Ji, CommNet 2025 | Fixed against evolving constraints, in cross-validation, not over time. Q-learning, and no neural network described. No schedule arm, no retirement | No |
+| pClass, GENEFIS, PANFIS | Rules added and pruned; no combinatorial knockouts, no frozen-rule arm | No |
+| MARTO, ICTCT 2025 | Switching rule retirement off lowers F1 from 94.2 to 88.6. One operator, no frozen-rule arm | No |
+| CLEX; Lebichot et al. 2024 | Explanation drift in continual learning; daily scheduled model updates, no trigger arm | No |
+| Delany & Bridge 2007 | Abstract only | Not known |
+
+**New and relevant:**
+- **CRISPR-AF** (Muruganandham et al., *Procedia Computer Science* 289, 2026): **not read**. Signatures that go unmatched are acted on. It could bear on (d).
+- **Li et al. 2022** (IEEE TFS): an intrusion detector that discards and replaces its worst rule tree when accuracy drops.
+- **ADF-RL 2026** (IEEE 11502823): a neural detector plus an agent that adds, changes and removes firewall rules; compared only with a static firewall.
+- **CyberSentinel 2024** (arXiv 2412.16693): deletes old blacklist rules by age or last use.
+- **Tandon & Chan, KDD 2007**: in intrusion detection, removing contradicted rules lost detections that down-weighting kept.
+- **AVFDR** (Kosina & Gama): removing rules on drift lowered error on three of five streams and raised it on two.
+
+**What this changes in the reading of the field:**
+- Removing rules by age or poor performance is *already built* in intrusion detection. What was not found is a test of what removal contributes on its own, in a hybrid with an adapting neural detector.
+- Evidence on removal is mixed, not one-sidedly weaker than learning.
+- Trigger against schedule, for models: 21 studies now carry a verdict, not 23. Seven favour the schedule, 4 are ties with a cheaper trigger, 2 favour the trigger, 5 are mixed and 3 favour a learned controller. Two "trigger" entries fell away: Prakash et al. has no scheduled arm, and the "meta-analysis" of Wong & Perumal uses simulated data.
+
+**The data behind SC1–SC4.** Two published error studies of CIC-IDS2017 were opened (Engelen et al. 2021; Lanvin et al. 2023). They report a large unlabelled port scan on Thursday afternoon, a misconfigured DoS Hulk attack, duplicated packets, and flows split by the extraction tool (thesis §2.12).
+
+**Verdict:** no kill condition is shown to be met. (d) stays unresolved until CRISPR-AF is read. The gap wording was not changed; proposed changes await the owner.
+
+**Still not covered:** Scopus; regional databases beyond the earlier rounds; forward citations of Frost, Matsuno, Suzuki, Visman, RuleGuild, HOIDS and Oluwakemi et al.; the works listed in thesis §2.1.11.1 as abstract only. The re-run of January–February 2027 stands.

@@ -76,7 +76,7 @@ A new agent, who had not seen the earlier findings. It concluded *not ready to f
 | The SC5 sample could not be reproduced from the text | Exact recipe given | §11.5 |
 | B2's learning rate missing | Given | §6 |
 
-It recounted about 30 SC5 figures from the raw file, and all reproduced. It worked through the clocks of every arm at every latency and horizon, and found no error. *Not done:* the equivalence simulation and the SC1–SC4 row counts were not repeated, and the published facts about the other datasets were not checked. 
+It recounted about 30 SC5 figures from the raw file, and all reproduced. It worked through the clocks of every arm at every latency and horizon, and found no error. *Not done:* the equivalence simulation and the SC1–SC4 row counts were not repeated, and the published facts about the other datasets were not checked.
 
 ### Round on the corrections (22 December 2026)
 

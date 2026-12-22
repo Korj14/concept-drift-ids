@@ -339,14 +339,14 @@ Crossing the two measures gives four states. One of them, "valid but unfaithful"
 
 Operational evidence suggests that rule decay is real, and that withdrawal is the neglected part of maintenance.
 - **Signature rulesets.** Vermeer, van Eeten and Gañán (2022) followed about 130,000 rules of a managed security provider over 2008–2021. New rules produced the most incidents per week and their productivity fell within weeks; about 85% of rules never fired; rules were rarely deleted.
-- **Rule repositories.** Long and Evans (2026) report, for 6,859 Sigma and Splunk rules, that about 56% had their detection logic revised at least once, with common reversions. Dhananjeyan (2026) reports that exclusions in the SigmaHQ repository were added 1,642 times and withdrawn 304 times over nine years.
+- **Rule repositories.** Long and Evans (2026) report, for 6,859 Sigma and Splunk rules, that about 56% had their detection logic revised at least once, with common reversions. Dhananjeyan and Kumaran (2026) report that exclusions in the SigmaHQ repository were added 1,642 times and withdrawn 304 times over nine years.
 - **Simulated maintenance.** Katz and Livshits (2018) show, on simulated traces calibrated to signature lifespans, that choosing a sampling rate for each signature, a soft form of disabling, reduces false positives by about 20% at the price of a moderate rise in false negatives.
 
-**Figure 1.8 — Exclusions (false-positive suppressions inside rules) are added far more readily than they are withdrawn: the SigmaHQ repository over nine years (as reported by Dhananjeyan, 2026; read at abstract level)**
+**Figure 1.8 — Exclusions (false-positive suppressions inside rules) are added far more readily than they are withdrawn: the SigmaHQ repository over nine years (as reported by Dhananjeyan and Kumaran, 2026)**
 
 ```mermaid
 xychart-beta
-    title "Exclusion changes, SigmaHQ (Dhananjeyan, 2026)"
+    title "Exclusion changes, SigmaHQ (Dhananjeyan and Kumaran, 2026)"
     x-axis ["added", "withdrawn"]
     y-axis "Number of changes" 0 --> 1800
     bar [1642, 304]
@@ -399,7 +399,7 @@ Chapter 2 reports six adversarial literature search rounds (15–18 December 202
 - static hybrid models in which an interpretable layer covers part of the input and defers the rest to a black box;
 - comparisons of drift-triggered and scheduled *model retraining* under delayed labels.
 
-Governed forgetting of symbolic authority in neurosymbolic systems has also been proposed conceptually (Shahzad, 2026).
+Governed forgetting of symbolic authority in neurosymbolic systems has also been proposed conceptually (Shahzad, 2026). Some built intrusion detectors already remove rules by age or poor performance (§2.11.2.3); no study was found that tests what such removal contributes on its own beside an adapting neural detector.
 
 ### 1.6.2 What is missing
 
@@ -418,7 +418,7 @@ flowchart TB
         A6["Rule decay as activity<br/>(firing, alerts, edits)"]
         A7["Static hybrid / partially<br/>interpretable models"]
         A8["Triggered vs scheduled<br/>model retraining"]
-        A9["Governed symbolic forgetting<br/>(conceptual only)"]
+        A9["Governed symbolic forgetting<br/>(as a concept)"]
     end
     subgraph Missing["Not found: the controlled empirical whole"]
         G["Validated rule layer SHARING AUTHORITY with an ADAPTIVE neural detector,<br/>flow-level NIDS, DELAYED labels, on a SHARED neural trajectory, against<br/>neural-only + frozen-rule + budget-matched periodic + operator-knockout comparators,<br/>measuring per-rule VALIDITY and FIDELITY over time"]
@@ -430,7 +430,7 @@ flowchart TB
 
 It might be thought that the answer could be assembled from the parts. It cannot, because each part leaves out exactly what another part would need. Table 1.12 shows this for well-known representatives. The full comparison, with reading levels, is in §2.13.
 
-**Table 1.12 — Why no single neighbour answers the question (selection; full matrix in Table 2.150)**
+**Table 1.12 — Why no single neighbour answers the question (selection; full matrix in Table 2.153)**
 
 | Neighbour | What it contributes | Why it does not answer the question |
 |---|---|---|
@@ -491,8 +491,8 @@ The five questions, in full. Each concerns a hybrid flow-level network intrusion
 | RQ | Short form | Primary estimand (Chapter 4 defines each term) | Expected direction, from the literature |
 |---|---|---|---|
 | **RQ1** | Does staleness occur, and what does it cost? | Difference-in-differences: $`[\text{MCC}(N) - \text{MCC}(F)]_{\text{post}} - [\text{MCC}(N) - \text{MCC}(F)]_{\text{pre}}`$ | A positive cost |
-| **RQ2** | Which operations recover it? | Shapley value of each operator group, from counterfactual knockouts against a frozen-rule arm | None registered. Prior ablations found removal contributing less than learning |
-| **RQ3** | Trigger or schedule? | $`\text{MCC}(M\text{-drift}) - \text{MCC}(M\text{-per})`$, tested for equivalence within ±0.03 (draft margin) | Null, or schedule at least as good (the model-retraining norm) |
+| **RQ2** | Which operations recover it? | Shapley value of each operator group, from counterfactual knockouts against a frozen-rule arm | None registered. Prior ablations mostly found removal contributing less than learning; the evidence is mixed |
+| **RQ3** | Trigger or schedule? | $`\text{MCC}(M\text{-drift}) - \text{MCC}(M\text{-per})`$, tested for equivalence within ±0.03 (margin of the frozen protocol) | Null, or schedule at least as good (the model-retraining norm) |
 | **RQ4** | What happens to the trade-off? | Two signed areas against the frozen arm: one between MCC trajectories, one between coverage trajectories | Maintenance raises MCC and lowers coverage |
 | **RQ5** | When does rule authority help? | Sign and size of $`\text{MCC}(\text{maintained hybrid}) - \text{MCC}(N)`$, across moderators | Sign open. Surrogate rules are expected to help only where they are valid but unfaithful; label-induced rules are expected to help more |
 
@@ -605,7 +605,7 @@ flowchart LR
 | "The first adaptive neuro-symbolic IDS" | Neuro-symbolic IDS and adaptive rule-based IDS exist (Chapter 2) |
 | "The first rule-evolving IDS" | Evolving fuzzy and rule-based IDS exist (e.g. SPAFIS, S3PAFES, IDSForge) |
 | "The first study of rule staleness" | Rule decay is documented as activity (Vermeer et al., 2022, and others) |
-| "The first framework for symbolic forgetting" | Proposed conceptually by Shahzad (2026) |
+| "The first framework for symbolic forgetting" | Proposed conceptually by Shahzad (2026); built detectors that remove rules by age or performance also exist (§2.11.2.3) |
 | "Novel drift-gated rule lifecycle" | Drift-gated, validated, versioned, rollback-capable rule lifecycles exist, including in data planes (Chapter 2) |
 | "Rules improve detection" (as a premise) | The rule layer is studied as an inspectable, versioned decision surface; its effect on detection is an outcome, not an assumption |
 | Any claim about human comprehension, trust or analyst workload | Transparency is measured as rule coverage only |

@@ -54,7 +54,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | Chapter 6 — Results | Not started (Stages 5–7) |
 | Chapter 7 — Discussion | Not started (Stage 7) |
 | Chapter 8 — Conclusion | Not started (Stage 7) |
-| [References](references.md) | Checked against sources; 68 entries without a record and 401 passages still to check by hand |
+| [References](references.md) | Checked against sources; 42 entries without a record and 283 passages still to check by hand |
 | [Lists of tables and figures](lists-of-tables-and-figures.md) | Up to date with this draft |
 
 ### The thesis at a glance

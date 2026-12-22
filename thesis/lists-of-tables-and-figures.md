@@ -224,33 +224,33 @@
 | [4.7](04-proposed-solution.md) | Arms |
 | [4.8](04-proposed-solution.md) | What each comparison isolates, and what it cannot |
 | [4.9](04-proposed-solution.md) | The clocks of the schedule, M-per (calculated from the design) |
-| [4.10](04-proposed-solution.md) | Operator groups (complete mapping, [Decided] groups; [Draft] mapping) |
+| [4.10](04-proposed-solution.md) | Operator groups (complete mapping, [Decided] groups; [Protocol] mapping) |
 | [4.11](04-proposed-solution.md) | Invented post-drift MCC of the 16 coalitions (illustration only, not results) |
 | [4.12](04-proposed-solution.md) | Three ways to credit the same operations (calculated from Table 4.11) |
 | [4.13](04-proposed-solution.md) | The five steps of the lifecycle operator |
-| [4.14](04-proposed-solution.md) | The acceptance gate ([Draft]) |
+| [4.14](04-proposed-solution.md) | The acceptance gate ([Protocol]) |
 | [4.15](04-proposed-solution.md) | Three possible verdicts on an existing rule (calculated with one-sided 95% Wilson bounds; fidelity assumed to be in order) |
 | [4.16](04-proposed-solution.md) | The two drift signals |
-| [4.17](04-proposed-solution.md) | Scenarios ([Decided] mechanisms; [Draft] roles and attack-family choices) |
+| [4.17](04-proposed-solution.md) | Scenarios ([Decided] mechanisms; [Protocol] roles and attack-family choices) |
 | [4.18](04-proposed-solution.md) | Partitions of each constructed scenario |
 | [4.19](04-proposed-solution.md) | The designed changes |
 | [4.20](04-proposed-solution.md) | What the independent dataset had to offer |
 | [4.21](04-proposed-solution.md) | The main candidates |
 | [4.22](04-proposed-solution.md) | SC5 in numbers (counted from the file) |
 | [4.23](04-proposed-solution.md) | What rows mean in time in SC5 |
-| [4.24](04-proposed-solution.md) | Factor modules ([Decided] factors; [Draft] levels and arms) |
-| [4.25](04-proposed-solution.md) | Outcomes, per scenario, seed and arm ([Decided] set, D6; [Draft] definitions) |
-| [4.26](04-proposed-solution.md) | Confirmatory hypotheses ([Decided] quantities per research question; [Draft] contrast Δ₂, families, tests and margins) |
-| [4.27](04-proposed-solution.md) | Statistical procedures ([Draft]) |
+| [4.24](04-proposed-solution.md) | Factor modules ([Decided] factors; [Protocol] levels and arms) |
+| [4.25](04-proposed-solution.md) | Outcomes, per scenario, seed and arm ([Decided] set, D6; [Protocol] definitions) |
+| [4.26](04-proposed-solution.md) | Confirmatory hypotheses ([Decided] quantities per research question; [Protocol] contrast Δ₂, families, tests and margins) |
+| [4.27](04-proposed-solution.md) | Statistical procedures ([Protocol]) |
 | [4.28](04-proposed-solution.md) | Why these statistical tools |
 | [4.29](04-proposed-solution.md) | Results that are not answers |
-| [4.30](04-proposed-solution.md) | Synthesis across scenarios ([Draft]) |
+| [4.30](04-proposed-solution.md) | Synthesis across scenarios ([Protocol]) |
 | [4.31](04-proposed-solution.md) | Largest seed-to-seed SD of the difference at which equivalence can be shown with power 0.80 (calculated for a true difference of 0; not based on any data) |
-| [4.32](04-proposed-solution.md) | Runs implied by the draft design (calculated from Table 4.7 and Table 4.24; five scenarios) |
-| [4.33](04-proposed-solution.md) | Core patterns of the draft outcome-to-claim map |
-| [4.34](04-proposed-solution.md) | Wording added for RQ2 and RQ3 in the draft map |
-| [4.35](04-proposed-solution.md) | Safeguards ([Decided] D5, D7; [Draft] procedures) |
-| [4.36](04-proposed-solution.md) | The design points, and how each was settled ([Draft] v0.9) |
+| [4.32](04-proposed-solution.md) | Runs implied by the design (calculated from Table 4.7 and Table 4.24; five scenarios) |
+| [4.33](04-proposed-solution.md) | Core patterns of the outcome-to-claim map |
+| [4.34](04-proposed-solution.md) | Wording added for RQ2 and RQ3 in the map |
+| [4.35](04-proposed-solution.md) | Safeguards ([Decided] D5, D7; [Protocol] procedures) |
+| [4.36](04-proposed-solution.md) | The design points, and how each was settled ([Protocol], version 1.0) |
 | [4.37](04-proposed-solution.md) | Flaws found in drafts v0.8 and v0.9 that could have spoiled the study |
 | [4.38](04-proposed-solution.md) | Traceability matrix |
 | [4.39](04-proposed-solution.md) | Threats identified before any data are seen (to be revisited in Chapter 7) |
@@ -374,7 +374,7 @@
 | [3.5](03-problem-statement.md) | Schematic of the difference-in-differences (invented shape, not data) |
 | [3.6](03-problem-statement.md) | The 16 coalitions of operator groups (knockout lattice) |
 | [3.7](03-problem-statement.md) | What each moderator is expected to change, in terms of help (B) and harm (H) (hypotheses, not findings) |
-| [3.8](03-problem-statement.md) | How the thesis headline is selected (draft map, to be pre-registered) |
+| [3.8](03-problem-statement.md) | How the thesis headline is selected (simplified from the frozen map) |
 | [3.9](03-problem-statement.md) | The causal structure the design must respect |
 | [3.10](03-problem-statement.md) | Which assumption carries which question |
 | [4.1](04-proposed-solution.md) | What is held fixed and what varies |
@@ -382,13 +382,13 @@
 | [4.3](04-proposed-solution.md) | From detector to initial rule layer |
 | [4.4](04-proposed-solution.md) | Phase A and Phase B |
 | [4.5](04-proposed-solution.md) | When each arm acts on one stream (schematic) |
-| [4.6](04-proposed-solution.md) | Rule states and transitions, with the group that publishes each ([Draft]; full specification in the study protocol, §5.6) |
+| [4.6](04-proposed-solution.md) | Rule states and transitions, with the group that publishes each ([Protocol]; full specification in the study protocol, §5.6) |
 | [4.7](04-proposed-solution.md) | What happens to a candidate rule that passed the gate |
 | [4.8](04-proposed-solution.md) | Order of events at an opportunity opened at clock t |
 | [4.9](04-proposed-solution.md) | SC5 over time |
 | [4.10](04-proposed-solution.md) | Scenario mechanisms as changes to the stream (schematic) |
-| [4.11](04-proposed-solution.md) | The four staleness states as a quadrant (schematic; thresholds are draft values) |
+| [4.11](04-proposed-solution.md) | The four staleness states as a quadrant (schematic; thresholds are those of the protocol) |
 | [4.12](04-proposed-solution.md) | Classifying an equivalence result (H3, H3m), in order of precedence |
-| [4.13](04-proposed-solution.md) | Blinded sample-size re-estimation ([Draft]; Kieser & Friede, 2003) |
-| [4.14](04-proposed-solution.md) | What remains before the design is frozen |
+| [4.13](04-proposed-solution.md) | Blinded sample-size re-estimation ([Protocol]; Kieser & Friede, 2003) |
+| [4.14](04-proposed-solution.md) | What is done, and what can still change the design |
 | [4.15](04-proposed-solution.md) | From raw traffic to a headline: the full chain, and who may see what |

@@ -1,8 +1,8 @@
 # Design review: pack for the independent reviewer, and record of earlier checks
 
-**Updated:** 22 December 2026. **Reviews:** [`study-protocol.md`](study-protocol.md), draft v0.9, against [`research-gap.md`](research-gap.md).
+**Updated:** 22 December 2026. **Reviews:** [`study-protocol.md`](study-protocol.md), version 1.0, against [`research-gap.md`](research-gap.md).
 
-**No independent person has reviewed the design yet.** Everything in Part 2 was done by Claude agents. They found real errors, but they come from the same kind of system that wrote the design and may share its blind spots. They do not count as step 2.4 of [`status.md`](status.md).
+**No independent person has reviewed the design yet.** The owner postponed that review on 22 December 2026, and the design was frozen without it. The review is still useful before Stage 5, while no outcome exists. Everything in Part 2 was done by Claude agents. They found real errors, but they come from the same kind of system that wrote the design and may share its blind spots. They do not count as step 2.4 of [`status.md`](status.md).
 
 ## Part 1. For the independent reviewer
 
@@ -27,9 +27,9 @@
 | 39 | Is the follow-up update reasonable? | | |
 | 40 | Is 500 flows per hour a fair sample of SC5? | | |
 
-**Outcome.** One of: *ready to freeze*, *ready after the listed changes*, or *not ready*. With the reviewer's name, date and any connection to the author.
+**Outcome.** One of: *sound*, *sound after the listed changes*, or *not sound*. With the reviewer's name, date and any connection to the author.
 
-**After that.** Changes are made and logged. The protocol is then frozen: its commit and SHA-256 hash are recorded in the decision log, and Stage 3 may start.
+**After that.** Each change becomes a dated amendment to the frozen protocol, with a new hash in the decision log.
 
 ## Part 2. Reviews by Claude agents
 
@@ -76,7 +76,23 @@ A new agent, who had not seen the earlier findings. It concluded *not ready to f
 | The SC5 sample could not be reproduced from the text | Exact recipe given | §11.5 |
 | B2's learning rate missing | Given | §6 |
 
-It recounted about 30 SC5 figures from the raw file, and all reproduced. It worked through the clocks of every arm at every latency and horizon, and found no error. *Not done:* the equivalence simulation and the SC1–SC4 row counts were not repeated, and the published facts about the other datasets were not checked. The corrections of this last round have not themselves been reviewed.
+It recounted about 30 SC5 figures from the raw file, and all reproduced. It worked through the clocks of every arm at every latency and horizon, and found no error. *Not done:* the equivalence simulation and the SC1–SC4 row counts were not repeated, and the published facts about the other datasets were not checked. 
+
+### Round on the corrections (22 December 2026)
+
+A fourth agent checked v0.9 with the corrections above. It concluded *not ready to freeze*, with 2 blocking, 5 other and 6 minor findings, and 6 mismatches in the thesis chapter. All were corrected in version 1.0:
+
+| Finding | Correction | Protocol |
+|---|---|---|
+| **Blocking:** the "seed-dependent" label missed every false equivalence it was made for, and marked nearly all sound ones | New rule, tested by simulation; its limits stated | §8.2, §8.5 |
+| **Blocking:** the text still required the human review that the owner had postponed | Text matches the decision | Header, §10, §11.4 |
+| "Degenerate" and "not evaluable" could both apply, with opposite results | Precedence set | §8.2 |
+| Interval undefined for hypotheses that Holm does not reach | Defined | §8.2 |
+| H5 judged by the frozen rules, although it concerns the maintained ones | Reworded | §8.2 |
+| SC1–SC4 could not be rebuilt exactly from the text | Exact strings and orders | §11.1 |
+| Lowering the maximum number of seeds would have disabled the "underpowered" label | n_max defined | §8.5, §10 |
+
+It recounted the SC1–SC4 supply figures from all eight files and rebuilt the SC5 sample from the text alone; everything matched. *Not checked:* the published facts about the other datasets, and the distances between distributions in §11.2. The corrections of this last round were not reviewed again.
 
 ## Part 3. Datasets screened for SC5
 

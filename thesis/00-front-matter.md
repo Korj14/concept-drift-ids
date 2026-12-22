@@ -2,7 +2,7 @@
 
 **Author:** Mohammad Al-korj
 
-**Status:** working draft, 22 December 2026. Each chapter is written when the stage of work it reports is finished. Stage 1 (research definition) is finished, so Chapters 1 to 3 are written, and Chapter 4 is written in full from the draft study protocol, which still needs an independent review. **No experiment has been run, and this draft reports no results.**
+**Status:** working draft, 22 December 2026. Each chapter is written when the stage of work it reports is finished. Stage 1 (research definition) is finished, so Chapters 1 to 3 are written, and Chapter 4 is written in full from the study protocol, which is frozen but has had no independent human review. **No experiment has been run, and this draft reports no results.**
 
 **Use of AI.** The text of this draft, the literature searches behind it and the design review panel were produced with an AI assistant (Claude) under the author's direction. The review has had no independent human check, and the citations were checked by the AI assistant, not by a person. That check covered whether each work found by the search exists as cited and whether it supports the passages citing it; 401 passages could not be checked and 68 entries have no confirmed record (see [References](references.md)).
 
@@ -49,7 +49,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | [Chapter 1 — Introduction](01-introduction.md) | Written (Stage 1) |
 | [Chapter 2 — Literature review](02-literature-review/README.md) | Written (Stage 1) |
 | [Chapter 3 — Problem statement](03-problem-statement.md) | Written (Stage 1) |
-| [Chapter 4 — Proposed solution and methodology](04-proposed-solution.md) | Written (Stage 2), from a draft protocol that is not yet independently reviewed or frozen |
+| [Chapter 4 — Proposed solution and methodology](04-proposed-solution.md) | Written (Stage 2), from the frozen protocol 1.0; not independently reviewed |
 | Chapter 5 — Implementation and verification | Not started (Stages 3–4) |
 | Chapter 6 — Results | Not started (Stages 5–7) |
 | Chapter 7 — Discussion | Not started (Stage 7) |
@@ -92,7 +92,7 @@ flowchart TB
     class C5,C6,C7,C8 todo
 ```
 
-*Green: written in draft. Yellow: written in full from a draft design that is not yet frozen. Grey: not started.*
+*Green: written in draft. Yellow: written in full, from a design that no independent person has reviewed. Grey: not started.*
 
 ### Detailed contents
 

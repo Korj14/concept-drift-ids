@@ -150,3 +150,25 @@ The decisions in force, newest last. Each records its date, who decided, and why
   - **Familywise error** across the two families is now stated as at most 0.135, not 0.10, because the direction labels of H3 and H3m are a second look at the data.
 - **Why:** both reviews judged v0.8 not ready to freeze, and so did the third review of the first corrected version. The findings are listed in [`design-review.md`](design-review.md), Part 2.
 - **Supersedes:** in protocol v0.8, the supersession rule, `evidence_insufficient` as a reason for withdrawal, and the claim map's wording. Also the figure 0.10 in the decision of 18 December 2026 on two endpoint families; the families themselves stay.
+
+## 22 December 2026 — Independent human review of the design postponed
+
+- **Decided by:** the owner ("skip human review for now").
+- **What:** step 2.4 no longer has to come before the freeze. The review is postponed, not done and not cancelled. The pack in [`design-review.md`](design-review.md) stays ready.
+- **Consequences,** set by Claude:
+  - The design may be frozen without independent review. Every document that describes the design says so.
+  - The review is most useful before Stage 5, while no outcome exists. A change made then is a recorded amendment to the frozen design. After outcomes are seen, a review can only criticise the design, not improve it.
+  - The check of how APPRAISE was labelled is a separate matter, and is not waived. It moves from "before the freeze" to "before any SC5 run in Stage 5". Until then SC5 is conditional. If the paper contradicts the assumption, SC5 is replaced by a recorded amendment.
+- **Supersedes:** the rule in the protocol (§10, §11.4) and in [`status.md`](status.md) that both must happen before the freeze.
+
+## 22 December 2026 — Design frozen: study protocol 1.0
+
+- **Decided by:** Claude, on the owner's instruction to complete the design phase and the decision above to postpone the human review.
+- **What:** [`study-protocol.md`](study-protocol.md), version 1.0, with the specifications of SC1–SC5, is frozen. Git tag `design-v1.0`.
+- **SHA-256** of the files as stored in Git:
+  - `docs/study-protocol.md`: `61e19df0aec92541842bba942da51171a2971948f89ca970759a497e8489ca04`
+  - `docs/research-gap.md` (governing): `3a28a891aeec9955100a975aa15c5f0587d630ef06f21c6645b1b7270c08ca5f`
+- **State at the freeze:** no detector trained, no rule built, no outcome computed. No independent person has reviewed the design. SC5 is conditional on the labelling check.
+- **Before the freeze,** a fourth Claude agent checked the latest corrections and found 13 defects, all corrected ([`design-review.md`](design-review.md)). The most important: the label for unreliable equivalence results did not work, and was replaced.
+- **From now on,** every change to the design is a dated amendment, with its reason and a new hash.
+- **Consequence:** Stage 2 is complete, and Stage 3 may start.

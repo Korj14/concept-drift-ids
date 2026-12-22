@@ -239,7 +239,7 @@ A **maintenance policy** $`\pi`$ decides two things:
 - **when** a rule-maintenance opportunity opens: never; at drift-signal events; on a fixed schedule;
 - **which** lifecycle transitions may be published: a subset $`S \subseteq G = \{G_{add}, G_{wd}, G_{re}, G_{cr}\}`$.
 
-All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream, or twelve in the longer SC5 (study protocol draft v0.9, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
+All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream, or twelve in the longer SC5 (study protocol 1.0, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
 
 **Table 3.6 — The arms as maintenance policies**
 
@@ -579,7 +579,7 @@ flowchart LR
 
 ## 3.7 What counts as an answer
 
-Each sub-problem has an answer whatever the data show. Table 3.13 lists the possible outcomes and the statement each licenses. The full draft outcome-to-claim map is in §4.12.8; it becomes binding when the design is frozen.
+Each sub-problem has an answer whatever the data show. Table 3.13 lists the possible outcomes and the statement each licenses. The full outcome-to-claim map is in §4.12.8; it has been binding since the design was frozen on 22 December 2026.
 
 **Table 3.13 — Outcomes and what they license**
 
@@ -597,7 +597,7 @@ Each sub-problem has an answer whatever the data show. Table 3.13 lists the poss
 | P4 | Any | The estimated trajectories and their joint uncertainty |
 | P5 | H5 rejected under Holm with $`\Delta_5 > 0`$ / not rejected / rejected with $`\Delta_5 < 0`$ | "Maintained rule authority helped / made no detectable difference / harmed", with moderators |
 
-**Figure 3.8 — How the thesis headline is selected (draft map, to be pre-registered)**
+**Figure 3.8 — How the thesis headline is selected (simplified from the frozen map)**
 
 ```mermaid
 flowchart TD

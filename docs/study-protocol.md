@@ -1,11 +1,11 @@
 # Study protocol
 
-**Version:** draft v0.9, 22 December 2026. **Status:** DRAFT, complete. It has not been reviewed by an independent person and is not frozen. §14 records how each open item was settled and what the reviewer is asked.
+**Version:** 1.0, 22 December 2026. **Status:** FROZEN, **without review by an independent person**. The owner postponed that review on 22 December 2026 (decision log). SC5 is conditional on the check in §11.4. The hash of this file is in the decision log. From here on, every change is a dated amendment, listed in §15 and in the decision log.
 **Governed by:** [`research-gap.md`](research-gap.md). "D1–D7" and "Amendment 1" to "Amendment 3" refer to it.
 
-**What this document is.** The concrete study design required by the research gap. It must be complete, independently reviewed and frozen before any experiment runs.
+**What this document is.** The concrete study design required by the research gap. It must be complete and frozen before any experiment runs. Review by an independent person is postponed, not done; a change it leads to is a recorded amendment.
 
-**What changed in v0.9.** The independent dataset is selected and specified (§11.3–11.5). Three adversarial reviews by Claude agents found flaws, which are fixed; §15 and [`design-review.md`](design-review.md) list them. No detector was trained, no rule was built and no outcome was computed. The only data used were row counts and feature values of raw files.
+**What changed in v0.9 and v1.0.** The independent dataset is selected and specified (§11.3–11.5). Four adversarial reviews by Claude agents found flaws, which are fixed; §15 and [`design-review.md`](design-review.md) list them. No detector was trained, no rule was built and no outcome was computed. The only data used were row counts and feature values of raw files.
 
 ---
 
@@ -114,12 +114,12 @@ Every arm runs on the same Phase-A trajectory per scenario and seed (D1).
   - *Only a rise counts:* a detection is used if the mean of the retained window is above the mean before the cut. A detected fall is ignored.
   - The monitor is reset at each update, and then reads only rows predicted by the current checkpoint.
 - **Cooldown.** After an update at t, the next is possible at t + max(L, 1,000), because the new checkpoint has too few labelled predictions before then. A detection inside the cooldown triggers an update when it ends.
-- **Follow-up update.** Each detection-triggered update at clock t schedules one more update at t + L + 10,000, with the same settings. If another detection-triggered update comes first, it replaces the pending follow-up with its own. A follow-up does not schedule another. If a detection and a follow-up fall on the same clock, one update is made, and it counts as detection-triggered. A follow-up that falls inside a cooldown waits until it ends.
+- **Follow-up update.** Each detection-triggered update at clock t schedules one more update at t + L + 10,000, with the same settings. If another detection-triggered update comes first, it replaces the pending follow-up with its own. A follow-up does not schedule another. If a detection and a follow-up fall on the same clock, one update is made, and it counts as detection-triggered.
   - *Why.* Right after a sudden shift, almost all matured labels are older than the shift. An update then learns little about the new traffic, and rule maintenance at the same clock has almost no new evidence. At t + L + 10,000, the latest 10,000 matured rows all come from after the detection.
 - **An update** continues training all layers of the current checkpoint for 500 steps: AdamW with a fresh state, learning rate 0.0003, weight decay 0.0001, dropout on. Each batch of 256 holds 128 rows from the most recent 10,000 matured rows (**replay**) and 128 from a fixed random sample of 10,000 training rows (**anchor set**), drawn with replacement. A detection with fewer than 2,000 matured rows is discarded, with no reset and no follow-up. τ and the preprocessing do not change. The number of updates is not capped, and it is reported.
 
 - **Timing.** The new checkpoint takes effect for the next prediction. Training time is measured but does not delay the stream.
-- **Sampling seeds** are derived from the study seed, as SHA-256 of `"v2:<scenario>:<seed>:<stream>"` truncated to 64 bits. Seed-to-seed variation therefore includes replay sampling.
+- **Sampling seeds** are derived from the study seed, as the first 64 bits, read big-endian, of the SHA-256 of `"v2:<scenario>:<seed>:<stream>"`. The `<stream>` names are listed in the code and frozen with it in Stage 3. Seed-to-seed variation therefore includes replay sampling.
 
 These settings are conventional values. They were not tuned and will not be tuned on any scenario. Synthetic tests only show that the mechanism works.
 
@@ -224,7 +224,7 @@ Each step publishes only if its group is on (§3). Steps 1 and 2 belong to G_add
 - Maintained P2 arms generate candidates by fitting the same tree to the labels of the generation evidence, on the 12 features with the highest mutual information there. P1° re-selects its features in the same way, by SHAP.
 - No SHAP value, detector output or fidelity criterion enters P2 generation or acceptance. Fidelity is still *measured* as an outcome.
 
-**Accept-all.** R0 and the timing are unchanged. Every surrogate leaf is a candidate, without a screen, and is treated as having passed. The same or a related active rule is always replaced. A candidate that covers no validation row gets c = 0.5. Withdrawal of incumbents still applies.
+**Accept-all.** R0 and the timing are unchanged. Every surrogate leaf is a candidate, without a screen, and is treated as having passed. The same or a related active rule is always replaced. A candidate that covers no validation row gets c = 0.5, comes last in the order of step 1, by rule text, and is never merged in step 2. Withdrawal of incumbents still applies.
 
 **B2** is an FT-Transformer (Gorishniy et al., NeurIPS 2021). Each feature is embedded as a token and processed with self-attention, a materially different inductive bias from the MLP. Its configuration is the published default:
 - 3 blocks, token dimension 192, 8 attention heads;
@@ -242,7 +242,7 @@ Each step publishes only if its group is on (§3). Steps 1 and 2 belong to G_add
 
 Every outcome is computed per scenario, seed and arm.
 - **Windows.** Non-overlapping windows of 5,000 rows that never cross the boundary. A shorter final window of a region is kept and flagged. Window means are row-weighted.
-- **Undefined scores.** If a window or region holds only one true class, its MCC and MCSC are NA; it is left out of window means and counted. If both classes occur but only one is predicted, MCC is 0. In SC1–SC4 every window holds both classes.
+- **Undefined scores.** If a window or region holds only one true class, its MCC and MCSC are NA; it is left out of window means and counted. If both classes occur but only one is predicted, MCC is 0. Temporal consistency, churn and compatibility are NA when their row set is empty, and the cases are counted. In SC1–SC4 every window holds both classes.
 
 **Detection:**
 - MCC of the hybrid decision, over the pre and post regions and per window. "Post region" always means the whole of it, scored at once;
@@ -348,7 +348,7 @@ No ratio of the two is reported, because coverage differences near zero make it 
 
 ### 8.2 Tests and multiplicity
 
-- **Primary test.** A paired t-test on seed-level differences, with 95% t-intervals. Equivalence uses two one-sided tests (TOST); its p-value is the larger of the two. Beside the 95% interval, the interval that matches the test is reported. With α′ the Holm level at which the hypothesis was tested, this is 1 − 2α′ for equivalence and 1 − α′ for a two-sided test (98% and 99% at α′ = 0.01).
+- **Primary test.** A paired t-test on seed-level differences, with 95% t-intervals. Equivalence uses two one-sided tests (TOST); its p-value is the larger of the two. Beside the 95% interval, the interval that matches the test is reported. With α′ the Holm level at which the hypothesis was tested, or, for a hypothesis that Holm did not reach, the level at which it stopped, this is 1 − 2α′ for equivalence and 1 − α′ for a two-sided test (98% and 99% at α′ = 0.01).
 - **Robustness.** A sign-flip randomisation test (100,000 flips, fixed RNG seed) and a 20%-trimmed mean, reported alongside.
 - **Multiplicity:**
   - Holm at familywise α = 0.05, separately within Family A (five hypotheses, strictest level 0.01) and within Family B (two, strictest level 0.025), per scenario.
@@ -363,12 +363,17 @@ No ratio of the two is reported, because coverage differences near zero make it 
   4. *inconclusive:* none of these.
 
   A superior or inferior result is a finding, not a failure of the test.
-- **Seed-dependent equivalence.** *Equivalent* is reported as "equivalent on average, but seed-dependent" if at least 5% of seeds have a difference larger than twice the margin, or if the same test on 20%-trimmed means does not reject. The t-based test can wrongly show equivalence when a few seeds carry the whole difference (§8.5).
+- **Seed-dependent equivalence.** *Equivalent* is reported as "equivalent on average, but seed-dependent" in either of two cases:
+  - the same test on 20%-trimmed means does not reject;
+  - at least one seed is an outlier: its difference is larger in absolute value than twice the margin, and lies more than four robust standard deviations (1.4826 × the median absolute deviation) from the median. The number of such seeds is reported.
+
+  If there is no outlier, the result still says what the seeds cannot exclude. With n seeds and no outlier, up to 1 − 0.05^(1/n) of all seeds could behave differently: 7.2% at 40 seeds, 2.5% at 120 (one-sided 95% bound). A synthesis claim of equivalence names every scenario with this label.
 - **Degenerate results.**
   - If every seed gives the same difference, there is no variance to test with. A two-sided test then rejects only if that constant is not 0, and TOST rejects only if it lies inside the margin. The result is labelled *degenerate* and is not pooled.
-  - *Rule layer not exercised.* If, in more than half of the seeds, F decides fewer than 1% of the pre-region rows with rule authority, H1 and H5 are reported as "not evaluable: no effective rule layer".
-  - *Maintenance not exercised.* If, in more than half of the seeds, M-drift completes no transaction opened in the post region, HR, H2, H2m, H3 and H3m are reported as "not evaluable: the drift signal did not lead to maintenance". That is a finding about the signal, and it is reported as one.
-  - A scenario labelled "not evaluable" gets no pattern of §8.7 for those hypotheses, and is not pooled for them. It is named in every synthesis.
+  - *Rule layer not exercised.* If, in more than half of the seeds, F decides fewer than 1% of the pre-region rows with rule authority, H1 and H5 are reported as "not evaluable: no effective initial rule layer". If M-drift built rules later, its post-region coverage and Δ₅ are reported as estimates without a test. HR, H2 and H2m are still tested, but their text says "over a detector with almost no initial rules" instead of "over frozen rules".
+  - *Maintenance not exercised.* If, in more than half of the seeds, M-drift completes no transaction opened in the post region, HR, H2, H2m, H3 and H3m are reported as "not evaluable: the drift signal did not lead to maintenance". That is a finding about the signal, and it is reported as one. H5 is then reported as describing rules that were not maintained after the boundary.
+  - A scenario labelled "not evaluable" gets no pattern of §8.7 for those hypotheses, and is not pooled for them.
+  - *Precedence.* "Not evaluable" takes precedence over "degenerate". A degenerate result is classified from its constant value, treated as an interval of zero width. A scenario left out of a synthesis for either reason is named in it, with its value, and does not count toward the minimum of three.
 - **Error rates across scenarios.** Holm works within a scenario. Over four confirmatory scenarios, the chance of at least one false claim could reach 0.54. This is stated beside every claim that rests on single scenarios. SC1 is exploratory: its tests are labelled so, and it cannot set a headline.
 
 - **Always reported:** effect sizes and intervals for every estimand.
@@ -429,8 +434,8 @@ No pilot data are used. The seed count is set by a blinded re-estimation, pre-re
    - If some of the first 40 seeds failed, the formula uses the number that remain.
    - The code outputs only n_final and the underpowered flag of step 4: no mean, no SD and no test result.
    - Nobody views the differences.
-3. n_final is the smallest multiple of 10 that gives 0.80 TOST power at a true mean of 0, margin 0.03, α = 0.01 (the strictest Holm level in Family A) and SD = s_b. It is bounded to [40, 120].
-4. Seeds are run up to n_final in that scenario's block. If even 120 does not reach 0.80, H3 for that scenario is declared underpowered *before unblinding*, and its result is reported with that label.
+3. n_final is the smallest multiple of 10 that gives 0.80 TOST power at a true mean of 0, margin 0.03, α = 0.01 (the strictest Holm level in Family A) and SD = s_b. It is bounded to [40, n_max], with n_max = 120 unless Stage 4 lowers it (§10).
+4. Seeds are run up to n_final in that scenario's block. If even n_max does not reach 0.80, H3 for that scenario is declared underpowered *before unblinding*, and its result is reported with that label.
 5. The rule is not changed after step 2. The small amount of information carried by n_final is acknowledged.
 
 **Why 40, and why 120.** With 40 seeds, equivalence can be shown with power 0.80 if the seed-to-seed SD of the difference is at most 0.051; with 120 seeds, 0.090. A two-sided test at the strictest level of 0.01 detects a standardised effect of 0.56 at 40 seeds and 0.32 at 120. These are calculations, not findings; the actual SDs are unknown.
@@ -447,7 +452,9 @@ No pilot data are used. The seed count is set by a blinded re-estimation, pre-re
 
 For normally distributed differences, the highest error rate is 0.013, slightly above nominal. A larger check by a reviewing agent (200,000 repetitions per cell) gave 0.010 to 0.012.
 
-**A known weakness.** If a few seeds carry the whole difference, the error rate is much higher. At a true mean difference of 0.03, the reviewer found 0.16 when 5% of seeds carry it, 0.09 at 10%, 0.03 at 20%, and the nominal 0.01 at 50%. This can happen if the drift monitor fires in only some seeds. The label "seed-dependent" (§8.2) is the safeguard. The Stage 3 simulation must include such mixtures and show how often the label catches them.
+**A known weakness.** If a few seeds carry the whole difference, the error rate is much higher. At a true mean difference of 0.03, the reviewer found 0.16 when 5% of seeds carry it, 0.09 at 10%, 0.03 at 20%, and the nominal 0.01 at 50%. This can happen if the drift monitor fires in only some seeds. The label "seed-dependent" (§8.2) is only a partial safeguard. It can flag a result if at least one such seed was run. If none was run, nothing in the data can reveal it. Of the false equivalences, about 80% at 5% carrying seeds, and about 16% at 10%, are of this kind. The bound on unseen seeds (§8.2) is therefore stated with every equivalence.
+
+In a reviewing agent's simulation (6,000 repetitions per cell), the label caught 18–20% of the false equivalences at 5% carrying seeds, 83–84% at 10% and all at 20%. It also marked 2–18% of the sound ones. The Stage 3 simulation must include such mixtures and repeat these figures.
 
 ### 8.6 Missing and failed runs
 
@@ -492,7 +499,7 @@ In patterns C, D and E, the H5 result is reported beside the headline.
 | **RQ2**, H2 rejects but dominance fails | "[Group] receives more Shapley credit than [the other], but not robustly." |
 | **RQ2**, H2 does not reject | Attribution is reported as estimated. No dominance wording |
 | **H2m** | "In terms of class-balanced correct rule coverage, addition contributed more than withdrawal, partly by construction"; or "withdrawal contributed more than addition"; or "no difference shown" |
-| **RQ3**, equivalent | "Timing rule maintenance by the supervised drift signal gave no benefit as large as 0.03 MCC over a fixed schedule, in line with much of the model-retraining literature." If neither maintained arm improves on F, add: "in streams where maintenance itself showed no measurable effect". If seed-dependent (§8.2), say so |
+| **RQ3**, equivalent | "Timing rule maintenance by the supervised drift signal gave no benefit as large as 0.03 MCC over a fixed schedule, in line with much of the model-retraining literature." If the 95% intervals of M-drift − F and M-per − F both include 0 or lie below it, add: "in streams where maintenance itself showed no measurable effect". If seed-dependent (§8.2), say so |
 | **RQ3**, equivalent with a small difference | The same, and: "A small difference in favour of [arm] was detected, below the margin" |
 | **RQ3**, superior | "Maintenance timed with detector updates by the supervised signal outperformed a fixed schedule." No attribution to drift detection as such |
 | **RQ3**, inferior | "A fixed schedule outperformed signal-timed maintenance." |
@@ -526,10 +533,10 @@ The project runs in stages, one after another. [`status.md`](status.md) shows wh
 
 | Stage | Content | Complete when |
 |---|---|---|
-| 2. Design | This protocol completed (§14); scenario specifications SC1–SC5; independent review; freeze | The protocol and scenario specifications are complete, independently reviewed, and frozen with a recorded hash |
+| 2. Design | This protocol completed (§14); scenario specifications SC1–SC5; freeze | The protocol and scenario specifications are complete and frozen with a recorded hash. Independent review is postponed, and this is stated wherever the design is described |
 | 3. Implementation | The harness: Phase A and B, group flags, the common evidence rule, M-per, M-lag and M-lf, P2, B2, analysis code, blinded re-estimation | The synthetic tests pass. They show Phase-A/B isolation, that all-off equals F and all-on equals M-drift, the coalition identities, that publishing any unmapped effect fails, the null and planted-effect analysis tests, and the simulated operating characteristics of the re-estimation |
-| 4. Compute planning | Compute budget from synthetic timing only | A recorded plan. If it is infeasible, reduce in this order: (1) λ = 0.7 and 0.9 on the first 10 seeds only; (2) M-lag, then M-lf, on the first 10 seeds only; (3) n_max, never below 40. No D2 factor may be dropped |
-| 5. Experiments | The first 40 seeds of each block, for every arm; blinded re-estimation; remaining seeds; everything recorded | All runs recorded, failures included |
+| 4. Compute planning | Compute budget from synthetic timing only | A recorded plan. If it is infeasible, reduce in this order: (1) λ = 0.7 and 0.9 on the first 10 seeds only; (2) M-lag, then M-lf, on the first 10 seeds only; (3) n_max of §8.5, never below 40, fixed before Stage 5. No D2 factor may be dropped |
+| 5. Experiments | The first 40 seeds of each block, for every arm; blinded re-estimation; no SC5 run before the labelling check of §11.4 is recorded; remaining seeds; everything recorded | All runs recorded, failures included |
 | 6. Verification | Integrity, isolation and completeness checked before any outcome is read | A verification record |
 | 7. Analysis and write-up | Exactly as §8 | The manuscript |
 
@@ -565,7 +572,11 @@ Feature values are compared as the exact text in the file, joined by commas.
 
 **Order.** The stream is filled in blocks of 2,000 rows, each with exactly 200 attacks and the family and service shares given below. Positions within a block are a random permutation, fixed per scenario: NumPy's PCG64 generator, seeded with the first 64 bits (read big-endian) of the SHA-256 of `"v2:<scenario>:order"`. Training and development rows are ordered in the same way. Prevalence is therefore near-constant in every window.
 
-**Selection.** Each source pool is sorted by the SHA-256 (hexadecimal) of `<pool name>|<feature values joined by commas>` in UTF-8, and rows are taken from the top without replacement, first for training, then development, then the stream from its start. DoS Hulk and DDoS rows are dealt to SC1, SC2, SC3 and SC4 in turn. No row appears twice, within or across scenarios.
+**Exact strings.** "Feature values" always means all feature columns except `Destination Port`, in file order. The pool names are `benign-nohttps-monday`, `benign-nohttps-tuesday`, `benign-https-monday`, `benign-https-tuesday`, `benign-all-wednesday`, `benign-all-thursday`, `dos-hulk`, `ddos`, `goldeneye-short`, `goldeneye-long` and `ftp-patator`. `<scenario>` is `SC1` to `SC5`.
+
+**Exact order within a block.** Before the permutation, a block lists its attack rows and then its benign rows, each by pool in the order just given, and within a pool in hash order. One generator, `numpy.random.Generator(numpy.random.PCG64(seed))`, serves a scenario. It draws `permutation(2000)` once per block: training blocks first, then development, then the stream. Position j of the block receives row `perm[j]`.
+
+**Selection.** Each source pool is sorted by the SHA-256 (hexadecimal) of `<pool name>|<feature values joined by commas>` in UTF-8, and rows are taken from the top without replacement, first for training, then development, then the stream from its start. Row i (from 0) of the sorted Hulk pool, and of the sorted DDoS pool, goes to scenario SC(1 + i mod 4). No row appears twice, within or across scenarios.
 
 The resulting lists of source rows are stored and hashed when they are built.
 
@@ -646,7 +657,7 @@ These criteria were fixed by commit `6660867`, before any candidate was assessed
 
 About twenty further datasets were screened from published descriptions, and none clearly passed every criterion. The reasons are in [`design-review.md`](design-review.md). Facts about datasets other than APPRAISE come from published sources, some of them secondhand; their files were not opened. For APPRAISE, the file itself was profiled. No detector was trained.
 
-**On the labels.** In the file, every attack flow comes from one of five source addresses, and those addresses have no benign flow in either direction. The label therefore equals "sent by an attack machine". That is a clear and checkable rule, but it was inferred from the data. **Before the design is frozen, a person must read the labelling section of the paper**, which is free to read but sits behind a robot check. If it contradicts this rule, APPRAISE is dropped and LUFlow is assessed next.
+**On the labels.** In the file, every attack flow comes from one of five source addresses, and those addresses have no benign flow in either direction. The label therefore equals "sent by an attack machine". That is a clear and checkable rule, but it was inferred from the data. **Before any SC5 run in Stage 5, a person must read the labelling section of the paper**, which is free to read but sits behind a robot check. Until then SC5 is conditional. If the paper contradicts this rule, APPRAISE is dropped and LUFlow is assessed next, by a recorded amendment.
 
 ### 11.5 SC5: specification
 
@@ -697,7 +708,7 @@ These were decided on 18 December 2026 and remain in force (see the decision log
 
 ## 14. Open items: how each was settled
 
-All decisions below were taken by Claude on 22 December 2026, on the owner's instruction to resume Stage 2. None has been checked by an independent person.
+All decisions below were taken by Claude on 22 December 2026, on the owner's instruction to resume Stage 2. None has been checked by an independent person. Until one does, Claude's positions on the reviewer's questions below are the rules in force.
 
 | # | Item | Settled as | Where |
 |---|---|---|---|
@@ -752,7 +763,7 @@ All decisions below were taken by Claude on 22 December 2026, on the owner's ins
 | 39 | Is the follow-up update (§5.2) reasonable? It gives M-drift two opportunities per detected change | Yes. Without it, signal-timed maintenance would act once, on evidence from before the shift |
 | 40 | Is 500 flows per hour (§11.5) a fair way to sample SC5? | Yes. It keeps the mix within each hour, and weakens only the bursts |
 
-**Still to do in Stage 2:** the labelling section of the APPRAISE paper (§11.4), the review by an independent person, and the freeze.
+**Postponed:** the review by an independent person. **Before any SC5 run:** the labelling section of the APPRAISE paper (§11.4).
 
 ## 15. Revision record
 
@@ -761,3 +772,4 @@ All decisions below were taken by Claude on 22 December 2026, on the owner's ins
 - **v0.7, additions of 22 December 2026.** Items 17–31 added to §14, found while writing the thesis. No design choice changed.
 - **v0.8 (22 December 2026).** Items 1–6, 8–11 and 17–36 settled, and the SC5 criteria fixed. These change the design: one threshold for all arms; class-specific precision bars; a simpler gate; hypothesis HR added to Family A; H1 two-sided; new claim-map patterns D and E; FTP-Patator instead of Bot; constructed streams with disjoint rows. Drafted by Claude; not independently reviewed.
 - **v0.9 (22 December 2026).** APPRAISE selected and specified as SC5. Fixes after two reviews by Claude agents: a follow-up update after each detected change; no cancelling of transactions; one stated order of events, with publication in it; rules withdrawn only when shown to be bad; replaced rules no longer reactivated in the same step; rules for degenerate and non-evaluable results; stricter synthesis and equivalence claims; a claim map without contradictions; net corrected decisions for the RQ5 moderator; exact reconstruction rules for SC1–SC4. A third agent then reviewed the corrected text, and its 15 main findings were corrected as well: how the synthesis picks a pattern, relearned rules, true familywise error bounds, failure streaks and hash recipes. Not reviewed by an independent person.
+- **v1.0 (22 December 2026). Frozen.** Corrections after a fourth review by a Claude agent: a new rule for seed-dependent equivalence; precedence of "not evaluable"; H5 when there are no initial rules; exact strings and orders for building SC1–SC4; n_max defined. The owner postponed the review by an independent person, so the freeze no longer waits for it. The labelling check for SC5 must come before any SC5 run.

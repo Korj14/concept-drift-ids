@@ -8,14 +8,14 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stage 1 is complete, and its part of the thesis is written. Stage 2 (Design) is drafted to the end, and its thesis chapter is written. It is not complete: a person must confirm one fact about the independent dataset and review the design, and then the design is frozen. Nothing has been implemented or run.**
+**Stages 1 and 2 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.0), but without review by an independent person: the owner postponed that. Stage 3 (Implementation) may start. Nothing has been implemented or run.**
 
 The thesis is written alongside the work: when a stage finishes, its part of [`thesis/`](../thesis/00-front-matter.md) is written before the next stage goes on.
 
 | Stage | What it produces | State |
 |---|---|---|
 | 1. Research definition | Title, literature review, research gap and questions, scope | **Complete** (with the open literature items below) |
-| 2. Design | A complete, reviewed, frozen study protocol and scenario specifications | **In progress**: steps 2.1 to 2.3 and 2.6 drafted; 2.4 and 2.5 wait for a person |
+| 2. Design | A complete, reviewed, frozen study protocol and scenario specifications | **Complete**, frozen 22 December 2026; independent review postponed by the owner |
 | 3. Implementation | Code, tested on synthetic data | Not started |
 | 4. Compute planning | A compute budget from synthetic timing | Not started |
 | 5. Experiments | All runs recorded | Not started |
@@ -44,18 +44,18 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 - The check did not change the gap wording. It did find works that [`research-gap.md`](research-gap.md) does not name, above all a student project (dsm-t14) that compares responses to drift alarms in a rule base with a count-matched random trigger. Thesis §2.9.8 discusses it.
 - No one outside this project has reviewed stage 1. The review panel and both amendments were Claude's work, on the owner's delegation.
 
-## Stage 2: Design — in progress
+## Stage 2: Design — complete, independent review postponed
 
 | Step | State | Proof or what is missing |
 |---|---|---|
-| 2.1 Study protocol complete | **Drafted**, 22 December 2026 (v0.9) | [`study-protocol.md`](study-protocol.md). §14 lists how every open item was settled, and nine questions for the reviewer |
-| 2.2 Scenario specifications SC1–SC4 | **Drafted**, 22 December 2026 | [`study-protocol.md`](study-protocol.md) §11.1–11.2, checked against row counts of the raw files. The streams themselves are built in Stage 3 |
-| 2.3 SC5 selection and specification | **Drafted**, 22 December 2026, with one condition open | APPRAISE selected: [`study-protocol.md`](study-protocol.md) §11.3–11.5. *Open:* a person must read how the paper says the flows were labelled. The publisher's site refuses automated access |
-| 2.4 Independent review of the design | **Needs a person.** The review pack is ready | [`design-review.md`](design-review.md), Part 1. The reviews by Claude agents, Part 2, do not count |
-| 2.5 Design frozen, with a recorded hash | Not started. Follows 2.4 | — |
-| 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026 | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes if the review changes the protocol |
+| 2.1 Study protocol complete | **Done**, 22 December 2026 (version 1.0) | [`study-protocol.md`](study-protocol.md). §14 lists how every open item was settled, and nine questions for the reviewer |
+| 2.2 Scenario specifications SC1–SC4 | **Done**, 22 December 2026 | [`study-protocol.md`](study-protocol.md) §11.1–11.2, checked against row counts of the raw files. The streams themselves are built in Stage 3 |
+| 2.3 SC5 selection and specification | **Done**, 22 December 2026, with one condition open | APPRAISE selected: [`study-protocol.md`](study-protocol.md) §11.3–11.5. *Open, and required before any SC5 run in Stage 5:* a person must read how the paper says the flows were labelled. The publisher's site refuses automated access |
+| 2.4 Independent review of the design | **Postponed** by the owner, 22 December 2026. Not done | Decision log. The pack is ready: [`design-review.md`](design-review.md), Part 1. The reviews by Claude agents, Part 2, do not count |
+| 2.5 Design frozen, with a recorded hash | **Done**, 22 December 2026 | Decision log, entry "Design frozen"; Git tag `design-v1.0` |
+| 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026 | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
 
-**What Stage 3 waits for:** steps 2.4 and 2.5.
+**Waiting for a person:** the APPRAISE labelling check, before Stage 5; and the independent review, best before Stage 5, while no outcome exists.
 
 ## Stages 3–7 — not started
 

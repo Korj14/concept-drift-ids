@@ -60,7 +60,7 @@ Security ML is particularly exposed because one of the parties producing the dat
 
 For the evaluation of security classifiers, Pendlebury et al. (2019) showed that ignoring time leads to inflated performance estimates, and proposed time-aware evaluation constraints. Jordaney et al. (2017) and Barbero et al. (2022) studied the detection of drifting samples with conformal evaluation. Yang et al. (2021) proposed detecting and explaining drifting samples. Andresini et al. (2021) addressed drift robustness specifically for network intrusion detection, and Chen, Ding and Wagner (2023) for continual learning in malware detection. These works share a premise this thesis adopts: **a deployed detector must be adapted, and adaptation must be evaluated over time, not on a shuffled split.**
 
-The **delayed-label** setting makes adaptation harder. In operational security, ground truth arrives late, if at all: an alert is confirmed or dismissed after triage, and an attack may be discovered weeks later. A detector that depends on labels to detect its own degradation therefore detects it late. Stream-learning research has studied evaluation under delayed labels (Žliobaitė, 2010; Grzenda, Gomes & Bifet, 2020). This thesis fixes a concrete delay and treats it as a moderator (Chapter 4).
+The **delayed-label** setting makes adaptation harder. In operational security, ground truth arrives late, if at all: an alert is confirmed or dismissed after triage, and an attack may be discovered weeks later. A detector that depends on labels to detect its own degradation therefore detects it late. Stream-learning research has studied which changes can be detected without labels (Žliobaitė, 2010) and how to evaluate under delayed labels (Grzenda, Gomes & Bifet, 2020). This thesis fixes a concrete delay and treats it as a moderator (Chapter 4).
 
 ---
 
@@ -167,7 +167,7 @@ Crossing the two gives four states. One of them, "valid but unfaithful", is espe
 
 Operational evidence suggests that rule decay is real.
 - **Signature rulesets.** Vermeer, van Eeten and Gañán (2022) quantified the evolution of rulesets, alerts and incidents in operational network intrusion detection.
-- **Other rule-based filters.** Studies of signature and filter rules (Katz & Livshits, 2018; Long & Evans, 2026; Dhananjeyan, 2026) document rules that rarely fire, decline in productivity, or are seldom purged.
+- **Other rule-based filters.** Studies of signature and filter rules (Katz & Livshits, 2018; Long & Evans, 2026; Dhananjeyan, 2026) document rules that rarely fire, decline in productivity, are seldom purged, or are repeatedly revised and sometimes reverted.
 
 That evidence concerns **activity**: firing rates, alert counts, edits. It does not measure whether a rule has become **invalid**, or **unfaithful to an adaptive ML detector with which it shares decisions**. Those are the quantities that matter in a hybrid. Chapter 2 reviews this evidence in detail.
 
@@ -304,9 +304,9 @@ The contribution is **empirical and controlled**. It does not rest on the novelt
 
 | # | Contribution | Distinguished from |
 |---|---|---|
-| C1 | A rule-by-rule, longitudinal measurement of **validity and fidelity** of a rule layer sharing authority with an adaptive neural detector under drift with delayed labels, with the **cost of stale authority** measured as a difference-in-differences against the same detector alone | Activity-based rule-decay studies (Vermeer et al., 2022; Katz & Livshits, 2018), which measure firing and alerts, not validity and fidelity inside a hybrid |
+| C1 | A rule-by-rule, longitudinal measurement of **validity and fidelity** of a rule layer sharing authority with an adaptive neural detector under drift with delayed labels, with the **cost of stale authority** measured as a difference-in-differences against the same detector alone | Rule-decay studies: Vermeer et al. (2022), which measures activity (firing and alerts), and Katz & Livshits (2018), which uses simulated true and false positives of signatures; neither measures validity and fidelity inside a hybrid |
 | C2 | **Combinatorial counterfactual knockouts** of four rule-lifecycle operator groups against a frozen-rule arm on a shared adaptive trajectory, with Shapley attribution | Single-operator ablations of evolving rule systems (e.g. eT2RFNN, S3PAFES, SSF); Shapley attribution over knockouts as a method (Keinan et al., 2004) |
-| C3 | A **rule-layer** comparison of drift-triggered and budget-matched periodic maintenance | Triggered-versus-scheduled comparisons for **model retraining** (Simonetto et al., 2025; Sadeghian et al., 2026; Ceschin et al., 2024) |
+| C3 | A **rule-layer** comparison of drift-triggered and budget-matched periodic maintenance | Triggered-versus-scheduled comparisons for **model retraining** (Simonetto et al., 2025; Sadeghian et al., 2026; Ceschin et al., 2024, gated against ungated only) |
 | C4 | A **drift-time** account of the hybrid's accuracy–transparency trade-off in NIDS | Static hybrid transparency (Wang & Lin, 2021; Frost et al., 2024); explanation consistency under updates outside NIDS (Matsuno, 2024; Suzuki, 2026; Bansal et al., 2019) |
 | C5 | Evidence on **when fused rule authority helps or harms** an adaptive detector, with moderators | Frozen expert rules fused with an adaptive spam filter (Cormack & Lynam, 2007) |
 | C6 | A pre-registered, reusable **experimental design** for isolating a rule layer's contribution on a shared adaptive trajectory | The conceptual proposal of lifecycle-ablation baselines for governed symbolic forgetting (Shahzad, 2026), which has no implementation |

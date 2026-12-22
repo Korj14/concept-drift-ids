@@ -69,7 +69,7 @@ The gap statement concedes ten components to prior work: nine in its first sente
 | K6 | Drift- or alarm-triggered regeneration of rule tables, including in programmable data planes | Xavier et al. (2024); COML-IDS (Golchin et al., 2024); Saqib, Elbiaze & Glitho (2025); LUCID (Lee et al., 2026); EuroP4 '26 | That drift-gated rule replacement is new |
 | K7 | The decay, low productivity and rare purging of signature and filter rules in production | Vermeer, van Eeten & Gañán (2022); Katz & Livshits (2018); Long & Evans (2026); Dhananjeyan (2026); Asad, Adhikari & Gashi (2024) | That rules decay is a new observation |
 | K8 | Static hybrid models in which an interpretable rule layer covers part of the input and defers the rest to a black-box model | Wang & Lin (2021); Frost et al. (2024) | That a coverage-based transparency measure or a hybrid rule/black-box model is new |
-| K9 | For model retraining, comparisons of drift-triggered and scheduled updating under delayed labels | Simonetto et al. (2025); Sadeghian et al. (2026); Ceschin et al. (2024); Dasari (2026); Yang & Mathioudakis (2026) | That comparing triggers and schedules is new |
+| K9 | For model retraining, comparisons of drift-triggered and scheduled updating under delayed labels | Simonetto et al. (2025); Sadeghian et al. (2026); Ceschin et al. (2024; gated against ungated, no scheduled arm); Dasari (2026); Yang & Mathioudakis (2026, no label delay) | That comparing triggers and schedules is new |
 | K10 | Governed forgetting of symbolic authority in neurosymbolic systems, proposed conceptually | Shahzad (2026) | That the *idea* of governing symbolic authority over time is new |
 
 ### 3.4.2 The gap clause: every qualifier and what it excludes

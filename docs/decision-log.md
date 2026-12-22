@@ -78,3 +78,11 @@ The decisions in force, newest last. Each records its date, who decided, and why
   - The text is deliberately long, with many tables and diagrams. It can be condensed later.
 - **Why:** to remove any doubt about which stage the project is in.
 - **Consequence:** the draft is in [`thesis/`](../thesis/00-front-matter.md). Writing it exposed a missing case in the outcome-to-claim map, now protocol §14 item 17.
+
+## 22 December 2026 — Ceschin citation corrected in the research gap document
+
+- **Decided by:** the owner, on Claude's recommendation.
+- **What:** the RQ3 claim rule in [`research-gap.md`](research-gap.md) §2 no longer cites Ceschin et al. (2024) as evidence that schedules are at least as good as triggers. It is now described as related evidence: detector-gated against ungated updating.
+- **Why:** the citation check found that the study has no scheduled arm.
+- **Consequence:** the adopted gap wording, its qualifiers, the research questions and the expected direction of RQ3 are unchanged.
+- **Supersedes:** nothing. It corrects one citation in the document adopted on 18 December 2026.

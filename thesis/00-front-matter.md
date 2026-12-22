@@ -10,7 +10,7 @@
 
 ## Abstract (provisional)
 
-> **Status: PROVISIONAL.** Written at the close of Stage 1 (19 December 2026). The background, gap, aim and method sentences reflect decisions already adopted. The sentences marked **[to be completed]** depend on experiments that have not been run; they will be written in Stage 7 from the pre-registered analysis. No result is stated or implied here.
+> **Status: PROVISIONAL.** Written at the close of Stage 1 and revised on 22 December 2026. The background, gap, aim and method sentences reflect decisions already adopted. The sentences marked **[to be completed]** depend on experiments that have not been run; they will be written in Stage 7 from the pre-registered analysis. No result is stated or implied here.
 
 **Background.** Machine-learning network intrusion detectors face two persistent problems: their decisions are opaque, and the traffic they classify changes over time (concept drift). A pragmatic response to opacity is a **hybrid** detector, in which a small layer of human-readable rules shares decision authority with a neural detector. When the neural detector is adapted to drift but its rules are not, the rules may become wrong about the traffic (invalid), and out of step with the detector they were meant to explain (unfaithful), while still influencing decisions.
 
@@ -27,7 +27,7 @@
 The review found no controlled empirical evidence on how a validated rule layer that shares decision authority with an **adaptive** neural detector goes stale under drift with **delayed labels**, what that staleness costs, which maintenance operations recover it, whether a drift signal adds value over a budget-matched schedule for rule-layer maintenance, how maintenance moves the accuracy–transparency trade-off, and when rule authority helps or harms.
 
 **Method.** The thesis runs a controlled, paired, seed-replicated experiment.
-1. **Shared trajectory.** For each scenario and seed, one adaptive neural trajectory is computed and fixed. Rule-layer arms are then scored on it, so any difference between arms comes from the rule layer alone.
+1. **Shared trajectory.** For each scenario and seed, one adaptive neural trajectory is computed and fixed. Rule-layer arms are then scored on it, so differences between rule-layer arms come from rule maintenance alone.
 2. **Arms.** The arms are a neural-only reference, a frozen-rule hybrid, drift-triggered and budget-matched periodic maintenance, and counterfactual knockouts of four lifecycle operator groups: addition and refinement, demotion and retirement, reactivation, and confidence refresh.
 3. **Outcomes.** Detection (Matthews correlation coefficient) and transparency (rule coverage, and class-balanced correct symbolic coverage) are measured per window, together with per-rule validity against matured labels and per-rule fidelity to the current detector.
 4. **Scenarios.** Four controlled drift scenarios on CIC-IDS2017 and one independent dataset with natural temporal order.
@@ -57,25 +57,92 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | [References](references.md) | Checked against sources; 68 entries without a record and 401 passages still to check by hand |
 | [Lists of tables and figures](lists-of-tables-and-figures.md) | Up to date with this draft |
 
+### The thesis at a glance
+
+**Table 0.1 — The thesis on one page**
+
+| Question | Answer | Where |
+|---|---|---|
+| What is studied? | A network intrusion detector in which a small set of readable rules shares decisions with a neural detector that keeps adapting | §1.4 |
+| What goes wrong? | The detector is updated and its rules are not, so rules can become wrong, or out of step, while still deciding | §1.5 |
+| What is already known? | Every component of such a system, and that rules age | §2.13, Table 3.2 |
+| What is not known? | What stale rule authority costs, which maintenance operations recover the cost, whether a drift signal beats a schedule for rules, how the trade-off moves, and when rule authority helps | §3.3 |
+| How will it be answered? | By a controlled, paired experiment in which every rule-layer arm runs on the same detector history | Chapter 4 |
+| What would be a disappointing but valid answer? | That a schedule does as well as the drift signal, that maintenance recovers nothing, or that rules harm the detector | §3.7 |
+| What has been found so far? | **Nothing empirical. No experiment has been run** | Status, above |
+
+**Figure 0.1 — How the chapters depend on each other**
+
+```mermaid
+flowchart LR
+    C1["1 Introduction"] --> C2["2 Literature review"]
+    C2 --> C3["3 Problem statement"]
+    C3 --> C4["4 Proposed solution"]
+    C4 --> C5["5 Implementation and<br/>verification"]
+    C5 --> C6["6 Results"]
+    C6 --> C7["7 Discussion"]
+    C7 --> C8["8 Conclusion"]
+    C2 -. "expected directions" .-> C6
+    C3 -. "what counts as an answer" .-> C7
+    classDef done fill:#e6f4ea,stroke:#137333
+    classDef part fill:#fef7e0,stroke:#b06000
+    classDef todo fill:#f1f3f4,stroke:#80868b
+    class C1,C2,C3 done
+    class C4 part
+    class C5,C6,C7,C8 todo
+```
+
+*Green: written in draft. Yellow: written as an outline. Grey: not started.*
+
 ### Detailed contents
 
+- Front matter
+  - [Abstract (provisional)](#abstract-provisional)
+  - [Abbreviations](#abbreviations)
+  - [Glossary](#glossary)
 - [Chapter 1 — Introduction](01-introduction.md)
   - [1.1 Network intrusion detection and the move to machine learning](01-introduction.md#11-network-intrusion-detection-and-the-move-to-machine-learning)
+    - [1.1.1 What a network intrusion detection system does](01-introduction.md#111-what-a-network-intrusion-detection-system-does)
+    - [1.1.2 Two families of detector](01-introduction.md#112-two-families-of-detector)
+    - [1.1.3 Two concerns with learned detectors](01-introduction.md#113-two-concerns-with-learned-detectors)
   - [1.2 Concept drift: the detector's world does not stand still](01-introduction.md#12-concept-drift-the-detectors-world-does-not-stand-still)
+    - [1.2.1 What changes](01-introduction.md#121-what-changes)
+    - [1.2.2 Why network traffic drifts](01-introduction.md#122-why-network-traffic-drifts)
+    - [1.2.3 What the field does about it](01-introduction.md#123-what-the-field-does-about-it)
+    - [1.2.4 The label arrives late](01-introduction.md#124-the-label-arrives-late)
   - [1.3 Transparency: why a rule layer](01-introduction.md#13-transparency-why-a-rule-layer)
+    - [1.3.1 Two responses to opacity, and a middle ground](01-introduction.md#131-two-responses-to-opacity-and-a-middle-ground)
+    - [1.3.2 Where the rules come from](01-introduction.md#132-where-the-rules-come-from)
+    - [1.3.3 What a rule layer offers, and what it costs](01-introduction.md#133-what-a-rule-layer-offers-and-what-it-costs)
   - [1.4 The hybrid neural–rule detector studied in this thesis](01-introduction.md#14-the-hybrid-neuralrule-detector-studied-in-this-thesis)
+    - [1.4.1 Architecture](01-introduction.md#141-architecture)
+    - [1.4.2 A worked example](01-introduction.md#142-a-worked-example)
+    - [1.4.3 Why this simple form](01-introduction.md#143-why-this-simple-form)
   - [1.5 The maintenance problem: rules go stale while the detector adapts](01-introduction.md#15-the-maintenance-problem-rules-go-stale-while-the-detector-adapts)
+    - [1.5.1 The core observation](01-introduction.md#151-the-core-observation)
+    - [1.5.2 Two ways to be stale: validity and fidelity](01-introduction.md#152-two-ways-to-be-stale-validity-and-fidelity)
+    - [1.5.3 Evidence that rules decay in practice](01-introduction.md#153-evidence-that-rules-decay-in-practice)
+    - [1.5.4 The maintenance dilemma](01-introduction.md#154-the-maintenance-dilemma)
   - [1.6 Why existing research does not answer these questions](01-introduction.md#16-why-existing-research-does-not-answer-these-questions)
+    - [1.6.1 What has been done](01-introduction.md#161-what-has-been-done)
+    - [1.6.2 What is missing](01-introduction.md#162-what-is-missing)
+    - [1.6.3 Why the pieces do not add up to an answer](01-introduction.md#163-why-the-pieces-do-not-add-up-to-an-answer)
+    - [1.6.4 What kind of claim this is](01-introduction.md#164-what-kind-of-claim-this-is)
   - [1.7 Aim, objectives and research questions](01-introduction.md#17-aim-objectives-and-research-questions)
     - [1.7.1 Aim](01-introduction.md#171-aim)
     - [1.7.2 Objectives](01-introduction.md#172-objectives)
     - [1.7.3 Research questions](01-introduction.md#173-research-questions)
+    - [1.7.4 Results that would contradict the expectations](01-introduction.md#174-results-that-would-contradict-the-expectations)
   - [1.8 Scope and assumptions](01-introduction.md#18-scope-and-assumptions)
   - [1.9 Contributions, and the claims this thesis will not make](01-introduction.md#19-contributions-and-the-claims-this-thesis-will-not-make)
   - [1.10 Research approach](01-introduction.md#110-research-approach)
+    - [1.10.1 A stage-gated project, written up as it goes](01-introduction.md#1101-a-stage-gated-project-written-up-as-it-goes)
+    - [1.10.2 The experiment in outline](01-introduction.md#1102-the-experiment-in-outline)
+    - [1.10.3 Guarding against self-deception](01-introduction.md#1103-guarding-against-self-deception)
   - [1.11 Significance](01-introduction.md#111-significance)
   - [1.12 Structure of the thesis](01-introduction.md#112-structure-of-the-thesis)
 - [Chapter 2 — Literature review](02-literature-review/README.md)
+  - [2.0 What this chapter does, and how to read it](02-literature-review/2.00-introduction.md#20-what-this-chapter-does-and-how-to-read-it)
   - [2.1 Method of the review](02-literature-review/2.01-review-method.md#21-method-of-the-review)
     - [2.1.1 Purpose: an adversarial search that tries to kill the gap](02-literature-review/2.01-review-method.md#211-purpose-an-adversarial-search-that-tries-to-kill-the-gap)
     - [2.1.2 Round 1 (15 December 2026): seven strands against the earlier wording](02-literature-review/2.01-review-method.md#212-round-1-15-december-2026-seven-strands-against-the-earlier-wording)
@@ -95,15 +162,24 @@ The review found no controlled empirical evidence on how a validated rule layer 
     - [2.1.16 Limitations of the review method](02-literature-review/2.01-review-method.md#2116-limitations-of-the-review-method)
     - [2.1.17 What this strand establishes, and what it leaves open for this thesis](02-literature-review/2.01-review-method.md#2117-what-this-strand-establishes-and-what-it-leaves-open-for-this-thesis)
   - [2.2 Organising framework](02-literature-review/2.02-organising-framework.md#22-organising-framework)
+    - [2.2.1 Why a framework is needed](02-literature-review/2.02-organising-framework.md#221-why-a-framework-is-needed)
+    - [2.2.2 Seven strands, ten conceded components](02-literature-review/2.02-organising-framework.md#222-seven-strands-ten-conceded-components)
+    - [2.2.3 Four questions that separate the works](02-literature-review/2.02-organising-framework.md#223-four-questions-that-separate-the-works)
+    - [2.2.4 How to read the strand sections](02-literature-review/2.02-organising-framework.md#224-how-to-read-the-strand-sections)
   - [2.3 Background I — Network intrusion detection: from signatures to learning](02-literature-review/2.03-background-intrusion-detection.md#23-background-i--network-intrusion-detection-from-signatures-to-learning)
     - [2.3.1 Detection paradigms](02-literature-review/2.03-background-intrusion-detection.md#231-detection-paradigms)
     - [2.3.2 Flow-based detection](02-literature-review/2.03-background-intrusion-detection.md#232-flow-based-detection)
     - [2.3.3 The machine-learning turn and its critics](02-literature-review/2.03-background-intrusion-detection.md#233-the-machine-learning-turn-and-its-critics)
+    - [2.3.4 Rare attacks: why accuracy misleads, for detectors and for rules](02-literature-review/2.03-background-intrusion-detection.md#234-rare-attacks-why-accuracy-misleads-for-detectors-and-for-rules)
+    - [2.3.5 After the alert: triage, workload and labels](02-literature-review/2.03-background-intrusion-detection.md#235-after-the-alert-triage-workload-and-labels)
+    - [2.3.6 Rules: what they are, how they are learned, how they are judged](02-literature-review/2.03-background-intrusion-detection.md#236-rules-what-they-are-how-they-are-learned-how-they-are-judged)
+    - [2.3.7 What this background contributes to the thesis](02-literature-review/2.03-background-intrusion-detection.md#237-what-this-background-contributes-to-the-thesis)
   - [2.4 Background II — Concept drift and learning from non-stationary streams](02-literature-review/2.04-background-concept-drift.md#24-background-ii--concept-drift-and-learning-from-non-stationary-streams)
     - [2.4.1 Definitions](02-literature-review/2.04-background-concept-drift.md#241-definitions)
     - [2.4.2 Detecting drift](02-literature-review/2.04-background-concept-drift.md#242-detecting-drift)
     - [2.4.3 Adapting to drift](02-literature-review/2.04-background-concept-drift.md#243-adapting-to-drift)
     - [2.4.4 Evaluating under delayed labels](02-literature-review/2.04-background-concept-drift.md#244-evaluating-under-delayed-labels)
+    - [2.4.5 What this background contributes to the thesis](02-literature-review/2.04-background-concept-drift.md#245-what-this-background-contributes-to-the-thesis)
   - [2.5 Concept drift in machine-learning intrusion and malware detection](02-literature-review/2.05-drift-in-intrusion-detection.md#25-concept-drift-in-machine-learning-intrusion-and-malware-detection)
     - [2.5.1 Scope, sources and reading conventions](02-literature-review/2.05-drift-in-intrusion-detection.md#251-scope-sources-and-reading-conventions)
     - [2.5.2 Drift-adaptive network intrusion detection at model level](02-literature-review/2.05-drift-in-intrusion-detection.md#252-drift-adaptive-network-intrusion-detection-at-model-level)
@@ -187,14 +263,23 @@ The review found no controlled empirical evidence on how a validated rule layer 
     - [2.13.8 Recorded inconsistencies and how they were resolved](02-literature-review/2.13-synthesis.md#2138-recorded-inconsistencies-and-how-they-were-resolved)
     - [2.13.9 Summary: what remains open](02-literature-review/2.13-synthesis.md#2139-summary-what-remains-open)
   - [2.14 Chapter summary](02-literature-review/2.14-summary.md#214-chapter-summary)
+    - [2.14.1 The result in one paragraph](02-literature-review/2.14-summary.md#2141-the-result-in-one-paragraph)
+    - [2.14.2 Strand by strand](02-literature-review/2.14-summary.md#2142-strand-by-strand)
+    - [2.14.3 Question by question](02-literature-review/2.14-summary.md#2143-question-by-question)
+    - [2.14.4 Lessons taken into the design](02-literature-review/2.14-summary.md#2144-lessons-taken-into-the-design)
+    - [2.14.5 From the review to the problem statement](02-literature-review/2.14-summary.md#2145-from-the-review-to-the-problem-statement)
 - [Chapter 3 — Problem statement](03-problem-statement.md)
   - [3.1 Purpose of this chapter](03-problem-statement.md#31-purpose-of-this-chapter)
   - [3.2 The problem in one sentence, and in one paragraph](03-problem-statement.md#32-the-problem-in-one-sentence-and-in-one-paragraph)
+    - [3.2.1 One sentence](03-problem-statement.md#321-one-sentence)
+    - [3.2.2 One paragraph](03-problem-statement.md#322-one-paragraph)
+    - [3.2.3 Terms with one fixed meaning](03-problem-statement.md#323-terms-with-one-fixed-meaning)
   - [3.3 The governing gap statement (exact wording)](03-problem-statement.md#33-the-governing-gap-statement-exact-wording)
   - [3.4 Decomposition of the gap statement](03-problem-statement.md#34-decomposition-of-the-gap-statement)
     - [3.4.1 The concession clause: what prior work has already done](03-problem-statement.md#341-the-concession-clause-what-prior-work-has-already-done)
     - [3.4.2 The gap clause: every qualifier and what it excludes](03-problem-statement.md#342-the-gap-clause-every-qualifier-and-what-it-excludes)
-    - [3.4.3 The four operator groups](03-problem-statement.md#343-the-four-operator-groups)
+    - [3.4.3 From the words of the gap to a number](03-problem-statement.md#343-from-the-words-of-the-gap-to-a-number)
+    - [3.4.4 The four operator groups](03-problem-statement.md#344-the-four-operator-groups)
   - [3.5 Formal statement of the problem](03-problem-statement.md#35-formal-statement-of-the-problem)
     - [3.5.1 Data stream and labels](03-problem-statement.md#351-data-stream-and-labels)
     - [3.5.2 Neural detector](03-problem-statement.md#352-neural-detector)
@@ -203,6 +288,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
     - [3.5.5 Maintenance policy](03-problem-statement.md#355-maintenance-policy)
     - [3.5.6 Constructs](03-problem-statement.md#356-constructs)
     - [3.5.7 The problem, formally](03-problem-statement.md#357-the-problem-formally)
+    - [3.5.8 What follows from the definitions alone](03-problem-statement.md#358-what-follows-from-the-definitions-alone)
   - [3.6 The five sub-problems](03-problem-statement.md#36-the-five-sub-problems)
     - [P1 — Staleness and its cost (RQ1)](03-problem-statement.md#p1--staleness-and-its-cost-rq1)
     - [P2 — Which operations recover the cost (RQ2)](03-problem-statement.md#p2--which-operations-recover-the-cost-rq2)
@@ -218,13 +304,15 @@ The review found no controlled empirical evidence on how a validated rule layer 
   - [3.10 Summary](03-problem-statement.md#310-summary)
 - [Chapter 4 — Proposed solution: a controlled study of rule-layer maintenance](04-proposed-solution.md)
   - [4.1 The solution in one paragraph](04-proposed-solution.md#41-the-solution-in-one-paragraph)
+    - [4.1.1 How the solution answers the problem](04-proposed-solution.md#411-how-the-solution-answers-the-problem)
   - [4.2 Design principles](04-proposed-solution.md#42-design-principles)
   - [4.3 The system under study](04-proposed-solution.md#43-the-system-under-study)
   - [4.4 The two-phase design](04-proposed-solution.md#44-the-two-phase-design)
   - [4.5 Arms](04-proposed-solution.md#45-arms)
   - [4.6 Operator groups and the rule lifecycle](04-proposed-solution.md#46-operator-groups-and-the-rule-lifecycle)
     - [4.6.1 Mapping of every transition to exactly one group](04-proposed-solution.md#461-mapping-of-every-transition-to-exactly-one-group)
-    - [4.6.2 Rule lifecycle](04-proposed-solution.md#462-rule-lifecycle)
+    - [4.6.2 A worked example of the attribution](04-proposed-solution.md#462-a-worked-example-of-the-attribution)
+    - [4.6.3 Rule lifecycle](04-proposed-solution.md#463-rule-lifecycle)
   - [4.7 The common evidence rule](04-proposed-solution.md#47-the-common-evidence-rule)
   - [4.8 Drift signals](04-proposed-solution.md#48-drift-signals)
   - [4.9 Scenarios](04-proposed-solution.md#49-scenarios)
@@ -237,7 +325,91 @@ The review found no controlled empirical evidence on how a validated rule layer 
     - [4.12.4 Programme-level synthesis (D4)](04-proposed-solution.md#4124-programme-level-synthesis-d4)
     - [4.12.5 How many seeds: blinded sample-size re-estimation](04-proposed-solution.md#4125-how-many-seeds-blinded-sample-size-re-estimation)
     - [4.12.6 Missing and failed runs](04-proposed-solution.md#4126-missing-and-failed-runs)
+    - [4.12.7 Outcome-to-claim map](04-proposed-solution.md#4127-outcome-to-claim-map)
   - [4.13 Information timing, blinding and integrity](04-proposed-solution.md#413-information-timing-blinding-and-integrity)
   - [4.14 What is decided and what is still open](04-proposed-solution.md#414-what-is-decided-and-what-is-still-open)
   - [4.15 Traceability: from research question to claim](04-proposed-solution.md#415-traceability-from-research-question-to-claim)
   - [4.16 Initial threats to validity](04-proposed-solution.md#416-initial-threats-to-validity)
+  - [4.17 Data, ethics and reproducibility](04-proposed-solution.md#417-data-ethics-and-reproducibility)
+  - [4.18 Chapter summary](04-proposed-solution.md#418-chapter-summary)
+- [References](references.md)
+- [Lists of tables and figures](lists-of-tables-and-figures.md)
+
+---
+
+## Abbreviations
+
+**Table 0.2 — Abbreviations**
+
+| Abbreviation | Meaning |
+|---|---|
+| ADWIN | Adaptive windowing, a drift detector (§2.4.2) |
+| AUPRC | Area under the precision–recall curve |
+| DDM, EDDM | Drift detection method; early drift detection method |
+| DiD | Difference-in-differences |
+| FPR, TPR | False positive rate; true positive rate |
+| HKSJ | Hartung–Knapp–Sidik–Jonkman confidence interval |
+| IDS, NIDS | Intrusion detection system; network intrusion detection system |
+| IPFIX | IP Flow Information Export |
+| K1–K10 | The ten conceded components of the gap (Table 3.2) |
+| LLM | Large language model |
+| MCC | Matthews correlation coefficient |
+| MCSC | Macro (class-balanced) correct symbolic coverage |
+| ML | Machine learning |
+| P1, P2 | Rule provenance: distilled from the detector; induced from labels |
+| RQ | Research question |
+| SC1–SC5 | The five scenarios |
+| SD | Standard deviation |
+| SHAP, LIME | Two post-hoc explanation methods |
+| SOC | Security operations centre |
+| TOST | Two one-sided tests, a test of equivalence |
+
+**Table 0.3 — The experimental arms**
+
+| Arm | Rules | When maintained |
+|---|---|---|
+| N | None (neural detector alone) | — |
+| F | The initial rules, frozen | Never |
+| M-drift | Maintained with all four operator groups | When the supervised drift signal fires |
+| M-per | Maintained with all four operator groups | On a schedule with the same cap |
+| M-lag | Maintained with all four operator groups | A fixed number of rows after each M-drift opportunity |
+| M-lf | Maintained with all four operator groups | When a label-free input monitor fires |
+| K-S | Maintained with only the operator groups in the set S | As M-drift |
+
+**Notation.** The mathematical symbols are listed in Table 3.8.
+
+---
+
+## Glossary
+
+**Table 0.4 — Glossary in plain language**
+
+| Term | Meaning in this thesis |
+|---|---|
+| Abstention | The rule layer gives no opinion because rules of different classes cover the same row |
+| Arm | One version of the system in the experiment |
+| Budget-matched | Allowed the same number of maintenance opportunities |
+| Concept drift | The statistical behaviour of the traffic, or its relation to the labels, changes over time |
+| Coverage | The share of rows on which a rule took part in the decision |
+| Decision authority | The power to change a decision, not only to describe it |
+| Distillation | Learning rules that imitate a neural detector |
+| Equivalence margin | The largest difference that will still be called "practically the same", fixed in advance |
+| Faithful | Agrees with the current detector on the rows the rule covers |
+| Flow | A summary of one network conversation: its duration, packets, bytes and similar counts |
+| Frozen rules | Rules that are never changed after deployment |
+| Harmful authority | A rule that is wrong where the detector is right, and changes the decision. The rule may be stale or fresh |
+| Knockout | A version of the system with some maintenance operations switched off |
+| Label latency | The delay before the true label of a row becomes known |
+| Matured label | A label whose delay has passed |
+| Neural trajectory | The complete history of the neural detector's states and scores over one stream |
+| Operator group | A family of maintenance operations that is switched on or off together |
+| Protective authority | A rule that is right where the detector is wrong, and changes the decision |
+| Provenance | Where a rule came from |
+| Rule | A readable IF–THEN statement with at most four conditions |
+| Scenario | One data stream with a specified kind of drift |
+| Seed | The number that fixes the random choices of one run; runs with different seeds are the replicates |
+| Shapley value | A way to share out a joint result among contributors that accounts for how they interact |
+| Stale | No longer valid, no longer faithful, or both |
+| Stale authority | The authority of a rule that has gone stale. It harms where the rule is wrong, the detector is right, and the rule changes the decision |
+| Transparency | Rule coverage, and nothing more |
+| Valid | Correct on the rows the rule covers, judged by the true labels |

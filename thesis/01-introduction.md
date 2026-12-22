@@ -1,42 +1,104 @@
 # Chapter 1 — Introduction
 
-> **Manuscript status.** Written at the close of Stage 1 (Research definition), 19 December 2026. This chapter states the motivation, the problem, the research questions and the intended contributions as they were adopted in Stage 1. It does not report any result, because no experiment has been run. Wherever a later stage could change a statement, the text says so.
+> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. This chapter states the motivation, the problem, the research questions and the intended contributions as they were adopted in Stage 1. It does not report any result, because no experiment has been run. Wherever a later stage could change a statement, the text says so. Numbers in worked examples are invented for illustration and are labelled as such.
+
+**The chapter in brief.** Network intrusion detectors that learn from data are opaque, and the traffic they classify keeps changing. One practical answer to opacity is to let a small set of readable rules share decisions with the learned detector. One practical answer to change is to keep adapting that detector. This thesis is about what happens when both answers are used together: the detector moves, the rules may not, and the rules keep their share of the decision. The chapter explains why this matters (§§1.1–1.5), why existing research does not settle it (§1.6), and what the thesis asks, covers, contributes and declines to claim (§§1.7–1.12).
+
+**Figure 1.1 — The argument of this chapter in six steps**
+
+```mermaid
+flowchart TD
+    A["(1) Learned intrusion detectors are opaque,<br/>and traffic changes (§1.1, §1.2)"] --> B["(2) A readable rule layer that shares<br/>decisions answers opacity (§1.3)"]
+    A --> C["(3) Adapting the neural detector<br/>answers change (§1.2)"]
+    B --> D["(4) In a hybrid, the two answers collide:<br/>the detector moves, the rules may not (§1.4, §1.5)"]
+    C --> D
+    D --> E["(5) Every ingredient has prior work,<br/>but the controlled whole was not found (§1.6)"]
+    E --> F["(6) Five research questions, answered by<br/>one controlled, paired experiment (§1.7 to §1.10)"]
+```
 
 ---
 
 ## 1.1 Network intrusion detection and the move to machine learning
 
-A **network intrusion detection system (NIDS)** watches the traffic of a network and raises an alert when that traffic shows signs of an attack or a policy violation. The idea is old. Denning (1987) proposed a general model of intrusion detection based on statistical profiles of normal behaviour. In the decades since, two broad families of detectors have shaped practice.
+### 1.1.1 What a network intrusion detection system does
 
-- **Misuse (signature) detection** matches traffic against explicit descriptions of known attacks. Snort (Roesch, 1999), Bro/Zeek (Paxson, 1999) and Suricata are the best-known open systems. Their signatures and scripts are written, reviewed, versioned and retired by people. They are inspectable by construction: an analyst can read the rule that fired and judge whether the alert is plausible.
-- **Anomaly and learning-based detection** builds a model of benign or malicious traffic from data and flags deviations. Since the 2010s this family has been dominated by machine learning (ML) and, increasingly, deep neural networks trained on **flow records**: summaries of a conversation between two endpoints, such as packet counts, byte counts, durations, inter-arrival statistics and flag counts (Buczak & Guven, 2016; Ring et al., 2019).
+A **network intrusion detection system (NIDS)** watches the traffic of a network and raises an alert when that traffic shows signs of an attack or a policy violation. The idea is old. Denning (1987) proposed a general model of intrusion detection in which abnormal patterns of system use are recognised against statistical profiles of subjects and objects. Heberlein et al. (1990) carried the idea of comparing current with historical usage from the audit records of a host to the traffic of a local network.
 
-Learning-based detectors promise to generalise beyond the signatures that someone has already written. They have well-documented weaknesses. Sommer and Paxson (2010) argued that intrusion detection is an unusually hard setting for machine learning: errors are expensive; the "semantic gap" between a statistical anomaly and an actionable security finding is wide; benign traffic is highly diverse; and sound evaluation is difficult. Later systematisations reinforced the point for security ML in general (Arp et al., 2022) and for NIDS in particular (Apruzzese et al., 2023). Two of the recurring concerns motivate this thesis directly:
+A detector is one component of a longer process. Something must observe the traffic, something must decide, a person must judge the alert, and the judgement should find its way back to the detector. Figure 1.2 shows that loop, because the timing of its last step, the return of a confirmed label, shapes everything this thesis studies.
 
-1. **Non-stationarity.** Traffic, services, users and attackers change over time. A detector trained on yesterday's traffic is evaluated on tomorrow's.
+**Figure 1.2 — The life of an alert, and the late return of its label**
+
+```mermaid
+flowchart LR
+    T["Traffic"] --> F["Flow records"]
+    F --> D["Detector<br/>decides now"]
+    D -->|"alert"| Q["Alert queue"]
+    Q --> A["Analyst triage"]
+    A --> C["Confirmed attack<br/>or false alarm"]
+    C -. "label returns after a delay" .-> M["Maintenance of the detector<br/>and, if anyone does it, of its rules"]
+    M -.-> D
+    D -->|"no alert"| S["Silence: a missed attack may<br/>surface much later, or never"]
+    S -. "label returns later still" .-> M
+```
+
+### 1.1.2 Two families of detector
+
+Two broad families of detectors have shaped practice.
+
+- **Misuse (signature) detection** matches traffic against explicit descriptions of known attacks. Snort (Roesch, 1999), Bro/Zeek (Paxson, 1999) and Suricata are widely known open systems. Their signatures and scripts are written, reviewed, versioned and retired by people. They are inspectable by construction: an analyst can read the rule that fired and judge whether the alert is plausible.
+- **Anomaly and learning-based detection** builds a model of benign or malicious traffic from data and flags deviations or attack-like patterns. A large literature applies machine learning (ML) to this task (Buczak & Guven, 2016; Molina-Coronado et al., 2020), including neural networks (Mirsky et al., 2018). Much of it works on **flow records**: summaries of a conversation between two endpoints, such as packet counts, byte counts, durations, inter-arrival statistics and flag counts (Sperotto et al., 2010; Ring et al., 2019).
+
+The two families fail in complementary ways, and that is the reason hybrids are attractive.
+
+**Table 1.1 — How the two families fail, and what a hybrid hopes to gain and risks**
+
+| | Signature rules | Learned (neural) detector | Hybrid of the two |
+|---|---|---|---|
+| Unknown attacks | Missed until someone writes a rule | May be caught if they resemble the training data | Inherits the detector's reach where no rule applies |
+| Reason for a decision | The rule that fired | Not available from the model itself | The rule, on the share of traffic that rules cover |
+| When traffic changes | Rules stay as written until a person edits them | Can be retrained or updated from new data | **The two parts change at different speeds** |
+| Who maintains it | Analysts and rule vendors | Data pipeline | Two maintenance processes that must stay consistent |
+| Typical silent failure | A rule that no longer matches anything, or matches the wrong thing | Errors that rise after drift | A stale rule that pulls a correct detector towards a wrong decision |
+
+The last row of the last column is the subject of the thesis.
+
+### 1.1.3 Two concerns with learned detectors
+
+Learning-based detectors promise to generalise beyond the signatures that someone has already written. They also have well-documented weaknesses. Sommer and Paxson (2010) argued that finding attacks is fundamentally different from the tasks at which machine learning succeeds: errors are expensive; there is a "semantic gap" between a statistical anomaly and an actionable security finding; benign traffic is highly diverse; and sound evaluation is difficult. Gates and Taylor (2006) had already questioned whether assumptions made for anomaly detection on a single host carry over to networks at all. Later systematisations examined the pitfalls of machine learning in security generally (Arp et al., 2022) and the distance between published NIDS results and practical deployment (Apruzzese et al., 2023). Two recurring concerns motivate this thesis directly:
+
+1. **Non-stationarity.** Traffic, services, users and attackers change over time. A detector trained on yesterday's traffic is used on tomorrow's.
 2. **Opacity.** A deep model's decision is not, by itself, an explanation that an analyst can check, act on, or audit later.
 
-**Table 1.1 — The two concerns that motivate this thesis**
+The second concern has an operational side. In a study of security operations centre (SOC) practitioners, Alahmadi, Axon and Martinovic (2022) report that analysts must validate alarms by hand, that this is tedious work that can lead to alarm burnout, and that *explainable* is one of five properties practitioners need in an alarm for quick and effective validation.
+
+**Table 1.2 — The two concerns that motivate this thesis**
 
 | Concern | What goes wrong | Why it matters for a NIDS | Representative sources |
 |---|---|---|---|
-| Non-stationarity (concept drift) | The joint distribution of traffic features and labels changes after training, so a fixed model's errors grow | Attack campaigns, software updates, new services and user behaviour all shift traffic; a stale detector misses attacks or floods analysts with false alarms | Widmer & Kubat (1996); Gama et al. (2014); Pendlebury et al. (2019); Andresini et al. (2021) |
-| Opacity | The detector's reasons for a decision cannot be read off the model | Analysts must triage, justify and audit alerts; regulators and incident reviews ask *why* a decision was made; an unexplained alert is harder to trust or dismiss | Sommer & Paxson (2010); Rudin (2019); Guidotti et al. (2018) |
+| Non-stationarity (concept drift) | The joint distribution of traffic features and labels changes after training, so a fixed model's errors can grow | Attack campaigns, software updates, new services and user behaviour all shift traffic; a stale detector can miss attacks or flood analysts with false alarms | Widmer & Kubat (1996); Gama et al. (2014); Pendlebury et al. (2019); Andresini et al. (2021a) |
+| Opacity | The detector's reasons for a decision cannot be read off the model | Analysts must triage, justify and audit alerts; an unexplained alert is harder to validate or dismiss | Sommer & Paxson (2010); Rudin (2019); Guidotti et al. (2018); Alahmadi, Axon & Martinovic (2022) |
 | Both together | A transparent layer added to an adaptive detector can itself go out of date | The explanation an analyst reads may describe a model that no longer exists, or a traffic regime that has passed | This thesis (Chapter 3) |
+
+Each concern has a large literature of its own. For a flow-level detector in which a validated rule layer shares decisions with an adaptive neural detector under delayed labels, the review in Chapter 2 found no controlled study of the third row.
 
 ---
 
 ## 1.2 Concept drift: the detector's world does not stand still
 
+### 1.2.1 What changes
+
 In the stream-learning literature, **concept drift** is a change over time in the joint distribution $`P_t(X, y)`$ of inputs $`X`$ and labels $`y`$ (Gama et al., 2014). Moreno-Torres et al. (2012) unify the related vocabulary of **dataset shift** and distinguish:
 
 - **covariate shift**: $`P(X)`$ changes while $`P(y \mid X)`$ does not;
 - **prior-probability shift**: $`P(y)`$ changes;
-- **concept shift** (often called "real" concept drift): $`P(y \mid X)`$ changes.
+- **concept shift** (often called "real" concept drift): $`P(y \mid X)`$ changes;
+- **class-conditional shift**: $`P(X \mid y)`$ changes for one class, such as one attack family.
+
+The scenarios of this thesis are named after how the change is *constructed*. The name does not assert that $`P(y \mid X)`$ stayed fixed (§1.8).
 
 Drift is also described by its temporal shape: **sudden** (abrupt), **gradual** (old and new concepts alternate during a transition), **incremental** (a continuous slide), and **recurring** (old concepts return) (Gama et al., 2014; Webb et al., 2016; Lu et al., 2019).
 
-**Figure 1.1 — Forms of drift by mechanism and by temporal shape**
+**Figure 1.3 — Forms of drift by mechanism and by temporal shape**
 
 ```mermaid
 flowchart LR
@@ -51,86 +113,178 @@ flowchart LR
     S --> S4["Recurring"]
 ```
 
-In network security, all three mechanisms occur.
-- **Covariate shift** happens when the benign traffic mix changes: a new service is deployed, a working pattern changes, or the network's population changes.
-- **Prior-probability shift** happens when an attack campaign starts or stops.
-- **Concept shift** happens when the same feature values come to mean something different, for example when an attack family adopts the timing profile of a benign protocol.
+### 1.2.2 Why network traffic drifts
 
-Security ML is particularly exposed because one of the parties producing the data, the attacker, has an incentive to change it. The adversarial case is excluded from this thesis (§1.8), but even non-adversarial change is enough to degrade a detector.
+In network security, all three mechanisms can occur, and most need no attacker who is trying to evade the detector. Table 1.3 lists ordinary causes. The two right-hand columns separate two effects that are usually discussed as one: what a change does to the neural detector, and what it does to a rule.
 
-For the evaluation of security classifiers, Pendlebury et al. (2019) showed that ignoring time leads to inflated performance estimates, and proposed time-aware evaluation constraints. Jordaney et al. (2017) and Barbero et al. (2022) studied the detection of drifting samples with conformal evaluation. Yang et al. (2021) proposed detecting and explaining drifting samples. Andresini et al. (2021) addressed drift robustness specifically for network intrusion detection, and Chen, Ding and Wagner (2023) for continual learning in malware detection. These works share a premise this thesis adopts: **a deployed detector must be adapted, and adaptation must be evaluated over time, not on a shuffled split.**
+**Table 1.3 — Ordinary causes of change in network traffic, and their possible effect on a neural detector and on a rule (author's analysis)**
 
-The **delayed-label** setting makes adaptation harder. In operational security, ground truth arrives late, if at all: an alert is confirmed or dismissed after triage, and an attack may be discovered weeks later. A detector that depends on labels to detect its own degradation therefore detects it late. Stream-learning research has studied which changes can be detected without labels (Žliobaitė, 2010) and how to evaluate under delayed labels (Grzenda, Gomes & Bifet, 2020). This thesis fixes a concrete delay and treats it as a moderator (Chapter 4).
+| Cause | Mechanism it resembles | Possible effect on the neural detector | Possible effect on a rule such as "IF duration < a AND packets > b THEN attack" |
+|---|---|---|---|
+| A new benign service or application is deployed | Covariate shift | Unfamiliar inputs; false alarms may rise | Benign flows may start to satisfy the conditions: precision falls while the rule fires *more* |
+| A software update changes packet sizes or timing | Covariate shift | Feature values move away from the training data | Flows may cross a fixed threshold in either direction |
+| An attack tool changes its configuration | Class-conditional shift | Known attacks look different; misses may rise | Attack flows may leave the rule's region: the rule falls silent |
+| An attack family not seen before appears | New sub-population of the attack class | No training examples of it | No rule describes it, unless an old one matches by accident |
+| A campaign starts or ends | Prior-probability shift | The best threshold moves | Precision changes although the rule and both class profiles are unchanged |
+| An old service or campaign returns | Recurring drift | The updated detector may have forgotten it | **A withdrawn rule may become right again** |
+
+Security ML is particularly exposed because one of the parties producing the data, the attacker, has an incentive to change it. That adversarial case is excluded from this thesis (§1.8). Non-adversarial change is enough to raise the problem.
+
+### 1.2.3 What the field does about it
+
+For the evaluation of security classifiers, Pendlebury et al. (2019) showed that ignoring time inflates performance estimates, and proposed time-aware evaluation constraints. Jordaney et al. (2017) and Barbero et al. (2022) studied the detection of drifting samples with conformal evaluation. Yang et al. (2021) proposed detecting and explaining drifting samples. Andresini et al. (2021a) proposed a network intrusion detector that continuously updates its model under drift, and Chen, Ding and Wagner (2023) studied continuous learning for malware detection. These works share a premise this thesis adopts: **a deployed detector must be adapted, and adaptation must be evaluated over time, not on a shuffled split.**
+
+### 1.2.4 The label arrives late
+
+The **delayed-label** setting makes adaptation harder. In operational security, ground truth arrives late, if at all: an alert is confirmed or dismissed after triage, and an attack may be discovered long after it happened. A detector that depends on labels to notice its own degradation therefore notices it late. Stream-learning research has studied which changes can be detected without labels (Žliobaitė, 2010) and how to evaluate when labels are delayed (Grzenda, Gomes & Bifet, 2020).
+
+The delay is felt more than once. Figure 1.4 traces the chain for a rule. Even a maintenance process that reacts to the first possible signal cannot correct a rule before the evidence against it has matured, a replacement has been generated, and that replacement has been checked on data that did not produce it.
+
+**Figure 1.4 — Why a stale rule stays in force for a while even under prompt maintenance (schematic; durations not to scale)**
+
+```mermaid
+flowchart LR
+    A["Traffic changes"] --> B["First wrong decisions<br/>(nobody knows yet)"]
+    B -->|"label latency L"| C["First labels that<br/>reveal the errors"]
+    C -->|"evidence accumulates"| D["Monitor signals drift"]
+    D --> E["Detector updated"]
+    D --> G["Candidate rules generated from<br/>rows whose labels have matured"]
+    G -->|"validation rows must be<br/>predicted, then labelled"| H["Rules accepted,<br/>withdrawn or refreshed"]
+    B -. "stale rules keep their authority throughout" .-> H
+```
+
+This thesis fixes a concrete delay, assumes that labels are complete and correct when they arrive, and varies the delay as one of its design factors (Chapter 4).
 
 ---
 
 ## 1.3 Transparency: why a rule layer
 
+### 1.3.1 Two responses to opacity, and a middle ground
+
 There are two broad responses to opacity.
 - **Post-hoc explanation** of the black box: local surrogates such as LIME (Ribeiro, Singh & Guestrin, 2016) and Anchors (Ribeiro, Singh & Guestrin, 2018), and additive feature attributions such as SHAP (Lundberg & Lee, 2017).
-- **Inherently interpretable models**, whose decision logic is itself readable: rule lists, decision sets, small trees and additive models. Rudin (2019) argued that high-stakes decisions should use these instead.
+- **Inherently interpretable models**, whose decision logic is itself readable: rule lists (Letham et al., 2015), decision sets (Lakkaraju, Bach & Leskovec, 2016), small trees and additive models. Rudin (2019) argued that high-stakes decisions should use these instead of explained black boxes.
 
-Between the two sits a pragmatic middle ground that is particularly natural in intrusion detection: **a layer of human-readable rules that takes part in the decision alongside a learned detector.** The rules can be:
-- **distilled** from the neural detector, by fitting a small tree or rule set to the detector's decisions (Craven & Shavlik, 1996; Frosst & Hinton, 2017). Recent NIDS examples include QuickSign (Guo et al., 2026) and MEID (Fan et al., 2026);
-- **induced from labels**, independently of the detector;
+The vocabulary needs care. Lipton (2018) showed that the literature gives diverse and sometimes conflicting reasons for wanting interpretability, and that "transparency" and "post-hoc explanation" are different things. Doshi-Velez and Kim (2017) noted how little agreement there is on how interpretability should be measured. This thesis therefore avoids the general word and measures one narrow, countable property: the share of decisions in which a readable rule took part.
+
+Between the two sits a pragmatic middle ground that is natural in intrusion detection: **a layer of human-readable rules that takes part in the decision alongside a learned detector.**
+
+**Figure 1.5 — Where a hybrid sits between a black box and a rule set**
+
+```mermaid
+flowchart LR
+    A["Black box alone<br/>no rule takes part<br/>coverage 0"] --> B["Black box with post-hoc<br/>explanation<br/>rules or scores describe,<br/>but do not decide"]
+    B --> C["<b>Hybrid with shared authority</b><br/>rules take part in the decision<br/>on the rows they cover<br/>coverage between 0 and 1"]
+    C --> D["Interpretable model alone<br/>rules decide everything<br/>coverage 1"]
+    classDef here fill:#e8f0fe,stroke:#3367d6
+    class C here
+```
+
+### 1.3.2 Where the rules come from
+
+The rules in such a layer can be:
+- **distilled** from the neural detector, by fitting a small tree or rule set to the detector's decisions (Craven & Shavlik, 1996; Frosst & Hinton, 2017). The term comes from the transfer of knowledge from a large model to a smaller one (Hinton, Vinyals & Dean, 2015). Recent NIDS examples of extracting rules from neural detectors include QuickSign (Guo et al., 2026) and MEID (Fan et al., 2026);
+- **induced from labels**, independently of the detector. This has a long history in intrusion detection: Lee and Stolfo (2000) learned detection rules from audit data with data-mining algorithms;
 - **written by analysts**, as in signature systems.
 
-Such a rule layer offers several things a post-hoc explanation does not.
+**Table 1.4 — Three origins of rules, and how each can be expected to age (author's analysis)**
 
-**Table 1.2 — What a rule layer offers, compared with post-hoc explanation of a black box**
+| Origin | What the rule encodes | Fresh rule: agreement with the detector | Fresh rule: correctness | When the detector is updated | In this thesis |
+|---|---|---|---|---|---|
+| Distilled from the detector | What the detector *believed* at one moment | High by construction | As good as the detector was in that region | The rule describes a predecessor | Primary provenance (P1) |
+| Induced from labels | What the labelled data *showed* over one period | Not guaranteed | High on the period it was learned from | Unaffected in itself; agreement may change | Design factor (P2) |
+| Written by analysts | What an expert *knows* about an attack | Not guaranteed | Depends on the expert and the environment | Unaffected in itself | Out of scope; reviewed in §2.8 |
+
+### 1.3.3 What a rule layer offers, and what it costs
+
+**Table 1.5 — What a rule layer offers, compared with post-hoc explanation of a black box**
 
 | Property | Rule layer sharing the decision | Post-hoc explanation of a black box |
 |---|---|---|
-| Is the explanation the actual decision logic? | Yes, on the rows the rules cover: the rule took part in the decision | No: the explanation approximates the model locally and may be unfaithful to it (Guidotti et al., 2018; Rudin, 2019) |
+| Is the explanation part of the actual decision logic? | Yes, on the rows the rules cover: the rule took part in the decision | No: the explanation approximates the model and may be unfaithful to it (Guidotti et al., 2018; Rudin, 2019) |
 | Can it be versioned, reviewed, rolled back and audited? | Yes: each rule is a discrete artefact with a history | Only indirectly: explanations are regenerated per decision |
-| Does it carry operational meaning for analysts? | Yes: it reads like a signature ("if duration < a and packets > b then attack") | Partly: feature attributions must be interpreted |
+| Does it have a form analysts already use? | Yes: it reads like a simple signature ("if duration < a and packets > b then attack") | Partly: feature attributions must be interpreted |
 | Can it fail silently? | **Yes: a rule can become wrong while still firing** | Yes: an explanation can be unfaithful without being noticed |
-| Does it need maintenance under drift? | **Yes**, and this is the subject of the thesis | Its target, the model, needs maintenance; the explainer usually does not |
+| Does it need maintenance under drift? | **Yes**, and this is the subject of the thesis | Its target, the model, needs maintenance; explanations are recomputed from the current model |
 
-The academic notion of **partially interpretable** or **hybrid** models makes this middle ground precise. In the hybrid models of Wang and Lin (2021), an interpretable model decides the inputs it covers and defers the rest to a black box. **Transparency** is the share of inputs the interpretable part covers. Frost et al. (2024) give guarantees on coverage and accuracy for partially interpretable models. Both treat the setting as **static**: the data distribution does not change after training.
+One limit must be stated at once. On covered rows the final score combines the rule with the neural probability, so the rule is *part of* the reason for the decision, not all of it. This is why the thesis speaks of "transparency (rule coverage)" and never of unqualified explainability, and why it makes no claim about whether analysts understand or trust the rules (§1.8).
+
+The academic notion of **partially interpretable** or **hybrid** models makes the middle ground precise. In the hybrid models of Wang and Lin (2021), an interpretable model decides the inputs it covers and defers the rest to a black box, and **transparency** is the share of inputs the interpretable part covers. Frost et al. (2024) study partially interpretable models with guarantees on coverage and accuracy. Both treat the setting as **static**: the data distribution does not change after training. In a static world a rule that was right stays right. The present question only arises once that assumption is dropped.
 
 ---
 
 ## 1.4 The hybrid neural–rule detector studied in this thesis
 
-This thesis studies a specific and deliberately simple architecture: the **hybrid neural–rule NIDS**.
+### 1.4.1 Architecture
 
-**Figure 1.2 — The hybrid neural–rule detector**
+This thesis studies a specific and deliberately simple architecture: the **hybrid neural–rule NIDS**. It belongs to the wider family of neuro-symbolic systems, which combine learning in neural networks with symbolic representation and reasoning (Kautz, 2022; Garcez & Lamb, 2023). Within that family it is a modest member: its symbolic part is a set of threshold rules, not a reasoning engine.
+
+**Figure 1.6 — The hybrid neural–rule detector**
 
 ```mermaid
 flowchart TB
     F["Flow record x_t<br/>(numeric flow features)"] --> N["Adaptive neural detector<br/>neural probability p_N(x_t)"]
     F --> R["Rule layer<br/>conjunctive rules, ≤ 4 conditions each<br/>(e.g. IF duration < a AND packets > b THEN attack)"]
     R --> C{"Is x_t covered by a<br/>resolved active rule?"}
-    C -- "No (or rules conflict)" --> O1["Score s_t = p_N(x_t)<br/>(neural decides alone)"]
+    C -- "No (or rules conflict)" --> O1["Score s_t = p_N(x_t)<br/>(neural score alone)"]
     C -- "Yes" --> O2["Score s_t = λ · p_N(x_t) + (1 − λ) · p_R(x_t)<br/>(shared authority, λ = 0.5 primary)"]
     O1 --> T["Threshold τ → decision:<br/>benign / attack"]
     O2 --> T
-    T --> A["Alert, plus the rule that took part<br/>(the inspectable account)"]
+    T --> A["Decision, plus the rule that took part<br/>(the inspectable account)"]
     N -. "updated over time<br/>(drift-triggered adaptation)" .-> N
     R -. "maintained or frozen:<br/>the object of study" .-> R
 ```
 
 Four features of this architecture matter for everything that follows.
 
-1. **Shared decision authority.** On the rows a rule covers, the final score is a convex combination of the neural probability and the rule's symbolic score, with weight $`\lambda`$ on the neural part. Elsewhere, the neural detector decides alone. The rule layer therefore *changes decisions*; it is not a commentary on them.
+1. **Shared decision authority.** On the rows a rule covers, the final score is a convex combination of the neural probability and the rule's symbolic score, with weight $`\lambda`$ on the neural part. Elsewhere, the score is the neural probability alone. The rule layer therefore *changes decisions*; it is not a commentary on them.
 2. **An adaptive neural detector.** The neural detector is updated over time in response to drift. The rule layer and the detector therefore evolve on **different clocks**, unless the rule layer is deliberately maintained.
 3. **A small, readable rule class.** Rules are conjunctions of at most four axis-aligned conditions on flow features, the kind a depth-4 decision tree produces. They are short enough to read.
-4. **Abstention on conflict.** When rules of different classes cover the same row, the rule layer abstains and the neural detector decides. Withdrawing a rule hands its rows back to the neural detector.
+4. **Abstention on conflict.** When rules of different classes cover the same row, the rule layer abstains and the neural score is used. Withdrawing a rule likewise hands its rows back to the neural detector.
 
-The design choices behind these features are fixed in the scope definitions of §1.8 and Chapter 3. The detailed mechanism is set out in Chapter 4.
+### 1.4.2 A worked example
+
+Table 1.6 follows single flows through the hybrid. The numbers are **invented** to show the mechanism. For the example only, suppose the symbolic score of an attack rule with confidence $`q`$ is $`q`$, and that of a benign rule is $`1 - q`$. The real aggregation of symbolic scores is still to be specified (Chapter 4, Table 4.23, item 1). The weight is $`\lambda = 0.5`$ and the threshold 0.5.
+
+**Table 1.6 — Five flows through the hybrid (invented numbers, not results)**
+
+| Case | True class | $`p_N`$ | Covering rule | $`p_R`$ | Fused score | Decision | What happened |
+|---|---|---|---|---|---|---|---|
+| 1. No rule applies | attack | 0.90 | none | — | 0.90 | attack ✔ | The detector is used alone |
+| 2. Fresh rule, both agree | attack | 0.90 | attack, 0.95 | 0.95 | 0.925 | attack ✔ | Same decision, now with a readable rule attached |
+| 3. **Stale benign rule** | attack | 0.90 | benign, 0.95 | 0.05 | 0.475 | benign ✘ | The adapted detector was right; the stale rule overruled it |
+| 4. Same flow, rule withdrawn | attack | 0.90 | none | — | 0.90 | attack ✔ | Withdrawal hands the row back |
+| 5. **Protective rule** | attack | 0.20 | attack, 0.92 | 0.92 | 0.56 | attack ✔ | The detector has lost something the rule still knows |
+
+Cases 3 and 5 are the same event seen from two sides: a rule and the detector disagree, and the rule wins. Whether that is harm or help depends only on which of the two is right. This is the reason the thesis measures both whether a rule is *right* and whether it *agrees with the detector*. Section 3.5.8 turns the observation into a formal statement.
+
+### 1.4.3 Why this simple form
+
+**Table 1.7 — Design choices of the system under study, and the reason for each**
+
+| Choice | Alternative not taken | Reason |
+|---|---|---|
+| Rules share the decision by a weighted sum | Rules override, gate or route | A single weight makes the degree of authority a quantity that can be varied; findings are conditional on this form (Amendment 2, S4) |
+| One neural detector, computed once per seed | Detector and rules trained together | Joint training would mix the effects of the two parts (§3.8) |
+| Short conjunctions on flow features | Fuzzy, belief-rule or first-order rules | They are readable and are what a small tree yields; other formalisms are reviewed in §2.6 and §2.7 |
+| Abstain when rules conflict | Vote among rules | Disagreement among rules does not decide the case; the detector is the fallback |
+| Distilled rules as the primary origin | Label-induced rules only | Distilled rules begin faithful, so loss of fidelity can be observed from the start; label-induced rules are a design factor |
+
+The design choices are fixed in the scope definitions of §1.8 and Chapter 3. The detailed mechanism is set out in Chapter 4.
 
 ---
 
 ## 1.5 The maintenance problem: rules go stale while the detector adapts
 
+### 1.5.1 The core observation
+
 The motivation of the thesis is a simple observation with uncomfortable consequences.
 
 > **When the neural detector adapts to drift and the rule layer does not, the rules that share decision authority may become wrong about the traffic, and may stop agreeing with the detector they were meant to explain. They continue to influence decisions while being wrong.**
 
-Figure 1.3 illustrates the sequence.
+Figure 1.7 illustrates the sequence.
 
-**Figure 1.3 — How a rule layer goes stale under drift**
+**Figure 1.7 — How a rule layer goes stale under drift**
 
 ```mermaid
 sequenceDiagram
@@ -138,6 +292,7 @@ sequenceDiagram
     participant Traffic as Traffic stream
     participant NN as Neural detector
     participant RL as Rule layer
+    participant HD as Hybrid decision
     participant Lab as Delayed labels
     Note over NN,RL: t₀: detector trained, rules distilled from it.<br/>Rules are valid and faithful.
     Traffic->>NN: pre-shift flows
@@ -148,32 +303,76 @@ sequenceDiagram
     NN->>NN: error monitor fires → detector adapted
     Traffic->>RL: post-shift flows still covered by old rules
     Note over RL: Unless maintained, the rules keep their authority:<br/>some are now invalid (wrong about the traffic)<br/>and/or unfaithful (disagree with the adapted detector)
-    RL-->>NN: shared score pulls decisions toward stale rules
+    RL-->>HD: shared score pulls decisions toward stale rules
     Note over NN,RL: Question: what does this cost, and which maintenance<br/>actions (add, withdraw, reactivate, refresh) recover it?
 ```
 
-The staleness has two distinct dimensions, and this thesis keeps them apart throughout.
+### 1.5.2 Two ways to be stale: validity and fidelity
+
+Staleness has two distinct dimensions, and this thesis keeps them apart throughout.
 - **Validity**: is the rule correct about the traffic it covers, judged against labels that have matured?
 - **Fidelity**: does the rule agree with the *current*, adapted neural detector on the traffic it covers? Fidelity needs no labels. It is an explanation-quality measure (Guidotti et al., 2018).
 
-Crossing the two gives four states. One of them, "valid but unfaithful", is especially interesting: the rule knows something correct that the adapted detector has lost.
+They can fail separately, because different events cause them to fail. Traffic can move under a rule while the detector stands still; the detector can be updated while the traffic under the rule stands still.
 
-**Table 1.3 — The four states of a rule under drift**
+**Table 1.8 — What can make a rule stale, and which measure sees it**
+
+| Event | Validity | Fidelity | Visible without labels? |
+|---|---|---|---|
+| Traffic in the rule's region changes class mix; detector not yet updated | Falls | May hold: rule and detector are wrong together | No |
+| Detector updated after such a change | Already fallen | Falls, if the detector has learned the change | The loss of fidelity is; the loss of validity is not |
+| Detector updated because of a change *elsewhere*, and shifts in this region too | Holds | Falls | Fidelity only |
+| Traffic shifts to a part of the region where the rule imitates the detector poorly; detector not updated | May hold or fall | Falls | Fidelity only |
+| Traffic leaves the rule's region | Cannot be judged: too few rows | Cannot be judged | Yes, as falling coverage |
+| Old conditions return | Rises again | Depends on whether the detector relearned them | No |
+
+Crossing the two measures gives four states. One of them, "valid but unfaithful", is especially interesting: the rule knows something correct that the adapted detector has lost.
+
+**Table 1.9 — The four states of a rule under drift**
 
 | | **Faithful** (agrees with the adapted detector) | **Unfaithful** (disagrees with it) |
 |---|---|---|
-| **Valid** (correct on the traffic) | *Valid and faithful.* The healthy state: the rule is right and explains the detector | *Valid but unfaithful.* The rule is right and the detector is not. The rule may be **protecting** the hybrid from the detector's errors |
-| **Invalid** (wrong on the traffic) | *Faithful but invalid.* The rule faithfully explains a detector that is itself wrong. Here the explanation is accurate but the decision is wrong | *Invalid and unfaithful.* The rule is wrong and disagrees with the detector: pure **stale authority** that can only harm decisions |
+| **Valid** (correct on the traffic) | *Valid and faithful.* The healthy state: the rule is right and explains the detector | *Valid but unfaithful.* The rule is mostly right and often disagrees with the detector. It **may** be protecting the hybrid, if it is right on the rows where they disagree |
+| **Invalid** (wrong on the traffic) | *Faithful but invalid.* The rule faithfully explains a detector that is itself wrong. The explanation is accurate but the decision is wrong | *Invalid and unfaithful.* The rule is too often wrong and often disagrees with the detector: **stale authority** that can harm decisions, if the detector is right where they disagree |
 
-Operational evidence suggests that rule decay is real.
-- **Signature rulesets.** Vermeer, van Eeten and Gañán (2022) quantified the evolution of rulesets, alerts and incidents in operational network intrusion detection.
-- **Other rule-based filters.** Studies of signature and filter rules (Katz & Livshits, 2018; Long & Evans, 2026; Dhananjeyan, 2026) document rules that rarely fire, decline in productivity, are seldom purged, or are repeatedly revised and sometimes reverted.
+### 1.5.3 Evidence that rules decay in practice
 
-That evidence concerns **activity**: firing rates, alert counts, edits. It does not measure whether a rule has become **invalid**, or **unfaithful to an adaptive ML detector with which it shares decisions**. Those are the quantities that matter in a hybrid. Chapter 2 reviews this evidence in detail.
+Operational evidence suggests that rule decay is real, and that withdrawal is the neglected part of maintenance.
+- **Signature rulesets.** Vermeer, van Eeten and Gañán (2022) followed about 130,000 rules of a managed security provider over 2008–2021. New rules produced the most incidents per week and their productivity fell within weeks; about 85% of rules never fired; rules were rarely deleted.
+- **Rule repositories.** Long and Evans (2026) report, for 6,859 Sigma and Splunk rules, that about 56% had their detection logic revised at least once, with common reversions. Dhananjeyan (2026) reports that exclusions in the SigmaHQ repository were added 1,642 times and withdrawn 304 times over nine years.
+- **Simulated maintenance.** Katz and Livshits (2018) show, on simulated traces calibrated to signature lifespans, that choosing a sampling rate for each signature, a soft form of disabling, reduces false positives by about 20% at the price of a moderate rise in false negatives.
 
-The maintenance problem then raises a set of practical design questions that a security team adopting a hybrid detector must answer.
+**Figure 1.8 — Exclusions (false-positive suppressions inside rules) are added far more readily than they are withdrawn: the SigmaHQ repository over nine years (as reported by Dhananjeyan, 2026; read at abstract level)**
 
-**Table 1.4 — Practical maintenance questions and the research questions that answer them**
+```mermaid
+xychart-beta
+    title "Exclusion changes, SigmaHQ (Dhananjeyan, 2026)"
+    x-axis ["added", "withdrawn"]
+    y-axis "Number of changes" 0 --> 1800
+    bar [1642, 304]
+```
+
+That evidence concerns **activity**: firing rates, alert counts, edits. It does not measure whether a rule has become **invalid**, or **unfaithful to an adaptive ML detector with which it shares decisions**. Those are the quantities that matter in a hybrid. Chapter 2 reviews this evidence in detail (§2.8).
+
+### 1.5.4 The maintenance dilemma
+
+Maintaining rules is not free of risk either. Every maintenance action can do damage, and so can inaction.
+
+**Table 1.10 — What each maintenance action is for, and how it can go wrong**
+
+| Action | Purpose | How it can go wrong |
+|---|---|---|
+| Do nothing | Stability: the rules analysts know stay in place | Stale rules keep their authority |
+| Add or refine rules | Describe new traffic | New rules learned from little, late or transitional evidence may be wrong from the start |
+| Withdraw rules | Remove wrong authority | Coverage shrinks, so fewer decisions carry a rule; a rule may be withdrawn on noise |
+| Reactivate rules | Recover knowledge that is right again | The resemblance to old conditions may be superficial |
+| Refresh confidence | Weight a retained rule by current evidence | A wrong rule may be weakened when it should be withdrawn |
+
+Timing is a second dilemma. Maintenance triggered by a drift alarm promises to act when needed, but the alarm depends on late labels and may be false. Maintenance on a schedule is simple and predictable, but may act too early or too late. Which is better is an empirical matter. For *models*, the published comparisons often favour the schedule or find no difference, with exceptions (§2.9). For a *rule layer* no such comparison with a matched budget was found.
+
+These dilemmas raise practical questions that a security team adopting a hybrid detector must answer.
+
+**Table 1.11 — Practical maintenance questions and the research questions that answer them**
 
 | A practitioner asks… | …which this thesis turns into | RQ |
 |---|---|---|
@@ -187,7 +386,9 @@ The maintenance problem then raises a set of practical design questions that a s
 
 ## 1.6 Why existing research does not answer these questions
 
-Chapter 2 reviews six adversarial literature search rounds (15–18 December 2026). The conclusion, stated in full in Chapter 3, is that **every component of the problem has prior work, but no study was found that does the whole**. Prior work has separately demonstrated each of the following:
+### 1.6.1 What has been done
+
+Chapter 2 reports six adversarial literature search rounds (15–18 December 2026) and reviews what they found. The conclusion, stated in full in Chapter 3, is that **every component of the problem has prior work, but no study was found that does the whole**. Prior work has separately demonstrated each of the following:
 - drift-aware adaptation of predictive intrusion detectors;
 - online and evolving fuzzy, belief-rule and other interpretable detectors, including rule growing, pruning, merging and recall;
 - neuro-symbolic intrusion detection;
@@ -200,9 +401,11 @@ Chapter 2 reviews six adversarial literature search rounds (15–18 December 202
 
 Governed forgetting of symbolic authority in neurosymbolic systems has also been proposed conceptually (Shahzad, 2026).
 
+### 1.6.2 What is missing
+
 What is missing is **controlled empirical evidence** for the specific situation of §1.4–1.5: a validated symbolic rule layer that **shares decision authority** with an **adaptive** neural detector, on **time-ordered flow data with delayed labels**, compared against neural-only, frozen-rule, budget-matched periodic and counterfactual-operator comparators.
 
-**Figure 1.4 — Each component exists; the controlled whole does not**
+**Figure 1.9 — Each component exists; the controlled whole was not found**
 
 ```mermaid
 flowchart TB
@@ -223,6 +426,30 @@ flowchart TB
     A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 --> G
 ```
 
+### 1.6.3 Why the pieces do not add up to an answer
+
+It might be thought that the answer could be assembled from the parts. It cannot, because each part leaves out exactly what another part would need. Table 1.12 shows this for well-known representatives. The full comparison, with reading levels, is in §2.13.
+
+**Table 1.12 — Why no single neighbour answers the question (selection; full matrix in Table 2.150)**
+
+| Neighbour | What it contributes | Why it does not answer the question |
+|---|---|---|
+| Vermeer, van Eeten & Gañán (2022) | Long-run decay of production signature rules | Measures activity, not validity or fidelity; no learned detector shares the decision |
+| QuickSign (Guo et al., 2026); MEID (Fan et al., 2026) | Rules extracted from neural intrusion detectors | The rules replace or explain the detector; they do not share authority with it as it adapts |
+| IDSForge (Fu et al., 2026) | Rules and a neural detector that evolve together on analyst feedback | Rule and model updates are coupled, and its ablation freezes the model, not the rules, so the effect of maintaining the rules is not isolated |
+| COML-IDS (Golchin et al., 2024) | Frozen against alert-updated rules in the network, beside the same second detector | That second detector is fixed, not adaptive; there is no scheduled arm and no rule-quality measure |
+| LUCID (Lee et al., 2026) | Drift-triggered against periodic retraining at equal count | Classifies device types with immediate labels; no neural detector shares authority with the rules |
+| Wang & Lin (2021); Frost et al. (2024) | A precise notion of coverage-based transparency | Static: no drift and no time |
+| Cormack & Lynam (2007) | Frozen expert rules fused with an adaptive learner | Spam filtering; the rules are never maintained |
+| Simonetto et al. (2025); Sadeghian et al. (2026) | Triggered against scheduled updating with late labels | The object retrained is a model, not a rule layer |
+| Shahzad (2026) | The idea that symbolic authority should be governed and retired | Conceptual: no implementation and no empirical result |
+
+The common obstacle is **isolation**. To say what *the rule layer* costs or gains, one must hold the detector still, in the sense that every variant sees the identical sequence of detector states, and vary only the rules. No study was found that does this for a rule layer sharing authority with an **adaptive** neural detector.
+
+### 1.6.4 What kind of claim this is
+
+"No study was found" is a statement about a finite search, not a proof that nothing exists. Its limits are reported rather than hidden: some full texts could not be opened, two major citation databases could not be searched, and the searches and readings were done with an AI assistant without independent human double-screening (§2.1.10, §2.1.11, §2.1.16). The conditions under which the gap would have to be narrowed or withdrawn are fixed in advance (§3.9.2).
+
 ---
 
 ## 1.7 Aim, objectives and research questions
@@ -233,13 +460,13 @@ flowchart TB
 
 ### 1.7.2 Objectives
 
-**Table 1.5 — Objectives, with the thesis stage and chapter that deliver each**
+**Table 1.13 — Objectives, with the thesis stage and chapter that deliver each**
 
 | # | Objective | Delivered in stage | Chapter |
 |---|---|---|---|
-| O1 | Establish, by an adversarial literature review, exactly which parts of the problem prior work occupies and which remain open | 1 Research definition (**complete**) | 2 |
+| O1 | Establish, by an adversarial literature review, exactly which parts of the problem prior work occupies and which remain open | 1 Research definition (**complete**, with listed open items) | 2 |
 | O2 | State the research gap, research questions, constructs, claim rules and scope without ambiguity | 1 Research definition (**complete**) | 3 |
-| O3 | Specify a controlled experimental design that isolates the rule layer's contribution on a shared adaptive neural trajectory | 2 Design (in progress) | 4 |
+| O3 | Specify a controlled experimental design that isolates the rule layer's contribution on a shared adaptive neural trajectory | 2 Design (begun, on hold) | 4 |
 | O4 | Implement the hybrid detector, the rule-maintenance operator and the evaluation harness, and verify them on synthetic data | 3 Implementation | 5 (to be written) |
 | O5 | Run the pre-registered experiments on four controlled CIC-IDS2017 scenarios and one independent dataset | 5 Experiments | 6 (to be written) |
 | O6 | Analyse the results exactly as pre-registered and report them, including null and unfavourable results | 7 Analysis and write-up | 6–7 (to be written) |
@@ -247,19 +474,31 @@ flowchart TB
 
 ### 1.7.3 Research questions
 
-**Table 1.6 — The five research questions**
+The five questions, in full. Each concerns a hybrid flow-level network intrusion detector in which a validated symbolic rule layer shares decision authority with an adaptive neural detector.
 
-| RQ | Question (short form) | Primary estimand (Chapter 4 defines each term) | Expected direction, from the literature |
+> **RQ1 — Staleness and its cost.** How do the rule layer's validity, and its fidelity to the adapting detector, decay rule by rule under concept drift with delayed labels, and what does stale symbolic authority cost relative to the same adaptive detector alone?
+>
+> **RQ2 — Recovery.** Which lifecycle operations (addition and refinement, demotion and retirement, reactivation, confidence refresh) recover that cost, as established by counterfactual operator knockouts against a frozen-rule arm?
+>
+> **RQ3 — Timing.** Does a drift signal add value over a budget-matched schedule for maintaining a rule layer, as distinct from retraining a model?
+>
+> **RQ4 — Trade-off.** How does maintenance move the hybrid along its accuracy–transparency trade-off over time?
+>
+> **RQ5 — Sign of rule authority.** Under what conditions does fused rule authority help rather than harm the adaptive detector?
+
+**Table 1.14 — The five research questions, how each is measured, and what is expected**
+
+| RQ | Short form | Primary estimand (Chapter 4 defines each term) | Expected direction, from the literature |
 |---|---|---|---|
-| **RQ1** | How do the rule layer's validity and fidelity decay, rule by rule, under drift with delayed labels, and what does stale symbolic authority cost relative to the same adaptive detector alone? | Difference-in-differences: $`[\text{MCC}(N) - \text{MCC}(F)]_{\text{post}} - [\text{MCC}(N) - \text{MCC}(F)]_{\text{pre}}`$ | A positive cost |
-| **RQ2** | Which lifecycle operations (addition and refinement, demotion and retirement, reactivation, confidence refresh) recover that cost? | Shapley value of each operator group, from counterfactual knockouts against a frozen-rule arm | None registered. Prior ablations found removal contributing less than learning |
-| **RQ3** | Does a drift signal add value over a budget-matched schedule for maintaining a rule layer, as distinct from retraining a model? | $`\text{MCC}(M\text{-drift}) - \text{MCC}(M\text{-per})`$, tested for equivalence within ±0.03 | Null, or schedule at least as good (the model-retraining norm) |
-| **RQ4** | How does maintenance move the hybrid along its accuracy–transparency trade-off over time? | Area between the per-window MCC and coverage trajectories of each arm and the frozen arm | Maintenance raises MCC and lowers coverage |
-| **RQ5** | Under what conditions does fused rule authority help rather than harm the adaptive detector? | Sign and size of $`\text{MCC}(\text{maintained hybrid}) - \text{MCC}(N)`$, across moderators | Uncertain. Surrogate rules may help only where they are valid but unfaithful; label-induced rules may help more |
+| **RQ1** | Does staleness occur, and what does it cost? | Difference-in-differences: $`[\text{MCC}(N) - \text{MCC}(F)]_{\text{post}} - [\text{MCC}(N) - \text{MCC}(F)]_{\text{pre}}`$ | A positive cost |
+| **RQ2** | Which operations recover it? | Shapley value of each operator group, from counterfactual knockouts against a frozen-rule arm | None registered. Prior ablations found removal contributing less than learning |
+| **RQ3** | Trigger or schedule? | $`\text{MCC}(M\text{-drift}) - \text{MCC}(M\text{-per})`$, tested for equivalence within ±0.03 (draft margin) | Null, or schedule at least as good (the model-retraining norm) |
+| **RQ4** | What happens to the trade-off? | Two signed areas against the frozen arm: one between MCC trajectories, one between coverage trajectories | Maintenance raises MCC and lowers coverage |
+| **RQ5** | When does rule authority help? | Sign and size of $`\text{MCC}(\text{maintained hybrid}) - \text{MCC}(N)`$, across moderators | Sign open. Surrogate rules are expected to help only where they are valid but unfaithful; label-induced rules are expected to help more |
 
-Here *N* is the neural-only detector, *F* the hybrid with frozen rules, *M-drift* the hybrid with drift-triggered rule maintenance, and *M-per* the hybrid with rule maintenance on a budget-matched schedule. **MCC** is the Matthews correlation coefficient (Matthews, 1975), a single-number summary of binary classification that remains informative under class imbalance (Chicco & Jurman, 2020).
+Here *N* is the neural-only detector, *F* the hybrid with frozen rules, *M-drift* the hybrid with drift-triggered rule maintenance, and *M-per* the hybrid with rule maintenance on a budget-matched schedule. **MCC** is the Matthews correlation coefficient (Matthews, 1975), a single-number summary of binary classification that is high only if all four cells of the confusion matrix are good, which makes it more reliable than accuracy or F1 when classes are imbalanced (Chicco & Jurman, 2020).
 
-**Figure 1.5 — How the research questions depend on one another**
+**Figure 1.10 — How the research questions depend on one another**
 
 ```mermaid
 flowchart LR
@@ -273,7 +512,23 @@ flowchart LR
     class RQ1,RQ2 lead
 ```
 
-RQ1 and RQ2 lead the contribution whatever their outcome; RQ3–RQ5 qualify it. This order is pre-registered (Chapter 4, outcome-to-claim map) so that the framing cannot be chosen after the results are known.
+RQ1 and RQ2 lead the contribution whatever their outcome; RQ3–RQ5 qualify it. This order is fixed before any result exists (outcome-to-claim map, §4.12.7), so that the framing cannot be chosen after the results are known.
+
+RQ2 names four operations where the gap statement names three. Confidence refresh was added by Amendment 1, so that every maintenance change belongs to exactly one group (§3.4.4).
+
+### 1.7.4 Results that would contradict the expectations
+
+A question is only worth asking if the answer could come out the other way. Table 1.15 states, for each question, a result that would contradict the expectation, and confirms that it would be reported.
+
+**Table 1.15 — What would count against each expectation**
+
+| RQ | Expectation | A result that would contradict it | What the thesis would then say |
+|---|---|---|---|
+| RQ1 | Stale rules cost detection | The difference-in-differences is not above zero | Under these drifts, staleness did not measurably cost detection beyond the cost of fusion |
+| RQ2 | None registered; the literature leans to learning over removal | Withdrawal receives most of the credit and passes the three-part claim rule | Withdrawal contributed most to the recovery (exact claim wording open, Table 4.23, item 23) |
+| RQ3 | No benefit of the trigger | Triggered maintenance is superior | Maintenance timed with detector updates outperformed a schedule |
+| RQ4 | Detection up, coverage down | Coverage rises, or detection does not | The estimated trajectories, whatever their shape |
+| RQ5 | Sign open. Distilled rules are expected to help only on valid-but-unfaithful rows, and label-induced rules to help more | Distilled rules help equally in other states, or label-induced rules do not help more | Rule authority helped, harmed, or made no detectable difference |
 
 ---
 
@@ -281,7 +536,7 @@ RQ1 and RQ2 lead the contribution whatever their outcome; RQ3–RQ5 qualify it. 
 
 The scope was fixed in Amendment 2 to the research gap (18 December 2026), before any outcome existed. It is reproduced here because every finding of the thesis is conditional on it.
 
-**Table 1.7 — Scope: what is studied and what is not**
+**Table 1.16 — Scope: what is studied and what is not**
 
 | Dimension | In scope | Out of scope | Consequence for claims |
 |---|---|---|---|
@@ -294,13 +549,30 @@ The scope was fixed in Amendment 2 to the research gap (18 December 2026), befor
 | Time | Logical time (row index) for CIC-IDS2017 scenarios; the independent dataset states its own units | Wall-clock deployment time | No deployment-time claim |
 | Environments | Four controlled CIC-IDS2017 streams and one independent dataset with natural temporal order | Live production deployment | No claim of environmental generality without the independent dataset |
 
+**Why these limits are reasonable, and what they cost.** The strongest assumption is the second row. Real label streams are incomplete and sometimes wrong. Complete, correct and late labels are the *most favourable* setting in which delayed-label maintenance can be studied: missing or wrong labels would add further sources of error to every maintained arm. The thesis therefore cannot say how maintenance performs when labels are scarce. It isolates the effect of delay from the effect of scarcity, and leaves the second to later work.
+
+**Figure 1.11 — The scope as nested limits: each ring narrows what a finding can claim**
+
+```mermaid
+flowchart TB
+    subgraph A["Machine-learning detectors under change"]
+        subgraph B["Network intrusion detection, flow level, binary"]
+            subgraph C["Hybrid: adaptive neural detector + rule layer sharing authority by convex fusion"]
+                subgraph D["Non-adversarial drift; complete, correct labels after a fixed delay"]
+                    E["<b>What a finding of this thesis is about</b>"]
+                end
+            end
+        end
+    end
+```
+
 ---
 
 ## 1.9 Contributions, and the claims this thesis will not make
 
-The contribution is **empirical and controlled**. It does not rest on the novelty of a mechanism. Table 1.8 lists the intended contributions next to the specific prior work each one must be distinguished from. Table 1.9 lists the claims that the thesis rules out in advance.
+The contribution is **empirical and controlled**. It does not rest on the novelty of a mechanism. Table 1.17 lists the intended contributions next to the specific prior work each one must be distinguished from. Table 1.18 lists the claims that the thesis rules out in advance.
 
-**Table 1.8 — Intended contributions (subject to the results)**
+**Table 1.17 — Intended contributions (subject to the results)**
 
 | # | Contribution | Distinguished from |
 |---|---|---|
@@ -309,9 +581,24 @@ The contribution is **empirical and controlled**. It does not rest on the novelt
 | C3 | A **rule-layer** comparison of drift-triggered and budget-matched periodic maintenance | Triggered-versus-scheduled comparisons for **model retraining** (Simonetto et al., 2025; Sadeghian et al., 2026; Ceschin et al., 2024, gated against ungated only) |
 | C4 | A **drift-time** account of the hybrid's accuracy–transparency trade-off in NIDS | Static hybrid transparency (Wang & Lin, 2021; Frost et al., 2024); explanation consistency under updates outside NIDS (Matsuno, 2024; Suzuki, 2026; Bansal et al., 2019) |
 | C5 | Evidence on **when fused rule authority helps or harms** an adaptive detector, with moderators | Frozen expert rules fused with an adaptive spam filter (Cormack & Lynam, 2007) |
-| C6 | A pre-registered, reusable **experimental design** for isolating a rule layer's contribution on a shared adaptive trajectory | The conceptual proposal of lifecycle-ablation baselines for governed symbolic forgetting (Shahzad, 2026), which has no implementation |
+| C6 | A reusable, to-be-pre-registered **experimental design** for isolating a rule layer's contribution on a shared adaptive trajectory | The conceptual proposal of lifecycle-ablation baselines for governed symbolic forgetting (Shahzad, 2026), which has no implementation |
 
-**Table 1.9 — Claims this thesis will not make (binding)**
+(These contribution numbers are unrelated to the C1–C5 scoring scheme of an earlier gap wording, which appears only in Chapter 2 and is always labelled there.)
+
+**Figure 1.12 — From research question to contribution**
+
+```mermaid
+flowchart LR
+    RQ1 --> C1["C1 validity and fidelity over time,<br/>cost of stale authority"]
+    RQ2 --> C2["C2 operator knockouts<br/>with Shapley attribution"]
+    RQ3 --> C3["C3 trigger against schedule<br/>for a rule layer"]
+    RQ4 --> C4["C4 trade-off over drift time"]
+    RQ5 --> C5["C5 when rule authority<br/>helps or harms"]
+    D["Shared-trajectory design"] --> C6["C6 reusable design"]
+    D --> C1 & C2 & C3 & C4 & C5
+```
+
+**Table 1.18 — Claims this thesis will not make (binding)**
 
 | Prohibited claim | Why |
 |---|---|
@@ -328,9 +615,11 @@ The contribution is **empirical and controlled**. It does not rest on the novelt
 
 ## 1.10 Research approach
 
+### 1.10.1 A stage-gated project, written up as it goes
+
 The project follows a **sequential, stage-gated (waterfall) lifecycle**. Each stage starts only when the one before it is complete, and this manuscript is written alongside the work: when a stage finishes, its part of the thesis is written. The current state is kept in [`docs/status.md`](../docs/status.md).
 
-**Figure 1.6 — Project stages and the chapters each stage produces**
+**Figure 1.13 — Project stages and the chapters each stage produces**
 
 ```mermaid
 flowchart LR
@@ -347,19 +636,52 @@ flowchart LR
     S7 -. writes .-> C7["Ch. 6 Results, Ch. 7 Discussion,<br/>Ch. 8 Conclusion, final abstract"]
 ```
 
+### 1.10.2 The experiment in outline
+
 The empirical method is a **controlled, paired, seed-replicated experiment**.
 1. **Shared neural trajectory.** For each scenario and seed, one adaptive neural trajectory is computed and fixed.
-2. **Rule-layer arms.** Every rule-layer arm is scored on that same trajectory. Arms differ only in how the rule layer is maintained, so any difference between them is attributable to rule maintenance, not to differences in the neural detector.
+2. **Rule-layer arms.** Every rule-layer arm is scored on that same trajectory. Arms differ only in how the rule layer is maintained, so a difference between two rule-layer arms is attributable to rule maintenance, not to differences in the neural detector.
 3. **Inferential unit.** The seed is the inferential unit.
-4. **Fixed in advance.** Hypotheses, margins, multiplicity corrections and the mapping from result patterns to headline claims are fixed before any outcome exists.
+4. **Fixed in advance.** Hypotheses, margins, multiplicity corrections and the mapping from result patterns to headline claims are to be frozen before any outcome exists, following the logic of preregistration (Nosek et al., 2018).
 
-Chapter 4 gives the design.
+**Figure 1.14 — The experiment in one picture: one detector history, many rule policies**
+
+```mermaid
+flowchart LR
+    S["One time-ordered stream<br/>with delayed labels"] --> T["One adaptive neural trajectory<br/>computed once per seed, then fixed"]
+    T --> N["No rules<br/><b>N</b>"]
+    T --> F["Frozen rules<br/><b>F</b>"]
+    T --> MD["Maintained at drift signals<br/><b>M-drift</b>"]
+    T --> MP["Maintained on a schedule<br/><b>M-per</b>"]
+    T --> K["Maintained with some<br/>operations switched off<br/><b>14 knockouts</b>"]
+    N & F --> R1["RQ1"]
+    F & K & MD --> R2["RQ2"]
+    MD & MP --> R3["RQ3"]
+    F & MD & MP & K --> R4["RQ4"]
+    N & MD --> R5["RQ5"]
+```
+
+### 1.10.3 Guarding against self-deception
+
+An experiment with many arms, several outcomes and a preferred story offers many ways to be fooled. Table 1.19 lists the main ones and the guard against each. Chapter 4 gives the detail.
+
+**Table 1.19 — Ways to be misled, and the guard adopted**
+
+| Way to be misled | Guard |
+|---|---|
+| Attributing to rules what a luckier detector did | One shared neural trajectory for every arm |
+| Blaming staleness for a cost that fusion always had | Difference-in-differences against the pre-drift period |
+| Crediting a trigger for simply doing more maintenance | Same cap of opportunities and same evidence rule for trigger and schedule |
+| Reading "not significant" as "no difference" | Equivalence testing with a margin set beforehand |
+| Counting windows or rules as independent evidence | The seed is the unit |
+| Choosing the story after seeing the results | An outcome-to-claim map written beforehand |
+| Tuning the design on its own results | Outcomes sealed until design, code and verification are complete |
 
 ---
 
 ## 1.11 Significance
 
-**Table 1.10 — Who benefits from the answers, and how**
+**Table 1.20 — Who benefits from the answers, and how**
 
 | Audience | What they gain |
 |---|---|
@@ -367,20 +689,35 @@ Chapter 4 gives the design.
 | Researchers in neuro-symbolic AI | An empirical test, in one demanding domain, of the idea that symbolic authority must be governed over time (Shahzad, 2026) |
 | Stream-learning researchers | A rule-layer counterpart to the triggered-versus-scheduled retraining question |
 | Explainable-AI researchers | A longitudinal, drift-time account of a transparency–accuracy trade-off, and a validity–fidelity decomposition of rule staleness |
-| Security operations teams | Practical guidance on whether to freeze, schedule or trigger rule maintenance in a hybrid detector, and on which maintenance actions matter |
+| Security operations teams | Evidence, within the stated scope, relevant to whether to freeze, schedule or trigger rule maintenance in a hybrid detector, and to which maintenance actions matter |
 | Auditors and reviewers of security ML | A way to ask whether the explanation attached to an alert still describes a valid rule and the current detector |
+
+The wider point concerns maintenance as such. Sculley et al. (2015) argued that machine-learning systems tend to incur large ongoing maintenance costs, and that entangled components are one reason. A hybrid detector entangles two components on purpose. Whether the second component's upkeep pays for itself is a question any such system must face, and it can be answered only if the two can be told apart.
+
+**Every outcome is useful.** The study does not need a favourable result to matter. Table 1.21 sets out what each main outcome would suggest to someone running such a detector, within the scope of §1.8.
+
+**Table 1.21 — What each outcome would suggest in practice (conditional on the results; none exist yet)**
+
+| If the study finds… | …then, within scope, it would suggest |
+|---|---|
+| Staleness costs detection and maintenance recovers it | A hybrid's rules need a maintenance process as much as its model does |
+| Staleness costs detection and maintenance recovers only part | Rule authority has a lasting price; whether to pay it depends on how much coverage it buys (RQ4) |
+| No cost of staleness is shown | No case for maintenance was made under these drifts. Whether frozen rules are acceptable depends on how large a cost the interval still allows |
+| A schedule does as well as a trigger | The simpler process is enough; a drift alarm for rules is not worth its complexity |
+| Withdrawal does most of the work | Effort should go to removing stale rules, the operation practice neglects |
+| Rule authority harms overall | Rules may serve better as commentary than as decision-makers |
 
 ---
 
 ## 1.12 Structure of the thesis
 
-**Table 1.11 — Chapters, their content and their status**
+**Table 1.22 — Chapters, their content and their status**
 
-| Chapter | Content | Status (19 Dec 2026) |
+| Chapter | Content | Status (22 Dec 2026) |
 |---|---|---|
-| Front matter | Title, contents, abstract | Abstract **provisional**; completed at the end |
+| Front matter | Title, abstract, contents, abbreviations, notation, glossary | Abstract **provisional**; completed at the end |
 | 1 Introduction | Motivation, problem, aim, research questions, scope, contributions | **Written (Stage 1)** |
-| 2 Literature review | Background and an adversarial review of prior work across nine strands | **Written (Stage 1)** |
+| 2 Literature review | Background and an adversarial review of prior work, organised in strands | **Written (Stage 1)** |
 | 3 Problem statement | The exact gap, decomposed and formalised | **Written (Stage 1)** |
 | 4 Proposed solution | The study design that answers the research questions | **Written as an outline (Stage 1)**; its detail is completed and frozen in Stage 2 |
 | 5 Implementation and verification | The software and its synthetic verification | Not started (Stage 3) |
@@ -388,3 +725,16 @@ Chapter 4 gives the design.
 | 7 Discussion | Interpretation, threats to validity, implications | Not started (Stage 7) |
 | 8 Conclusion | Answers to RQ1–RQ5, limitations, future work | Not started (Stage 7) |
 | References | All works cited, with their verification status | **Started** |
+
+The thesis is long, and few readers need all of it. Table 1.23 suggests routes.
+
+**Table 1.23 — Reading routes**
+
+| Reader | Route |
+|---|---|
+| Wants the idea in ten minutes | Abstract; §1.4.2; §1.5; Table 1.14 |
+| Wants the exact claim | §3.2; §3.3; Table 3.3 |
+| Doubts the novelty | §2.1.16; §2.13; §3.9 |
+| Doubts the design | §3.8; §4.4; §4.12; §4.16 |
+| New to intrusion detection or drift | §2.3; §2.4; the glossary in the [front matter](00-front-matter.md) |
+| Looking for one prior work | [References](references.md), then the section of Chapter 2 that cites it |

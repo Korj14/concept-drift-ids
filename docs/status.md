@@ -40,7 +40,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 **What "complete" does not mean here:**
 - The literature review has known gaps. Some full texts are unread (Young & Ji, whose reply to a request is pending; pClass, GENEFIS and PANFIS; CLEX; Lebichot et al.; Delany & Bridge), and Web of Science and Scopus could not be searched. Any of these could narrow one research question ([`research-gap.md`](research-gap.md) §8).
 - A re-run of the search is due between mid-January and mid-February 2027, and again before submission.
-- The thesis citations were checked on 22 December 2026, by Claude and Claude agents, not by a person. All 63 background works exist as cited, but were not checked for whether they support the sentences citing them. The 927 entries from the literature search are 785 after merging repeats. Of these, 68 have no confirmed record and 32 are bundles or pointers rather than single works. Each of the 785 was compared with the passages citing it: 591 passages were wrong or overstated and were corrected, and 401 could not be checked because the source could not be opened. Both leftovers need checking by hand before submission. The counts and limits are in [`thesis/references.md`](../thesis/references.md).
+- The thesis citations were checked on 22 December 2026, by Claude and Claude agents, not by a person. All 105 background works exist as cited. For 73 of them the abstract was also read and fits the sentences citing them; for 30 only the record could be checked, so they must be opened before submission; 2 are covered by the literature search. The 927 entries from the literature search are 785 after merging repeats. Of these, 68 have no confirmed record and 32 are bundles or pointers rather than single works. Each of the 785 was compared with the passages citing it: 591 passages were wrong or overstated and were corrected, and 401 could not be checked because the source could not be opened. Both leftovers need checking by hand before submission. The counts and limits are in [`thesis/references.md`](../thesis/references.md).
 - The check did not change the gap wording. It did find works that [`research-gap.md`](research-gap.md) does not name, above all a student project (dsm-t14) that compares responses to drift alarms in a rule base with a count-matched random trigger. Thesis §2.9.8 discusses it.
 - No one outside this project has reviewed stage 1. The review panel and both amendments were Claude's work, on the owner's delegation.
 
@@ -48,7 +48,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 
 | Step | State | Proof or what is missing |
 |---|---|---|
-| 2.1 Study protocol complete | **On hold.** Draft v0.7 exists | [`study-protocol.md`](study-protocol.md). Its §14 lists 17 items still to be specified or justified |
+| 2.1 Study protocol complete | **On hold.** Draft v0.7 exists | [`study-protocol.md`](study-protocol.md). Its §14 lists 31 items still to be specified or justified. Items 17–31 were found while writing and checking the thesis |
 | 2.2 Scenario specifications SC1–SC4 | Not started | Study protocol §14, item 6 |
 | 2.3 SC5 selection criteria, selection and specification | Not started | Study protocol §14, item 7. An earlier assessment (UGR'16) is in the archive, as input only |
 | 2.4 Independent review of the design | Not started | Two adversarial passes by Claude agents reviewed drafts v0.1–v0.3; these do not count as independent review |

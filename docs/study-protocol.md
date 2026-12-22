@@ -475,8 +475,23 @@ These must be completed before the design review. Items 1–8 were previously ta
 **Found while writing the thesis (22 December 2026):**
 
 17. The outcome-to-claim map does not name the case where H1 is positive but M-drift − F is not above 0. The map must cover it before the design is frozen.
+18. **Different thresholds for N and the hybrid arms.** The threshold is selected separately for each λ (§5.1), so N and a hybrid can decide differently on rows that no rule covers. H1 and H5 then contain a threshold effect as well as a rule effect. Decide how to remove or report it. Contrasts between rule-layer arms at the same λ are not affected.
+19. **Wilson bounds in the gate (§5.4, step 6): one-sided or two-sided?** §7 says one-sided for the staleness measures; §5.4 does not say. With a two-sided 95% interval, no rule covering 25 to 34 rows can reach 0.90, even with a perfect record. Also state what the bootstrap resamples: if it resamples validation rows, a rule needs about 32 covered rows to keep 25 of them in 90% of resamples.
+20. **No recurring drift in SC1–SC4.** Reactivation (G_re) may have little opportunity to act. Add a recurring segment, or state the limit in advance.
+21. **Length of the post region.** At a latency of 5,000 rows, rules generated and validated only on post-boundary evidence can be published about 30,000 rows after the boundary at the earliest. Withdrawing an existing rule on such evidence takes about 15,000 to 20,000. The scenario specifications must allow for this.
+22. **RQ5 moderator expectation.** With a common threshold, a rule can only improve a decision where it disagrees with the detector and is right. That part is true by definition. State which part of the expectation is empirical.
+23. **RQ2 wording in the map (§8.7).** The three-part rule shows that withdrawal has the largest share, not "most of the recovery". Either add a requirement that its Shapley value exceeds half of M-drift − F, or change the wording. Require a shown recovery. Name the outcome for H2 rejected with Δ₂ < 0; §8.1 and §8.7 do not.
+24. **When validity is evaluated (§7).** Labels "matured by the end of window w + 1" leave no row of window w at the 10,000-row latency level, so every rule would be NA. Tie the evaluation time to the latency. The research gap (§4) says "matured by window w"; the difference needs a recorded amendment.
+25. **Criteria in the map (§8.7).** State how "M-drift − F > 0" is judged (for example, a 95% interval above 0). Use the Holm-adjusted H5 result, not the raw interval. Word "equivalent" as no benefit as large as the margin, since a difference smaller than the margin can still exclude 0.
+26. **Symbolic score.** Specify how the confidences of several covering rules are aggregated. Decide whether a refreshed confidence may push a rule's score across the threshold; if so, a rule and a detector that agree can produce the opposite decision.
+27. **Undefined scores.** State how MCC and MCSC are computed in a window with only one true class or one predicted class.
+28. **Blinded variance (§8.5, step 2).** s²_b is never smaller than the *sample* variance of the differences. It can be smaller than the true variance, so "conservative" is too strong. Check also whether the quantity may be named after Kieser & Friede (2003), since it is applied here to paired differences.
+29. **Equivalence intervals (§8.2, §8.4).** A 90% interval matches a TOST at α = 0.05. H3 and H3m are tested at Holm-adjusted levels. Make the intervals match the tests.
+30. **Withdrawal-dominance rule (§8.1).** The clause "its 95% interval is not entirely below 0" is always true when the point estimate is positive. Drop it or strengthen it.
+31. **Superseded transactions.** §2 says "before validation finished"; §5.4 says before the 10,000 validation rows have been predicted. Choose one.
 
 ## 15. Revision record
 
 - **v0.1–v0.6 (18–19 December 2026).** Drafted by Claude. Revised after two adversarial review passes by separate Claude review agents (21 and 11 findings), and after Amendments 1 and 2. These were not independent human reviews.
 - **v0.7 (19 December 2026).** All dependencies on the archived earlier work removed: cited rules are either stated here or listed in §14, and pilot numbers are removed. The release and reproduction gates are replaced by the stage plan in §10. No design choice changed.
+- **v0.7, additions of 22 December 2026.** Items 17–31 added to §14, found while writing the thesis. No design choice changed.

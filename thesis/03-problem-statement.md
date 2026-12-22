@@ -1,6 +1,6 @@
 # Chapter 3 — Problem statement
 
-> **Manuscript status.** Written at the close of Stage 1 (Research definition), 19 December 2026. The problem, the gap wording, the research questions, the constructs and the claim rules in this chapter were **adopted** on 18 December 2026 (research gap v2, with Amendments 1 and 2). They are not provisional. The numerical design parameters quoted in §3.6 (thresholds, window sizes) belong to the draft study protocol (v0.7) and are marked as such. They are confirmed or changed when the design is frozen in Stage 2.
+> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. The problem, the gap wording, the research questions, the constructs and the claim rules in this chapter were **adopted** on 18 December 2026 (research gap v2, with Amendments 1 and 2). They are not provisional. The numerical design parameters quoted in §§3.5–3.6 (thresholds, window sizes) belong to the draft study protocol (v0.7) and are marked as such. They are confirmed or changed when the design is frozen in Stage 2.
 
 ---
 
@@ -8,20 +8,33 @@
 
 Chapter 2 established what prior work has and has not done. This chapter states the problem the thesis solves:
 - exactly, with no room for a second reading;
-- in three equivalent forms, as one sentence (§3.2), as the governing gap statement (§3.3), and as a formal definition (§3.5);
+- in three forms of increasing precision, as one sentence (§3.2), as the governing gap statement (§3.3), and as a formal definition (§3.5);
 - decomposed into its five sub-problems (§3.6).
 
 It then defines what will count as an answer (§3.7), explains why the problem cannot be answered by simpler means (§3.8), and fixes its boundaries (§3.9).
+
+**Figure 3.1 — The same problem at four levels of precision**
+
+```mermaid
+flowchart LR
+    A["One sentence<br/>§3.2"] --> B["Terms with one<br/>fixed meaning<br/>§3.2.3"]
+    B --> C["Governing gap statement<br/>exact wording<br/>§3.3, §3.4"]
+    C --> D["Formal definition<br/>§3.5"]
+    D --> E["Five sub-problems,<br/>each with its estimands<br/>§3.6"]
+    E --> F["What each possible<br/>result will mean<br/>§3.7"]
+```
+
+If two of these levels ever seem to disagree, the **governing gap statement in §3.3 prevails**.
 
 ---
 
 ## 3.2 The problem in one sentence, and in one paragraph
 
-**One sentence.**
+### 3.2.1 One sentence
 
-> It is not known, from controlled evidence, how a validated symbolic rule layer that shares decision authority with an adaptive neural detector in a flow-level network intrusion detection system goes stale under concept drift with delayed labels, what that staleness costs, which maintenance operations recover the cost, whether a drift signal adds value over a schedule for that maintenance, how maintenance moves the system's accuracy–transparency trade-off, and when the rule layer's authority helps rather than harms.
+> It is not known, from controlled evidence, how a validated symbolic rule layer that shares decision authority with an adaptive neural detector in a flow-level network intrusion detection system goes stale under concept drift with delayed labels, what that staleness costs, which maintenance operations recover the cost, whether a drift signal adds value over a budget-matched schedule for maintaining the rule layer (as distinct from retraining the detector), how maintenance moves the system's accuracy–transparency trade-off, and when the rule layer's authority helps rather than harms.
 
-**One paragraph.**
+### 3.2.2 One paragraph
 
 A hybrid network intrusion detector lets a small set of human-readable rules share decisions with a neural detector. The neural detector is adapted when traffic drifts; the rules may not be. Once the two diverge, the rules may become **wrong about the traffic** (invalid) and **out of step with the detector** they were distilled from (unfaithful), while still influencing decisions. Prior research has built each ingredient of such a system:
 - drift-adaptive detectors;
@@ -39,15 +52,41 @@ It has also shown that production signature rules decay in *activity*. But no st
 
 No study was found that measures rule **validity and fidelity** over time while doing so. Without that evidence, a security team cannot tell whether to freeze, schedule or trigger rule maintenance, which maintenance actions matter, or whether to let rules share authority at all.
 
+### 3.2.3 Terms with one fixed meaning
+
+Every noun and verb in the problem sentence is used in one sense only. Table 3.1 fixes that sense, and names the reading that is *not* meant.
+
+**Table 3.1 — The terms of the problem, each with one meaning**
+
+| Term | Means here | Does **not** mean here |
+|---|---|---|
+| Rule layer | The set of active, human-readable rules that take part in decisions at a given time | A post-hoc explanation; a signature engine running separately |
+| Validated | Every rule passed an acceptance gate on evidence that did not generate it | Approved by an analyst; formally verified |
+| Symbolic | Explicit IF–THEN conjunctions of at most four threshold conditions on flow features | Any other knowledge representation (logic programs, ontologies, fuzzy rules) |
+| Shares decision authority | On resolved-covered rows (§3.5.4), the score that is thresholded is a weighted sum of the neural and the symbolic score | Explains the decision; overrides it; votes; is consulted by an analyst |
+| Adaptive neural detector | A neural classifier whose parameters are updated during the stream in response to drift | A detector retrained offline once; an adaptive threshold |
+| Goes stale | Loses validity, or fidelity, or both, relative to its state when accepted | Stops firing; becomes old |
+| Validity | Correctness on covered rows, judged by matured true labels | Usefulness to analysts; agreement with the detector |
+| Fidelity | Agreement on covered rows with the decision of the *current* detector | Correctness; agreement with the detector the rule was distilled from |
+| Concept drift | A change over time in the joint distribution of inputs and labels | Only a change in $`P(y \mid X)`$; an attacker's adaptation |
+| Delayed labels | Every label arrives, is correct, and arrives a fixed number of rows late | Missing, noisy or purchased labels |
+| Cost of staleness | The *increase*, from before to after the drift, in the detection deficit of the frozen-rule hybrid relative to the same detector alone | The whole deficit after the drift, which is called the *cost of rule authority* |
+| Maintenance operation | One of four groups of published changes to the rule layer: addition and refinement, demotion and retirement, reactivation, confidence refresh | Any retraining of the neural detector |
+| Recover | Raise the post-drift outcome above that of the frozen-rule hybrid | Return to the pre-drift level; exceed the neural-only detector |
+| Drift signal | An event of the supervised monitor on the neural detector's error, unless the label-free monitor is named | Knowledge of when the drift really began |
+| Budget-matched schedule | The same cap on maintenance opportunities and the same evidence rule as the triggered arm, at fixed times | The same number of *published* changes; the same compute |
+| Accuracy–transparency trade-off | The joint movement of detection (MCC) and rule coverage over time | A claim about human understanding |
+| Helps / harms | The maintained hybrid's MCC is above / below that of the same detector alone | Is preferred by analysts |
+
 ---
 
 ## 3.3 The governing gap statement (exact wording)
 
-The following wording was adopted by the project owner on 18 December 2026. It is reproduced **verbatim** from the governing document ([`docs/research-gap.md`](../docs/research-gap.md) §2). **It must not be paraphrased, shortened or weakened in any part of this thesis or any derived publication.**
+The following wording was adopted by the project owner on 18 December 2026. It is reproduced **verbatim** from the governing document ([`docs/research-gap.md`](../docs/research-gap.md) §2). **It must not be weakened in any part of this thesis or any derived publication. Shorter summaries, here and elsewhere, are for orientation only and claim nothing beyond this wording.**
 
 > Prior work has separately demonstrated concept-drift-aware adaptation of predictive intrusion-detection models; online and evolving fuzzy, belief-rule and other interpretable detectors, including rule growing, pruning, merging and recall; neuro-symbolic intrusion detection; distillation of neural intrusion detectors into decision-tree or signature rules; validated, versioned and rollback-capable rule lifecycles; drift- or alarm-triggered regeneration of rule tables, including in programmable data planes; the decay, low productivity and rare purging of signature and filter rules in production; static hybrid models in which an interpretable rule layer covers part of the input and defers the rest to a black-box model; and, for model retraining, comparisons of drift-triggered and scheduled updating under delayed labels. Governed forgetting of symbolic authority in neurosymbolic systems has also been proposed conceptually. However, there is no controlled empirical evidence for a hybrid flow-level network intrusion detector in which a validated symbolic rule layer shares decision authority with an adaptive neural detector on (1) how the rule layer's validity, and its fidelity to the adapting detector, decay rule by rule under concept drift with delayed labels, and what stale symbolic authority costs relative to the same adaptive detector alone; (2) which lifecycle operations (addition and refinement, demotion and retirement, reactivation) recover that cost, as established by counterfactual operator knockouts against a frozen-rule arm; (3) whether a drift signal adds value over a budget-matched schedule for maintaining a rule layer, as distinct from retraining a model; (4) how maintenance moves the hybrid along its accuracy–transparency trade-off over time; and (5) under what conditions fused rule authority helps rather than harms the adaptive detector. Each is assessed on a shared adaptive neural trajectory against a neural-only reference, a frozen-rule comparator and a budget-matched periodic comparator.
 
-**Note on clause (2).** Amendment 1 (18 December 2026) adopted a fourth operator group, **confidence refresh** of retained rules. The gap sentence was deliberately left unchanged; the research questions and the design use four groups. §3.4.3 explains why.
+**Note on clause (2).** Amendment 1 (18 December 2026) adopted a fourth operator group, **confidence refresh** of retained rules. The gap sentence was deliberately left unchanged; the research questions and the design use four groups. §3.4.4 explains why.
 
 ---
 
@@ -55,13 +94,13 @@ The following wording was adopted by the project owner on 18 December 2026. It i
 
 ### 3.4.1 The concession clause: what prior work has already done
 
-The gap statement concedes ten components to prior work: nine in its first sentence (K1–K9) and the conceptual proposal of governed forgetting in its second (K10). Each is credited in Chapter 2. Table 3.1 lists them with the representative works and states what each concession means for this thesis.
+The gap statement concedes ten components to prior work: nine in its first sentence (K1–K9) and the conceptual proposal of governed forgetting in its second (K10). Each is credited in Chapter 2. Table 3.2 lists them with the representative works and states what each concession means for this thesis.
 
-**Table 3.1 — The ten conceded components**
+**Table 3.2 — The ten conceded components**
 
 | # | Conceded component (gap wording) | Representative prior work (Chapter 2) | What this thesis therefore does **not** claim |
 |---|---|---|---|
-| K1 | Concept-drift-aware adaptation of predictive intrusion-detection models | Andresini et al. (2021); Xavier et al. (2024); CARAVAN (Zhang et al., 2024); the drift-adaptive NIDS literature | That adapting a NIDS to drift is new |
+| K1 | Concept-drift-aware adaptation of predictive intrusion-detection models | Andresini et al. (2021a); Xavier et al. (2024); CARAVAN (Zhang et al., 2024); the drift-adaptive NIDS literature | That adapting a NIDS to drift is new |
 | K2 | Online and evolving fuzzy, belief-rule and other interpretable detectors, including rule growing, pruning, merging and recall | pClass (Pratama et al., 2015); eT2Class (2016); eT2RFNN (2017); SPAFIS (2024); S3PAFES (2025); AMRules; the evolving fuzzy line surveyed by Škrjanc et al. (2019) | That rule growing, pruning, merging or reactivation is new |
 | K3 | Neuro-symbolic intrusion detection | Young & Ji (2025); DeepSense (Firouzi & Ghorbani, 2026) and RuleSense (Firouzi, Dadkhah, Molyneaux & Ghorbani, 2026); IDSForge (2026); others in Chapter 2 | That combining neural and symbolic components in a NIDS is new |
 | K4 | Distillation of neural intrusion detectors into decision-tree or signature rules | QuickSign (Guo et al., 2026); MEID (Fan et al., 2026) | That extracting rules from a neural NIDS is new |
@@ -74,9 +113,9 @@ The gap statement concedes ten components to prior work: nine in its first sente
 
 ### 3.4.2 The gap clause: every qualifier and what it excludes
 
-The second sentence states what is missing. **Every qualifier in it is part of the novelty boundary.** Removing any one of them would make the claim false, because prior work would then occupy it. Table 3.2 lists the qualifiers, their exact meaning in this thesis, and what happens without them.
+The third and fourth sentences state what is missing. **Every qualifier in them is part of the novelty boundary.** Each marks a border with prior work: without it, the corresponding element is already occupied by the work named in Table 3.3, and the claim as a whole would be broader than the evidence supports. Table 3.3 lists the qualifiers, their exact meaning in this thesis, and what happens without them.
 
-**Table 3.2 — The qualifiers of the gap clause**
+**Table 3.3 — The qualifiers of the gap clause**
 
 | Qualifier (exact words) | Meaning in this thesis | Prior work that occupies the claim **without** this qualifier |
 |---|---|---|
@@ -84,7 +123,7 @@ The second sentence states what is missing. **Every qualifier in it is part of t
 | "hybrid" | Both a neural detector and a rule layer take part in decisions | Rule-only evolving detectors (K2); neural-only adaptive detectors (K1) |
 | "flow-level network intrusion detector" | The detector classifies network flow records as benign or attack | Alert-level triage (Visman, 2026); device-telemetry IIoT detection (DeepSense); device-type classification (LUCID); 6G resource management (LL-NS-XAI) |
 | "validated symbolic rule layer" | Rules enter decisions only after passing an acceptance gate on held-out evidence | Rule tables regenerated without validation (some data-plane work) |
-| "**shares decision authority**" | On covered rows the decision is a fusion of neural and rule scores. The rule layer **changes decisions**; it is not a post-hoc explanation | Distilled rules that only explain the neural decision (MEID) or replace it as a deployed signature set (QuickSign), rather than sharing authority with it; rules that *are* the whole detector (data-plane trees) |
+| "**shares decision authority**" | On resolved-covered rows the decision is a fusion of neural and rule scores. The rule layer **changes decisions**; it is not a post-hoc explanation | Distilled rules that only explain the neural decision (MEID) or replace it as a deployed signature set (QuickSign), rather than sharing authority with it; rules that *are* the whole detector (data-plane trees) |
 | "**adaptive** neural detector" | The neural detector itself is updated over time in response to drift | COML-IDS, whose shared detector is **fixed** |
 | "validity, and its fidelity to the adapting detector" | Two distinct per-rule quality measures: correctness against matured labels, and agreement with the current detector | Activity-based decay studies (firing, alerts, edits: K7) |
 | "decay rule by rule" | Measured per rule and per window, not only in aggregate | LUCID's aggregate anchor-versus-non-anchor accuracy split |
@@ -92,18 +131,49 @@ The second sentence states what is missing. **Every qualifier in it is part of t
 | "what stale symbolic authority costs relative to the **same adaptive detector alone**" | The comparator for cost is the neural-only arm on the **same** trajectory | Comparisons against a different or static detector |
 | "lifecycle operations … recover that cost" | The object is the *recovery* attributable to each operation group | Ablations that remove one operation at a time with no frozen baseline |
 | "**counterfactual operator knockouts against a frozen-rule arm**" | Every subset of operation groups is switched off, on the same trajectory, with the empty set equal to frozen rules | Single-operator ablations (eT2RFNN, S3PAFES, SSF) |
-| "a drift signal adds value over a **budget-matched schedule**" | Same cap of maintenance opportunities, same evidence rule; only timing differs | Comparisons without budget matching (Sadeghian et al., 2026; CARAVAN) |
+| "a drift signal adds value over a **budget-matched schedule**" | Same cap of maintenance opportunities, same evidence rule; only timing, and hence possibly the realised number, differs | Comparisons without budget matching (Sadeghian et al., 2026; CARAVAN) |
 | "for maintaining a **rule layer**, as distinct from retraining a model" | The unit maintained is the rule layer; the neural trajectory is identical across the compared arms | Model-retraining trigger studies (K9) |
 | "accuracy–transparency trade-off **over time**" | Per-window trajectories of detection and coverage | Static trade-offs (K8) |
 | "under what conditions fused rule authority helps rather than harms" | The sign of the hybrid-versus-neural difference, across moderators | Cormack & Lynam (2007), in spam filtering, with frozen rules |
-| "on a **shared adaptive neural trajectory**" | One neural trajectory per scenario and seed, computed once and read by every arm | Designs in which rules and model are co-trained, so effects cannot be separated (IDSForge; Visman) |
+| "on a **shared adaptive neural trajectory**" | One neural trajectory per scenario and seed, computed once and read by every arm | Designs in which rules and model are trained or updated together, so effects cannot be separated (IDSForge; Visman) |
 | "against a neural-only reference, a frozen-rule comparator and a budget-matched periodic comparator" | All three comparators are present in every scenario | Designs lacking any one of them (every closest neighbour lacks at least one; Chapter 2, §2.13) |
 
-### 3.4.3 The four operator groups
+### 3.4.3 From the words of the gap to a number
+
+A gap statement is only unambiguous if each of its clauses leads to one quantity that can be computed. Table 3.4 makes that translation for the five numbered clauses. Reading a row from left to right gives the complete path from the adopted wording to the number that will be reported.
+
+**Table 3.4 — Each clause of the gap, translated into its estimands**
+
+| Clause (exact words) | RQ | Compared arms | Quantity reported | What must be true for the comparison to be fair |
+|---|---|---|---|---|
+| (1) "how the rule layer's validity, and its fidelity to the adapting detector, decay rule by rule under concept drift with delayed labels, and what stale symbolic authority costs relative to the same adaptive detector alone" | RQ1 | F against N | Trajectories of $`V_r(w)`$ and $`F_r(w)`$; the difference-in-differences $`\Delta_1`$ | Same neural trajectory; same boundary; only matured labels; the cost of fusing *fresh* rules would not itself have changed after the boundary (an assumption) |
+| (2) "which lifecycle operations (addition and refinement, demotion and retirement, reactivation) recover that cost, as established by counterfactual operator knockouts against a frozen-rule arm" | RQ2 | All 16 coalitions, from F to M-drift | Shapley value $`\varphi_g`$ of each group; $`\Delta_2`$ | Same evidence generated in every arm; only publication differs |
+| (3) "whether a drift signal adds value over a budget-matched schedule for maintaining a rule layer, as distinct from retraining a model" | RQ3 | M-drift against M-per | $`\Delta_3`$, judged against an equivalence margin | Same cap, same evidence rule, same neural trajectory |
+| (4) "how maintenance moves the hybrid along its accuracy–transparency trade-off over time" | RQ4 | Each maintained arm against F | Two signed areas: MCC and coverage | Same windows |
+| (5) "under what conditions fused rule authority helps rather than harms the adaptive detector" | RQ5 | M-drift against N, across factor levels | $`\Delta_5`$ and its variation | Same neural trajectory within each level |
+
+**Figure 3.2 — Anatomy of the gap statement**
+
+```mermaid
+flowchart TB
+    G["Governing gap statement (§3.3)"] --> A["Concession:<br/>ten components, K1 to K10<br/>(Table 3.2)"]
+    G --> B["System: hybrid, flow-level, validated rules,<br/>shared authority, adaptive neural detector"]
+    G --> C["Setting: concept drift,<br/>delayed labels"]
+    G --> D["Five open clauses"]
+    G --> E["Conditions of evidence:<br/>shared trajectory, neural-only, frozen-rule<br/>and budget-matched comparators"]
+    D --> D1["(1) staleness and cost"]
+    D --> D2["(2) operations"]
+    D --> D3["(3) trigger or schedule"]
+    D --> D4["(4) trade-off"]
+    D --> D5["(5) help or harm"]
+    B & C & E --> Q["All of these qualify<br/>every one of the five clauses"]
+```
+
+### 3.4.4 The four operator groups
 
 The gap statement names three lifecycle operation groups. The research questions and the design use **four**. Amendment 1 adopted the fourth group, after the gap wording was fixed, for a structural reason.
 
-**Table 3.3 — Operator groups**
+**Table 3.5 — Operator groups**
 
 | Group | Gap wording | What it publishes | Why it is a separate group |
 |---|---|---|---|
@@ -126,7 +196,7 @@ Let a scenario be a time-ordered stream of flow records
 
 where $`y_t = 1`$ denotes an attack. Time $`t`$ is **logical time**, the row index (Amendment 2, S6). The label $`y_t`$ is **released** at time $`t + L`$, where $`L`$ is the label latency, in rows. At time $`t`$, the set of **matured labels** is $`\{ y_u : u + L \le t \}`$.
 
-A scenario has an evaluator-only **boundary** $`b`$ where its controlled change begins. The **pre region** is $`\{t < b\}`$ and the **post region** is $`\{t \ge b\}`$. For a gradual shift, $`b`$ is the start of the ramp. The boundary is never available to any detector, scheduler, updater or operator.
+A scenario has an evaluator-only **boundary** $`b`$ where its controlled change begins. (This holds for SC1–SC4. For the independent dataset SC5, the units of time and latency and any pre and post regions are set in its own specification. If it has no comparable regions, the estimands that need them are not defined for it, and it is reported separately.) The **pre region** is $`\{t < b\}`$ and the **post region** is $`\{t \ge b\}`$. For a gradual shift, $`b`$ is the start of the ramp. The boundary is never available to any detector, scheduler, updater or operator.
 
 ### 3.5.2 Neural detector
 
@@ -161,7 +231,7 @@ p_N(x_t) & \text{otherwise,}
 \hat{y}_t = \mathbb{1}[ s_t \ge \tau_\lambda ],
 ```
 
-where $`\tau_\lambda`$ is selected on development data before the stream. Rows in the first case are **decided with rule authority**. Setting $`\lambda = 1`$ gives the neural-only detector $`N`$.
+where $`\tau_\lambda`$ is selected on development data before the stream. Rows in the first case are **decided with rule authority**. Setting $`\lambda = 1`$ gives the neural-only detector $`N`$, whose threshold is $`\tau_1 = \tau_N`$.
 
 ### 3.5.5 Maintenance policy
 
@@ -169,9 +239,9 @@ A **maintenance policy** $`\pi`$ decides two things:
 - **when** a rule-maintenance opportunity opens: never; at drift-signal events; on a fixed schedule;
 - **which** lifecycle transitions may be published: a subset $`S \subseteq G = \{G_{add}, G_{wd}, G_{re}, G_{cr}\}`$.
 
-All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream (study protocol draft v0.7, §5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
+All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream (study protocol draft v0.7, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
 
-**Table 3.4 — The arms as maintenance policies**
+**Table 3.6 — The arms as maintenance policies**
 
 | Arm | When opportunities open | Permitted groups $`S`$ | Role |
 |---|---|---|---|
@@ -191,6 +261,8 @@ By construction, $`K\text{-}\emptyset \equiv F`$ and $`K\text{-}G \equiv M`$-dri
 \mathrm{MCC} = \frac{TP \cdot TN - FP \cdot FN}{\sqrt{(TP+FP)(TP+FN)(TN+FP)(TN+FN)}}.
 ```
 
+The expression is undefined when a window contains only one true class or one predicted class. The protocol does not yet say how such windows are scored (Table 4.23, item 27).
+
 **Wilson lower bound.** For $`k`$ successes in $`n`$ trials, with $`\hat{p} = k/n`$ and one-sided $`z = 1.645`$:
 
 ```math
@@ -199,7 +271,7 @@ By construction, $`K\text{-}\emptyset \equiv F`$ and $`K\text{-}G \equiv M`$-dri
 
 The Wilson upper bound $`\mathrm{WU}(k, n)`$ takes $`+z`$ in place of $`-z`$.
 
-**Per-rule validity in window $`w`$.** Let $`C_r(w)`$ be the rows rule $`r`$ covered in window $`w`$ whose labels have matured by the end of window $`w+1`$. Then
+**Per-rule validity in window $`w`$.** Let $`C_r(w)`$ be the rows rule $`r`$ covered in window $`w`$ whose labels have matured when window $`w`$ is evaluated, which the draft protocol sets at the end of window $`w+1`$. (With windows of 5,000 rows, no label of window $`w`$ has matured by then at the latency level of 10,000 rows. The evaluation time must therefore depend on the latency; Table 4.23, item 24.) Then
 
 ```math
 V_r(w) = \mathrm{WL}\big( \left\lvert \{ t \in C_r(w) : y_t = c_r \} \right\rvert,\; |C_r(w)| \big).
@@ -218,12 +290,12 @@ using the neural decision deployed and stored at row $`t`$.
 - *faithful*, *unfaithful* and *indeterminate* follow by the same construction against $`\phi`$;
 - below the minimum support, the state is NA.
 
-Crossing the two gives the four determinate states of Table 1.3.
+Crossing the two gives the four determinate states of Table 1.9.
 
 **Coverage**, the transparency measure, over a set of rows $`W`$:
 
 ```math
-\mathrm{Cov}(W) = \frac{1}{|W|} \sum_{t \in W} \mathbb{1}[\, x_t \text{ decided with rule authority} \,].
+\mathrm{Coverage}(W) = \frac{1}{|W|} \sum_{t \in W} \mathbb{1}[\, x_t \text{ decided with rule authority} \,].
 ```
 
 **Macro correct symbolic coverage (MCSC).** For class $`c \in \{0, 1\}`$, let $`\mathrm{CSC}_c`$ be the share of rows with $`y_t = c`$ that receive a resolved, *correct* symbolic prediction. Uncovered, abstained and symbolically wrong rows count as zero. Then
@@ -242,7 +314,7 @@ Crossing the two gives the four determinate states of Table 1.3.
 
 For each scenario, with seeds as the inferential unit and every quantity a paired within-seed difference averaged over seeds, the thesis estimates the following:
 
-**Table 3.5 — The formal estimands**
+**Table 3.7 — The formal estimands**
 
 | Sub-problem | Estimand | Hypothesis test |
 |---|---|---|
@@ -252,7 +324,30 @@ For each scenario, with seeds as the inferential unit and every quantity a paire
 | P4 (RQ4) | The area between the per-window MCC trajectories of each arm and of $`F`$, and the same for coverage, post region | Estimation only, with a joint 95% bootstrap region over seeds |
 | P5 (RQ5) | $`\Delta_5 = \mathrm{MCC}(M\text{-drift}) - \mathrm{MCC}(N)`$, post region, and its variation across moderators | H5: two-sided |
 
-**Figure 3.1 — The formal problem as a pipeline**
+**Table 3.8 — Notation used in the formal statement**
+
+| Symbol | Meaning |
+|---|---|
+| $`x_t,\, y_t`$ | Flow record at row $`t`$ and its true label (1 = attack) |
+| $`L`$ | Label latency in rows |
+| $`b`$ | Boundary where the controlled change begins (evaluator only) |
+| $`f_\theta,\, \theta_t`$ | Neural detector and its parameters at row $`t`$ |
+| $`p_N(x),\, \hat{y}^N_t`$ | Neural probability; deployed neural decision |
+| $`\mathcal{R}_t`$ | Active rules at row $`t`$ |
+| $`\mathrm{cond}_r,\, c_r,\, q_r`$ | Conditions, class and confidence of rule $`r`$ |
+| $`p_R(x)`$ | Symbolic score of a resolved-covered row |
+| $`\lambda`$ | Weight of the neural score in the fusion |
+| $`s_t,\, \tau_\lambda,\, \hat{y}_t`$ | Hybrid score, threshold and decision |
+| $`G,\, S`$ | Set of all four operator groups; a subset that is switched on |
+| $`\pi`$ | Maintenance policy |
+| $`w`$ | Evaluation window |
+| $`V_r(w),\, F_r(w)`$ | Validity and fidelity of rule $`r`$ in window $`w`$ |
+| $`\nu,\, \phi`$ | Validity and fidelity thresholds |
+| $`v(S)`$ | Outcome of the arm in which the groups in $`S`$ are on |
+| $`\varphi_g`$ | Shapley value of group $`g`$ (not to be confused with the threshold $`\phi`$) |
+| $`\Delta_1, \Delta_2, \Delta_3, \Delta_5`$ | Estimands of RQ1, RQ2, RQ3 and RQ5 |
+
+**Figure 3.3 — The formal problem as a pipeline**
 
 ```mermaid
 flowchart LR
@@ -266,17 +361,132 @@ flowchart LR
     O --> E["Paired, seed-level<br/>estimands Δ₁ … Δ₅"]
 ```
 
+### 3.5.8 What follows from the definitions alone
+
+Some statements about the hybrid need no experiment, because they follow from the definitions. It is important to know which, so that none of them is later reported as a finding. Two idealising conditions are used:
+- **(i) Common threshold:** $`\tau_\lambda = \tau_N = \tau`$.
+- **(ii) Score on the rule's side:** a resolved attack rule gives $`p_R(x) \ge \tau`$, and a resolved benign rule gives $`p_R(x) < \tau`$.
+
+Neither condition is guaranteed by the draft design; consequence 3 and the note after it say why.
+
+**Property 1 (agreement changes nothing).** Under (i) and (ii), if the class of the covering rules equals the neural decision, then the hybrid decision equals the neural decision. *Reason:* both scores lie on the same side of $`\tau`$, and so does any weighted average of them.
+
+**Property 2 (only disagreement can change a decision).** Under (i) and (ii), the hybrid differs from the neural detector only on covered rows where rule and detector disagree, and there only if the rule is strong enough. For an attack decision overruled by a benign rule, the condition is, for $`\lambda < 1`$,
+
+```math
+\lambda\, p_N(x) + (1-\lambda)\, p_R(x) < \tau
+\quad\Longleftrightarrow\quad
+p_R(x) < \frac{\tau - \lambda\, p_N(x)}{1-\lambda} .
+```
+
+**Property 3 (every changed decision is either help or harm).** The task is binary, so where rule and detector disagree exactly one of them is right. Let $`B`$ be the number of changed decisions on which the rule is right, and $`H`$ the number on which it is wrong. Under (i) and (ii),
+
+```math
+n_{\text{correct}}(\text{hybrid}) - n_{\text{correct}}(N) = B - H .
+```
+
+Harmful authority acts through $`H`$ and protective authority through $`B`$. $`H`$ also contains errors of *fresh* rules, since even a rule with a precision of 0.90 is wrong on one row in ten. Only the *increase* in harm after a drift bears on staleness. (The identity is for counts of correct decisions. MCC is not additive in this way, so it is not an identity for $`\Delta_1`$ or $`\Delta_5`$.)
+
+**Property 4 (recovery is shared out exactly).** The Shapley values of the four groups add up to the whole difference between the maintained and the frozen arm:
+
+```math
+\sum_{g \in G} \varphi_g = v(G) - v(\emptyset) = v(M\text{-drift}) - v(F) .
+```
+
+**Property 5 (identical rules, identical decisions).** Two rule-layer arms with the same neural trajectory, the same initial rules and the same $`\lambda`$ share the same threshold and the same neural score. They can decide differently only on rows where their active rules give a different resolved cover or a different symbolic score. Rows on which the active rules act identically in both arms therefore contribute no differing decision.
+
+**Figure 3.4 — The fate of one row under conditions (i) and (ii)**
+
+```mermaid
+flowchart TD
+    A["Row x_t"] --> B{"Resolved-covered?"}
+    B -- No --> N1["Hybrid = neural decision"]
+    B -- Yes --> C{"Rule class equals<br/>neural decision?"}
+    C -- Yes --> N2["Hybrid = neural decision<br/>(Property 1)"]
+    C -- No --> D{"Does the fused score<br/>cross the threshold?"}
+    D -- No --> N3["Hybrid = neural decision:<br/>the rule is outvoted"]
+    D -- Yes --> E{"Is the rule right?"}
+    E -- Yes --> P["Help: counted in B<br/>(protective authority)"]
+    E -- No --> H["Harm: counted in H<br/>(harmful authority)"]
+    classDef good fill:#e6f4ea,stroke:#137333
+    classDef bad fill:#fdecea,stroke:#c5221f
+    class P good
+    class H bad
+```
+
+**How strong is a rule?** Property 2 fixes how far a rule can overrule the detector at each weight. Table 3.9 evaluates the most extreme case, a rule with a symbolic score of 0 or 1, at a common threshold of 0.5.
+
+**Table 3.9 — Reach of rule authority at each weight (calculated; common threshold 0.5, maximally confident rule)**
+
+| $`\lambda`$ (neural weight) | A benign rule can overrule an attack decision up to a neural probability of | An attack rule can overrule a benign decision down to a neural probability of |
+|---|---|---|
+| 0.5 | 1.00 (any value below it) | 0.00 (any value) |
+| 0.7 | 0.71 | 0.29 |
+| 0.9 | 0.56 | 0.44 |
+
+At $`\lambda = 0.5`$ a fully confident rule can overrule the detector however sure the detector is, short of absolute certainty. At 0.9 it can do so only when the detector is nearly undecided. The factor levels of $`\lambda`$ therefore span the range from *equal authority* to *tie-breaker*.
+
+**What this means for the four states.** The states of Table 1.9 limit how *often* a rule and the detector disagree. They do not settle who is right when they do, because validity is measured over all covered rows and help or harm arises only on the rows of disagreement. If every disagreement changes the decision, the net effect on the rows of one rule is
+
+```math
+B - H = n \left( \mathrm{acc}_{\text{rule}} - \mathrm{acc}_{\text{detector}} \right),
+```
+
+where $`n`$ is the number of its covered rows and the accuracies are measured on them. A rule therefore helps where it is *more accurate than the detector*, whatever its state.
+
+**Table 3.10 — The four rule states and their possible effect on decisions, relative to the neural detector alone (under conditions (i) and (ii); thresholds of the draft)**
+
+| State | How often rule and detector disagree | Possible effect on decisions |
+|---|---|---|
+| Valid and faithful | On about one covered row in ten at most | Small in either direction: the rule mainly supplies an account, not a correction |
+| Valid but unfaithful | Often | **Can help**, if the detector is less accurate on these rows. Can still harm, if the detector is better still |
+| Faithful but invalid | On about one covered row in ten at most | Small in either direction: rule and detector are mostly wrong together |
+| Invalid and unfaithful | Often | **Can harm**, if the detector is more accurate on these rows. Can still help, if the detector is worse still |
+
+**Table 3.11 — Why the state alone does not decide the sign (invented numbers; 1,000 covered rows; every disagreement changes the decision)**
+
+| State | Rule correct | Rule agrees with detector | Detector correct | Help $`B`$ | Harm $`H`$ | Net |
+|---|---|---|---|---|---|---|
+| Valid but unfaithful | 850 | 800 | 650 | 200 | 0 | +200 |
+| Valid but unfaithful | 850 | 850 | 1,000 | 0 | 150 | −150 |
+| Invalid and unfaithful | 600 | 600 | 1,000 | 0 | 400 | −400 |
+| Invalid and unfaithful | 700 | 500 | 200 | 500 | 0 | +500 |
+| Faithful but invalid | 750 | 930 | 820 | 0 | 70 | −70 |
+
+The second and fourth rows are the counter-intuitive ones. They show why the thesis measures the *cost* of rule authority directly and does not infer it from rule states.
+
+Three consequences are carried into the design.
+
+1. **Invalidity alone does not cost anything relative to the detector.** A rule that is wrong exactly where the detector is wrong changes no decision; what counts is whether the detector is the more accurate of the two. The cost of staleness is therefore expected to appear mainly when the detector has learned something that the rule has not, that is, *after* neural adaptation. This sharpens RQ1: its two measures are not alternatives but jointly determine where a cost can arise.
+2. **Part of the RQ5 expectation is true by definition.** At the level of single rows, a rule can only help where it disagrees with the detector and is right. What remains empirical is how often such rows occur, whether help outweighs harm, and whether a rule's *state in the previous window* predicts it. Only the empirical part may be reported as a finding.
+3. **The neural-only and hybrid arms use different thresholds.** Condition (i) does not hold in the draft design: $`\tau_\lambda`$ is selected separately for each $`\lambda`$. Where a neural score falls between $`\tau_N`$ and $`\tau_\lambda`$, the hybrid and the neural-only arm can decide differently **even on rows no rule covers**. A comparison of $`N`$ with a hybrid therefore contains a threshold effect as well as a rule effect. Comparisons between rule-layer arms are unaffected when they share trajectory, initial rules and $`\lambda`$ (Property 5). The pre-region subtraction in $`\Delta_1`$ removes the threshold effect only as far as it is constant over time; $`\Delta_5`$ contains no such subtraction. How to separate the two, for example by also scoring the uncovered rows of both arms at one threshold, is an open item for Stage 2 (Table 4.23, item 18).
+
+**Condition (ii) is not guaranteed either.** Confidence refresh may lower the confidence of a retained rule. If an attack rule is refreshed to a symbolic score of 0.30 and the neural score is 0.55, then at $`\lambda = 0.5`$ and a threshold of 0.5 the fused score is 0.425. The decision becomes *benign* although rule and detector both say *attack*. Stage 2 must either rule this out in the lifecycle operator or accept that Properties 1–3 hold only where condition (ii) does (Table 4.23, item 26).
+
 ---
 
 ## 3.6 The five sub-problems
+
+Table 3.12 gives the five sub-problems side by side. The subsections then take each in turn.
+
+**Table 3.12 — The five sub-problems at a glance**
+
+| | P1 (RQ1) | P2 (RQ2) | P3 (RQ3) | P4 (RQ4) | P5 (RQ5) |
+|---|---|---|---|---|---|
+| Asks | How do rules age, and what does it cost? | Which operations recover the cost? | Trigger or schedule? | What happens to the trade-off? | Does rule authority help or harm? |
+| Compares | F with N | 16 coalitions | M-drift with M-per | Every maintained arm with F | M-drift with N |
+| Region | Post minus pre | Post | Post | Post, by window | Post |
+| Outcome | MCC; per-rule validity and fidelity | MCC; MCSC | MCC; MCSC | MCC and coverage | MCC |
+| Kind of answer | Test, plus trajectories | Test, plus attribution | Equivalence test | Estimation | Test, plus moderators |
+| Cannot show | Why a rule failed | The effect of an operation outside these four groups | The value of drift detection as such | Whether people benefit from coverage | The effect of other ways to share authority |
 
 ### P1 — Staleness and its cost (RQ1)
 
 *Problem.* Measure, rule by rule and window by window, how validity and fidelity evolve after drift when the rule layer is frozen. Measure what the stale rule layer costs relative to the same adaptive detector without rules.
 
-*Why a difference-in-differences.* Fusing rules can cost detection **before** any drift, for example if fusion with fresh rules is itself slightly harmful. The post-region difference $`N - F`$ alone would then mix the cost of fusing *fresh* rules with the cost of *stale* rules. Subtracting the pre-region difference isolates the change attributable to the period after drift (Amendment 1, D-2). The post-only difference is still reported, labelled the **cost of rule authority**.
+*Why a difference-in-differences.* Fusing rules can cost detection **before** any drift, for example if fusion with fresh rules is itself slightly harmful. The post-region difference $`N - F`$ alone would then mix the cost of fusing *fresh* rules with the cost of *stale* rules. Subtracting the pre-region difference isolates the change from before to after the boundary (Amendment 1, D-2). Reading that change as the cost of *staleness* assumes that fusing fresh rules would have cost the same after the drift as before it. N and F alone cannot test that assumption. The post-only difference is still reported, labelled the **cost of rule authority**.
 
-**Figure 3.2 — Schematic of the difference-in-differences (invented shape, not data)**
+**Figure 3.5 — Schematic of the difference-in-differences (invented shape, not data)**
 
 ```mermaid
 xychart-beta
@@ -295,7 +505,7 @@ xychart-beta
 
 *Why Shapley over knockouts.* The groups interact. Reactivation can act only on rules that something else withdrew; addition can replace an incumbent. A single-group ablation therefore depends on which other groups are present. The Shapley value averages each group's marginal contribution over all $`2^3 = 8`$ coalitions of the other groups, using all $`2^4 = 16`$ arms. Because reactivation depends on withdrawal, Shapley credit can tilt toward withdrawal; the conjunctive claim rule (Chapter 4) guards against reading that tilt as dominance.
 
-**Figure 3.3 — The 16 coalitions of operator groups (knockout lattice)**
+**Figure 3.6 — The 16 coalitions of operator groups (knockout lattice)**
 
 ```mermaid
 flowchart BT
@@ -331,9 +541,9 @@ flowchart BT
 
 ### P3 — Trigger against schedule, for a rule layer (RQ3)
 
-*Problem.* Determine whether opening maintenance opportunities at drift-signal events gives a different post-region outcome from opening the same number of opportunities on a fixed schedule, under the same evidence rule.
+*Problem.* Determine whether opening maintenance opportunities at drift-signal events gives a different post-region outcome from opening them on a fixed schedule, under the same cap and the same evidence rule. The numbers actually opened may differ, and are reported.
 
-*Why equivalence testing.* For model retraining, the literature mostly finds schedules at least as good as triggers (Chapter 2, §2.9). The informative question is therefore whether the two are **equivalent within a margin that matters**, not merely whether they differ. A two one-sided tests (TOST) procedure (Schuirmann, 1987) supports a positive claim of equivalence.
+*Why equivalence testing.* For model retraining, the literature often finds schedules at least as good as triggers, with exceptions (Chapter 2, §2.9). The informative question is therefore whether the two are **equivalent within a margin that matters**, not merely whether they differ. A two one-sided tests (TOST) procedure (Schuirmann, 1987) supports a positive claim of equivalence.
 
 *Confound fixed by design.* In the primary drift-triggered arm, the drift signal is the same one that triggers neural updates. An $`M`$-drift advantage is therefore an advantage of **maintenance timed with detector updates by the supervised signal**, not of drift detection as such. Two secondary arms help interpret it. $`M`$-lag delays each $`M`$-drift opportunity by 10,000 rows; $`M`$-lf uses a label-free input-shift signal that does not trigger neural updates.
 
@@ -353,49 +563,71 @@ flowchart BT
 
 *Why the sign is open.* In spam filtering, frozen expert rules fused with an adaptive learner helped (Cormack & Lynam, 2007). With rules *distilled from* the detector, the rules may add little the detector does not already know, except where they are valid but unfaithful.
 
+**Figure 3.7 — What each moderator is expected to change, in terms of help (B) and harm (H) (hypotheses, not findings)**
+
+```mermaid
+flowchart LR
+    M1["Provenance:<br/>label-induced instead of distilled"] --> E1["More disagreement with the detector:<br/>B and H may both rise"]
+    M2["Neural weight λ higher"] --> E2["Fewer decisions overruled:<br/>B and H both shrink"]
+    M3["Label latency longer"] --> E3["Detector and rules both corrected later:<br/>sign not predicted"]
+    M4["Detector capacity higher"] --> E4["Fewer detector errors for rules<br/>to correct: B may shrink"]
+```
+
 ---
 
 ## 3.7 What counts as an answer
 
-Each sub-problem has an answer whatever the data show. Table 3.6 lists the possible outcomes and the statement each licenses. The full pre-registered outcome-to-claim map is in Chapter 4.
+Each sub-problem has an answer whatever the data show. Table 3.13 lists the possible outcomes and the statement each licenses. The full draft outcome-to-claim map is in §4.12.7; it becomes binding when the design is frozen. Where this table is more careful than the draft map, the difference is listed as an open item (Table 4.23, items 23 and 25).
 
-**Table 3.6 — Outcomes and what they license**
+**Table 3.13 — Outcomes and what they license**
 
 | Sub-problem | Possible outcome | Statement licensed |
 |---|---|---|
 | P1 | $`\Delta_1 > 0`$, rejected under Holm | "Stale rule authority costs detection beyond the cost of fusion itself" |
 | P1 | Not rejected | "Under these drifts, staleness did not measurably cost detection beyond the cost of fusion"; RQ2 is then reported without any recovery claim |
-| P2 | H2 rejects with $`\Delta_2 > 0`$, the single-group contrast agrees, and $`\varphi_{G_{wd}}`$ is the largest | "Most of the recovery comes from withdrawing stale rules" |
-| P2 | H2 rejects, but either of the other two conditions fails | "Withdrawal receives more Shapley credit than addition, but not robustly" |
+| P2 | H2 rejects with $`\Delta_2 > 0`$, the single-group contrast agrees, and $`\varphi_{G_{wd}}`$ is the largest | "Withdrawal contributed more to the recovery than any other operator group", provided a recovery was shown. ("Most of the recovery" in the draft map needs a share above one half) |
+| P2 | H2 rejects with $`\Delta_2 < 0`$ | "Addition and refinement receive more Shapley credit than withdrawal"; no dominance wording, because no such rule is registered |
+| P2 | H2 rejects with $`\Delta_2 > 0`$, but either of the other two conditions fails | "Withdrawal receives more Shapley credit than addition, but not robustly" |
 | P2 | Not rejected | Attribution reported as estimated; no dominance wording |
-| P3 | Equivalent | "Timing by the drift signal gave no benefit over a fixed schedule" |
+| P3 | Equivalent | "Timing by the drift signal gave no benefit over a fixed schedule as large as the margin (0.03 MCC in the draft)" |
 | P3 | Superior / inferior | "Signal-timed maintenance outperformed a schedule" / "A schedule outperformed signal-timed maintenance" |
 | P3 | Inconclusive | "The study could not distinguish the two within ±0.03 MCC" |
 | P4 | Any | The estimated trajectories and their joint uncertainty |
-| P5 | Interval above 0 / includes 0 / below 0 | "Maintained rule authority helped / made no detectable difference / harmed", with moderators |
+| P5 | H5 rejected under Holm with $`\Delta_5 > 0`$ / not rejected / rejected with $`\Delta_5 < 0`$ | "Maintained rule authority helped / made no detectable difference / harmed", with moderators |
 
-**Figure 3.4 — How the thesis headline is selected (pre-registered)**
+**Figure 3.8 — How the thesis headline is selected (draft map, to be pre-registered)**
 
 ```mermaid
 flowchart TD
     Q1{"H1: is the cost of<br/>staleness positive?"} -- No --> C["Pattern C:<br/>staleness not shown to cost<br/>detection beyond fusion"]
-    Q1 -- Yes --> Q2{"Does maintenance recover it?<br/>(M-drift − F > 0)"}
-    Q2 -- Yes --> Q3{"H5: is maintained hybrid<br/>below neural-only?"}
-    Q3 -- "No (interval includes 0 or above)" --> A["Pattern A:<br/>staleness costs, maintenance recovers,<br/>no detectable loss vs neural-only"]
-    Q3 -- "Yes (interval below 0)" --> B["Pattern B (cautionary):<br/>staleness costs, maintenance reduces<br/>but does not remove it"]
+    Q1 -- Yes --> Q2{"Does maintenance recover it?<br/>(M-drift − F > 0;<br/>criterion open)"}
+    Q2 -- Yes --> Q3{"H5: is maintained hybrid<br/>below neural-only<br/>(rejected under Holm)?"}
+    Q3 -- "No" --> A["Pattern A:<br/>staleness costs, maintenance recovers,<br/>no detectable loss vs neural-only"]
+    Q3 -- "Yes" --> B["Pattern B (cautionary):<br/>staleness costs, maintenance reduces<br/>but does not remove it"]
     Q2 -- "No" --> B2["Reported as found:<br/>staleness costs, recovery not shown"]
     A & B & B2 & C --> O["Overlays: RQ2 dominance wording, RQ3 four-way outcome,<br/>scope qualifiers (Amendment 2), 'on CIC-IDS2017 streams' if SC5 absent or disagrees"]
 ```
 
-**Note on the branch "recovery not shown".** The pre-registered map in the draft protocol defines patterns A, B and C. It does not name the case "H1 positive but M-drift − F not above 0" separately. The headline in that case, "staleness costs; recovery not shown", is this chapter's reading. It is listed for the Stage-2 review so that the map is closed before the design is frozen.
+**Table 3.14 — Answers that would not count as answers**
+
+| Tempting statement | Why it is not accepted |
+|---|---|
+| "The frozen hybrid did worse after the drift, so staleness is costly" | The deficit may have existed before the drift; only $`\Delta_1`$ may be called the cost of staleness |
+| "The difference was not significant, so trigger and schedule are the same" | Only a rejected TOST licenses "equivalent"; otherwise the result is inconclusive |
+| "Withdrawal has the largest Shapley value, so it dominates" | The three-part claim rule must hold |
+| "Coverage fell, so the system became less understandable" | Coverage is not comprehension |
+| "Rules helped on rows where they were right and the detector was wrong" | True by definition (§3.5.8) |
+| "It worked on four scenarios, so it generalises" | The four share one dataset; only SC5 bears on other environments |
+
+**Note on the branch "recovery not shown".** The map in the draft protocol defines patterns A, B and C. It does not name the case "H1 positive but M-drift − F not above 0" separately. The headline in that case, "staleness costs; recovery not shown", is this chapter's reading. It is listed for the Stage-2 review so that the map is closed before the design is frozen.
 
 ---
 
 ## 3.8 Why the problem cannot be answered by simpler means
 
-Several simpler designs suggest themselves. Each fails because of a specific confound. Table 3.7 lists them.
+Several simpler designs suggest themselves. Each fails because of a specific confound. Table 3.15 lists them.
 
-**Table 3.7 — Confounds and how the design removes them**
+**Table 3.15 — Confounds and how the design removes them**
 
 | Simpler design | Confound | How the design removes it |
 |---|---|---|
@@ -409,14 +641,15 @@ Several simpler designs suggest themselves. Each fails because of a specific con
 | Report whichever framing the results favour | Interpretation after the fact | Pre-registered **outcome-to-claim map** |
 | Let the detector or scheduler see the drift boundary | Information leakage | The boundary is **evaluator-only** |
 
-**Figure 3.5 — The causal structure the design must respect**
+**Figure 3.9 — The causal structure the design must respect**
 
 ```mermaid
 flowchart LR
     D["Drift in traffic"] --> E["Neural error rises"]
     E --> U["Neural update<br/>(shared trajectory)"]
     D --> RV["Rule validity falls"]
-    U --> RF["Rule fidelity changes<br/>(detector moved)"]
+    U --> RF["Rule fidelity changes<br/>(detector or covered traffic moved)"]
+    D --> RF
     RV --> H["Hybrid decisions"]
     RF --> H
     U --> H
@@ -428,7 +661,7 @@ flowchart LR
     class M treat
 ```
 
-Holding the neural trajectory fixed cuts every path from the treatment back into the detector. The only remaining path from the maintenance policy to the outcomes runs through the rule layer.
+**Reading the figure.** Without a fixed trajectory there would be further arrows, from the rule layer back to the detector and from run-to-run luck to both. Holding the neural trajectory fixed cuts every path from the treatment back into the detector. The only remaining path from the maintenance policy to the outcomes runs through the rule layer.
 
 ---
 
@@ -436,7 +669,7 @@ Holding the neural trajectory fixed cuts every path from the treatment back into
 
 ### 3.9.1 Assumptions
 
-**Table 3.8 — Assumptions on which every finding depends**
+**Table 3.16 — Assumptions on which every finding depends**
 
 | # | Assumption | Source | If violated |
 |---|---|---|---|
@@ -448,6 +681,23 @@ Holding the neural trajectory fixed cuts every path from the treatment back into
 | A6 | Logical (row) time for CIC-IDS2017 scenarios | Amendment 2, S6 | No wall-clock or deployment-time claim |
 | A7 | Inference is conditional on each fixed stream | Study protocol (draft), §5.5 | Seed-level intervals describe algorithmic variability, not a population of environments |
 
+**Figure 3.10 — Which assumption carries which question**
+
+```mermaid
+flowchart LR
+    A1["A1 complete, correct,<br/>delayed labels"] --> R1["RQ1"]
+    A1 --> R2["RQ2"]
+    A1 --> R3["RQ3"]
+    A1 --> R4["RQ4"]
+    A1 --> R5["RQ5"]
+    A2["A2 non-adversarial drift"] --> ALL["Scope of every claim"]
+    A3["A3 constant prevalence"] --> ALL
+    A4["A4 binary flows"] --> ALL
+    A5["A5 rule class and fusion"] --> ALL
+    A6["A6 logical time"] --> ALL
+    A7["A7 fixed streams"] --> ALL
+```
+
 ### 3.9.2 Conditions that would narrow or kill the problem
 
 A published or preprinted study that did any of the following would require the affected research question to be reassessed, and the reassessment to be reported rather than hidden:
@@ -458,7 +708,7 @@ A published or preprinted study that did any of the following would require the 
 
 ### 3.9.3 Residual uncertainty about the gap
 
-**Table 3.9 — Unread items that could narrow one research question**
+**Table 3.17 — Unread items that could narrow one research question**
 
 | Item | Why unread | Could affect |
 |---|---|---|
@@ -473,13 +723,14 @@ The search is re-run between mid-January and mid-February 2027, and again before
 
 ## 3.10 Summary
 
-**Table 3.10 — The problem at a glance**
+**Table 3.18 — The problem at a glance**
 
 | Element | Statement |
 |---|---|
 | System | Hybrid flow-level NIDS: an adaptive neural detector plus a validated rule layer sharing decision authority by convex fusion on covered rows |
 | Phenomenon | Rule staleness under drift with delayed labels, measured as per-rule validity and fidelity |
+| Where harm can arise | Only on covered rows where rule and detector disagree and the rule is wrong (§3.5.8, under its two conditions) |
 | Gap | No controlled empirical evidence on five questions (RQ1–RQ5) on a shared adaptive trajectory against neural-only, frozen-rule and budget-matched periodic comparators, plus operator knockouts |
 | Not claimed | Any novelty of mechanism; anything about human comprehension; robustness to attack |
-| Answer form | Paired, seed-level estimands with pre-registered tests, margins, multiplicity control and an outcome-to-claim map |
-| Boundaries | Assumptions A1–A7; kill conditions (a)–(d); unread items in Table 3.9 |
+| Answer form | Paired, seed-level estimands with tests, margins, multiplicity control and an outcome-to-claim map, all to be pre-registered |
+| Boundaries | Assumptions A1–A7; kill conditions (a)–(d); unread items in Table 3.17 |

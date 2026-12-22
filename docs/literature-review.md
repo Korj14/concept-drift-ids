@@ -302,7 +302,7 @@ Consequences:
 **What this changes in the reading of the field:**
 - Removing rules by age or poor performance is *already built* in intrusion detection. What was not found is a test of what removal contributes on its own, in a hybrid with an adapting neural detector.
 - Evidence on removal is mixed, not one-sidedly weaker than learning.
-- Trigger against schedule, for models: 21 studies now carry a verdict, not 23. Seven favour the schedule, 4 are ties with a cheaper trigger, 2 favour the trigger, 5 are mixed and 3 favour a learned controller. Two "trigger" entries fell away: Prakash et al. has no scheduled arm, and the "meta-analysis" of Wong & Perumal uses simulated data.
+- Trigger against schedule, for models: 21 studies now carry a verdict, not 23. Seven favour the schedule, 4 are ties with a cheaper trigger, 2 favour the trigger, 5 are mixed and 3 favour a learned controller. Two "trigger" entries fell away: Prakash et al. has no scheduled arm, and the "meta-analysis" of Wong & Perumal uses simulated data. *Update, 23 December 2026:* 22 studies and 3 for the trigger. Maranto & Thua (2026) was read in full and has a periodic arm: the trigger leads by 0.006 macro-F1, untested (thesis §2.9).
 
 **The data behind SC1–SC4.** Two published error studies of CIC-IDS2017 were opened (Engelen et al. 2021; Lanvin et al. 2023). They report a large unlabelled port scan on Thursday afternoon, a misconfigured DoS Hulk attack, duplicated packets, and flows split by the extraction tool (thesis §2.12).
 

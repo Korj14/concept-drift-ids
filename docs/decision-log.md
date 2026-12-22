@@ -223,3 +223,14 @@ The decisions in force, newest last. Each records its date, who decided, and why
   - The count of unchecked passages given earlier (283) was wrong. It was 286.
 - **Unchanged:** the research gap and the study protocol. The gap already concedes tests of rule removal inside rule learners, and already calls the prior evidence for RQ2 mixed. AMRules has no neural detector and no intrusion data, so no kill condition is met.
 - **Replaces:** nothing. Open items: [`loose-ends.md`](loose-ends.md).
+
+## 23 December 2026 — Loose ends, second pass: corrected dataset, passages, forward citations
+
+- **Decided by:** Claude, on the owner's instruction to work through all remaining loose ends without stopping to ask.
+- **Corrected CIC-IDS2017** (Liu et al. 2022): obtained from the authors' page. `CICIDS2017_improved.zip`, 343,549,013 bytes, SHA-256 `97fdb91d339e2d8cf5627f981b831e5e7e400b981c58181c451a38fd03c48883`; the files inside are dated 27 April 2023. Only rows were counted. All four scenarios SC1–SC4 can be built, so the planned analysis stands as frozen. The full-page size for SC2 is again 11,632 bytes. Assumed: the time stamps are UTC, and the morning ends at 16:00 UTC. *Feature list, fixed before any run:* the 68 columns that match the 68 features of protocol §5.1. The six columns the original files lack are left out, and so are the eight the protocol removes (thesis §2.12.3). Duplicates are found over the 76 columns that match the protocol's cleaning rule.
+- **Trigger against schedule:** 22 studies carry a verdict, not 21, and 3 favour the trigger, not 2. Maranto & Thua (2026), known before from its abstract, has a periodic arm on intrusion traffic. Its trigger leads by 0.006 macro-F1; the pair is not tested, budgets are not given, and the arms update in different ways. It concerns a neural model, not a rule layer.
+- **References:** one more is removed (a NOVA Lisbon thesis known only by its number), with 4 passages. Five Chinese records stay as search results that support no claim.
+- **Corrected in the thesis:** FedTrident was described as drift-triggered retraining, Vinodhini & Dhas as a project-risk tool, and two frameworks as reviews. None carried an argument.
+- **Forward citations:** of five key papers, swept in one index. No citing work maintains a rule layer beside an adapting detector, so no kill condition is met.
+- **Unchanged:** the research gap, the study protocol and their hashes. The gap document still says 21 and 2; this entry gives the right figures until its next amendment (loose end L27).
+- **Replaces:** the count of 21 studies in the entry of 22 December on Round 7. Open items: [`loose-ends.md`](loose-ends.md).

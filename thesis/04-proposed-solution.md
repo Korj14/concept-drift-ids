@@ -556,7 +556,7 @@ The first four scenarios are **constructed** [Protocol, protocol §11.1–11.2].
 
 **What these scenarios cannot show.** None of them returns to an earlier state. A small effect of reactivation therefore says nothing about recurring drift. In SC1 and SC3 the new traffic is benign, so it can make attack rules wrong but cannot make a benign rule less precise.
 
-**Known errors.** CIC-IDS2017 (Sharafaldin, Lashkari & Ghorbani, 2018) has documented labelling and feature-extraction errors (Engelen, Rimmer & Joosen, 2021; Liu et al., 2022; Lanvin et al., 2023). The choices above remove the ones that matter most here. To test what is left, SC1–SC4 are built again from the corrected dataset of Liu et al. (2022) and run with arms N, F, M-drift and M-per on the first 10 seeds of each block. This is a planned sensitivity analysis: it gives estimates only, is never pooled, and never replaces a primary result [Protocol §11.2].
+**Known errors.** CIC-IDS2017 (Sharafaldin, Lashkari & Ghorbani, 2018) has documented labelling and feature-extraction errors (Engelen, Rimmer & Joosen, 2021; Liu et al., 2022; Lanvin et al., 2023). The choices above remove the ones that matter most here. To test what is left, SC1–SC4 are built again from the corrected dataset of Liu et al. (2022) and run with arms N, F, M-drift and M-per on the first 10 seeds of each block. The files were obtained on 23 December 2026, and a count of their rows shows that all four scenarios can be built (§2.12.3). This is a planned sensitivity analysis: it gives estimates only, is never pooled, and never replaces a primary result [Protocol §11.2].
 
 ### 4.9.2 Choosing the independent dataset
 

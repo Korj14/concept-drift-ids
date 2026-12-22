@@ -29,7 +29,7 @@ A detector is one component of a longer process. Something must observe the traf
 **Figure 1.2 — The life of an alert, and the late return of its label**
 
 ```mermaid
-flowchart LR
+flowchart TB
     T["Traffic"] --> F["Flow records"]
     F --> D["Detector<br/>decides now"]
     D -->|"alert"| Q["Alert queue"]
@@ -143,7 +143,7 @@ The delay is felt more than once. Figure 1.4 traces the chain for a rule. Even a
 **Figure 1.4 — Why a stale rule stays in force for a while even under prompt maintenance (schematic; durations not to scale)**
 
 ```mermaid
-flowchart LR
+flowchart TB
     A["Traffic changes"] --> B["First wrong decisions<br/>(nobody knows yet)"]
     B -->|"label latency L"| C["First labels that<br/>reveal the errors"]
     C -->|"evidence accumulates"| D["Monitor signals drift"]
@@ -176,7 +176,7 @@ flowchart LR
     A["Black box alone<br/>no rule takes part<br/>coverage 0"] --> B["Black box with post-hoc<br/>explanation<br/>rules or scores describe,<br/>but do not decide"]
     B --> C["<b>Hybrid with shared authority</b><br/>rules take part in the decision<br/>on the rows they cover<br/>coverage between 0 and 1"]
     C --> D["Interpretable model alone<br/>rules decide everything<br/>coverage 1"]
-    classDef here fill:#e8f0fe,stroke:#3367d6
+    classDef here fill:#e8f0fe,stroke:#3367d6,color:#202124
     class C here
 ```
 
@@ -508,7 +508,7 @@ flowchart LR
     RQ3 --> RQ4
     RQ1 --> RQ5["RQ5<br/>When does rule authority<br/>help rather than harm?"]
     RQ4 --> RQ5
-    classDef lead fill:#e8f0fe,stroke:#3367d6
+    classDef lead fill:#e8f0fe,stroke:#3367d6,color:#202124
     class RQ1,RQ2 lead
 ```
 

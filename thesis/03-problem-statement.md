@@ -16,7 +16,7 @@ It then defines what will count as an answer (§3.7), explains why the problem c
 **Figure 3.1 — The same problem at four levels of precision**
 
 ```mermaid
-flowchart LR
+flowchart TB
     A["One sentence<br/>§3.2"] --> B["Terms with one<br/>fixed meaning<br/>§3.2.3"]
     B --> C["Governing gap statement<br/>exact wording<br/>§3.3, §3.4"]
     C --> D["Formal definition<br/>§3.5"]
@@ -408,8 +408,8 @@ flowchart TD
     D -- Yes --> E{"Is the rule right?"}
     E -- Yes --> P["Help: counted in B<br/>(protective authority)"]
     E -- No --> H["Harm: counted in H<br/>(harmful authority)"]
-    classDef good fill:#e6f4ea,stroke:#137333
-    classDef bad fill:#fdecea,stroke:#c5221f
+    classDef good fill:#e6f4ea,stroke:#137333,color:#202124
+    classDef bad fill:#fdecea,stroke:#c5221f,color:#202124
     class P good
     class H bad
 ```
@@ -657,7 +657,7 @@ flowchart LR
     RL --> H
     E -. "M-drift timing<br/>shares this signal" .-> M
     H --> Y["Outcomes: MCC, coverage,<br/>MCSC, validity, fidelity"]
-    classDef treat fill:#fdecea,stroke:#c5221f
+    classDef treat fill:#fdecea,stroke:#c5221f,color:#202124
     class M treat
 ```
 

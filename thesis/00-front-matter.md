@@ -74,7 +74,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 **Figure 0.1 — How the chapters depend on each other**
 
 ```mermaid
-flowchart LR
+flowchart TB
     C1["1 Introduction"] --> C2["2 Literature review"]
     C2 --> C3["3 Problem statement"]
     C3 --> C4["4 Proposed solution"]
@@ -84,9 +84,9 @@ flowchart LR
     C7 --> C8["8 Conclusion"]
     C2 -. "expected directions" .-> C6
     C3 -. "what counts as an answer" .-> C7
-    classDef done fill:#e6f4ea,stroke:#137333
-    classDef part fill:#fef7e0,stroke:#b06000
-    classDef todo fill:#f1f3f4,stroke:#80868b
+    classDef done fill:#e6f4ea,stroke:#137333,color:#202124
+    classDef part fill:#fef7e0,stroke:#b06000,color:#202124
+    classDef todo fill:#f1f3f4,stroke:#80868b,color:#202124
     class C1,C2,C3 done
     class C4 part
     class C5,C6,C7,C8 todo

@@ -444,15 +444,15 @@ Each factor is varied one at a time from the primary configuration, on all five 
 ```mermaid
 quadrantChart
     title Rule state in a window (schematic, not data)
-    x-axis "Unfaithful (upper bound below 0.90)" --> "Faithful (lower bound at least 0.90)"
-    y-axis "Invalid (upper bound below 0.80)" --> "Valid (lower bound at least 0.80)"
+    x-axis "Unfaithful" --> "Faithful"
+    y-axis "Invalid" --> "Valid"
     quadrant-1 "Valid and faithful"
     quadrant-2 "Valid but unfaithful"
     quadrant-3 "Invalid and unfaithful"
     quadrant-4 "Faithful but invalid"
 ```
 
-Rules whose interval contains the threshold are *indeterminate*, and rules with too few rows are *NA*. Neither falls in a quadrant.
+A rule is *valid* when its lower bound is at least 0.80 and *invalid* when its upper bound is below 0.80; the same holds for *faithful* and *unfaithful* at 0.90. Rules whose interval contains the threshold are *indeterminate*, and rules with too few rows are *NA*. Neither falls in a quadrant.
 
 ---
 
@@ -716,7 +716,7 @@ flowchart LR
 **Figure 4.12 — From raw traffic to a headline: the full chain, and who may see what**
 
 ```mermaid
-flowchart LR
+flowchart TB
     A["Dataset"] --> B["Scenario stream,<br/>delayed labels"]
     B --> C["Phase A"]
     C --> D["Phase B, all arms"]

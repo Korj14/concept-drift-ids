@@ -126,3 +126,27 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Why:** under the old wording, "only labels matured by window w", almost no label would have been available.
 - **Consequence:** the gap wording, its qualifiers, the research questions, the estimands and the claim rules are unchanged.
 - **Supersedes:** the words "using only labels matured by window w" in §4 of that document.
+
+## 22 December 2026 — APPRAISE selected as the independent dataset (SC5)
+
+- **Decided by:** Claude, on the owner's instruction to assess the candidates and select one.
+- **What:** SC5 uses APPRAISE (Komisarek et al., ARES 2023), NetFlow records from a commercial complex in Ljubljana. Its split, sampling, features, boundary and budget are fixed in [`study-protocol.md`](study-protocol.md) §11.5.
+- **Why:** of the eligible datasets, it is the only one from a production network. UGR'16, LITNET-2020, Kyoto 2006+ and UNSW-NB15 fail a criterion; LUFlow and CSE-CIC-IDS2018 rank lower. The reasons are in §11.4 and in [`design-review.md`](design-review.md).
+- **Evidence:** the criteria were committed first (`6660867`). APPRAISE's own file was counted; the other datasets were judged from published sources. No detector was trained.
+- **Condition:** the authors' description of their labelling could not be read, because the publisher's site refuses automated access. In the file, every attack flow comes from one of five source addresses that send nothing else. A person must confirm the method in the paper before the freeze. If the paper contradicts it, the dataset is dropped and LUFlow is assessed next.
+- **Supersedes:** nothing. The archived choice of UGR'16 was never in force here.
+
+## 22 December 2026 — Study protocol v0.9: corrections after three reviews by Claude agents
+
+- **Decided by:** Claude, on the owner's instruction to complete the design phase. Not independently reviewed.
+- **What:** the decisions that change the design:
+  - **One follow-up update** after each detected change, 15,000 rows later at the primary latency.
+  - **Transactions are no longer cancelled** when the detector changes during validation.
+  - **A rule is withdrawn only if the evidence shows it to be bad.** Thin evidence leaves it as it is.
+  - **"Not evaluable" and "degenerate" results** are defined in advance, and an equivalence that rests on a few seeds is labelled.
+  - **Claims beyond CIC-IDS2017** need SC5's own test to support them, not only the same sign.
+  - **A cap of 12 opportunities in SC5,** whose stream is 3.7 times as long.
+  - **The synthesis, not the scenario letters, sets the general headline,** and a relearned rule enters as a new rule. Both come from a third review, of v0.9 itself.
+  - **Familywise error** across the two families is now stated as at most 0.135, not 0.10, because the direction labels of H3 and H3m are a second look at the data.
+- **Why:** both reviews judged v0.8 not ready to freeze, and so did the third review of the first corrected version. The findings are listed in [`design-review.md`](design-review.md), Part 2.
+- **Supersedes:** in protocol v0.8, the supersession rule, `evidence_insufficient` as a reason for withdrawal, and the claim map's wording. Also the figure 0.10 in the decision of 18 December 2026 on two endpoint families; the families themselves stay.

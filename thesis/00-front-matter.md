@@ -2,7 +2,7 @@
 
 **Author:** Mohammad Al-korj
 
-**Status:** working draft, 22 December 2026. Each chapter is written when the stage of work it reports is finished. Stage 1 (research definition) is finished, so Chapters 1 to 3 are written, and Chapter 4 is written as an outline. **No experiment has been run, and this draft reports no results.**
+**Status:** working draft, 22 December 2026. Each chapter is written when the stage of work it reports is finished. Stage 1 (research definition) is finished, so Chapters 1 to 3 are written, and Chapter 4 is written in full from the draft study protocol, which still needs an independent review. **No experiment has been run, and this draft reports no results.**
 
 **Use of AI.** The text of this draft, the literature searches behind it and the design review panel were produced with an AI assistant (Claude) under the author's direction. The review has had no independent human check, and the citations were checked by the AI assistant, not by a person. That check covered whether each work found by the search exists as cited and whether it supports the passages citing it; 401 passages could not be checked and 68 entries have no confirmed record (see [References](references.md)).
 
@@ -30,7 +30,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 1. **Shared trajectory.** For each scenario and seed, one adaptive neural trajectory is computed and fixed. Rule-layer arms are then scored on it, so differences between rule-layer arms come from rule maintenance alone.
 2. **Arms.** The arms are a neural-only reference, a frozen-rule hybrid, drift-triggered and budget-matched periodic maintenance, and counterfactual knockouts of four lifecycle operator groups: addition and refinement, demotion and retirement, reactivation, and confidence refresh.
 3. **Outcomes.** Detection (Matthews correlation coefficient) and transparency (rule coverage, and class-balanced correct symbolic coverage) are measured per window, together with per-rule validity against matured labels and per-rule fidelity to the current detector.
-4. **Scenarios.** Four controlled drift scenarios on CIC-IDS2017 and one independent dataset with natural temporal order.
+4. **Scenarios.** Four controlled drift scenarios on CIC-IDS2017 and one stream in natural time order from an independent dataset, APPRAISE.
 5. **Analysis.** Hypotheses, equivalence margins, multiplicity control, a blinded sample-size re-estimation and the mapping from result patterns to headline claims are all fixed before any outcome is seen.
 
 **Results.** **[to be completed in Stage 7]**: the cost of stale rule authority (RQ1); the attribution of recovery to operator groups (RQ2); drift-triggered against scheduled maintenance (RQ3); the accuracy–transparency trajectories (RQ4); and the sign and moderators of rule authority's effect (RQ5).
@@ -49,7 +49,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | [Chapter 1 — Introduction](01-introduction.md) | Written (Stage 1) |
 | [Chapter 2 — Literature review](02-literature-review/README.md) | Written (Stage 1) |
 | [Chapter 3 — Problem statement](03-problem-statement.md) | Written (Stage 1) |
-| [Chapter 4 — Proposed solution](04-proposed-solution.md) | Outline (Stage 1); completed in Stage 2 |
+| [Chapter 4 — Proposed solution and methodology](04-proposed-solution.md) | Written (Stage 2), from a draft protocol that is not yet independently reviewed or frozen |
 | Chapter 5 — Implementation and verification | Not started (Stages 3–4) |
 | Chapter 6 — Results | Not started (Stages 5–7) |
 | Chapter 7 — Discussion | Not started (Stage 7) |
@@ -92,7 +92,7 @@ flowchart TB
     class C5,C6,C7,C8 todo
 ```
 
-*Green: written in draft. Yellow: written as an outline. Grey: not started.*
+*Green: written in draft. Yellow: written in full from a draft design that is not yet frozen. Grey: not started.*
 
 ### Detailed contents
 
@@ -302,32 +302,46 @@ flowchart TB
     - [3.9.2 Conditions that would narrow or kill the problem](03-problem-statement.md#392-conditions-that-would-narrow-or-kill-the-problem)
     - [3.9.3 Residual uncertainty about the gap](03-problem-statement.md#393-residual-uncertainty-about-the-gap)
   - [3.10 Summary](03-problem-statement.md#310-summary)
-- [Chapter 4 — Proposed solution: a controlled study of rule-layer maintenance](04-proposed-solution.md)
+- [Chapter 4 — Proposed solution and methodology: a controlled study of rule-layer maintenance](04-proposed-solution.md)
   - [4.1 The solution in one paragraph](04-proposed-solution.md#41-the-solution-in-one-paragraph)
     - [4.1.1 How the solution answers the problem](04-proposed-solution.md#411-how-the-solution-answers-the-problem)
   - [4.2 Design principles](04-proposed-solution.md#42-design-principles)
   - [4.3 The system under study](04-proposed-solution.md#43-the-system-under-study)
+    - [4.3.1 Preparing the data](04-proposed-solution.md#431-preparing-the-data)
+    - [4.3.2 Training the detector and choosing the threshold](04-proposed-solution.md#432-training-the-detector-and-choosing-the-threshold)
+    - [4.3.3 Distilling the initial rules](04-proposed-solution.md#433-distilling-the-initial-rules)
+    - [4.3.4 How a rule and the detector share a decision](04-proposed-solution.md#434-how-a-rule-and-the-detector-share-a-decision)
   - [4.4 The two-phase design](04-proposed-solution.md#44-the-two-phase-design)
+    - [4.4.1 How the detector adapts](04-proposed-solution.md#441-how-the-detector-adapts)
+    - [4.4.2 Why each detected change leads to two updates](04-proposed-solution.md#442-why-each-detected-change-leads-to-two-updates)
+    - [4.4.3 Seeds](04-proposed-solution.md#443-seeds)
   - [4.5 Arms](04-proposed-solution.md#45-arms)
   - [4.6 Operator groups and the rule lifecycle](04-proposed-solution.md#46-operator-groups-and-the-rule-lifecycle)
     - [4.6.1 Mapping of every transition to exactly one group](04-proposed-solution.md#461-mapping-of-every-transition-to-exactly-one-group)
     - [4.6.2 A worked example of the attribution](04-proposed-solution.md#462-a-worked-example-of-the-attribution)
     - [4.6.3 Rule lifecycle](04-proposed-solution.md#463-rule-lifecycle)
+    - [4.6.4 What happens at the end of a validation](04-proposed-solution.md#464-what-happens-at-the-end-of-a-validation)
   - [4.7 The common evidence rule](04-proposed-solution.md#47-the-common-evidence-rule)
   - [4.8 Drift signals](04-proposed-solution.md#48-drift-signals)
   - [4.9 Scenarios](04-proposed-solution.md#49-scenarios)
+    - [4.9.1 Building SC1–SC4](04-proposed-solution.md#491-building-sc1sc4)
+    - [4.9.2 Choosing the independent dataset](04-proposed-solution.md#492-choosing-the-independent-dataset)
+    - [4.9.3 Specification of SC5](04-proposed-solution.md#493-specification-of-sc5)
+    - [4.9.4 The five mechanisms side by side](04-proposed-solution.md#494-the-five-mechanisms-side-by-side)
   - [4.10 Factor modules (D2)](04-proposed-solution.md#410-factor-modules-d2)
   - [4.11 Outcomes](04-proposed-solution.md#411-outcomes)
   - [4.12 Analysis plan](04-proposed-solution.md#412-analysis-plan)
     - [4.12.1 Confirmatory hypotheses](04-proposed-solution.md#4121-confirmatory-hypotheses)
     - [4.12.2 Tests and multiplicity](04-proposed-solution.md#4122-tests-and-multiplicity)
-    - [4.12.3 Secondary contrasts](04-proposed-solution.md#4123-secondary-contrasts)
-    - [4.12.4 Programme-level synthesis (D4)](04-proposed-solution.md#4124-programme-level-synthesis-d4)
-    - [4.12.5 How many seeds: blinded sample-size re-estimation](04-proposed-solution.md#4125-how-many-seeds-blinded-sample-size-re-estimation)
-    - [4.12.6 Missing and failed runs](04-proposed-solution.md#4126-missing-and-failed-runs)
-    - [4.12.7 Outcome-to-claim map](04-proposed-solution.md#4127-outcome-to-claim-map)
+    - [4.12.3 When the experiment cannot answer](04-proposed-solution.md#4123-when-the-experiment-cannot-answer)
+    - [4.12.4 Secondary contrasts](04-proposed-solution.md#4124-secondary-contrasts)
+    - [4.12.5 Programme-level synthesis (D4)](04-proposed-solution.md#4125-programme-level-synthesis-d4)
+    - [4.12.6 How many seeds: blinded sample-size re-estimation](04-proposed-solution.md#4126-how-many-seeds-blinded-sample-size-re-estimation)
+    - [4.12.7 Missing and failed runs](04-proposed-solution.md#4127-missing-and-failed-runs)
+    - [4.12.8 Outcome-to-claim map](04-proposed-solution.md#4128-outcome-to-claim-map)
   - [4.13 Information timing, blinding and integrity](04-proposed-solution.md#413-information-timing-blinding-and-integrity)
   - [4.14 What is decided and what is still open](04-proposed-solution.md#414-what-is-decided-and-what-is-still-open)
+    - [4.14.1 What the reviews by AI agents changed](04-proposed-solution.md#4141-what-the-reviews-by-ai-agents-changed)
   - [4.15 Traceability: from research question to claim](04-proposed-solution.md#415-traceability-from-research-question-to-claim)
   - [4.16 Initial threats to validity](04-proposed-solution.md#416-initial-threats-to-validity)
   - [4.17 Data, ethics and reproducibility](04-proposed-solution.md#417-data-ethics-and-reproducibility)

@@ -512,7 +512,7 @@ flowchart LR
     class RQ1,RQ2 lead
 ```
 
-RQ1 and RQ2 lead the contribution whatever their outcome; RQ3–RQ5 qualify it. This order is fixed before any result exists (outcome-to-claim map, §4.12.7), so that the framing cannot be chosen after the results are known.
+RQ1 and RQ2 lead the contribution whatever their outcome; RQ3–RQ5 qualify it. This order is fixed before any result exists (outcome-to-claim map, §4.12.8), so that the framing cannot be chosen after the results are known.
 
 RQ2 names four operations where the gap statement names three. Confidence refresh was added by Amendment 1, so that every maintenance change belongs to exactly one group (§3.4.4).
 
@@ -546,7 +546,7 @@ The scope was fixed in Amendment 2 to the research gap (18 December 2026), befor
 | Rule class | Conjunctive, axis-aligned rules of at most four conditions | Other formalisms (fuzzy, belief-rule, first-order, signatures with payload patterns) | Other rule formalisms are discussed in Chapter 2, not tested |
 | Authority | Convex score fusion with weight λ on covered rows; abstention to the detector on cross-class conflict | Override, gating, cascades, learning to defer | RQ5 is conditional on fusion |
 | Transparency | The share of decisions made with rule authority (coverage), refined by class-balanced correct symbolic coverage (MCSC) and qualified by fidelity | Human comprehension, trust, analyst workload | Write "transparency (rule coverage)", never unqualified "explainability" |
-| Time | Logical time (row index) for CIC-IDS2017 scenarios; the independent dataset states its own units | Wall-clock deployment time | No deployment-time claim |
+| Time | Logical time (row index); in the independent dataset, 500 rows are one recorded hour | Wall-clock deployment time | No deployment-time claim |
 | Environments | Four controlled CIC-IDS2017 streams and one independent dataset with natural temporal order | Live production deployment | No claim of environmental generality without the independent dataset |
 
 **Why these limits are reasonable, and what they cost.** The strongest assumption is the second row. Real label streams are incomplete and sometimes wrong. Complete, correct and late labels are the *most favourable* setting in which delayed-label maintenance can be studied: missing or wrong labels would add further sources of error to every maintained arm. The thesis therefore cannot say how maintenance performs when labels are scarce. It isolates the effect of delay from the effect of scarcity, and leaves the second to later work.
@@ -629,7 +629,7 @@ flowchart LR
     S4 --> S5["Stage 5<br/>Experiments"]
     S5 --> S6["Stage 6<br/>Verification"]
     S6 --> S7["Stage 7<br/>Analysis and write-up"]
-    S1 -. writes .-> C1["Ch. 1 Introduction<br/>Ch. 2 Literature review<br/>Ch. 3 Problem statement<br/>Ch. 4 Proposed solution (outline)<br/>Abstract (provisional)"]
+    S1 -. writes .-> C1["Ch. 1 Introduction<br/>Ch. 2 Literature review<br/>Ch. 3 Problem statement<br/>Ch. 4 Proposed solution (first outline)<br/>Abstract (provisional)"]
     S2 -. completes .-> C4["Ch. 4 Proposed solution<br/>(frozen design)"]
     S3 -. writes .-> C5["Ch. 5 Implementation<br/>and verification"]
     S5 -. feeds .-> C6["Ch. 6 Results"]
@@ -719,7 +719,7 @@ The wider point concerns maintenance as such. Sculley et al. (2015) argued that 
 | 1 Introduction | Motivation, problem, aim, research questions, scope, contributions | **Written (Stage 1)** |
 | 2 Literature review | Background and an adversarial review of prior work, organised in strands | **Written (Stage 1)** |
 | 3 Problem statement | The exact gap, decomposed and formalised | **Written (Stage 1)** |
-| 4 Proposed solution | The study design that answers the research questions | **Written as an outline (Stage 1)**; its detail is completed and frozen in Stage 2 |
+| 4 Proposed solution | The study design that answers the research questions | **Written in full (Stage 2)**, from the draft protocol; not independently reviewed or frozen |
 | 5 Implementation and verification | The software and its synthetic verification | Not started (Stage 3) |
 | 6 Results | The pre-registered analyses | Not started (Stages 5–7) |
 | 7 Discussion | Interpretation, threats to validity, implications | Not started (Stage 7) |

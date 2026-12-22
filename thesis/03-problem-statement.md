@@ -196,7 +196,7 @@ Let a scenario be a time-ordered stream of flow records
 
 where $`y_t = 1`$ denotes an attack. Time $`t`$ is **logical time**, the row index (Amendment 2, S6). The label $`y_t`$ is **released** at time $`t + L`$, where $`L`$ is the label latency, in rows. At time $`t`$, the set of **matured labels** is $`\{ y_u : u + L \le t \}`$.
 
-A scenario has an evaluator-only **boundary** $`b`$ where its controlled change begins. (This holds for SC1–SC4. For the independent dataset SC5, the units of time and latency and any pre and post regions are set in its own specification. If it has no comparable regions, the estimands that need them are not defined for it, and it is reported separately.) The **pre region** is $`\{t < b\}`$ and the **post region** is $`\{t \ge b\}`$. For a gradual shift, $`b`$ is the start of the ramp. The boundary is never available to any detector, scheduler, updater or operator.
+A scenario has an evaluator-only **boundary** $`b`$ where its controlled change begins. (This holds for SC1–SC4. In the independent dataset SC5, nobody controls the change. Its boundary is the first hour with an attack type not seen before, §4.9.3.) The **pre region** is $`\{t < b\}`$ and the **post region** is $`\{t \ge b\}`$. For a gradual shift, $`b`$ is the start of the ramp. The boundary is never available to any detector, scheduler, updater or operator.
 
 ### 3.5.2 Neural detector
 
@@ -239,7 +239,7 @@ A **maintenance policy** $`\pi`$ decides two things:
 - **when** a rule-maintenance opportunity opens: never; at drift-signal events; on a fixed schedule;
 - **which** lifecycle transitions may be published: a subset $`S \subseteq G = \{G_{add}, G_{wd}, G_{re}, G_{cr}\}`$.
 
-All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream (study protocol draft v0.8, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
+All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream, or twelve in the longer SC5 (study protocol draft v0.9, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
 
 **Table 3.6 — The arms as maintenance policies**
 
@@ -579,7 +579,7 @@ flowchart LR
 
 ## 3.7 What counts as an answer
 
-Each sub-problem has an answer whatever the data show. Table 3.13 lists the possible outcomes and the statement each licenses. The full draft outcome-to-claim map is in §4.12.7; it becomes binding when the design is frozen.
+Each sub-problem has an answer whatever the data show. Table 3.13 lists the possible outcomes and the statement each licenses. The full draft outcome-to-claim map is in §4.12.8; it becomes binding when the design is frozen.
 
 **Table 3.13 — Outcomes and what they license**
 
@@ -604,10 +604,10 @@ flowchart TD
     Q1{"H1: is the cost of<br/>staleness positive?"} -- No --> C["Pattern C:<br/>staleness not shown to cost<br/>detection beyond fusion"]
     Q1 -- Yes --> Q2{"Does maintenance recover it?<br/>(HR, under Holm)"}
     Q2 -- Yes --> Q3{"H5: is maintained hybrid<br/>below neural-only<br/>(rejected under Holm)?"}
-    Q3 -- "No" --> A["Pattern A:<br/>staleness costs, maintenance recovers,<br/>no detectable loss vs neural-only"]
+    Q3 -- "No" --> A["Pattern A:<br/>staleness costs, maintenance improves<br/>on frozen rules, no loss shown<br/>against neural-only"]
     Q3 -- "Yes" --> B["Pattern B (cautionary):<br/>staleness costs, maintenance reduces<br/>but does not remove it"]
     Q2 -- "No" --> B2["Pattern D: recovery not shown<br/>Pattern E: maintenance did harm"]
-    A & B & B2 & C --> O["Overlays: RQ2 dominance wording, RQ3 four-way outcome,<br/>scope qualifiers (Amendment 2), 'on CIC-IDS2017 streams' if SC5 absent or disagrees"]
+    A & B & B2 & C --> O["Overlays: RQ2 dominance wording, RQ3 four-way outcome,<br/>scope qualifiers (Amendment 2), 'on CIC-IDS2017 streams' unless<br/>SC5's own test supports the claim"]
 ```
 
 **Table 3.14 — Answers that would not count as answers**
@@ -635,7 +635,7 @@ Several simpler designs suggest themselves. Each fails because of a specific con
 |---|---|---|
 | Compare a hybrid with maintained rules to a hybrid with frozen rules, each with its own training run | The neural detectors differ between runs, so differences cannot be attributed to the rules | One **shared neural trajectory** per seed, fixed before any rule-layer arm runs (Phase A / Phase B) |
 | Retrain the neural model and regenerate the rules together | Rule effects and model effects are confounded | The neural trajectory is computed **without** any rule layer and read-only thereafter |
-| Compare drift-triggered maintenance to a schedule with no budget cap | The triggered arm may simply do more maintenance | Same **cap** (four opportunities) and same **evidence rule** in both arms; realised counts reported |
+| Compare drift-triggered maintenance to a schedule with no budget cap | The triggered arm may simply do more maintenance | Same **cap** on opportunities and same **evidence rule** in both arms; realised counts reported |
 | Measure staleness only as firing rates | Rules that fire often can be wrong; rules that rarely fire can be right | Per-rule **validity** (matured labels) and **fidelity** (current detector) |
 | Remove one operator at a time | Interactions are ignored; no common baseline | All **16 coalitions**, with the empty set equal to frozen rules |
 | Evaluate post-drift MCC only | Mixes the cost of fusion with the cost of staleness | **Difference-in-differences** |

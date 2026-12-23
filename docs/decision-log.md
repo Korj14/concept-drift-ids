@@ -404,3 +404,16 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **CSE-CIC-IDS2018, corrected.** Flows marked "attempted" and exact repeats are removed. From each of the ten recorded days, the 40,000 flows with the smallest hash of their content are kept, label excluded, in order of time. *Training:* 14 and 15 February 2018. *Development:* 16 February. *Stream:* 20 February to 2 March. *Boundary:* the start of 28 February, the date for which others report a lasting change (GraphIDS code page).
 - **LUFlow.** Flows marked "outlier" are removed, since their makers could not say what they are, and so are exact repeats. From each recorded day, the 2,000 flows with the smallest hash are kept, label excluded. *Training:* the first 30 recorded days, from 19 June 2020. *Development:* the next 10. *Stream:* the rest, to 17 February 2021. *Boundary:* after the first 20 days of the stream. It marks no event, because change is expected to be gradual. The three days of June 2022 are left out. *Features:* bytes, packets and bytes per packet in both directions, entropy, total entropy, mean time between packets, duration, and four protocol indicators. Addresses and ports are not used.
 - **Known at this point:** the attack schedule of CSE-CIC-IDS2018, and the seven sample days of LUFlow.
+
+## 24 December 2026 — LUFlow measured: it does not pass; how the rule is read
+
+- **Decided by:** Claude, under the rule of 23 December. Written before CSE-CIC-IDS2018 is measured.
+- **Files:** all 241 daily files, checked against the hashes in their repository. Sampled and split as fixed: 238 days, 476,000 rows, 134,489 attack rows after the boundary.
+- **Result by criterion.**
+  - *Not trivially easy:* met. The best single feature has an AUROC of 0.78.
+  - *Enough attacks:* met.
+  - *Real change:* **not met.** In consecutive blocks of 15,000 rows, benign traffic reaches both limits in two blocks (30,000 rows, 20 December 2020 to 6 January 2021; mean distance 0.23 and 0.24, 3.7 and 3.9 times the noise). The rule asks for 45,000 rows. After that, benign traffic is as it was before. Attack traffic reaches both limits in one block. Elsewhere the mean distance is 0.04 to 0.10 for benign traffic and 0.09 to 0.14 for attacks, at most 2.1 times the noise.
+- **How the rule is read.** The rule did not say how the 45,000 rows are measured. The measuring script, written before the full data had arrived, uses blocks of 15,000 rows, so the change must hold in three blocks in a row. That reading is kept, and it applies to CSE-CIC-IDS2018 as well.
+- **Declared:** the other reading would give another answer. If 45,000 rows are pooled into one window, LUFlow just passes in some windows (0.19 to 0.20, 3.0 to 3.2 times the noise). In blocks of 5,000 rows the change is not continuous either. The stricter reading is kept because the study needs a change that lasts, and this one is a passing episode of under three weeks.
+- **Consequence:** LUFlow is not added.
+- **Unchanged:** the protocol, the gap and the scenarios.

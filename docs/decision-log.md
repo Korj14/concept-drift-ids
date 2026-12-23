@@ -397,3 +397,10 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - Every candidate that passes is added. If none passes, this is reported.
 - **APPRAISE stays,** whatever the result, as the case with little change. Removing it now would mean choosing data by what they are expected to show.
 - **Declared:** seven sample days of LUFlow had been measured when this was written (benign 0.09 to 0.13, malicious 0.09 to 0.15). CSE-CIC-IDS2018 had not been measured; only its attack schedule and a published remark about a change from 28 February 2018 were known. No detector has been trained on any of them.
+
+## 23 December 2026 — How each candidate would be split, written before it is measured
+
+- **Decided by:** Claude, under the rule above. If a candidate passes, this is its scenario.
+- **CSE-CIC-IDS2018, corrected.** Flows marked "attempted" and exact repeats are removed. From each of the ten recorded days, the 40,000 flows with the smallest hash of their content are kept, label excluded, in order of time. *Training:* 14 and 15 February 2018. *Development:* 16 February. *Stream:* 20 February to 2 March. *Boundary:* the start of 28 February, the date for which others report a lasting change (GraphIDS code page).
+- **LUFlow.** Flows marked "outlier" are removed, since their makers could not say what they are, and so are exact repeats. From each recorded day, the 2,000 flows with the smallest hash are kept, label excluded. *Training:* the first 30 recorded days, from 19 June 2020. *Development:* the next 10. *Stream:* the rest, to 17 February 2021. *Boundary:* after the first 20 days of the stream. It marks no event, because change is expected to be gradual. The three days of June 2022 are left out. *Features:* bytes, packets and bytes per packet in both directions, entropy, total entropy, mean time between packets, duration, and four protocol indicators. Addresses and ports are not used.
+- **Known at this point:** the attack schedule of CSE-CIC-IDS2018, and the seven sample days of LUFlow.

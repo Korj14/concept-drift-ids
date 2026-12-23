@@ -62,6 +62,4 @@ Reduced, not closed:
 | # | Before | Now | What happened |
 |---|---|---|---|
 | L10 | 13 works | 5 | INSOMNIA, the AMRules journal version, Ventorim Nunes et al., Helios and Axon opened in full text; FedTrident searched. SFC-NIDS and DyNA-IDS dropped: the thesis does not cite them |
-| L13 (now closed) | 286 (first given as 283) | 61 | 175 compared with a source opened since, 48 removed with their references, 2 with a placeholder |
-| L14 (now closed) | 29 | 4 | 25 read at abstract level, in part, or searched in full |
 | L9 | 7 works | 2 | 5 swept with OpenAlex: 19 citing works, none maintains a rule layer under drift |

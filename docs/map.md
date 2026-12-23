@@ -9,7 +9,7 @@
 - **Phase A:** for each scenario and seed, the detector runs once over the stream and is recorded. **Phase B:** every rule-layer arm is replayed on that same recording, so arms differ only in their rules.
 - **Arms:** N (no rules), F (frozen rules), M-drift (maintained at drift signals), M-per (maintained on a schedule), M-lag, M-lf, and 14 knockouts of four operator groups: add, withdraw, reactivate, refresh confidence.
 - **Questions:** RQ1 the cost of stale rules; RQ2 which operation recovers it; RQ3 signal against schedule; RQ4 detection against explanation; RQ5 whether maintained rules help at all.
-- **Scenarios:** SC1–SC4 are streams built from CIC-IDS2017. SC5 is APPRAISE, in natural time order.
+- **Scenarios:** SC1–SC4 are streams built from CIC-IDS2017. SC6 and SC7 repeat two of them on CSE-CIC-IDS2018. SC5 is APPRAISE, in natural time order.
 - **Main outcome:** MCC after the change. 40 to 120 seeds per scenario. What may be claimed for each pattern of results is fixed in advance (protocol §8.7).
 - **Known and conceded:** drift-triggered updates, evolving rules, versioned rules, and trigger against schedule for *models*. None of these is claimed as new.
 - **Expected:** stale rules cost something; trigger and schedule come out about equal. A null result is reported as such.
@@ -31,15 +31,16 @@
 
 | What | Where |
 |---|---|
-| The specification, frozen; it changes only by a dated amendment | [`study-protocol.md`](study-protocol.md), Git tag `design-v1.1` |
+| The specification, frozen; it changes only by a dated amendment | [`study-protocol.md`](study-protocol.md), Git tag `design-v1.2` |
 | The governing gap, questions and kill conditions, with Amendments 1–8 | [`research-gap.md`](research-gap.md) |
 | The thesis: introduction, review, problem, solution. Chapters 5–8 are written with Stages 3–7 | [`thesis/`](../thesis/00-front-matter.md) |
 | Notes of every search round, and 34 papers as PDF | `private/literature-review/` (a separate private repository) |
-| Small check scripts, including independent recounts of both datasets | `private/tools/` |
+| Small check scripts, including independent recounts of the datasets | `private/tools/` |
 | CIC-IDS2017, original: eight CSV files | `data/raw/cicids2017/` |
 | CIC-IDS2017, corrected (Liu et al. 2022): a zip, and five CSV files in `csv/` | `data/raw/cicids2017_improved/` |
 | APPRAISE: one zip, read without unpacking | `data/raw/appraise/a.zip` |
-| LUFlow: a file listing and seven sample days. A candidate for a third dataset (loose end L29) | `data/raw/luflow/` |
+| CSE-CIC-IDS2018, corrected: one zip of 10.4 GB, read without unpacking | `data/raw/csecicids2018_improved/` |
+| LUFlow, all days. Measured and not used | `data/raw/luflow/` |
 | Earlier project, never used or cited | Branch `archive`; its large files are outside this folder |
 
 `private/` and `data/` exist on the owner's computer only, or in the private repository. Neither may enter this public one.
@@ -48,8 +49,8 @@
 
 | Part | Protocol | Must be shown |
 |---|---|---|
-| Scenario builder, SC1–SC5: cleaning, pools, order, hashes | §11.1, §11.2, §11.5 | Pool counts equal §11.2 and §11.5; rebuilt twice, same hashes |
-| Corrected-data variant of SC1–SC4 | End of §11.5 (the protocol itself points to §11.2 by mistake); feature list in the decision log, "Loose ends, second pass"; thesis §2.12.3 | Same recipe; a scenario that is too small is reported, not shrunk |
+| Scenario builder, SC1–SC7: cleaning, pools, order, hashes | §11.1, §11.2, §11.5, §11.6 | Pool counts equal the protocol; rebuilt twice, same hashes. For SC6 and SC7 read the days one at a time: 63 million rows do not fit in memory |
+| Corrected-data variant of SC1–SC4 | End of §11.5; feature list in the decision log, "Loose ends, second pass"; thesis §2.12.3 | Same recipe; a scenario that is too small is reported, not shrunk |
 | Preprocessing, detector B1 (MLP), one threshold τ | §5.1 | Fitted on training and development data only |
 | Detector B2 (FT-Transformer) and its fallback | §6 | The fallback is decided on synthetic timing, before experiments |
 | Initial rules R0 | §5.1 | An empty rule layer is allowed, and reported |
@@ -86,7 +87,7 @@
 
 ## 5. Traps
 
-**In the data:** SC5 hardly changes over time, so it is unlikely to show a benefit of maintenance ([`design-review.md`](design-review.md), Part 3).
+**In the data:** SC5 hardly changes over time, so it is unlikely to show a benefit of maintenance ([`design-review.md`](design-review.md), Part 3). In CIC-IDS2017 and CSE-CIC-IDS2018 the attacks are scripted and nearly uniform, so scores close to perfect before the change are to be expected and are no sign of a bug by themselves. One flow in the 23 February 2018 file carries a time stamp of 21 February.
 
 **In the code**
 - **The rule layer can be nearly all-powerful, or powerless.** With weight λ on the detector, a benign rule is outvoted only if the detector's score p is at least τ·(1 + u·(1 − λ)/λ), where u = (c − 0.5)/0.5. At λ = 0.5, τ = 0.5 and c = 0.98 that is p ≥ 0.98; with a slightly higher τ it is impossible. This follows from §5.6 and is no error, but log *changed decisions* (§7) from the start.
@@ -103,10 +104,7 @@
 - Calling an unequal number of updates "timing" (several studies): same cap, and realised counts are reported.
 - Immediate labels, which flatter drift detectors (Ceschin et al.): labels are late, and latency is a factor.
 
-**Frozen text that later decisions have overtaken.** The protocol cannot be edited without an amendment, so it still says:
-- that the outside review is "postponed". The owner dropped it on 23 December 2026;
-- that SC5 is conditional on reading the labelling section. That was done on 23 December 2026, and nothing contradicts the rule;
-- "Amendments 1 to 4" of the gap. There are eight now. The later ones changed no design choice.
+**Outdated in the protocol,** in places that quote history (§§13–15): decisions are described as they stood on their date.
 
 ## 6. What the literature review found, in short
 

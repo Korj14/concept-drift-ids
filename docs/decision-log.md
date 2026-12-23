@@ -444,3 +444,22 @@ The decisions in force, newest last. Each records its date, who decided, and why
   2. the designed change is large: the median Kolmogorov–Smirnov distance over the features is at least 0.30, between port 443 and other benign traffic (SC6), and between SSH-BruteForce and each of the two flooding attacks (SC7);
   3. no single feature separates attack from benign traffic in the training partition with an AUROC of 0.99 or more.
 - A scenario that passes is added by a dated amendment. One that fails is not. **No other design will be tried on this dataset,** whatever the result.
+
+## 24 December 2026 — Datasets chosen; protocol 1.2
+
+- **Decided by:** Claude, on the owner's instruction to choose the best combination of datasets (loose end L29).
+- **Result of the pass mark.** Both constructed repeats pass. Every pool has far more rows than needed. The change measures 0.31 (SC6) and 0.78 and 1.00 (SC7); the limit is 0.30. The best single feature has an AUROC of 0.85 and 0.81; the limit is 0.99.
+- **The datasets of the study:**
+  - CIC-IDS2017: SC1–SC4, constructed;
+  - CSE-CIC-IDS2018, corrected: SC6 and SC7, constructed, repeating SC3 and SC4;
+  - APPRAISE: SC5, in natural order, as the calm case;
+  - LUFlow: not used.
+- **What changed in the protocol:** §15, version 1.2. The primary synthesis is SC2–SC7, and the former one is always shown beside it. Claims beyond CIC-IDS2017 on constructed streams need SC6 and SC7; claims about natural traffic still need SC5.
+- **Declared:**
+  - The pass mark had a blind spot. In a check made after it, a few values of one feature cover practically every attack row of 2018, and almost no benign row. In CIC-IDS2017 it is 91% to 100%. The scenarios are added all the same, because the pass mark was fixed first and is met. The weakness is stated in §11.6.
+  - No natural stream with a large, lasting change was found. That remains a limit of the study.
+- **Oversized packets (loose end L31).** Pietikäinen (2026) is added to the thesis. No extra run without packet-length features is planned, because the attacks of SC6 and SC7 hold no such packets.
+- **Open:** L28 (two more comparisons) and L30 (an early check that an effect can appear), for the owner.
+- **Unchanged:** the gap, the questions, the kill conditions, SC1–SC5, arms, hypotheses, tests and margins. No detector has been trained and no outcome computed.
+- **SHA-256** of `docs/study-protocol.md` as stored in Git: `e56411c21c4af3d7f8454e094ee9dd8c6daf706eecf856a432066019e1393fd6`
+- **Replaces:** the hash of the protocol in the entry "Changes after Round 7".

@@ -109,6 +109,32 @@ A check of the data before coding. It compares feature distributions with the Ko
 
 **LUFlow's weaknesses.** Between 65% and 75% of the benign flows in the sampled days go to one port (9200). The label still largely says which machine was contacted. Malicious flows are 29% to 44% of a day, and "outlier" flows 6% to 26%.
 
-**CSE-CIC-IDS2018, not measured here.** The makers of GraphIDS (NeurIPS 2025) report on their code page that benign traffic in its NetFlow version changes lastingly from 28 February 2018, together with the attack scenarios and victim machines. They give no figures there. Its terms allow redistribution with citation. It is a testbed by the makers of CIC-IDS2017.
+**CSE-CIC-IDS2018, not measured at this point.** The makers of GraphIDS (NeurIPS 2025) report on their code page that benign traffic in its NetFlow version changes lastingly from 28 February 2018, together with the attack scenarios and victim machines. They give no figures there. Its terms allow redistribution with citation. It is a testbed by the makers of CIC-IDS2017.
 
 **A new criticism of CIC-IDS2017.** Pietikäinen (arXiv 2612.12931, 8 December 2026) finds packets larger than a network frame in nearly all DoS Hulk and DDoS rows of the *corrected* version, against 12.5% of benign rows: a trace of how traffic was recorded. In the original files used here, after cleaning, the share is 94% for Hulk and 64% for DDoS, against 3% to 11% in the benign pools, and 27% and 36% in HTTPS. A detector could partly learn this trace.
+
+### The choice that followed (24 December 2026)
+
+The rules were committed before each measurement (decision log, 23 and 24 December 2026). LUFlow (241 files) and the corrected CSE-CIC-IDS2018 (ten days, 63.2 million flows) were then measured in full. The noise is the distance between the two halves of training.
+
+| Criterion for a second stream in natural order | LUFlow | CSE-CIC-IDS2018 |
+|---|---|---|
+| Lasting change: mean KS at least 0.10 and three times the noise, over 45,000 rows in a row | **No.** Only 30,000 rows, 17 December 2020 to 3 January 2021; then back to normal | Yes, from row 45,000 after the boundary: benign 0.10 to 0.13, 4.9 to 6.2 times the noise |
+| No single feature with an AUROC of 0.99 or more | Yes (0.78) | **No** (0.9901) |
+| At least 2,000 attack rows after the boundary | Yes (134,489) | **No** (1,427) |
+
+**Neither was added in natural order.** APPRAISE stays, as the calm case. The study therefore has no natural stream with a large, lasting change, and says so.
+
+**Two constructed scenarios were added instead,** SC6 and SC7, which repeat SC3 and SC4 on CSE-CIC-IDS2018 (protocol §11.6). Both passed a pass mark fixed beforehand.
+
+**A weakness that the pass mark missed.** It judged ease by AUROC, which looks at order only. A second look counted how many rows share the three commonest values of one feature (samples of up to 20,000 rows per group).
+
+| Attack family | Best feature | Attack rows | Benign rows, at most |
+|---|---|---|---|
+| 2018: DoS Hulk; LOIC-HTTP; SSH-BruteForce | Longest packet; bytes sent; bytes returned | 100% each | 0.0% |
+| 2017: DoS Hulk | Initial window, forward | 91% | 0.9% |
+| 2017: DDoS | Longest forward packet | 100% | 11% |
+| 2017: GoldenEye | Initial window, backward | 97% | 4% |
+| 2017: FTP-Patator | Longest packet | 99.5% | 0.0% |
+
+The attacks in both datasets are scripted and nearly uniform. A detector will probably be close to perfect on families it was trained on. What the study measures is what happens when something new arrives.

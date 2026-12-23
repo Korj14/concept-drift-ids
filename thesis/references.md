@@ -927,6 +927,7 @@ These works were not part of the six adversarial search rounds. They are standar
 | Parisi, G. I., Kemker, R., Part, J. L., Kanan, C. & Wermter, S. (2019). Continual lifelong learning with neural networks: A review. *Neural Networks* 113, 54–71. | checked: doi 10.1016/j.neunet.2019.01.012 | abstract |
 | Paxson, V. (1999). Bro: A system for detecting network intruders in real-time. *Computer Networks* 31(23–24), 2435–2463. | checked: doi 10.1016/s1389-1286(99)00112-7 | abstract |
 | Pendlebury, F., Pierazzi, F., Jordaney, R., Kinder, J. & Cavallaro, L. (2019). TESSERACT: Eliminating experimental bias in malware classification across space and time. *Proc. 28th USENIX Security Symposium*. | checked: USENIX; pp. 729–746 | abstract |
+| Pietikäinen, P. (2026). flowlint: Auditing network intrusion detection datasets from the feature table alone. Preprint, arXiv:2612.12931 (version 1, 8 December 2026). | checked: arXiv record | full text searched |
 | Quinlan, J. R. (1986). Induction of decision trees. *Machine Learning* 1(1), 81–106. | checked: doi 10.1007/bf00116251 | abstract |
 | Raab, C., Heusinger, M. & Schleif, F.-M. (2020). Reactive soft prototype computing for concept drift streams. *Neurocomputing* 416, 340–351. | checked: doi 10.1016/j.neucom.2019.11.111 | abstract |
 | Rabanser, S., Günnemann, S. & Lipton, Z. C. (2019). Failing loudly: An empirical study of methods for detecting dataset shift. *Advances in Neural Information Processing Systems 32*. | checked: NeurIPS proceedings | abstract |

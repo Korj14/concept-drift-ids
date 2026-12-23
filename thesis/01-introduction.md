@@ -547,7 +547,7 @@ The scope was fixed in Amendment 2 to the research gap (18 December 2026), befor
 | Authority | Convex score fusion with weight λ on covered rows; abstention to the detector on cross-class conflict | Override, gating, cascades, learning to defer | RQ5 is conditional on fusion |
 | Transparency | The share of decisions made with rule authority (coverage), refined by class-balanced correct symbolic coverage (MCSC) and qualified by fidelity | Human comprehension, trust, analyst workload | Write "transparency (rule coverage)", never unqualified "explainability" |
 | Time | Logical time (row index); in the independent dataset, 500 rows are one recorded hour | Wall-clock deployment time | No deployment-time claim |
-| Environments | Four controlled CIC-IDS2017 streams and one independent dataset with natural temporal order | Live production deployment | No claim of environmental generality without the independent dataset |
+| Environments | Four controlled CIC-IDS2017 streams, two of them repeated on CSE-CIC-IDS2018, and one independent dataset with natural temporal order | Live production deployment | No claim of environmental generality without the independent dataset |
 
 **Why these limits are reasonable, and what they cost.** The strongest assumption is the second row. Real label streams are incomplete and sometimes wrong. Complete, correct and late labels are the *most favourable* setting in which delayed-label maintenance can be studied: missing or wrong labels would add further sources of error to every maintained arm. The thesis therefore cannot say how maintenance performs when labels are scarce. It isolates the effect of delay from the effect of scarcity, and leaves the second to later work.
 
@@ -719,7 +719,7 @@ The wider point concerns maintenance as such. Sculley et al. (2015) argued that 
 | 1 Introduction | Motivation, problem, aim, research questions, scope, contributions | **Written (Stage 1)** |
 | 2 Literature review | Background and an adversarial review of prior work, organised in strands | **Written (Stage 1)** |
 | 3 Problem statement | The exact gap, decomposed and formalised | **Written (Stage 1)** |
-| 4 Proposed solution | The study design that answers the research questions | **Written in full (Stage 2)**, from the frozen protocol 1.1; not independently reviewed |
+| 4 Proposed solution | The study design that answers the research questions | **Written in full (Stage 2)**, from the frozen protocol 1.2; not independently reviewed |
 | 5 Implementation and verification | The software and its synthetic verification | Not started (Stage 3) |
 | 6 Results | The pre-registered analyses | Not started (Stages 5–7) |
 | 7 Discussion | Interpretation, threats to validity, implications | Not started (Stage 7) |

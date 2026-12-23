@@ -1,6 +1,6 @@
 # Loose ends
 
-Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026. The changes to the gap and the design that Round 7 called for have been made (decision log). An item leaves the list only with proof: a document, a commit or a recorded decision. Closed items move to the last section.
+Everything from Stages 1 and 2 that could not be closed, as of 24 December 2026. The changes to the gap and the design that Round 7 called for have been made (decision log). An item leaves the list only with proof: a document, a commit or a recorded decision. Closed items move to the last section.
 
 **Who** names the person who has to act. "Claude" items need no input, only time or access.
 
@@ -10,9 +10,7 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 |---|---|---|---|---|---|
 | L4 | **HOIDS** (De Paola et al., 2026), doi 10.1016/j.jnca.2026.104556. A hybrid online detector; bears on the comparator design | Closed access. The library has no ScienceDirect. The owner e-mailed the authors on 23 December. On hold until the paper arrives | The full text, then a reading | Owner, then Claude | Submission |
 | L28 | **Two comparisons that reviewers are likely to ask for:** an arm that rebuilds the whole rule layer from the current detector at each update, and an established adaptive method from the literature | Found on 23 December, after the freeze. All arms are now versions of our own system | The owner's decision. If yes: a dated amendment of the protocol before any outcome exists, and the code in Stage 3 | Owner, then Claude | The experiments (Stage 5); best before coding |
-| L29 | **APPRAISE (SC5) hardly changes over time**, and its one attack wave ends before maintenance can respond ([`design-review.md`](design-review.md), Part 3) | Measured on 23 December, after the freeze. SC5 is the only natural environment, and the gap (§8) makes the second dataset a condition for Q1 | The owner's decision. Proposed: keep SC5 as the calm case and add a third dataset (LUFlow or CSE-CIC-IDS2018), by a rule written before the choice: change clearly above noise, lasting longer than one maintenance transaction | Owner, then Claude | Coding of the scenarios |
-| L30 | **No early check that an effect can appear at all.** The protocol uses no pilot data (§8.5) | If the detector is near-perfect after the change, stale rules may cost nothing, and this would be seen only after all runs | The owner's decision. Proposed: a small check on CIC-IDS2017 rows that no scenario uses, frozen rules against no rules only, with a go or no-go rule written first. Needs an amendment | Owner, then Claude | The experiments (Stage 5) |
-| L31 | **Oversized packets in CIC-IDS2017** mark most Hulk and DDoS rows (Pietikäinen 2026) | Published on 8 December 2026. Known to the project since 23 December | Add the paper to the thesis, and decide on a sensitivity run without the packet-length features | Claude | The amendment, if one is made |
+| L30 | **No early check that an effect can appear at all.** The protocol uses no pilot data (§8.5) | The attacks are scripted and easy to recognise, in both datasets (design review, Part 3). If the detector is near-perfect after the change, stale rules may cost nothing, and this would be seen only after all runs | The owner's decision. Proposed: a small check on CIC-IDS2017 rows that no scenario uses, frozen rules against no rules only, with a go or no-go rule written first. Needs an amendment | Owner, then Claude | The experiments (Stage 5) |
 
 ## 2. Literature coverage
 
@@ -39,10 +37,12 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 
 ## Closed
 
-Closed on 22 and 23 December 2026. The proof is in the commits "Close loose ends: sources read, references settled" and "Close more loose ends: corrected dataset, passages, citations".
+Closed between 22 and 24 December 2026. The proof is in the commits "Close loose ends: sources read, references settled" and "Close more loose ends: corrected dataset, passages, citations".
 
 | # | Item | Result |
 |---|---|---|
+| L29 | APPRAISE (SC5) hardly changes over time | Closed on 24 December. LUFlow and CSE-CIC-IDS2018 were measured in full against a rule written first, and neither passed as a stream in natural order. SC5 stays as the calm case. SC6 and SC7, which repeat SC3 and SC4 on CSE-CIC-IDS2018, were added (protocol 1.2, §11.6). What remains is a stated limit: no natural stream with a large, lasting change |
+| L31 | Oversized packets in CIC-IDS2017 (Pietikäinen 2026) | Closed on 24 December. Added to the thesis (§2.12.3). No extra run is planned: the attack rows of SC6 and SC7 hold no such packets, so they show whether the results need that trace |
 | L24 | Liu et al. (2022), the error study of CIC-IDS2017 | Read in full. It supports the cleaning rules and the planned analysis on corrected data in protocol 1.1. No change needed (thesis §2.12) |
 | L15 | 32 bundled entries | Split, merged, or moved to a separate list of 14 groups that are not used as evidence |
 | L25 | The corrected CIC-IDS2017 | Obtained on 23 December; hash and row counts recorded (thesis §2.12.3). All four scenarios can be built. No design change |

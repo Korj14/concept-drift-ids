@@ -30,7 +30,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 1. **Shared trajectory.** For each scenario and seed, one adaptive neural trajectory is computed and fixed. Rule-layer arms are then scored on it, so differences between rule-layer arms come from rule maintenance alone.
 2. **Arms.** The arms are a neural-only reference, a frozen-rule hybrid, drift-triggered and budget-matched periodic maintenance, and counterfactual knockouts of four lifecycle operator groups: addition and refinement, demotion and retirement, reactivation, and confidence refresh.
 3. **Outcomes.** Detection (Matthews correlation coefficient) and transparency (rule coverage, and class-balanced correct symbolic coverage) are measured per window, together with per-rule validity against matured labels and per-rule fidelity to the current detector.
-4. **Scenarios.** Four controlled drift scenarios on CIC-IDS2017 and one stream in natural time order from an independent dataset, APPRAISE.
+4. **Scenarios.** Four controlled drift scenarios on CIC-IDS2017, two of them repeated on CSE-CIC-IDS2018, and one stream in natural time order from an independent dataset, APPRAISE.
 5. **Analysis.** Hypotheses, equivalence margins, multiplicity control, a blinded sample-size re-estimation and the mapping from result patterns to headline claims are all fixed before any outcome is seen.
 
 **Results.** **[to be completed in Stage 7]**: the cost of stale rule authority (RQ1); the attribution of recovery to operator groups (RQ2); drift-triggered against scheduled maintenance (RQ3); the accuracy–transparency trajectories (RQ4); and the sign and moderators of rule authority's effect (RQ5).
@@ -49,7 +49,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | [Chapter 1 — Introduction](01-introduction.md) | Written (Stage 1) |
 | [Chapter 2 — Literature review](02-literature-review/README.md) | Written (Stage 1) |
 | [Chapter 3 — Problem statement](03-problem-statement.md) | Written (Stage 1) |
-| [Chapter 4 — Proposed solution and methodology](04-proposed-solution.md) | Written (Stage 2), from the frozen protocol 1.1; not independently reviewed |
+| [Chapter 4 — Proposed solution and methodology](04-proposed-solution.md) | Written (Stage 2), from the frozen protocol 1.2; not independently reviewed |
 | Chapter 5 — Implementation and verification | Not started (Stages 3–4) |
 | Chapter 6 — Results | Not started (Stages 5–7) |
 | Chapter 7 — Discussion | Not started (Stage 7) |
@@ -328,6 +328,7 @@ flowchart TB
     - [4.9.2 Choosing the independent dataset](04-proposed-solution.md#492-choosing-the-independent-dataset)
     - [4.9.3 Specification of SC5](04-proposed-solution.md#493-specification-of-sc5)
     - [4.9.4 The five mechanisms side by side](04-proposed-solution.md#494-the-five-mechanisms-side-by-side)
+    - [4.9.5 The search for more change, and two repeated designs](04-proposed-solution.md#495-the-search-for-more-change-and-two-repeated-designs)
   - [4.10 Factor modules (D2)](04-proposed-solution.md#410-factor-modules-d2)
   - [4.11 Outcomes](04-proposed-solution.md#411-outcomes)
   - [4.12 Analysis plan](04-proposed-solution.md#412-analysis-plan)
@@ -373,7 +374,7 @@ flowchart TB
 | ML | Machine learning |
 | P1, P2 | Rule provenance: distilled from the detector; induced from labels |
 | RQ | Research question |
-| SC1–SC5 | The five scenarios |
+| SC1–SC7 | The seven scenarios |
 | SD | Standard deviation |
 | SHAP, LIME | Two post-hoc explanation methods |
 | SOC | Security operations centre |

@@ -1,6 +1,6 @@
 # Chapter 3 — Problem statement
 
-> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. The problem, the gap wording, the research questions, the constructs and the claim rules in this chapter were **adopted** on 18 December 2026 (research gap v2, with Amendments 1 and 2). They are not provisional. Amendment 3 (22 December 2026) changed one of them: when validity is measured (§3.5.6). Amendments 4 to 8 (22 and 23 December 2026) changed none of these questions. The numerical design parameters quoted in §§3.5–3.6 are those of the frozen study protocol, version 1.1.
+> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. The problem, the gap wording, the research questions, the constructs and the claim rules in this chapter were **adopted** on 18 December 2026 (research gap v2, with Amendments 1 and 2). They are not provisional. Amendment 3 (22 December 2026) changed one of them: when validity is measured (§3.5.6). Amendments 4 to 8 (22 and 23 December 2026) changed none of these questions. The numerical design parameters quoted in §§3.5–3.6 are those of the frozen study protocol, version 1.2.
 
 ---
 
@@ -196,7 +196,7 @@ Let a scenario be a time-ordered stream of flow records
 
 where $`y_t = 1`$ denotes an attack. Time $`t`$ is **logical time**, the row index (Amendment 2, S6). The label $`y_t`$ is **released** at time $`t + L`$, where $`L`$ is the label latency, in rows. At time $`t`$, the set of **matured labels** is $`\{ y_u : u + L \le t \}`$.
 
-A scenario has an evaluator-only **boundary** $`b`$ where its controlled change begins. (This holds for SC1–SC4. In the independent dataset SC5, nobody controls the change. Its boundary is the first hour with an attack type not seen before, §4.9.3.) The **pre region** is $`\{t < b\}`$ and the **post region** is $`\{t \ge b\}`$. For a gradual shift, $`b`$ is the start of the ramp. The boundary is never available to any detector, scheduler, updater or operator.
+A scenario has an evaluator-only **boundary** $`b`$ where its controlled change begins. (This holds for SC1–SC4, SC6 and SC7. In the independent dataset SC5, nobody controls the change. Its boundary is the first hour with an attack type not seen before, §4.9.3.) The **pre region** is $`\{t < b\}`$ and the **post region** is $`\{t \ge b\}`$. For a gradual shift, $`b`$ is the start of the ramp. The boundary is never available to any detector, scheduler, updater or operator.
 
 ### 3.5.2 Neural detector
 
@@ -239,7 +239,7 @@ A **maintenance policy** $`\pi`$ decides two things:
 - **when** a rule-maintenance opportunity opens: never; at drift-signal events; on a fixed schedule;
 - **which** lifecycle transitions may be published: a subset $`S \subseteq G = \{G_{add}, G_{wd}, G_{re}, G_{cr}\}`$.
 
-All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream, or twelve in the longer SC5 (study protocol 1.1, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
+All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream, or twelve in the longer SC5 (study protocol 1.2, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
 
 **Table 3.6 — The arms as maintenance policies**
 
@@ -369,7 +369,7 @@ Some statements about the hybrid need no experiment, because they follow from th
 - **(i) Common threshold:** $`\tau_\lambda = \tau_N = \tau`$.
 - **(ii) Score on the rule's side:** a resolved attack rule gives $`p_R(x) \ge \tau`$, and a resolved benign rule gives $`p_R(x) < \tau`$.
 
-The design is built so that both conditions hold (protocol 1.1); consequence 3 and the note after it say why that was necessary.
+The design is built so that both conditions hold (protocol 1.2); consequence 3 and the note after it say why that was necessary.
 
 **Property 1 (agreement changes nothing).** Under (i) and (ii), if the class of the covering rules equals the neural decision, then the hybrid decision equals the neural decision. *Reason:* both scores lie on the same side of $`\tau`$, and so does any weighted average of them.
 
@@ -607,7 +607,7 @@ flowchart TD
     Q3 -- "No" --> A["Pattern A:<br/>staleness costs, maintenance improves<br/>on frozen rules, no loss shown<br/>against neural-only"]
     Q3 -- "Yes" --> B["Pattern B (cautionary):<br/>staleness costs, maintenance reduces<br/>but does not remove it"]
     Q2 -- "No" --> B2["Pattern D: recovery not shown<br/>Pattern E: maintenance did harm"]
-    A & B & B2 & C --> O["Overlays: RQ2 dominance wording, RQ3 four-way outcome,<br/>scope qualifiers (Amendment 2), 'on CIC-IDS2017 streams' unless<br/>SC5's own test supports the claim"]
+    A & B & B2 & C --> O["Overlays: RQ2 dominance wording, RQ3 four-way outcome,<br/>scope qualifiers (Amendment 2), 'on CIC-IDS2017 streams' unless<br/>the own tests of SC6 and SC7, or of SC5, support a wider claim"]
 ```
 
 **Table 3.14 — Answers that would not count as answers**
@@ -619,7 +619,7 @@ flowchart TD
 | "Withdrawal has the largest Shapley value, so it dominates" | The full claim rule must hold, including a shown recovery |
 | "Coverage fell, so the system became less understandable" | Coverage is not comprehension |
 | "Rules helped on rows where they were right and the detector was wrong" | True by definition (§3.5.8) |
-| "It worked on four scenarios, so it generalises" | The four share one dataset; only SC5 bears on other environments |
+| "It worked on six built scenarios, so it generalises" | The six come from two datasets by the same makers; only SC5 is natural traffic from another environment |
 
 **Note on the branch "recovery not shown".** Earlier drafts of the map did not name this case. Writing this chapter exposed the gap, and the protocol closes it with patterns D and E and a hypothesis, HR, that tests recovery directly.
 

@@ -1,13 +1,15 @@
 # Study protocol
 
-**Version:** 1.1, 22 December 2026 (version 1.0 with the dated amendment in §15). **Status:** FROZEN, **without review by an independent person**. The owner postponed that review on 22 December 2026 (decision log). SC5 is conditional on the check in §11.4. The hash of this file is in the decision log. From here on, every change is a dated amendment, listed in §15 and in the decision log.
-**Governed by:** [`research-gap.md`](research-gap.md). "D1–D7" and "Amendment 1" to "Amendment 4" refer to it.
+**Version:** 1.2, 24 December 2026 (version 1.0 with the dated amendments in §15). **Status:** FROZEN, **without review by an independent person**; the owner decided on 23 December 2026 that the study does without one (decision log). The hash of this file is in the decision log. Every change is a dated amendment, listed in §15 and in the decision log.
+**Governed by:** [`research-gap.md`](research-gap.md). "D1–D7" and "Amendment 1" to "Amendment 8" refer to it.
 
-**What this document is.** The concrete study design required by the research gap. It must be complete and frozen before any experiment runs. Review by an independent person is postponed, not done; a change it leads to is a recorded amendment.
+**What this document is.** The concrete study design required by the research gap. It must be complete and frozen before any experiment runs. No independent person has reviewed it.
 
 **What changed in v0.9 and v1.0.** The independent dataset is selected and specified (§11.3–11.5). Four adversarial reviews by Claude agents found flaws, which are fixed; §15 and [`design-review.md`](design-review.md) list them. No detector was trained, no rule was built and no outcome was computed. The only data used were row counts and feature values of raw files.
 
 **What changed in v1.1.** How SC1–SC4 are built: attack flows without attacker payload are removed, SC2 changes in a different way, SC4 takes its benign traffic from other half-days, and one analysis on a corrected version of the dataset is now planned (§11.1–11.2, §15). Nothing else changed.
+
+**What changed in v1.2.** Two scenarios are added, SC6 and SC7. They repeat the designs of SC3 and SC4 on a second dataset, the corrected CSE-CIC-IDS2018 (§11.6). The synthesis and the claim rules are extended to them (§8.4, §8.7). Arms, estimands, hypotheses, tests, margins and the seeds of SC1–SC5 are unchanged.
 
 ---
 
@@ -26,7 +28,7 @@ On the fixed trajectory it scores a family of rule-layer arms, which differ only
 - on a fixed schedule;
 - with operator groups disabled.
 
-Every maintained arm uses one common evidence rule (§5.4), so arms differ only in *when* the operator runs and *which* transitions it may publish. Arms are compared within seed. There are five scenarios: four constructed CIC-IDS2017 streams and one stream in natural time order from an independent dataset (APPRAISE). Seeds are disjoint per scenario, and their number is fixed by a pre-registered blinded re-estimation (§8.5).
+Every maintained arm uses one common evidence rule (§5.4), so arms differ only in *when* the operator runs and *which* transitions it may publish. Arms are compared within seed. There are seven scenarios: four constructed CIC-IDS2017 streams (SC1–SC4), two constructed CSE-CIC-IDS2018 streams (SC6, SC7), and one stream in natural time order from an independent dataset (SC5, APPRAISE). "Constructed scenarios" means SC1–SC4, SC6 and SC7. Seeds are disjoint per scenario, and their number is fixed by a pre-registered blinded re-estimation (§8.5).
 
 ## 2. Terms
 
@@ -35,7 +37,7 @@ Every maintained arm uses one common evidence rule (§5.4), so arms differ only 
 - **Hybrid score.** On rows covered by a resolved active rule ("rows decided with rule authority"), the score is λ·neural + (1 − λ)·symbolic, with the symbolic score of §5.6. Elsewhere it is the neural probability.
 - **Boundary.** The evaluator-only index where the scenario's controlled change begins. It is never an input to any detector, scheduler, updater or operator.
 - **Pre and post region.** The rows before the boundary, and the rows at or after it. For a gradual shift, the post region starts at the start of the ramp.
-- **Opportunity.** One invocation of the rule-maintenance operator. Each arm has a cap of 4 per stream in SC1–SC4 and 12 in SC5, whose stream is 3.7 times as long.
+- **Opportunity.** One invocation of the rule-maintenance operator. Each arm has a cap of 4 per stream in the constructed scenarios and 12 in SC5, whose stream is 3.7 times as long.
 - **Transaction.** An opened opportunity whose candidate generation and validation run under §5.4. It ends in one of two ways:
   - *completed:* validation finished, and the permitted transitions, if any, were published;
   - *censored:* the stream ended first.
@@ -72,7 +74,7 @@ Every arm runs on the same Phase-A trajectory per scenario and seed (D1).
 | **N** | none (λ = 1) | — | Neural-only reference |
 | **F** | R0, frozen | — | Frozen-rule comparator; the empty coalition |
 | **M-drift** | R0, all groups | Events of the shared supervised neural-error monitor, which also trigger neural updates | Primary maintained arm; the full coalition |
-| **M-per** | R0, all groups | As many clocks as the cap, equally spaced. With cap m and a stream of T rows, the spacing is ⌊T/(m + 2)⌋ and the first clock is drawn per seed, uniformly from one spacing up to, but not including, two. SC1–SC4: 20,000 rows apart, first between rows 20,000 and 39,999. SC5: 31,678 rows (63 hours) apart | Primary schedule comparator, budget-matched to M-drift: the same cap and the same evidence rule (§5.4) |
+| **M-per** | R0, all groups | As many clocks as the cap, equally spaced. With cap m and a stream of T rows, the spacing is ⌊T/(m + 2)⌋ and the first clock is drawn per seed, uniformly from one spacing up to, but not including, two. Constructed scenarios: 20,000 rows apart, first between rows 20,000 and 39,999. SC5: 31,678 rows (63 hours) apart | Primary schedule comparator, budget-matched to M-drift: the same cap and the same evidence rule (§5.4) |
 | **M-lag** | R0, all groups | Each *opened* M-drift opportunity's clock plus 10,000 rows. Clocks beyond the stream are dropped and counted, so M-lag opens at most as many opportunities as M-drift | Secondary: separates timing by the drift signal from immediacy after a neural update |
 | **M-lf** | R0, all groups | Events of the label-free input-shift monitor (§5.3), which does not trigger neural updates | Secondary trigger-signal contrast (D2) |
 | **K-{S}** | R0, groups S on | as M-drift | The 14 non-empty proper subsets S of {G_add, G_wd, G_re, G_cr}; RQ2 |
@@ -88,9 +90,11 @@ Every arm runs on the same Phase-A trajectory per scenario and seed (D1).
 ### 5.1 Detector, preprocessing and rule layer
 
 **Features.** The CIC-IDS2017 files hold 78 feature columns. Ten are removed, leaving **68**:
-- `Destination Port`. It identifies a service, and SC1 and SC3 are built by withholding one;
+- `Destination Port`. It identifies a service, and SC1, SC3 and SC6 are built by withholding one;
 - the second copy of `Fwd Header Length`;
 - the eight columns that are constant in all eight files: `Bwd PSH Flags`, `Bwd URG Flags` and the six `Avg … Bulk` columns.
+
+SC6 and SC7 use the 68 columns of the corrected files that match these 68 (§11.6). SC5 has its own 16 (§11.5).
 
 **Preprocessing.** Each feature x becomes sign(x)·ln(1 + |x|), is standardised with the mean and standard deviation of the scenario's **training** partition, and is clipped to [−10, 10]. A feature that is constant in training becomes 0. The value −1 in the `Init_Win` columns means "not present" and is kept. Rules are reported in original units, because the transform is monotone.
 
@@ -157,17 +161,17 @@ Every maintained arm uses one evidence rule, whatever opens its opportunities.
    - the one-sided Wilson 95% lower bound of its fidelity is at least 0.90;
    - it has at most 4 conditions.
 
-   *Why the bars differ.* At 10% attacks, a benign rule that covers every row is already 90% precise. A bar of 0.80 would accept it, and would never call a benign rule stale. The benign bar allows about one fifth of the usual attack share, which is 10% in SC1–SC4 and near 9% in most hours of SC5.
+   *Why the bars differ.* At 10% attacks, a benign rule that covers every row is already 90% precise. A bar of 0.80 would accept it, and would never call a benign rule stale. The benign bar allows about one fifth of the usual attack share, which is 10% in the constructed scenarios and near 9% in most hours of SC5.
 
    *What the bounds imply.* With a perfect record, an attack rule needs 25 rows and a benign rule 133.
 7. **Failure of an incumbent** (`quality_failed`). A rule fails only if the evidence shows it to be bad: with at least 25 covered rows, the one-sided Wilson 95% *upper* bound of its precision is below its class bar, or that of its fidelity is below 0.90. These are the *invalid* and *unfaithful* states of §7. A rule that neither passes nor fails is `undecided`: its state and its failure streak do not change, and this is logged. Without this third case, a sound rule could be withdrawn simply because 10,000 rows gave it less evidence than the 20,000 development rows that admitted it.
 
 ### 5.5 Seeds and units
 
-- **Disjoint seed blocks per scenario:** SC1 1000–1119, SC2 2000–2119, SC3 3000–3119, SC4 4000–4119, SC5 5000–5119. Each block is used in ascending order. The first n₀ = 40 are always run, and §8.5 fixes how many more.
+- **Disjoint seed blocks per scenario:** SC1 1000–1119, SC2 2000–2119, SC3 3000–3119, SC4 4000–4119, SC5 5000–5119, SC6 6000–6119, SC7 7000–7119. Each block is used in ascending order. The first n₀ = 40 are always run, and §8.5 fixes how many more.
 - **What a seed controls:** detector initialisation, dropout, minibatch order, surrogate fitting, attribution sampling, replay and anchor sampling, and the phase of the M-per clocks. The data stream is fixed per scenario.
 - **Scope of inference.** Inference is **conditional on each fixed stream**. Seed-level intervals describe algorithmic variability on that stream. They are not a sampling distribution over environments.
-- **Shared structure.** SC1–SC4 share no row, and no two of them take benign traffic from the same capture day (§11). They still share one network, one capture week, one flow extractor and two attack families, so they are not independent environments. This limits the synthesis (§8.4).
+- **Shared structure.** SC1–SC4 share no row, and no two of them take benign traffic from the same capture day (§11). They still share one network, one capture week, one flow extractor and two attack families, so they are not independent environments. SC6 and SC7 come from a second network and another year, but from the same makers, with the same kind of attack tools. They share two attack families with each other, and their designs with SC3 and SC4. This limits the synthesis (§8.4).
 
 ### 5.6 Lifecycle operator
 
@@ -206,7 +210,7 @@ Each step publishes only if its group is on (§3). Steps 1 and 2 belong to G_add
 
 ## 6. Factor modules (D2)
 
-**Design.** Each factor is varied one at a time from the primary configuration; interactions are not estimated. Each factor runs on all five scenarios, on the first 10 seeds of each block unless the table says otherwise.
+**Design.** Each factor is varied one at a time from the primary configuration; interactions are not estimated. Each factor runs on all seven scenarios, on the first 10 seeds of each block unless the table says otherwise.
 
 **Analysis.** Estimation only: effect sizes with 95% intervals, and no confirmatory tests. The 10 seeds are not chosen by power, and this is stated.
 
@@ -244,7 +248,7 @@ Each step publishes only if its group is on (§3). Steps 1 and 2 belong to G_add
 
 Every outcome is computed per scenario, seed and arm.
 - **Windows.** Non-overlapping windows of 5,000 rows that never cross the boundary. A shorter final window of a region is kept and flagged. Window means are row-weighted.
-- **Undefined scores.** If a window or region holds only one true class, its MCC and MCSC are NA; it is left out of window means and counted. If both classes occur but only one is predicted, MCC is 0. Temporal consistency, churn and compatibility are NA when their row set is empty, and the cases are counted. In SC1–SC4 every window holds both classes.
+- **Undefined scores.** If a window or region holds only one true class, its MCC and MCSC are NA; it is left out of window means and counted. If both classes occur but only one is predicted, MCC is 0. Temporal consistency, churn and compatibility are NA when their row set is empty, and the cases are counted. In the constructed scenarios every window holds both classes.
 
 **Detection:**
 - MCC of the hybrid decision, over the pre and post regions and per window. "Post region" always means the whole of it, scored at once;
@@ -376,7 +380,7 @@ No ratio of the two is reported, because coverage differences near zero make it 
   - *Maintenance not exercised.* If, in more than half of the seeds, M-drift completes no transaction opened in the post region, HR, H2, H2m, H3 and H3m are reported as "not evaluable: the drift signal did not lead to maintenance". That is a finding about the signal, and it is reported as one. H5 is then reported as describing rules that were not maintained after the boundary.
   - A scenario labelled "not evaluable" gets no pattern of §8.7 for those hypotheses, and is not pooled for them.
   - *Precedence.* "Not evaluable" takes precedence over "degenerate". A degenerate result is classified from its constant value, treated as an interval of zero width. A scenario left out of a synthesis for either reason is named in it, with its value, and does not count toward the minimum of three.
-- **Error rates across scenarios.** Holm works within a scenario. Over four confirmatory scenarios, the chance of at least one false claim could reach 0.54. This is stated beside every claim that rests on single scenarios. SC1 is exploratory: its tests are labelled so, and it cannot set a headline.
+- **Error rates across scenarios.** Holm works within a scenario. Over six confirmatory scenarios, the chance of at least one false claim could reach 0.81. This is stated beside every claim that rests on single scenarios. SC1 is exploratory: its tests are labelled so, and it cannot set a headline.
 
 - **Always reported:** effect sizes and intervals for every estimand.
 
@@ -403,25 +407,30 @@ Estimation-only, with intervals and no claims based on p-values:
 - τ² and I² are always reported. A 95% prediction interval is reported only when k ≥ 4; it then uses t on k − 2 df, which is wide, and this is stated.
 
 **Pooled scenarios:**
-- **Primary synthesis:** SC2–SC5. SC5 has a pre and a post region of its own (§11.5).
+- **Primary synthesis:** SC2–SC7. SC5 has a pre and a post region of its own (§11.5).
+- **Always shown beside it:** SC2–SC5, the primary synthesis of versions 1.0 and 1.1. If a claim rule is met with SC6 and SC7 but not without them, the text says so in the same sentence.
 - **Minimum:** no synthesis is made from fewer than three evaluable scenarios.
 - **Sensitivity syntheses:** adding SC1, and leaving out each scenario in turn.
 
-**Interpretation.** The CIC-IDS2017 scenarios share a network, a capture week and two attack families (§5.5). The random-effects estimate is therefore a summary across *these streams*, not an estimate for a population of environments. Only SC5 bears on environmental generality.
+**Interpretation.** The CIC-IDS2017 scenarios share a network, a capture week and two attack families (§5.5). SC6 and SC7 repeat two of their designs on data by the same makers. The six pooled scenarios are therefore not six independent pieces of evidence. The random-effects estimate is therefore a summary across *these streams*, not an estimate for a population of environments. SC6 and SC7 show whether a result depends on one dataset. Only SC5 bears on natural traffic in another environment.
 
-**Multiplicity.** Synthesis intervals are not adjusted across estimands. With three or four scenarios, adjusted intervals would be too wide to be of use. The consistency conditions below are the safeguard, and "not adjusted" is stated with every synthesis result.
+**Multiplicity.** Synthesis intervals are not adjusted across estimands. With three to six scenarios, adjusted intervals would be too wide to be of use. The consistency conditions below are the safeguard, and "not adjusted" is stated with every synthesis result.
 
 **Claims of a consistent direction (H1, HR, H2, H5, H2m)** require all four of:
 1. the HKSJ 95% interval excludes 0;
 2. the point estimate has the same sign in every pooled scenario, or in all but one when k ≥ 4;
 3. no pooled scenario has a 95% interval entirely of the opposite sign;
-4. for a claim beyond CIC-IDS2017, SC5's own Holm-adjusted test rejects in the same direction. If SC5 only has the same sign, the text says so: "SC5 pointed the same way but did not establish it".
+4. for a wider claim, the scenarios it speaks about support it by themselves:
+   - *beyond CIC-IDS2017, for constructed streams:* the own Holm-adjusted tests of SC6 **and** SC7 reject in the same direction;
+   - *for natural traffic or another environment:* SC5's own Holm-adjusted test rejects in the same direction.
+
+   A scenario that only has the same sign is reported so, for example: "SC5 pointed the same way but did not establish it".
 
 **Claims of equivalence (H3, H3m)** require all four of:
 1. the HKSJ 90% interval lies within the margin;
 2. every pooled scenario's point estimate lies within the margin, and its 90% interval within twice the margin;
 3. no pooled scenario is classified *superior* or *inferior* under §8.2;
-4. for a claim beyond CIC-IDS2017, SC5 is itself classified *equivalent*.
+4. for a claim beyond CIC-IDS2017 on constructed streams, SC6 and SC7 are each classified *equivalent*; for natural traffic or another environment, SC5 is.
 
 The claim reads "on average across these streams", and scenarios that are not *equivalent* on their own are named.
 
@@ -511,7 +520,7 @@ In patterns C, D and E, the H5 result is reported beside the headline.
 
 **Scope qualifiers:**
 - If scenarios disagree, in the sense of point 3 above, there is no general headline. Each scenario's pattern is reported, and the heterogeneity is the result.
-- A headline without the words "on CIC-IDS2017 streams" needs condition 4 of §8.4.
+- Every headline names its data: "on constructed CIC-IDS2017 streams", unless condition 4 of §8.4 is met. With SC6 and SC7, it may say "on constructed streams from CIC-IDS2017 and CSE-CIC-IDS2018". With SC5, it may add the natural stream.
 - Retained rules that are the same in F and in a maintained arm contribute nothing to the difference between them, by construction, apart from refreshed confidence. This is never reported as a finding.
 - Every headline carries the scope of Amendment 2: delayed complete labels, non-adversarial drift, binary flow detection, and transparency as rule coverage.
 
@@ -536,10 +545,10 @@ The project runs in stages, one after another. [`status.md`](status.md) shows wh
 
 | Stage | Content | Complete when |
 |---|---|---|
-| 2. Design | This protocol completed (§14); scenario specifications SC1–SC5; freeze | The protocol and scenario specifications are complete and frozen with a recorded hash. Independent review is postponed, and this is stated wherever the design is described |
+| 2. Design | This protocol completed (§14); scenario specifications SC1–SC7; freeze | The protocol and scenario specifications are complete and frozen with a recorded hash. There is no independent review, and this is stated wherever the design is described |
 | 3. Implementation | The harness: Phase A and B, group flags, the common evidence rule, M-per, M-lag and M-lf, P2, B2, analysis code, blinded re-estimation | The synthetic tests pass. They show Phase-A/B isolation, that all-off equals F and all-on equals M-drift, the coalition identities, that publishing any unmapped effect fails, the null and planted-effect analysis tests, and the simulated operating characteristics of the re-estimation |
 | 4. Compute planning | Compute budget from synthetic timing only | A recorded plan. If it is infeasible, reduce in this order: (1) λ = 0.7 and 0.9 on the first 10 seeds only; (2) M-lag, then M-lf, on the first 10 seeds only; (3) n_max of §8.5, never below 40, fixed before Stage 5. No D2 factor may be dropped |
-| 5. Experiments | The first 40 seeds of each block, for every arm; the corrected-data runs (§11.2); blinded re-estimation; no SC5 run before the labelling check of §11.4 is recorded; remaining seeds; everything recorded | All runs recorded, failures included |
+| 5. Experiments | The first 40 seeds of each block, for every arm; the corrected-data runs (end of §11.5); blinded re-estimation; remaining seeds; everything recorded | All runs recorded, failures included |
 | 6. Verification | Integrity, isolation and completeness checked before any outcome is read | A verification record |
 | 7. Analysis and write-up | Exactly as §8 | The manuscript |
 
@@ -551,7 +560,9 @@ The project runs in stages, one after another. [`status.md`](status.md) shows wh
 | SC2 | Class-conditional shift of one attack family (DoS GoldenEye) | Confirmatory |
 | SC3 | Gradual covariate shift of the benign source; post region from the start of the ramp | Confirmatory |
 | SC4 | Introduction of an unseen attack family (FTP-Patator) | Confirmatory |
-| SC5 | Natural drift, mechanism not asserted: APPRAISE, in natural time order | Confirmatory; the only environmental replication |
+| SC5 | Natural drift, mechanism not asserted: APPRAISE, in natural time order | Confirmatory; the only natural stream |
+| SC6 | As SC3, on CSE-CIC-IDS2018: gradual covariate shift of the benign source | Confirmatory; repeats SC3 on a second dataset |
+| SC7 | As SC4, on CSE-CIC-IDS2018: introduction of an unseen attack family (SSH-BruteForce) | Confirmatory; repeats SC4 on a second dataset |
 
 ### 11.1 SC1–SC4: common construction
 
@@ -576,7 +587,7 @@ Feature values are compared as the exact text in the file, joined by commas.
 
 **Order.** The stream is filled in blocks of 2,000 rows, each with exactly 200 attacks and the family and service shares given below. Positions within a block are a random permutation, fixed per scenario: NumPy's PCG64 generator, seeded with the first 64 bits (read big-endian) of the SHA-256 of `"v2:<scenario>:order"`. Training and development rows are ordered in the same way. Prevalence is therefore near-constant in every window.
 
-**Exact strings.** "Feature values" always means all feature columns except `Destination Port`, in file order. The pool names are `benign-nohttps-monday`, `benign-nohttps-tuesday`, `benign-https-monday`, `benign-https-tuesday`, `benign-all-wednesday`, `benign-all-thursday-friday-mornings`, `dos-hulk`, `ddos`, `goldeneye-answered`, `goldeneye-unanswered` and `ftp-patator`. `<scenario>` is `SC1` to `SC5`.
+**Exact strings.** "Feature values" always means all feature columns except `Destination Port`, in file order. The pool names are `benign-nohttps-monday`, `benign-nohttps-tuesday`, `benign-https-monday`, `benign-https-tuesday`, `benign-all-wednesday`, `benign-all-thursday-friday-mornings`, `dos-hulk`, `ddos`, `goldeneye-answered`, `goldeneye-unanswered` and `ftp-patator`. `<scenario>` is `SC1` to `SC7`. The pools of SC6 and SC7 are named in §11.6.
 
 **Exact order within a block.** Before the permutation, a block lists its attack rows and then its benign rows, each by pool in the order just given, and within a pool in hash order. One generator, `numpy.random.Generator(numpy.random.PCG64(seed))`, serves a scenario. It draws `permutation(2000)` once per block: training blocks first, then development, then the stream. Position j of the block receives row `perm[j]`.
 
@@ -664,7 +675,7 @@ These criteria were fixed by commit `6660867`, before any candidate was assessed
 
 About twenty further datasets were screened from published descriptions, and none clearly passed every criterion. The reasons are in [`design-review.md`](design-review.md). Facts about datasets other than APPRAISE come from published sources, some of them secondhand; their files were not opened. For APPRAISE, the file itself was profiled. No detector was trained.
 
-**On the labels.** In the file, every attack flow comes from one of five source addresses, and those addresses have no benign flow in either direction. The label therefore equals "sent by an attack machine". That is a clear and checkable rule, but it was inferred from the data. **Before any SC5 run in Stage 5, a person must read the labelling section of the paper**, which is free to read but sits behind a robot check. Until then SC5 is conditional. If the paper contradicts this rule, APPRAISE is dropped and LUFlow is assessed next, by a recorded amendment.
+**On the labels.** In the file, every attack flow comes from one of five source addresses, and those addresses have no benign flow in either direction. The label therefore equals "sent by an attack machine". That is a clear and checkable rule, but it was inferred from the data. **Before any SC5 run in Stage 5, a person must read the labelling section of the paper**, which is free to read but sits behind a robot check. *Done on 23 December 2026:* the owner read it and found no contradiction (decision log). SC5 is no longer conditional.
 
 ### 11.5 SC5: specification
 
@@ -691,6 +702,7 @@ The whole stream has 443,500 rows and 46,533 attacks (10.5%): 40,165 reconnaissa
 - *The attacks are staged.* Benign traffic and its changes are natural, but attack types and dates were chosen by the dataset's makers. All attacks come from five machines.
 - *Drift may be mild.* Reconnaissance stays the main attack throughout. DDoS fills about one day and password guessing is rare. SC5 may show no cost of staleness, and that would be reported as found.
 - *Prevalence is not constant.* It is near 9% in most windows and reaches 83% in one. No claim is made about prevalence change (Amendment 2, S1).
+- *Measured on 23 December 2026:* benign traffic hardly changes over the weeks (mean Kolmogorov–Smirnov distance 0.02 to 0.03, the level of noise), and the DDoS wave ends before one maintenance transaction can finish ([`design-review.md`](design-review.md), Part 3). SC5 can show whether maintenance does harm in calm traffic. It is unlikely to show a benefit.
 - *A special network.* It carries much building-control traffic. SC5 is one more environment, not a sample of environments.
 
 **Planned sensitivity analysis on corrected data.** SC1–SC4 are built again, by the same recipe, from the improved CIC-IDS2017 of Liu et al. (CNS 2022, doi:10.1109/CNS56114.2022.9947235), which re-extracts the flows and corrects the labels.
@@ -698,10 +710,48 @@ The whole stream has 443,500 rows and 46,533 attacks (10.5%): 40,165 reconnaissa
 - *Arms:* N, F, M-drift and M-per, from the primary configuration, on the first 10 seeds of each block.
 - *Reading:* estimation only. The estimates for RQ1, HR, RQ3 and RQ5 stand beside those of the same seeds on the original data. It is never pooled, and it never replaces a primary result. If the sign of an estimate differs, this is stated beside the primary result.
 
+### 11.6 SC6 and SC7: two designs repeated on CSE-CIC-IDS2018
+
+**Purpose.** SC1–SC4 share one dataset. These two scenarios show whether the results of SC3 and SC4 hold on a second network. They are constructed streams, not natural drift.
+
+**How they were chosen.** The recipe and a pass mark were committed before the measurement (decision log, 24 December 2026). Both scenarios passed. The idea came after LUFlow and CSE-CIC-IDS2018 had failed the rule for a second stream in natural order. No detector had been trained.
+
+**Source.** `CSECICIDS2018_improved.zip` (Liu et al., CNS 2022), SHA-256 `7f7b6f8065a88527bcb6e1579f088e1d0480a49903c5fd7e4e907ab238344f6e`: ten recorded days, 14 February to 2 March 2018.
+
+**Construction.** As in §11.1: the same steps, partitions, attack share, blocks, permutation and selection by hash. What differs:
+- *"Attempted" flows* are removed first.
+- *Feature values* are the 76 feature columns that correspond to those of the original CIC-IDS2017 files. `Dst Port`, `Protocol`, `ICMP Code`, `ICMP Type`, `Total TCP Flow Time`, `Fwd RST Flags` and `Bwd RST Flags` are left out. The detector uses the 68 of §5.1.
+- *Order of the files* for removing repeats: by date.
+- *Service split:* by `Dst Port` 443.
+- *Pools:* `benign-nohttps-thu22`, `benign-https-thu22`, `benign-all-fri23`, `hulk-2018`, `loic-http-2018` and `ssh-2018`, in this order within a block. Row i (from 0) of the sorted Hulk pool, and of the sorted LOIC-HTTP pool, goes to SC6 if i is even and to SC7 if i is odd.
+
+| ID | Benign source | Attacks before the boundary | What changes at row 40,000 |
+|---|---|---|---|
+| SC6 | Thursday 22 February 2018, without port 443 | DoS Hulk 50%, DDoS-LOIC-HTTP 50% | As SC3: the share of port 443 rises evenly from 0 to 25% of benign traffic over 30,000 rows, then stays |
+| SC7 | Friday 23 February 2018, all services | DoS Hulk 50%, DDoS-LOIC-HTTP 50% | As SC4: SSH-BruteForce, absent before, becomes 25% of attacks; the other two fall to 37.5% each |
+
+**Supply after cleaning, and the pass mark** (measured 24 December 2026):
+
+| Check | SC6 | SC7 |
+|---|---|---|
+| Benign rows available; needed | 3,094,609 without port 443 and 1,096,487 with it; about 165,000 and 15,000 | 4,085,297; 180,000 |
+| Attack rows available; needed for both scenarios | Hulk 1,803,160 and LOIC-HTTP 289,328; 19,000 each | The same, and SSH-BruteForce 94,197; 2,000 |
+| Size of the change: median Kolmogorov–Smirnov distance (at least 0.30) | 0.31 | 0.78 from Hulk; 1.00 from LOIC-HTTP |
+| Best single feature in training, AUROC (below 0.99) | 0.85 | 0.81 |
+
+**Everything else** is as in SC1–SC4: cap, clocks, latency, windows, precision bars, regions and factor modules.
+
+**Limits stated in advance:**
+- *The attacks are easy to recognise.* The scripts vary little. In samples of 20,000 rows, the three commonest values of a single feature cover nearly all rows of each attack family, and at most 0.1% of benign rows. The AUROC of the pass mark does not show this. CIC-IDS2017 has the same weakness, somewhat less strongly: 91% to 100% of the attack rows, against up to 11% of benign ones. Detection close to perfect before the change is therefore likely.
+- *The same makers.* SC6 and SC7 are a second network, not a second kind of data.
+- *Different days.* Attacks and benign traffic come from different recorded days, as mostly in SC1–SC4.
+- *What they improve.* The attack rows hold no packet larger than a network frame. In CIC-IDS2017 such packets mark most Hulk and DDoS rows, a trace of how traffic was recorded (Pietikäinen, arXiv 2612.12931). SC6 and SC7 show whether the results need that trace.
+
 ## 12. Claim boundaries
 
 - Every claim rule of the research gap (§2) applies, and so does the scope of Amendment 2.
 - **Within CIC-IDS2017:** SC1–SC4 results describe fixed, constructed streams of CIC-IDS2017 flows. They are not natural production drift.
+- **Within CSE-CIC-IDS2018:** the same holds for SC6 and SC7.
 - **Generality:** no claim holds across environments without SC5.
 - **Architecture:** no claim of architecture invariance holds beyond B1 and B2.
 - **Analyst usefulness:** nothing is claimed.
@@ -777,7 +827,7 @@ All decisions below were taken by Claude on 22 December 2026, on the owner's ins
 | 41 | Is SC2's new change, by the server's answer, a fair class-conditional shift (§11.2)? | Yes. The two groups are natural ones. But the split uses a feature that the detector also sees |
 | 42 | Are two pooled mornings a fair benign source for SC4, and is dropping attack flows without payload right (§11.1–11.2)? | Yes. Row order is random, so the two days bring no change of their own |
 
-**Postponed:** the review by an independent person. **Before any SC5 run:** the labelling section of the APPRAISE paper (§11.4).
+**Dropped by the owner, 23 December 2026:** the review by an independent person. **Done, 23 December 2026:** the labelling section of the APPRAISE paper was read (§11.4).
 
 ## 15. Revision record
 
@@ -796,3 +846,11 @@ All decisions below were taken by Claude on 22 December 2026, on the owner's ins
   6. The wording for a result that favours adding rules calls the prior evidence mixed (§8.7), following Amendment 4 of the research gap.
 
   Arms, estimands, hypotheses, tests, margins and seeds are unchanged.
+- **v1.2 (24 December 2026). Dated amendment to the frozen design.** By Claude, on the owner's instruction to choose the best combination of datasets. No detector trained and no outcome computed; the choices rest on row counts, labels and feature values.
+  1. SC6 and SC7 added: the designs of SC3 and SC4, repeated on the corrected CSE-CIC-IDS2018 (§11.6), with seed blocks of their own (§5.5).
+  2. The primary synthesis is SC2–SC7. The former one, SC2–SC5, is always shown beside it (§8.4).
+  3. Claims beyond CIC-IDS2017 are split: constructed streams need SC6 and SC7; natural traffic and other environments still need SC5 (§8.4, §8.7).
+  4. The measured lack of change in SC5 is stated as a limit (§11.5).
+  5. Outdated statements corrected: the review by an independent person is dropped, not postponed; the condition on SC5 is met; one wrong section reference in §10.
+
+  Arms, estimands, hypotheses, tests, margins, the seed rule and SC1–SC5 are unchanged.

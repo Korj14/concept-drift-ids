@@ -19,7 +19,7 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 | L7 | **Scopus and Lens** | No institutional access; Lens repeats its verification step | Access, or a stated limitation | Owner | Submission |
 | L8 | **Regional databases and late-2026 conference programmes** | Only partly covered | Included in the re-run (L6), or a stated limitation | Claude | Submission |
 | L9 | **Forward citations** of Visman and Oluwakemi et al. | Not in the index used. The other five were swept on 23 December | Repeated during the re-run (L6) | Claude | Submission |
-| L10 | **Works read only as abstracts:** Helios, Axon, FedTrident, Olaymi, Qian et al., Pawlicki et al., SFC-NIDS, DyNA-IDS, Keinan et al., and the LNCS version of Simonetto et al. (the workshop version was read) | No full text. On 23 December the library's proxy could not be used, because its security certificate has expired | The library renews it, then the full texts; or the reading level stays stated | Library, then Claude | Submission |
+| L10 | **Works read only as abstracts:** Helios, Axon, FedTrident, Olaymi, Qian et al., Pawlicki et al., SFC-NIDS, DyNA-IDS, Keinan et al., and the LNCS version of Simonetto et al. (the workshop version was read) | No full text. On 23 December the library's sign-in server (`search.sdl.edu.sa`) could not be used: its security certificate expired on 25 January 2026. The portal and the proxy have valid certificates | The library renews it, then the full texts; or the reading level stays stated | Library, then Claude | Submission |
 | L11 | **Watch list:** the QuickSign group, and new work on maintaining distilled rules | Continuing | Checked at each re-run | Claude | Each re-run |
 
 ## 3. Records and passages in the thesis
@@ -35,7 +35,7 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 
 | # | Item | What closes it | Who | Needed before |
 |---|---|---|---|---|
-| L18 | Chapters 1–4 have not been read by the owner | The owner reads them | Owner | Submission |
+| L18 | Chapters 1–4 have not been read by the owner | The owner reads them once the other loose ends are settled (owner's decision, 23 December) | Owner | Submission |
 | L19 | Nobody outside the project has reviewed Stage 1, and all citation checks were made by Claude | A supervisor or colleague reviews the gap and samples the citations | Owner | Submission |
 
 ## 5. Housekeeping

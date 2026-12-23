@@ -310,3 +310,11 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Evidence for RQ3:** the count of 24 verdicts is unchanged. Read in full or searched, 17 now carry a verdict, not 16; the added one (Poenaru-Olaru et al., 2024) favours the schedule. The expected direction is unchanged.
 - **Not settled:** the three classes recorded for Irwin & Friedman (2008) add up to 624 tests, not the 634 stated. The paper could not be opened again, so the thesis says so.
 - **Unchanged:** the gap wording, the research questions, the kill conditions and the frozen protocol.
+
+## 23 December 2026 — Documents brought up to date
+
+- **Decided by:** Claude, on the owner's instruction to update the documents that need it.
+- **Research gap, §11 only:** the reading levels in the list of key references were older than the reading done since. Nine are corrected upwards. A tenth was too high and is lowered: Simonetto et al. (2025) was read in its workshop version, not in the LNCS version. This is a correction, not an amendment: the gap wording, the questions, the claim rules, the kill conditions and the design are unchanged.
+- **Other documents:** outdated lines corrected in the literature review, the status page, the loose ends and the design review pack.
+- **SHA-256** of `docs/research-gap.md` as stored in Git: `89b0499209513dee226b6791746282bb0d40187a96afe2aab89d869e7703c892`
+- **Replaces:** the hash of `research-gap.md` in the entry "Key IEEE and ACM papers read (Amendment 7)".

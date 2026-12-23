@@ -1,6 +1,6 @@
 # Design review: pack for the independent reviewer, and record of earlier checks
 
-**Updated:** 22 December 2026. **Reviews:** [`study-protocol.md`](study-protocol.md), version 1.1, against [`research-gap.md`](research-gap.md).
+**Updated:** 23 December 2026. **Reviews:** [`study-protocol.md`](study-protocol.md), version 1.1, against [`research-gap.md`](research-gap.md).
 
 **No independent person has reviewed the design yet.** The owner postponed that review on 22 December 2026, and the design was frozen without it. The review is still useful before Stage 5, while no outcome exists. Everything in Part 2 was done by Claude agents. They found real errors, but they come from the same kind of system that wrote the design and may share its blind spots. They do not count as step 2.4 of [`status.md`](status.md).
 

@@ -1,6 +1,6 @@
 # Loose ends
 
-Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026. The gap and design changes that follow Round 7 have been made (decision log), so this list is next. An item leaves the list only with proof: a document, a commit or a recorded decision. Closed items move to the last section.
+Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026. The changes to the gap and the design that Round 7 called for have been made (decision log). An item leaves the list only with proof: a document, a commit or a recorded decision. Closed items move to the last section.
 
 **Who** names the person who has to act. "Claude" items need no input, only time or access.
 

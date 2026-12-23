@@ -1,11 +1,11 @@
 # Literature review
 
-**What this is.** The record of the literature review behind the research gap: six adversarial search rounds, 15–18 December 2026. It supports [`research-gap.md`](research-gap.md). Full notes, papers and search records are kept privately under `private/literature-review/`, not in the repository.
+**What this is.** The record of the literature review behind the research gap: six adversarial search rounds, 15–18 December 2026, and a seventh, 22–23 December 2026, that mainly opened works left unread. It supports [`research-gap.md`](research-gap.md). Full notes, papers and search records are kept privately under `private/literature-review/`, not in the repository.
 
-**Status.** The search phase closed provisionally on 16 December 2026, rounds 5–6 (18 December 2026) tested the revised research questions, and round 7 (22 December 2026) opened the works left unread. The entries for rounds 1–6 record what was known at the time; where round 7 corrects them, round 7 holds.
+**Status.** The search phase closed provisionally on 16 December 2026, rounds 5–6 (18 December 2026) tested the revised research questions, and round 7 (22–23 December 2026) opened the works left unread. The entries for rounds 1–6 record what was known at the time; where round 7 corrects them, round 7 holds.
 
 **Pending:**
-- a copy of HOIDS (De Paola et al., 2026), requested by the owner;
+- a copy of HOIDS (De Paola et al., 2026), requested from its authors by the owner on 23 December;
 - re-running the search between mid-January and mid-February 2027, and again before submission;
 - watching the QuickSign group (arXiv 2612.02701) for follow-ups.
 
@@ -274,7 +274,7 @@ Consequences:
 
 **Reopening conditions:** the four kill-or-narrow conditions in §8 of the research gap, plus a follow-up from the QuickSign group on maintaining distilled rules under drift.
 
-## 22 December 2026 — Round 7: closing the loose ends
+## 22–23 December 2026 — Round 7: closing the loose ends
 
 **Why:** the works listed as unread, and several figures taken from abstracts, had to be settled before the thesis relied on them.
 
@@ -299,6 +299,8 @@ Consequences:
 - **AVFDR** (Kosina & Gama): removing rules on drift lowered error on three of five streams and raised it on two. **AMRules** (Duarte, Gama & Bifet 2016, read later the same day): no significant difference with or without removal.
 - **Krishna & Reddy 2026** (IEEE TCE; searched on 23 December): a causal graph loses unused, weak links while a neural network keeps learning from it. The effect of removal is not tested. It meets no kill condition.
 
+**Key IEEE and ACM papers (23 December).** 25 papers that carry an argument and were known mostly from their abstracts were opened: one read in full, 24 searched. None meets a kill condition (Amendment 7). About 70 less important ones stay at abstract level.
+
 **What this changes in the reading of the field:**
 - Removing rules by age or poor performance is *already built* in intrusion detection. What was not found is a test of what removal contributes on its own, in a hybrid with an adapting neural detector.
 - Evidence on removal is mixed, not one-sidedly weaker than learning.
@@ -308,4 +310,4 @@ Consequences:
 
 **Verdict:** no kill condition is shown to be met. CRISPR-AF, unread in this round, was read on 23 December 2026 and does not meet (d) either (Amendment 5). The changes that follow from this round were made on 22 December 2026: Amendment 4 of the gap, and version 1.1 of the protocol (decision log).
 
-**Still not covered:** Scopus; regional databases beyond the earlier rounds; forward citations of Frost, Matsuno, Suzuki, Visman, RuleGuild, HOIDS and Oluwakemi et al.; the works listed in thesis §2.1.11.1 as abstract only. The re-run of January–February 2027 stands.
+**Still not covered:** Scopus and Lens; regional databases beyond the earlier rounds; forward citations of Visman and Oluwakemi et al. (those of Frost, Matsuno, Suzuki, RuleGuild and HOIDS were swept on 23 December; no citing work maintains a rule layer under drift); the works listed in thesis §2.1.11.1 as abstract only. The re-run of January–February 2027 stands.

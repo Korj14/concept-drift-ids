@@ -231,14 +231,16 @@ Any one of these requires the affected research question to be reassessed, not h
 
 ## 11. Key references (reading level in brackets)
 
+Reading levels updated on 23 December 2026.
+
 **Gap boundary and closest neighbours:**
 - Shahzad, M. A., *Forgetting as Intelligence in Neurosymbolic AI*, Research Square preprint, 2026, doi:10.21203/rs.3.rs-10021866/v1 [full text]
 - Vermeer, van Eeten & Gañán, *Ruling the Rules*, ACM ASIA CCS 2022, doi:10.1145/3488932.3517412 [full text]
 - Katz & Livshits, arXiv 1802.08915 [full text]
-- Long & Evans, arXiv 2605.05383, 2026 [abstract]
-- Dhananjeyan & Kumaran, arXiv 2608.31062, 2026 [abstract]
+- Long & Evans, arXiv 2605.05383, 2026 [full text searched]
+- Dhananjeyan & Kumaran, arXiv 2608.31062, 2026 [full text searched]
 - Fan et al., *MEID*, J. Networking and Network Applications 6(4), 2026 [full text]
-- Guo et al., *QuickSign*, arXiv 2612.02701, 2026 [abstract, introduction, related work]
+- Guo et al., *QuickSign*, arXiv 2612.02701, 2026 [full text searched]
 - LUCID, SECON 2026 [full text]
 - Young & Ji, CommNet 2025, doi:10.1109/CommNet68224.2025.11288861 [full text]
 - Li, Zhao, Wang, Chen, Liew & Ding, IEEE TFS 30(11):4605–4617, 2022 [full text searched]
@@ -250,7 +252,7 @@ Any one of these requires the affected research question to be reassessed, not h
 
 **Hybrid and partially interpretable models:**
 - Wang & Lin, JMLR 22(137), 2021 [full text: Definition 1 defines transparency; no drift, streaming or temporal setting]
-- Frost et al., ALT 2024, PMLR 237 [abstract]
+- Frost et al., ALT 2024, PMLR 237 [full text searched]
 - Cormack & Lynam, ACM TOIS 2007, doi:10.1145/1247715.1247717 [full text]
 
 **Operators and attribution:**
@@ -259,21 +261,21 @@ Any one of these requires the affected research question to be reassessed, not h
 - Tandon & Chan, KDD 2007 [results]
 - Kosina & Gama, *VFDR and AVFDR*, Data Mining and Knowledge Discovery 2015, doi:10.1007/s10618-013-0340-z [full text searched]
 - eT2Class, IEEE TFS 2016, doi:10.1109/TFUZZ.2015.2463732 [full text]
-- SSF, INFOCOM 2025, doi:10.1109/INFOCOM55648.2025.11044615 [abstract and ablation table via web fetch; check against the PDF]
-- Elwell & Polikar, IJCNN 2009, doi:10.1109/ijcnn.2009.5178779 [results and conclusions]
+- SSF, INFOCOM 2025, doi:10.1109/INFOCOM55648.2025.11044615 [full text searched]
+- Elwell & Polikar, IJCNN 2009, doi:10.1109/ijcnn.2009.5178779 [full text searched]
 
 **Triggers under delayed labels:**
-- Simonetto et al., LNCS 2025, doi:10.1007/978-3-031-82346-6_4 [full text]
+- Simonetto et al., LNCS 2025, doi:10.1007/978-3-031-82346-6_4 [full text of the workshop version; the LNCS version was not read]
 - Sadeghian et al., arXiv 2611.02251, 2026 [full text]
 - Ceschin et al., DTRAP 2024, doi:10.1145/3617897 [delayed-label section]
 
 **Explanation under updates:**
 - Matsuno, ECAI 2024, doi:10.3233/FAIA240591 [full text]
 - Suzuki, KDD 2026, doi:10.1145/3770855.3817736 [full text]
-- Cossu et al., Neurocomputing 2024, doi:10.1016/j.neucom.2024.127960 [abstract]
+- Cossu et al., Neurocomputing 2024, doi:10.1016/j.neucom.2024.127960 [full text searched]
 - Bansal et al., AAAI 2019, doi:10.1609/aaai.v33i01.33012429 [full text]
-- Fard et al., NeurIPS 2016 [metadata]
-- Guidotti et al., ACM CSUR 2018 [known survey; cite after checking]
+- Fard et al., NeurIPS 2016 [definition read]
+- Guidotti et al., ACM CSUR 2018 [definition read]
 - Ostrowski, Kaczmarek-Majer & Alonso-Moral, IPMU 2026, doi:10.1007/978-3-032-28994-0_36 [full text]
 
 Items read only at abstract level, or transcribed from web pages, must be read in full before any manuscript use.

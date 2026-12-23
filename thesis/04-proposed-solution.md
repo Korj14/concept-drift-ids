@@ -1,7 +1,7 @@
 # Chapter 4 — Proposed solution and methodology: a controlled study of rule-layer maintenance
 
 > **Manuscript status.** Written in outline at the close of Stage 1, and in full on 22 December 2026, when the design was completed and frozen. Two kinds of content appear, and each statement is marked by its source:
-> - **[Decided]** — fixed in Stage 1 by the research gap's design requirements D1–D7 and Amendments 1 to 3 ([`docs/research-gap.md`](../docs/research-gap.md)). These do not change without a recorded amendment.
+> - **[Decided]** — fixed in Stage 1 by the research gap's design requirements D1–D7 and Amendments 1 to 4 ([`docs/research-gap.md`](../docs/research-gap.md)). These do not change without a recorded amendment.
 > - **[Protocol]** — taken from the study protocol, version 1.1 ([`docs/study-protocol.md`](../docs/study-protocol.md)), frozen on 22 December 2026 and amended the same day (§4.14.2). Several reviews by AI agents have corrected it, but **no independent person has reviewed it**; the author postponed that review. Any later change is a recorded amendment.
 >
 > Where the two differ, the protocol decides. No component of the solution has been implemented or run. The numbers in this chapter are counts of raw data, calculations from the design, or invented examples, and each is labelled.
@@ -656,13 +656,13 @@ timeline
 ```mermaid
 flowchart LR
     subgraph SC1["SC1 sudden benign shift"]
-        a1["benign source A"] -->|"at b"| a2["benign source B"]
+        a1["benign traffic<br/>without HTTPS"] -->|"at b"| a2["25% of benign<br/>traffic is HTTPS"]
     end
     subgraph SC2["SC2 attack-family shift"]
         b1["attack family as trained"] -->|"at b"| b2["same family, changed<br/>class-conditional profile"]
     end
     subgraph SC3["SC3 gradual benign shift"]
-        c1["benign A"] -->|"ramp from b"| c2["mixture A→B"] --> c3["benign B"]
+        c1["benign traffic<br/>without HTTPS"] -->|"ramp from b"| c2["HTTPS share<br/>rises evenly"] --> c3["25% of benign<br/>traffic is HTTPS"]
     end
     subgraph SC4["SC4 unseen family"]
         d1["known attacks"] -->|"at b"| d2["known attacks +<br/>unseen family"]
@@ -825,6 +825,7 @@ These are estimation-only and carry no p-value-based claims [Protocol §8.3]:
 - single-group contrasts and full-context effects;
 - all factor contrasts;
 - the matched-transaction sensitivity analysis;
+- the sensitivity analysis on the corrected dataset (§4.9.1);
 - M-per − F, and the pre-to-post change of M-drift − F;
 - the main arms with a threshold re-selected for each λ.
 
@@ -875,7 +876,7 @@ The lumped variance $`s^2_b`$ is never smaller than the ordinary sample variance
 
 **The size of the study.** The design also implies an amount of computation, which Stage 4 must plan for. Table 4.32 counts it.
 
-**Table 4.32 — Runs implied by the design (calculated from Table 4.7 and Table 4.24; five scenarios)**
+**Table 4.32 — Runs implied by the design (calculated from Table 4.7, Table 4.24 and §4.9.1; five scenarios unless stated)**
 
 | Component | Per seed and scenario | At 40 seeds | At 120 seeds |
 |---|---|---|---|
@@ -884,6 +885,8 @@ The lumped variance $`s^2_b`$ is never smaller than the ordinary sample variance
 | Re-scorings for λ = 0.7 and 0.9 (F, M-drift, M-per) | 6 | 1,200 | 3,600 |
 | Factor modules: extra neural trajectories, 10 seeds (two latency levels, one capacity level) | 3 | 150 | 150 |
 | Factor modules: extra arms scored, 10 seeds (provenance 6, gate 2, latency 8, horizon 4, capacity 4) | 24 | 1,200 | 1,200 |
+| Corrected dataset (§4.9.1), SC1–SC4 only, 10 seeds: neural trajectories | 1 | 40 | 40 |
+| Corrected dataset, SC1–SC4 only, 10 seeds: arms scored (N, F, M-drift, M-per) | 4 | 160 | 160 |
 
 Training and updating neural detectors is expected to be the main cost, and it grows with the number of *trajectories*, not with the number of arms. Sharing one trajectory among 20 arms therefore makes the comparison fair and should also help to make 14 knockout arms affordable. Generating rules and computing attributions add costs that grow with the number of arms. Nothing has been timed; Stage 4 must measure it.
 

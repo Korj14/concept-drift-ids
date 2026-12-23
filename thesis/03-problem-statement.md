@@ -1,6 +1,6 @@
 # Chapter 3 — Problem statement
 
-> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. The problem, the gap wording, the research questions, the constructs and the claim rules in this chapter were **adopted** on 18 December 2026 (research gap v2, with Amendments 1 and 2). They are not provisional. Amendment 3 (22 December 2026) changed one of them: when validity is measured (§3.5.6). Amendments 4 to 6 (22 and 23 December 2026) changed none of these questions. The numerical design parameters quoted in §§3.5–3.6 are those of the frozen study protocol, version 1.1.
+> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. The problem, the gap wording, the research questions, the constructs and the claim rules in this chapter were **adopted** on 18 December 2026 (research gap v2, with Amendments 1 and 2). They are not provisional. Amendment 3 (22 December 2026) changed one of them: when validity is measured (§3.5.6). Amendments 4 to 7 (22 and 23 December 2026) changed none of these questions. The numerical design parameters quoted in §§3.5–3.6 are those of the frozen study protocol, version 1.1.
 
 ---
 
@@ -109,7 +109,7 @@ The gap statement concedes ten components to prior work: nine in its first sente
 | K7 | The decay, low productivity and rare purging of signature and filter rules in production | Vermeer, van Eeten & Gañán (2022); Katz & Livshits (2018); Long & Evans (2026); Dhananjeyan & Kumaran (2026); Asad, Adhikari & Gashi (2024) | That rules decay is a new observation |
 | K8 | Static hybrid models in which an interpretable rule layer covers part of the input and defers the rest to a black-box model | Wang & Lin (2021); Frost et al. (2024) | That a coverage-based transparency measure or a hybrid rule/black-box model is new |
 | K9 | For model retraining, comparisons of drift-triggered and scheduled updating under delayed labels | Simonetto et al. (2025); Sadeghian et al. (2026); Ceschin et al. (2024; gated against ungated, no scheduled arm); Dasari (2026); Yang & Mathioudakis (2026, no label delay) | That comparing triggers and schedules is new |
-| K10 | Governed forgetting of symbolic authority in neurosymbolic systems, proposed conceptually; removal or down-weighting of rules by age or poor performance, in built intrusion detectors | Shahzad (2026) for the concept; Li et al. (2022), Shanthini et al. (2026), Manimekalai & Lavanya (2025) and Mittal (2024) for built detectors (§2.11.2.3) | That the *idea* of governing symbolic authority over time is new, or that removing rules in an intrusion detector is new |
+| K10 | Governed forgetting of symbolic authority in neurosymbolic systems, proposed conceptually; removal or down-weighting of rules by age or poor performance, in built intrusion detectors | Shahzad (2026) for the concept; Li et al. (2022), Shanthini et al. (2026), Manimekalai & Lavanya (2025), Mittal (2024) and Muruganandham et al. (2026) for built detectors (§2.11.2.3) | That the *idea* of governing symbolic authority over time is new, or that removing rules in an intrusion detector is new |
 
 ### 3.4.2 The gap clause: every qualifier and what it excludes
 
@@ -248,7 +248,7 @@ All opportunities in all maintained arms use one **common evidence rule**, so po
 | $`N`$ | — (no rule layer; $`\lambda = 1`$) | — | Neural-only reference |
 | $`F`$ | never | $`\emptyset`$ | Frozen-rule comparator |
 | $`M`$-drift | at events of the shared supervised drift monitor | $`G`$ (all four) | Primary maintained arm |
-| $`M`$-per | four equally spaced logical clocks, with a random phase per seed | $`G`$ | Budget-matched schedule |
+| $`M`$-per | equally spaced logical clocks, as many as the cap allows (four; twelve in SC5), with a random phase per seed | $`G`$ | Budget-matched schedule |
 | $`K\text{-}S`$ | as $`M`$-drift | each non-empty proper subset $`S \subset G`$ (14 arms) | Counterfactual knockouts |
 
 By construction, $`K\text{-}\emptyset \equiv F`$ and $`K\text{-}G \equiv M`$-drift.
@@ -461,7 +461,7 @@ Three consequences are carried into the design.
 
 1. **Invalidity alone does not cost anything relative to the detector.** A rule that is wrong exactly where the detector is wrong changes no decision; what counts is whether the detector is the more accurate of the two. The cost of staleness is therefore expected to appear mainly when the detector has learned something that the rule has not, that is, *after* neural adaptation. This sharpens RQ1: its two measures are not alternatives but jointly determine where a cost can arise.
 2. **Part of the RQ5 expectation is true by definition.** At the level of single rows, a rule can only help where it disagrees with the detector and is right. What remains empirical is how often such rows occur, whether help outweighs harm, and whether a rule's *state in the previous window* predicts it. Only the empirical part may be reported as a finding.
-3. **All arms must share one threshold.** Suppose $`\tau_\lambda`$ were selected separately for each $`\lambda`$, as an earlier draft had it. Where a neural score falls between $`\tau_N`$ and $`\tau_\lambda`$, the hybrid and the neural-only arm could decide differently **even on rows no rule covers**. A comparison of $`N`$ with a hybrid would then contain a threshold effect as well as a rule effect. Comparisons between rule-layer arms would be unaffected when they share trajectory, initial rules and $`\lambda`$ (Property 5). The pre-region subtraction in $`\Delta_1`$ would remove the threshold effect only as far as it is constant over time, and $`\Delta_5`$ contains no such subtraction. The draft design therefore uses the neural-only threshold for every arm, and reports re-selected thresholds as a sensitivity analysis.
+3. **All arms must share one threshold.** Suppose $`\tau_\lambda`$ were selected separately for each $`\lambda`$, as an earlier draft had it. Where a neural score falls between $`\tau_N`$ and $`\tau_\lambda`$, the hybrid and the neural-only arm could decide differently **even on rows no rule covers**. A comparison of $`N`$ with a hybrid would then contain a threshold effect as well as a rule effect. Comparisons between rule-layer arms would be unaffected when they share trajectory, initial rules and $`\lambda`$ (Property 5). The pre-region subtraction in $`\Delta_1`$ would remove the threshold effect only as far as it is constant over time, and $`\Delta_5`$ contains no such subtraction. The frozen design therefore uses the neural-only threshold for every arm, and reports re-selected thresholds as a sensitivity analysis.
 
 **Condition (ii) has to be built in as well.** Confidence refresh may lower the confidence of a retained rule. If the confidence itself were the score, and an attack rule were refreshed to a symbolic score of 0.30 and the neural score were 0.55, then at $`\lambda = 0.5`$ and a threshold of 0.5 the fused score would be 0.425. The decision would become *benign* although rule and detector both say *attack*. The score of §3.5.4 rules this out, because it always lies on the rule's own side of $`\tau`$.
 
@@ -720,7 +720,7 @@ Amendment 4 added the definition in (d) and the whole of (e). None of the built 
 | HOIDS (De Paola et al., 2026) | Closed; copy requested | The comparator design |
 | Scopus | No institutional access; Web of Science was searched on 22 December 2026 with seven queries | Any |
 
-Young & Ji (2025), pClass, GENEFIS, PANFIS, CLEX and Lebichot et al. stood in this table until 22 December 2026. They have since been opened, and none meets a kill condition (§2.1.11.1).
+Young & Ji (2025), pClass, GENEFIS, PANFIS, CLEX and Lebichot et al. stood in this table until 22 December 2026. They have since been opened, and none meets a kill condition (§2.1.11.1). CRISPR-AF and Delany & Bridge (2007), read on 23 December 2026, meet none either.
 
 The search is re-run between mid-January and mid-February 2027, and again before submission.
 
@@ -737,5 +737,5 @@ The search is re-run between mid-January and mid-February 2027, and again before
 | Where harm can arise | Only on covered rows where rule and detector disagree and the rule is wrong (§3.5.8, under its two conditions) |
 | Gap | No controlled empirical evidence on five questions (RQ1–RQ5) on a shared adaptive trajectory against neural-only, frozen-rule and budget-matched periodic comparators, plus operator knockouts |
 | Not claimed | Any novelty of mechanism; anything about human comprehension; robustness to attack |
-| Answer form | Paired, seed-level estimands with tests, margins, multiplicity control and an outcome-to-claim map, all to be pre-registered |
+| Answer form | Paired, seed-level estimands with tests, margins, multiplicity control and an outcome-to-claim map, all fixed in the frozen protocol before any outcome |
 | Boundaries | Assumptions A1–A7; kill conditions (a)–(e); unread items in Table 3.17 |

@@ -27,13 +27,13 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | Step | State | Proof |
 |---|---|---|
 | 1.1 Title | Done, 18 December 2026 | [`research-gap.md`](research-gap.md), header |
-| 1.2 Literature review | Done, with a provisional close: six rounds, 15–18 December 2026, and a seventh on 22 December to close loose ends | [`literature-review.md`](literature-review.md) |
+| 1.2 Literature review | Done, with a provisional close: six rounds, 15–18 December 2026, and a seventh on 22 and 23 December to close loose ends | [`literature-review.md`](literature-review.md) |
 | 1.3 Research gap and research questions | Done, adopted by the owner on 18 December 2026 | [`research-gap.md`](research-gap.md) §§1–3 |
 | 1.4 Amendment 1 (operator groups, RQ1 estimand, RQ2 primary) | Done, 18 December 2026, decided by Claude on the owner's delegation | [`research-gap.md`](research-gap.md) §9 |
 | 1.5 Amendment 2 (scope and definitions) | Done, 18 December 2026, decided by Claude on the owner's delegation | [`research-gap.md`](research-gap.md) §10 |
 | 1.5a Amendment 3 (when validity is measured) and Amendment 4 (what Round 7 changed) | Done, 22 December 2026, decided by Claude on the owner's instruction | [`research-gap.md`](research-gap.md) §§12–13 |
 | 1.5b Amendments 5 to 7 (CRISPR-AF, Delany & Bridge and 25 key IEEE and ACM papers read; counts corrected) | Done, 23 December 2026, decided by Claude on the owner's instruction | [`research-gap.md`](research-gap.md) §§14–16 |
-| 1.6 Stage 1 chapters of the thesis | Draft written, 22 December 2026. Not yet reviewed by the owner or by anyone else | [`thesis/`](../thesis/00-front-matter.md): front matter with a provisional abstract, introduction, literature review, problem statement, references |
+| 1.6 Stage 1 chapters of the thesis | Draft written, 22 December 2026. Chapters 1–4 read from start to finish and corrected by Claude and Claude agents, 23 December 2026. Not yet reviewed by the owner or by anyone else | [`thesis/`](../thesis/00-front-matter.md): front matter with a provisional abstract, introduction, literature review, problem statement, references |
 
 **Checked on 19 December 2026:**
 - The gap wording in [`research-gap.md`](research-gap.md) §2 is word-for-word identical to the owner's MAIN document, Section 3; the comparison was run by script. Amendment 4 has since added one concession, so [`research-gap.md`](research-gap.md) is now the only source of the wording.

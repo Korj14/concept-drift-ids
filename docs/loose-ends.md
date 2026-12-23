@@ -26,7 +26,7 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 
 | # | Item | Why it is open | What closes it | Who | Needed before |
 |---|---|---|---|---|---|
-| L13 | **61 passages** in 21 entries that could not be compared with their source. The largest: Simonetto et al. (18, read in the workshop version), Alencar et al. (7), HOIDS (4) | The source could not be opened | Opened, reworded or removed | Claude | Submission |
+| L13 | **61 passages** in 21 entries that could not be compared with their source. The largest: Simonetto et al. (18, read in the workshop version), Alencar et al. (7), HOIDS (4). Also check the class counts of Irwin & Friedman (2008), which do not add up | The source could not be opened | Opened, reworded or removed | Claude | Submission |
 | L14 | **4 background works** of which only the opening lines were read: McCloskey & Cohen, Page, Shapley, Umer et al. | Outside the library's subscription. JSTOR offers Page for free reading with a personal account | Each opened | Claude | Submission |
 | L16 | **Full texts searched, not read through.** On 23 December 25 key IEEE and ACM papers were opened: one read in full, 24 searched. About 70 less important ones stay at abstract level | Time | The works a chapter leans on are read in full | Claude | Submission |
 | L17 | **No de-duplicated count of search records and no exclusion log** | Not kept during rounds 1–6; cannot be rebuilt | Stays a stated limitation (thesis §2.1.13) | – | – |
@@ -35,7 +35,7 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 
 | # | Item | What closes it | Who | Needed before |
 |---|---|---|---|---|
-| L18 | Chapters 1–4 have not been read by the owner | The owner reads them once the other loose ends are settled (owner's decision, 23 December) | Owner | Submission |
+| L18 | Chapters 1–4 have not been read by the owner. Claude read them through and corrected them on 23 December | The owner reads them once the other loose ends are settled (owner's decision, 23 December) | Owner | Submission |
 | L19 | Nobody outside the project has reviewed Stage 1, and all citation checks were made by Claude | A supervisor or colleague reviews the gap and samples the citations | Owner | Submission |
 
 ## 5. Housekeeping

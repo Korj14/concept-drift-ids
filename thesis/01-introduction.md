@@ -115,7 +115,7 @@ flowchart LR
 
 ### 1.2.2 Why network traffic drifts
 
-In network security, all three mechanisms can occur, and most need no attacker who is trying to evade the detector. Table 1.3 lists ordinary causes. The two right-hand columns separate two effects that are usually discussed as one: what a change does to the neural detector, and what it does to a rule.
+In network security, all of these can occur, and most need no attacker who is trying to evade the detector. Table 1.3 lists ordinary causes. The two right-hand columns separate two effects that are usually discussed as one: what a change does to the neural detector, and what it does to a rule.
 
 **Table 1.3 — Ordinary causes of change in network traffic, and their possible effect on a neural detector and on a rule (author's analysis)**
 
@@ -244,7 +244,7 @@ Four features of this architecture matter for everything that follows.
 
 ### 1.4.2 A worked example
 
-Table 1.6 follows single flows through the hybrid. The numbers are **invented** to show the mechanism. For the example only, suppose the symbolic score of an attack rule with confidence $`q`$ is $`q`$, and that of a benign rule is $`1 - q`$. The draft design uses a different score, which always lies on the rule's own side of the threshold (study protocol, §5.6). The weight is $`\lambda = 0.5`$ and the threshold 0.5.
+Table 1.6 follows single flows through the hybrid. The numbers are **invented** to show the mechanism. For the example only, suppose the symbolic score of an attack rule with confidence $`q`$ is $`q`$, and that of a benign rule is $`1 - q`$. The frozen design uses a different score, which always lies on the rule's own side of the threshold (study protocol, §5.6). The weight is $`\lambda = 0.5`$ and the threshold 0.5.
 
 **Table 1.6 — Five flows through the hybrid (invented numbers, not results)**
 
@@ -388,7 +388,7 @@ These dilemmas raise practical questions that a security team adopting a hybrid 
 
 ### 1.6.1 What has been done
 
-Chapter 2 reports six adversarial literature search rounds (15–18 December 2026) and reviews what they found. The conclusion, stated in full in Chapter 3, is that **every component of the problem has prior work, but no study was found that does the whole**. Prior work has separately demonstrated each of the following:
+Chapter 2 reports seven adversarial literature search rounds (15–23 December 2026; the last one mainly opened works that had been left unread) and reviews what they found. The conclusion, stated in full in Chapter 3, is that **every component of the problem has prior work, but no study was found that does the whole**. Prior work has separately demonstrated each of the following:
 - drift-aware adaptation of predictive intrusion detectors;
 - online and evolving fuzzy, belief-rule and other interpretable detectors, including rule growing, pruning, merging and recall;
 - neuro-symbolic intrusion detection;
@@ -448,7 +448,7 @@ The common obstacle is **isolation**. To say what *the rule layer* costs or gain
 
 ### 1.6.4 What kind of claim this is
 
-"No study was found" is a statement about a finite search, not a proof that nothing exists. Its limits are reported rather than hidden: some full texts could not be opened, two major citation databases could not be searched, and the searches and readings were done with an AI assistant without independent human double-screening (§2.1.10, §2.1.11, §2.1.16). The conditions under which the gap would have to be narrowed or withdrawn are fixed in advance (§3.9.2).
+"No study was found" is a statement about a finite search, not a proof that nothing exists. Its limits are reported rather than hidden: some full texts could not be opened, the citation database Scopus could not be searched and Web of Science only with seven queries, and the searches and readings were done with an AI assistant without independent human double-screening (§2.1.10, §2.1.11, §2.1.16). The conditions under which the gap would have to be narrowed or withdrawn are fixed in advance (§3.9.2).
 
 ---
 
@@ -466,7 +466,7 @@ The common obstacle is **isolation**. To say what *the rule layer* costs or gain
 |---|---|---|---|
 | O1 | Establish, by an adversarial literature review, exactly which parts of the problem prior work occupies and which remain open | 1 Research definition (**complete**, with listed open items) | 2 |
 | O2 | State the research gap, research questions, constructs, claim rules and scope without ambiguity | 1 Research definition (**complete**) | 3 |
-| O3 | Specify a controlled experimental design that isolates the rule layer's contribution on a shared adaptive neural trajectory | 2 Design (in progress) | 4 |
+| O3 | Specify a controlled experimental design that isolates the rule layer's contribution on a shared adaptive neural trajectory | 2 Design (complete; frozen 22 December 2026) | 4 |
 | O4 | Implement the hybrid detector, the rule-maintenance operator and the evaluation harness, and verify them on synthetic data | 3 Implementation | 5 (to be written) |
 | O5 | Run the pre-registered experiments on four controlled CIC-IDS2017 scenarios and one independent dataset | 5 Experiments | 6 (to be written) |
 | O6 | Analyse the results exactly as pre-registered and report them, including null and unfavourable results | 7 Analysis and write-up | 6–7 (to be written) |
@@ -581,7 +581,7 @@ The contribution is **empirical and controlled**. It does not rest on the novelt
 | C3 | A **rule-layer** comparison of drift-triggered and budget-matched periodic maintenance | Triggered-versus-scheduled comparisons for **model retraining** (Simonetto et al., 2025; Sadeghian et al., 2026; Ceschin et al., 2024, gated against ungated only) |
 | C4 | A **drift-time** account of the hybrid's accuracy–transparency trade-off in NIDS | Static hybrid transparency (Wang & Lin, 2021; Frost et al., 2024); explanation consistency under updates outside NIDS (Matsuno, 2024; Suzuki, 2026; Bansal et al., 2019) |
 | C5 | Evidence on **when fused rule authority helps or harms** an adaptive detector, with moderators | Frozen expert rules fused with an adaptive spam filter (Cormack & Lynam, 2007) |
-| C6 | A reusable, to-be-pre-registered **experimental design** for isolating a rule layer's contribution on a shared adaptive trajectory | The conceptual proposal of lifecycle-ablation baselines for governed symbolic forgetting (Shahzad, 2026), which has no implementation |
+| C6 | A reusable **experimental design**, frozen before any outcome, for isolating a rule layer's contribution on a shared adaptive trajectory | The conceptual proposal of lifecycle-ablation baselines for governed symbolic forgetting (Shahzad, 2026), which has no implementation |
 
 (These contribution numbers are unrelated to the C1–C5 scoring scheme of an earlier gap wording, which appears only in Chapter 2 and is always labelled there.)
 
@@ -623,7 +623,7 @@ The project follows a **sequential, stage-gated (waterfall) lifecycle**. Each st
 
 ```mermaid
 flowchart LR
-    S1["Stage 1<br/>Research definition<br/>✅ complete"] --> S2["Stage 2<br/>Design<br/>▶ in progress"]
+    S1["Stage 1<br/>Research definition<br/>✅ complete"] --> S2["Stage 2<br/>Design<br/>✅ complete"]
     S2 --> S3["Stage 3<br/>Implementation<br/>(synthetic tests)"]
     S3 --> S4["Stage 4<br/>Compute planning"]
     S4 --> S5["Stage 5<br/>Experiments"]
@@ -642,7 +642,7 @@ The empirical method is a **controlled, paired, seed-replicated experiment**.
 1. **Shared neural trajectory.** For each scenario and seed, one adaptive neural trajectory is computed and fixed.
 2. **Rule-layer arms.** Every rule-layer arm is scored on that same trajectory. Arms differ only in how the rule layer is maintained, so a difference between two rule-layer arms is attributable to rule maintenance, not to differences in the neural detector.
 3. **Inferential unit.** The seed is the inferential unit.
-4. **Fixed in advance.** Hypotheses, margins, multiplicity corrections and the mapping from result patterns to headline claims are to be frozen before any outcome exists, following the logic of preregistration (Nosek et al., 2018).
+4. **Fixed in advance.** Hypotheses, margins, multiplicity corrections and the mapping from result patterns to headline claims were frozen on 22 December 2026, before any outcome exists, following the logic of preregistration (Nosek et al., 2018).
 
 **Figure 1.14 — The experiment in one picture: one detector history, many rule policies**
 
@@ -713,7 +713,7 @@ The wider point concerns maintenance as such. Sculley et al. (2015) argued that 
 
 **Table 1.22 — Chapters, their content and their status**
 
-| Chapter | Content | Status (22 Dec 2026) |
+| Chapter | Content | Status (23 Dec 2026) |
 |---|---|---|
 | Front matter | Title, abstract, contents, abbreviations, notation, glossary | Abstract **provisional**; completed at the end |
 | 1 Introduction | Motivation, problem, aim, research questions, scope, contributions | **Written (Stage 1)** |

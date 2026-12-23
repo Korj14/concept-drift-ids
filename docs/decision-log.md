@@ -296,3 +296,17 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Left at abstract level:** about 70 other IEEE and ACM entries. The thesis states their reading level.
 - **SHA-256** of `docs/research-gap.md` as stored in Git: `a9834ae70873545f9ad17bbbd4c2184e581141eb56e6cbf0965929655e0c50cc`
 - **Replaces:** the hash of `research-gap.md` in the entry "Delany & Bridge read", and the count of 22 in the entry that added Maranto & Thua.
+
+## 23 December 2026 — Chapters 1–4 read through and corrected
+
+- **Decided by:** Claude, on the owner's instruction "Do the read-through".
+- **What:** the front matter and Chapters 1–4 were read from start to finish, to find contradictions, outdated statements, repetition and errors before the owner reads them. Claude read Chapters 1, 3 and 4 and part of Chapter 2; four Claude agents read the other ten sections of Chapter 2, and Claude compared their points with the text and the reference list. This is not a review by a person.
+- **What was wrong:**
+  - Many sentences dated from before Round 7. They called works unread that have since been read, or gave too low a reading level.
+  - Some tables and texts disagreed. The scores of MARTO now follow its full text everywhere.
+  - Figure 2.34 showed an older rule lifecycle than the frozen protocol. It now matches Figure 4.6.
+  - Some counts were too low: datasets per work (Table 2.141, Figure 2.79) and reading levels (Figure 2.25).
+  - Some cross-references pointed to the wrong table or to none.
+- **Evidence for RQ3:** the count of 24 verdicts is unchanged. Read in full or searched, 17 now carry a verdict, not 16; the added one (Poenaru-Olaru et al., 2024) favours the schedule. The expected direction is unchanged.
+- **Not settled:** the three classes recorded for Irwin & Friedman (2008) add up to 624 tests, not the 634 stated. The paper could not be opened again, so the thesis says so.
+- **Unchanged:** the gap wording, the research questions, the kill conditions and the frozen protocol.

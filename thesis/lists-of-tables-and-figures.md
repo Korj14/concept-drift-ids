@@ -112,7 +112,7 @@
 | [2.79](02-literature-review/2.07-neuro-symbolic-detection.md) | Comparator designs found in neuro-symbolic work, against the arms the thesis requires (D1) |
 | [2.80](02-literature-review/2.07-neuro-symbolic-detection.md) | The questions about Young and Ji (2025) that were open until the full text was read, and the answers |
 | [2.81](02-literature-review/2.07-neuro-symbolic-detection.md) | Scores of the main works of this strand against the earlier five-component wording of the gap (C1 flow-level; C2 drift event gates rule change; C3 validated, versioned lifecycle; C4 matched comparator isolating symbolic evolution; C5 longitudinal rule or explanation quality under delayed labels), with the adopted mapping |
-| [2.82](02-literature-review/2.07-neuro-symbolic-detection.md) | Minor, title-screened and snippet-level works in the strand |
+| [2.82](02-literature-review/2.07-neuro-symbolic-detection.md) | Minor works in the strand, with reading levels |
 | [2.83](02-literature-review/2.07-neuro-symbolic-detection.md) | Disagreements between the notes on works in this strand, and how they are resolved here |
 | [2.84](02-literature-review/2.07-neuro-symbolic-detection.md) | Groups and items to monitor for pre-emption, from the notes |
 | [2.85](02-literature-review/2.07-neuro-symbolic-detection.md) | What this strand establishes, and what it leaves open for this thesis |
@@ -249,7 +249,7 @@
 | [4.29](04-proposed-solution.md) | Results that are not answers |
 | [4.30](04-proposed-solution.md) | Synthesis across scenarios ([Protocol]) |
 | [4.31](04-proposed-solution.md) | Largest seed-to-seed SD of the difference at which equivalence can be shown with power 0.80 (calculated for a true difference of 0; not based on any data) |
-| [4.32](04-proposed-solution.md) | Runs implied by the design (calculated from Table 4.7 and Table 4.24; five scenarios) |
+| [4.32](04-proposed-solution.md) | Runs implied by the design (calculated from Table 4.7, Table 4.24 and §4.9.1; five scenarios unless stated) |
 | [4.33](04-proposed-solution.md) | Core patterns of the outcome-to-claim map |
 | [4.34](04-proposed-solution.md) | Wording added for RQ2 and RQ3 in the map |
 | [4.35](04-proposed-solution.md) | Safeguards ([Decided] D5, D7; [Protocol] procedures) |
@@ -279,12 +279,12 @@
 | [1.13](01-introduction.md) | Project stages and the chapters each stage produces |
 | [1.14](01-introduction.md) | The experiment in one picture: one detector history, many rule policies |
 | [2.1](02-literature-review/2.00-introduction.md) | The chapter as an argument |
-| [2.2](02-literature-review/2.01-review-method.md) | Timeline of the six search rounds, the gap revision and the planned refresh |
+| [2.2](02-literature-review/2.01-review-method.md) | Timeline of the seven search rounds, the gap revision and the planned refresh |
 | [2.3](02-literature-review/2.01-review-method.md) | Screening, grading and threat assessment applied to each record |
 | [2.4](02-literature-review/2.01-review-method.md) | Evolution of the verdict from the earlier wording to the adopted gap |
 | [2.5](02-literature-review/2.01-review-method.md) | Families of sources used in the review, and those that were unavailable |
 | [2.6](02-literature-review/2.01-review-method.md) | Items unread at the end of round 6 and the research questions they could narrow (most were closed in round 7, §2.1.11.1) |
-| [2.7](02-literature-review/2.01-review-method.md) | PRISMA-style flow of records through the six rounds (counts as recorded; stages without a recorded count are marked) |
+| [2.7](02-literature-review/2.01-review-method.md) | PRISMA-style flow of records through rounds 1 to 6 (counts as recorded; stages without a recorded count are marked) |
 | [2.8](02-literature-review/2.02-organising-framework.md) | The literature map: strands converging on the thesis's question |
 | [2.9](02-literature-review/2.02-organising-framework.md) | How the strands feed the research questions |
 | [2.10](02-literature-review/2.02-organising-framework.md) | Four questions asked of every work, in order |
@@ -316,13 +316,13 @@
 | [2.36](02-literature-review/2.07-neuro-symbolic-detection.md) | Map of the works reviewed in Section 2.7 |
 | [2.37](02-literature-review/2.07-neuro-symbolic-detection.md) | Timeline of the main works in this strand (dates as recorded in the notes) |
 | [2.38](02-literature-review/2.07-neuro-symbolic-detection.md) | Two independent axes of neural–symbolic integration: where rules come from and how they are admitted (left), and how much decision authority they then hold (right) |
-| [2.39](02-literature-review/2.07-neuro-symbolic-detection.md) | The six authority patterns found in neuro-symbolic NIDS, drawn as decision paths for one flow |
+| [2.39](02-literature-review/2.07-neuro-symbolic-detection.md) | Six of the eight authority patterns of Table 2.75, drawn as decision paths for one flow (feature injection and constraint training, which act only through the model, are not drawn) |
 | [2.40](02-literature-review/2.07-neuro-symbolic-detection.md) | Fusion as used in the static neuro-symbolic NIDS literature and in this thesis: the difference lies in what changes over time |
 | [2.41](02-literature-review/2.07-neuro-symbolic-detection.md) | Where staleness enters a distilled rule layer: two references diverge once the teacher adapts |
 | [2.42](02-literature-review/2.07-neuro-symbolic-detection.md) | Adaptation loops in the three best-documented adaptive neuro-symbolic NIDS designs |
 | [2.43](02-literature-review/2.07-neuro-symbolic-detection.md) | Rule states specified in prior adaptive neuro-symbolic NIDS work (ARS-IDS, specification only) compared with IDSForge's grow-only rule set |
 | [2.44](02-literature-review/2.07-neuro-symbolic-detection.md) | Young and Ji (2025) taken through the kill conditions, with the answers from the full text |
-| [2.45](02-literature-review/2.07-neuro-symbolic-detection.md) | Positioning of neuro-symbolic NIDS and distillation works by the authority of the rule layer and the adaptivity of the learned part (positions are the author's qualitative assessment, based on the reading levels in a table in this section) |
+| [2.45](02-literature-review/2.07-neuro-symbolic-detection.md) | Positioning of neuro-symbolic NIDS and distillation works by the authority of the rule layer and the adaptivity of the learned part (positions are the author's qualitative assessment, based on Table 2.76 and the reading levels given there) |
 | [2.46](02-literature-review/2.08-rule-lifecycles-and-decay.md) | Map of the strand: three conceded components and their sub-literatures |
 | [2.47](02-literature-review/2.08-rule-lifecycles-and-decay.md) | Timeline of the works reviewed in §2.8 (selected; year of publication or posting as given in the notes) |
 | [2.48](02-literature-review/2.08-rule-lifecycles-and-decay.md) | SpamAssassin test trend classes in Irwin and Friedman (2008): 634 tests over five years (counts as reported) |
@@ -333,7 +333,7 @@
 | [2.53](02-literature-review/2.08-rule-lifecycles-and-decay.md) | Positioning of the main works by completeness of the lifecycle mechanism and by how well the comparator isolates the effect of rule maintenance (positions are the author's qualitative assessment, based on the tables of §§2.8.3–2.8.4; "ThesisDesign" marks the intended position of the study design, not a result) |
 | [2.54](02-literature-review/2.09-triggered-versus-scheduled.md) | Map of the trigger-versus-schedule literature reviewed in this section |
 | [2.55](02-literature-review/2.09-triggered-versus-scheduled.md) | Verdicts in the trigger-versus-schedule matrix, all 24 rows with a recorded verdict (counts computed by the author from Table 2.100) |
-| [2.56](02-literature-review/2.09-triggered-versus-scheduled.md) | Verdicts in the same matrix, restricted to studies read in full or partial full text or searched in full, n = 16 (counts computed by the author from Table 2.100) |
+| [2.56](02-literature-review/2.09-triggered-versus-scheduled.md) | Verdicts in the same matrix, restricted to studies read in full or partial full text or searched in full, n = 17 (counts computed by the author from Table 2.100) |
 | [2.57](02-literature-review/2.09-triggered-versus-scheduled.md) | How budget control shapes what a trigger-versus-schedule comparison can show (synthesis by the author from Table 2.103) |
 | [2.58](02-literature-review/2.09-triggered-versus-scheduled.md) | Why label delay postpones a supervised trigger (illustrative sequence; the author's reading of the mechanism reported by Ceschin et al. 2024, Simonetto et al. 2025 and Alencar et al. 2026) |
 | [2.59](02-literature-review/2.09-triggered-versus-scheduled.md) | Separating candidate generation from acceptance after a trigger (states drawn from Fernández-Barrios et al. 2026, Sadeghian et al. 2026, Ndichu et al. 2026 and Zaganjori et al. 2026) |
@@ -343,7 +343,7 @@
 | [2.63](02-literature-review/2.09-triggered-versus-scheduled.md) | Timeline of the trigger-versus-schedule and delayed-label literature reviewed in this section |
 | [2.64](02-literature-review/2.10-hybrid-models-and-explanation.md) | Three ways of splitting the input between an interpretable part and a black-box model. In the partition and deferral designs, a covered row is decided by the interpretable part alone; in the thesis's design, a covered row is decided jointly, and the neural detector itself changes over time. |
 | [2.65](02-literature-review/2.10-hybrid-models-and-explanation.md) | Why the sign of fused rule authority is conditional. The thesis's four-state decomposition of covered rows (research-gap §4) predicts help only on "valid but unfaithful" rows; prior studies fall on different branches depending on rule provenance, learner strength and drift. |
-| [2.66](02-literature-review/2.10-hybrid-models-and-explanation.md) | The four per-rule states defined in the research-gap document (§4), shown as transitions under drift. Validity is measured against matured labels; fidelity against the current detector. Prior fidelity studies measure only the horizontal axis (agreement with a model), at one time point; none tracks transitions between these states. |
+| [2.66](02-literature-review/2.10-hybrid-models-and-explanation.md) | The four per-rule states defined in the research-gap document (§4), shown as transitions under drift. Validity is measured against matured labels; fidelity against the current detector. Prior fidelity studies measure only fidelity (agreement with a model), mostly at one time point; none tracks transitions between these states. |
 | [2.67](02-literature-review/2.10-hybrid-models-and-explanation.md) | How explanation quality of a rule layer can degrade across model updates. The detector adapts while the rule layer stays fixed, so fidelity can fall without any change in the world; drift can lower validity once labels mature; and maintenance itself creates churn and compatibility loss between versions. Prior work measures each arrow separately, mostly across one update. |
 | [2.68](02-literature-review/2.10-hybrid-models-and-explanation.md) | Positioning of hybrid and explanation-over-time works on two axes: static versus temporal evaluation, and explanation of a single model versus a rule layer that shares decisions with a learned model. Positions are the author's qualitative assessment |
 | [2.69](02-literature-review/2.10-hybrid-models-and-explanation.md) | Timeline of the works reviewed in this section. The static hybrid-model line (2016–2024) and the explanation-under-update line (2016–2026) develop in parallel; intrusion-detection items cluster in 2026. |
@@ -355,14 +355,14 @@
 | [2.75](02-literature-review/2.11-attribution-and-governance.md) | The drift-gated structural revision loop of LL-NS-XAI (Alayed, Tahir and Ul Hassan, 2026) as read in full text. Removing the meta-cognitive gate freezes the structure and cost 52% (structural drift) and 61% (ontological emergence) against under 8% for the full system; there is no periodic-revision arm. |
 | [2.76](02-literature-review/2.11-attribution-and-governance.md) | Mindmap of the cross-domain analogues recorded by the searches, grouped by domain. Process mining and several signature ecosystems were searched only thinly, so their branches record an absence of evidence. |
 | [2.77](02-literature-review/2.11-attribution-and-governance.md) | Timeline of the patents recorded by the searches, by priority or filing date as given in the notes (dates marked unverified are estimates recorded as such in the notes). The 2026 cluster is consistent with the surge of Chinese filings the searches observed; none of the patents reports a controlled comparison. |
-| [2.78](02-literature-review/2.11-attribution-and-governance.md) | Selected theses positioned by how central symbolic rules are (horizontal) and whether a drift signal gates updates (vertical). Positions are the author's qualitative assessment. Only Visman and, by design, Firouzi lie in the upper-right quadrant, and neither evaluates rule-layer maintenance against a frozen-rule arm on a shared adaptive detector. |
+| [2.78](02-literature-review/2.11-attribution-and-governance.md) | Selected theses positioned by how central symbolic rules are (horizontal) and whether a drift signal gates updates (vertical). Positions are the author's qualitative assessment. Visman, Firouzi (by design) and Grace Kim (metadata only, near the centre) lie in the upper-right quadrant, and none evaluates rule-layer maintenance against a frozen-rule arm on a shared adaptive detector. |
 | [2.79](02-literature-review/2.12-datasets-and-evaluation.md) | Concentration of the reviewed literature on a few laboratory NIDS benchmarks (counts of works listed in Table 2.141; a work using several datasets is counted under each) |
 | [2.80](02-literature-review/2.12-datasets-and-evaluation.md) | Families of datasets used by the reviewed works |
 | [2.81](02-literature-review/2.12-datasets-and-evaluation.md) | Mapping recurring evaluation weaknesses in the reviewed literature to the design requirements (D1–D7) and scope definitions (S1, S2) of the adopted gap |
-| [2.82](02-literature-review/2.12-datasets-and-evaluation.md) | Temporal and label realism of the evaluations in selected reviewed works (positions are the author's qualitative assessment, based on the designs recorded in Table 2.149) |
+| [2.82](02-literature-review/2.12-datasets-and-evaluation.md) | Temporal and label realism of the evaluations in selected reviewed works (positions are the author's qualitative assessment, based on the designs recorded in Table 2.144) |
 | [2.83](02-literature-review/2.13-synthesis.md) | The literature map behind the synthesis: strands, conceded components and closest neighbours |
 | [2.84](02-literature-review/2.13-synthesis.md) | Positioning of the closest neighbours: closeness of setting against strength of the isolating comparator (positions are the author's qualitative assessment) |
-| [2.85](02-literature-review/2.13-synthesis.md) | Number of round-3 entries scored Yes and Partial on each earlier component (73 entries; mixed scores such as "Yes/Partial" counted by their first term; scored against the earlier five-component wording of the gap, §2.1) |
+| [2.85](02-literature-review/2.13-synthesis.md) | Number of round-3 entries scored Yes and Partial on each earlier component (73 entries as the table now stands; mixed scores such as "Yes/Partial" counted by their first term; scored against the earlier five-component wording of the gap, §2.1) |
 | [2.86](02-literature-review/2.13-synthesis.md) | How each research question was classified (occupied, partly occupied, open) |
 | [2.87](02-literature-review/2.13-synthesis.md) | Timeline of the gap statement from the original wording to adoption |
 | [2.88](02-literature-review/2.13-synthesis.md) | From the original claim to the adopted claim: what each finding removed |

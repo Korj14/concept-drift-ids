@@ -28,7 +28,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 
 **Method.** The thesis runs a controlled, paired, seed-replicated experiment.
 1. **Shared trajectory.** For each scenario and seed, one adaptive neural trajectory is computed and fixed. Rule-layer arms are then scored on it, so differences between rule-layer arms come from rule maintenance alone.
-2. **Arms.** The arms are a neural-only reference, a frozen-rule hybrid, drift-triggered and budget-matched periodic maintenance, and counterfactual knockouts of four lifecycle operator groups: addition and refinement, demotion and retirement, reactivation, and confidence refresh.
+2. **Arms.** The arms are a neural-only reference, a frozen-rule hybrid, drift-triggered and budget-matched periodic maintenance, and counterfactual knockouts of four lifecycle operator groups: addition and refinement, demotion and retirement, reactivation, and confidence refresh. An arm that rebuilds the whole rule layer and an adaptive random forest serve as further comparisons.
 3. **Outcomes.** Detection (Matthews correlation coefficient) and transparency (rule coverage, and class-balanced correct symbolic coverage) are measured per window, together with per-rule validity against matured labels and per-rule fidelity to the current detector.
 4. **Scenarios.** Four controlled drift scenarios on CIC-IDS2017, two of them repeated on CSE-CIC-IDS2018, and one stream in natural time order from an independent dataset, APPRAISE.
 5. **Analysis.** Hypotheses, equivalence margins, multiplicity control, a blinded sample-size re-estimation and the mapping from result patterns to headline claims are all fixed before any outcome is seen.
@@ -49,7 +49,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | [Chapter 1 — Introduction](01-introduction.md) | Written (Stage 1) |
 | [Chapter 2 — Literature review](02-literature-review/README.md) | Written (Stage 1) |
 | [Chapter 3 — Problem statement](03-problem-statement.md) | Written (Stage 1) |
-| [Chapter 4 — Proposed solution and methodology](04-proposed-solution.md) | Written (Stage 2), from the frozen protocol 1.2; not independently reviewed |
+| [Chapter 4 — Proposed solution and methodology](04-proposed-solution.md) | Written (Stage 2), from the frozen protocol 1.3; not independently reviewed |
 | Chapter 5 — Implementation and verification | Not started (Stages 3–4) |
 | Chapter 6 — Results | Not started (Stages 5–7) |
 | Chapter 7 — Discussion | Not started (Stage 7) |
@@ -316,6 +316,7 @@ flowchart TB
     - [4.4.2 Why each detected change leads to two updates](04-proposed-solution.md#442-why-each-detected-change-leads-to-two-updates)
     - [4.4.3 Seeds](04-proposed-solution.md#443-seeds)
   - [4.5 Arms](04-proposed-solution.md#45-arms)
+    - [4.5.1 Two comparisons from outside the maintenance scheme](04-proposed-solution.md#451-two-comparisons-from-outside-the-maintenance-scheme)
   - [4.6 Operator groups and the rule lifecycle](04-proposed-solution.md#46-operator-groups-and-the-rule-lifecycle)
     - [4.6.1 Mapping of every transition to exactly one group](04-proposed-solution.md#461-mapping-of-every-transition-to-exactly-one-group)
     - [4.6.2 A worked example of the attribution](04-proposed-solution.md#462-a-worked-example-of-the-attribution)
@@ -341,6 +342,7 @@ flowchart TB
     - [4.12.7 Missing and failed runs](04-proposed-solution.md#4127-missing-and-failed-runs)
     - [4.12.8 Outcome-to-claim map](04-proposed-solution.md#4128-outcome-to-claim-map)
   - [4.13 Information timing, blinding and integrity](04-proposed-solution.md#413-information-timing-blinding-and-integrity)
+    - [4.13.1 An early check before the experiments](04-proposed-solution.md#4131-an-early-check-before-the-experiments)
   - [4.14 What is decided and what is still open](04-proposed-solution.md#414-what-is-decided-and-what-is-still-open)
     - [4.14.1 What the reviews by AI agents changed](04-proposed-solution.md#4141-what-the-reviews-by-ai-agents-changed)
     - [4.14.2 What was amended after the freeze](04-proposed-solution.md#4142-what-was-amended-after-the-freeze)
@@ -390,6 +392,7 @@ flowchart TB
 | M-per | Maintained with all four operator groups | On a schedule with the same cap |
 | M-lag | Maintained with all four operator groups | A fixed number of rows after each M-drift opportunity |
 | M-lf | Maintained with all four operator groups | When a label-free input monitor fires |
+| M-reb | The whole layer is replaced by a newly distilled one | As M-drift |
 | K-S | Maintained with only the operator groups in the set S | As M-drift |
 
 **Notation.** The mathematical symbols are listed in Table 3.8.

@@ -1,6 +1,6 @@
 # Chapter 3 — Problem statement
 
-> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. The problem, the gap wording, the research questions, the constructs and the claim rules in this chapter were **adopted** on 18 December 2026 (research gap v2, with Amendments 1 and 2). They are not provisional. Amendment 3 (22 December 2026) changed one of them: when validity is measured (§3.5.6). Amendments 4 to 8 (22 and 23 December 2026) changed none of these questions. The numerical design parameters quoted in §§3.5–3.6 are those of the frozen study protocol, version 1.2.
+> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. The problem, the gap wording, the research questions, the constructs and the claim rules in this chapter were **adopted** on 18 December 2026 (research gap v2, with Amendments 1 and 2). They are not provisional. Amendment 3 (22 December 2026) changed one of them: when validity is measured (§3.5.6). Amendments 4 to 8 (22 and 23 December 2026) changed none of these questions. The numerical design parameters quoted in §§3.5–3.6 are those of the frozen study protocol, version 1.3.
 
 ---
 
@@ -239,7 +239,7 @@ A **maintenance policy** $`\pi`$ decides two things:
 - **when** a rule-maintenance opportunity opens: never; at drift-signal events; on a fixed schedule;
 - **which** lifecycle transitions may be published: a subset $`S \subseteq G = \{G_{add}, G_{wd}, G_{re}, G_{cr}\}`$.
 
-All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream, or twelve in the longer SC5 (study protocol 1.2, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
+All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream, or twelve in the longer SC5 (study protocol 1.3, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
 
 **Table 3.6 — The arms as maintenance policies**
 
@@ -369,7 +369,7 @@ Some statements about the hybrid need no experiment, because they follow from th
 - **(i) Common threshold:** $`\tau_\lambda = \tau_N = \tau`$.
 - **(ii) Score on the rule's side:** a resolved attack rule gives $`p_R(x) \ge \tau`$, and a resolved benign rule gives $`p_R(x) < \tau`$.
 
-The design is built so that both conditions hold (protocol 1.2); consequence 3 and the note after it say why that was necessary.
+The design is built so that both conditions hold (protocol 1.3); consequence 3 and the note after it say why that was necessary.
 
 **Property 1 (agreement changes nothing).** Under (i) and (ii), if the class of the covering rules equals the neural decision, then the hybrid decision equals the neural decision. *Reason:* both scores lie on the same side of $`\tau`$, and so does any weighted average of them.
 

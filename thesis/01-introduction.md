@@ -625,7 +625,7 @@ The project follows a **sequential, stage-gated (waterfall) lifecycle**. Each st
 flowchart LR
     S1["Stage 1<br/>Research definition<br/>✅ complete"] --> S2["Stage 2<br/>Design<br/>✅ complete"]
     S2 --> S3["Stage 3<br/>Implementation<br/>(synthetic tests)"]
-    S3 --> S4["Stage 4<br/>Compute planning"]
+    S3 --> S4["Stage 4<br/>Compute planning<br/>and early check"]
     S4 --> S5["Stage 5<br/>Experiments"]
     S5 --> S6["Stage 6<br/>Verification"]
     S6 --> S7["Stage 7<br/>Analysis and write-up"]
@@ -719,7 +719,7 @@ The wider point concerns maintenance as such. Sculley et al. (2015) argued that 
 | 1 Introduction | Motivation, problem, aim, research questions, scope, contributions | **Written (Stage 1)** |
 | 2 Literature review | Background and an adversarial review of prior work, organised in strands | **Written (Stage 1)** |
 | 3 Problem statement | The exact gap, decomposed and formalised | **Written (Stage 1)** |
-| 4 Proposed solution | The study design that answers the research questions | **Written in full (Stage 2)**, from the frozen protocol 1.2; not independently reviewed |
+| 4 Proposed solution | The study design that answers the research questions | **Written in full (Stage 2)**, from the frozen protocol 1.3; not independently reviewed |
 | 5 Implementation and verification | The software and its synthetic verification | Not started (Stage 3) |
 | 6 Results | The pre-registered analyses | Not started (Stages 5–7) |
 | 7 Discussion | Interpretation, threats to validity, implications | Not started (Stage 7) |

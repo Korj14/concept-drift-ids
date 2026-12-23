@@ -2,7 +2,7 @@
 
 > **Manuscript status.** Written in outline at the close of Stage 1, and in full on 22 December 2026, when the design was completed and frozen. Two kinds of content appear, and each statement is marked by its source:
 > - **[Decided]** — fixed in Stage 1 by the research gap's design requirements D1–D7 and Amendments 1 to 4 ([`docs/research-gap.md`](../docs/research-gap.md)). These do not change without a recorded amendment.
-> - **[Protocol]** — taken from the study protocol, version 1.2 ([`docs/study-protocol.md`](../docs/study-protocol.md)), frozen on 22 December 2026 and amended the same day and on 24 December 2026 (§4.14.2). Several reviews by AI agents have corrected it, but **no independent person has reviewed it**, and the author decided to do without such a review. Any later change is a recorded amendment.
+> - **[Protocol]** — taken from the study protocol, version 1.3 ([`docs/study-protocol.md`](../docs/study-protocol.md)), frozen on 22 December 2026 and amended the same day and on 24 December 2026 (§4.14.2). Several reviews by AI agents have corrected it, but **no independent person has reviewed it**, and the author decided to do without such a review. Any later change is a recorded amendment.
 >
 > Where the two differ, the protocol decides. No component of the solution has been implemented or run. The numbers in this chapter are counts of raw data, calculations from the design, or invented examples, and each is labelled.
 
@@ -18,7 +18,8 @@ The thesis answers the five research questions with a **controlled, paired, seed
    - frozen;
    - at drift-signal events;
    - on a budget-matched schedule;
-   - with any subset of the four lifecycle operator groups disabled.
+   - with any subset of the four lifecycle operator groups disabled;
+   - rebuilt from scratch at drift-signal events.
 4. Every maintained arm uses one common evidence rule, so arms differ only in *when* maintenance runs and *which* transitions it may publish.
 5. Outcomes are measured per window: detection, coverage, class-balanced correct symbolic coverage, per-rule validity and per-rule fidelity.
 6. Outcomes are compared within seed and analysed under a pre-registered plan, with multiplicity control and a fixed mapping from result patterns to headline claims.
@@ -213,6 +214,7 @@ flowchart LR
         FIX --> ML["M-lag"]
         FIX --> MLF["M-lf"]
         FIX --> K["K-S × 14"]
+        FIX --> MR["M-reb"]
         FIX --> FAC["Factor arms that need no new<br/>Phase A (provenance, gate,<br/>horizon, λ)"]
     end
 ```
@@ -268,6 +270,7 @@ The follow-up gives M-drift two opportunities per detected change. That is a jud
 | **M-per** | R₀, all four groups | Equally spaced clocks, as many as the cap, with a random start per seed (Table 4.9) | Budget-matched schedule comparator | [Decided] arm; [Protocol] clocks |
 | **M-lag** | R₀, all four groups | Each opened M-drift opportunity's clock + 10,000 rows; clocks past the end of the stream are dropped | Secondary: timing by the signal versus immediacy after a neural update | [Protocol] |
 | **M-lf** | R₀, all four groups | Events of the label-free input-shift monitor (no neural update) | Secondary: trigger-signal contrast (D2) | [Decided] factor; [Protocol] monitor |
+| **M-reb** | R₀, then replaced as a whole | As M-drift | Secondary: maintaining single rules against distilling a new layer each time | [Protocol] |
 | **K-S** | R₀, groups S on | As M-drift | 14 non-empty proper subsets of {G_add, G_wd, G_re, G_cr} | [Decided] |
 
 **Table 4.8 — What each comparison isolates, and what it cannot**
@@ -280,6 +283,7 @@ The follow-up gives M-drift two opportunities per detected change. That is a jud
 | M-drift against M-per | Timing by the supervised signal, synchronised with neural updates | Drift detection as such |
 | M-lag against M-drift | The effect of acting later than the signal (descriptive) | A causal role of the signal |
 | M-lf against M-drift | A different signal (descriptive) | The effect of being synchronised with neural updates, which also differs |
+| M-drift against M-reb (§4.5.1) | The value of keeping, checking and replacing rules one by one, at the same moments and on the same evidence | Why single rules differ |
 | M-drift against N | The net effect of a maintained rule layer | Which rows or rules produced it |
 
 **Budget matching** [Protocol]:
@@ -311,6 +315,16 @@ timeline
     Mid stream : M-per clocks 2 and 3
     Late stream : further monitor events (cap of 4 per arm) : M-per clock 4
 ```
+
+### 4.5.1 Two comparisons from outside the maintenance scheme
+
+All the arms above are versions of one idea: keep a rule layer and change single rules. A reader may ask two simpler questions, and the design answers them since version 1.3 [Protocol, protocol §§4, 4.1].
+
+**Why not rebuild all the rules each time?** The arm **M-reb** does that. It acts at the same moments as M-drift, uses the same evidence, the same candidate rules and the same gate. But it throws the old layer away and installs whatever passed. If nothing passes, the layer is empty and the detector decides alone. If M-reb does as well as M-drift, then keeping track of single rules brings no gain in detection, and the thesis will say so. What may still speak for maintenance is stability: how much the rules change between versions. That is reported beside it.
+
+**How good is the system compared with something established?** An **adaptive random forest** (Gomes et al., 2017) runs on the same streams, with the same features and the same late labels. It is a known method for changing streams, and several of the reviewed intrusion-detection studies use it (§2.5). Every setting is the default of the software library. It is a point of reference, not an arm: it has no rules and is another kind of model, so the comparison says nothing about rule maintenance. It runs on 10 seeds per scenario. If it detects better than the hybrid, this is stated among the main results. One weakness is known beforehand: in one study with late labels, such a forest did better without its drift detectors (Ceschin et al., 2024).
+
+Both comparisons give estimates only. They add no hypothesis, and the wording for each possible result is fixed (protocol §8.7).
 
 ---
 
@@ -843,6 +857,7 @@ These are estimation-only and carry no p-value-based claims [Protocol §8.3]:
 - PR-AUC versions of the estimands;
 - the total post-region N − F;
 - M-lag − M-drift, M-lf − M-drift and M-lf − M-per;
+- M-drift − M-reb, and N, F and M-drift against the adaptive random forest (§4.5.1);
 - exact Shapley values with interactions;
 - single-group contrasts and full-context effects;
 - all factor contrasts;
@@ -862,7 +877,7 @@ These are estimation-only and carry no p-value-based claims [Protocol §8.3]:
 | Primary pool | SC2–SC7; at least three evaluable scenarios are required. The pool of the first frozen design, SC2–SC5, is always shown beside it |
 | Sensitivity pools | Adding SC1; leaving each scenario out in turn |
 | Consistent-direction claim (H1, HR, H2, H5, H2m) | HKSJ 95% CI excludes 0, **and** the same sign in every pooled scenario (all but one if k ≥ 4), **and** no scenario's 95% CI entirely of the opposite sign, **and**, for a wider claim, own tests that reject in the same direction: SC6 and SC7 for constructed streams beyond CIC-IDS2017, SC5 for natural traffic |
-| Equivalence claim (H3, H3m) | HKSJ 90% CI within the margin, **and** every scenario's estimate within the margin and its 90% CI within twice the margin, **and** no scenario classified superior or inferior, **and**, for a wider claim, SC6 and SC7 (constructed streams) or SC5 (natural traffic) themselves equivalent |
+| Equivalence claim (H3, H3m) | HKSJ 90% CI within the margin, **and** every scenario's estimate within the margin and its 90% CI within twice the margin, **and** no scenario classified superior or inferior, **and**, for a wider claim, SC6 and SC7 (constructed streams) or SC5 (natural traffic) themselves equivalent. A scenario in which maintenance gained nothing measurable cannot support a wider claim: there, equivalence is trivial |
 | Multiplicity | Synthesis intervals are not adjusted across estimands, and this is stated with every result |
 | Interpretation | A summary across *these streams*, not a population of environments. SC6 and SC7 repeat two designs on data by the same makers; only SC5 bears on natural traffic elsewhere |
 
@@ -903,14 +918,17 @@ The lumped variance $`s^2_b`$ is never smaller than the ordinary sample variance
 | Component | Per seed and scenario | At 40 seeds | At 120 seeds |
 |---|---|---|---|
 | Neural trajectories (Phase A), core | 1 | 280 | 840 |
-| Core arms scored (N, F, M-drift, M-per, M-lag, M-lf and 14 knockouts) | 20 | 5,600 | 16,800 |
+| Core arms scored (N, F, M-drift, M-per, M-lag, M-lf, M-reb and 14 knockouts) | 21 | 5,880 | 17,640 |
 | Re-scorings for λ = 0.7 and 0.9 (F, M-drift, M-per) | 6 | 1,680 | 5,040 |
 | Factor modules: extra neural trajectories, 10 seeds (two latency levels, one capacity level) | 3 | 210 | 210 |
 | Factor modules: extra arms scored, 10 seeds (provenance 6, gate 2, latency 8, horizon 4, capacity 4) | 24 | 1,680 | 1,680 |
 | Corrected dataset (§4.9.1), SC1–SC4 only, 10 seeds: neural trajectories | 1 | 40 | 40 |
 | Corrected dataset, SC1–SC4 only, 10 seeds: arms scored (N, F, M-drift, M-per) | 4 | 160 | 160 |
+| Adaptive random forest, 10 seeds | 1 | 70 | 70 |
+| Early check (§4.13.1), 2 streams, 40 seeds: neural trajectories | 1 | 80 | 80 |
+| Early check, arms scored (N, F) | 2 | 160 | 160 |
 
-Training and updating neural detectors is expected to be the main cost, and it grows with the number of *trajectories*, not with the number of arms. Sharing one trajectory among 20 arms therefore makes the comparison fair and should also help to make 14 knockout arms affordable. Generating rules and computing attributions add costs that grow with the number of arms. Nothing has been timed; Stage 4 must measure it.
+Training and updating neural detectors is expected to be the main cost, and it grows with the number of *trajectories*, not with the number of arms. Sharing one trajectory among 21 arms therefore makes the comparison fair and should also help to make 14 knockout arms affordable. Generating rules and computing attributions add costs that grow with the number of arms. Nothing has been timed; Stage 4 must measure it.
 
 ### 4.12.7 Missing and failed runs
 
@@ -951,7 +969,7 @@ The map fixes, before any outcome exists, what may be said for each pattern of r
 
 Three qualifiers apply to every headline:
 - If H1 or HR misses its synthesis rule, there is no general headline; the disagreement is the result.
-- The headline carries "on constructed CIC-IDS2017 streams", unless the own tests of SC6 and SC7 (for CSE-CIC-IDS2018) or of SC5 (for natural traffic) support more.
+- The headline names its data. "On constructed CIC-IDS2017 streams" is used only if SC2–SC5 meet the rule without SC6 and SC7. Wider wording needs the own tests of SC6 and SC7 (for CSE-CIC-IDS2018) or of SC5 (for natural traffic), for every claim in the sentence.
 - Every headline carries the scope of Amendment 2.
 
 ---
@@ -965,9 +983,21 @@ Three qualifiers apply to every headline:
 | No look-ahead | No detector, scheduler, updater, operator or threshold uses the boundary, future labels or future rows |
 | Training-only fitting | Preprocessing, detector training, R₀ and thresholds use training and development data only |
 | Phase isolation | Phase A is fixed before Phase B; Phase B is read-only |
-| Blinding | No outcome is computed or viewed until the design and the analysis code are frozen. Outcomes stay sealed until verification passes. The single exception is the automated n_final |
+| Blinding | No outcome is computed or viewed until the design and the analysis code are frozen. Outcomes stay sealed until verification passes. The exceptions are the automated n_final, the automated verdict of the early check (§4.13.1) and, only if that verdict is "no-go", the values of the check |
 | Analysis code tested first | On synthetic streams, including a null construction (all arms copies of one arm) and a planted-effect construction |
 | Reporting | Figures and reports generated only from recorded evidence; null, inferior and heterogeneous results reported with equal prominence |
+
+### 4.13.1 An early check before the experiments
+
+The attacks in the constructed streams are easy to recognise (§4.9.5). It is possible that the detector and the frozen rules both stay close to perfect after the change. The full study would then have nothing to explain, and this would be known only after thousands of runs. An early check guards against that [Protocol, protocol §10.1].
+
+**What is run.** Two small streams are built from CIC-IDS2017 rows that no scenario uses. In one, HTTPS appears (as in SC1); in the other, password guessing on FTP (as in SC4). Only the detector and the frozen rules are run, with 40 seeds each. No maintained arm is run.
+
+**The rule.** The check says *no-go* only if both streams show that stale rules change detection by less than 0.03 MCC, in either direction, or that the rules hardly decide anything. Otherwise it says *go*. A large effect against the expectation is also a go, so the check cannot favour the hoped-for result.
+
+**What is seen.** After a *go*, only that word is given out; the values stay sealed with all other outcomes. After a *no-go*, the values are opened, and the author decides whether to run the study and expect a null result, or to amend it. An amendment made then may change only the scenarios, and every scenario it touches counts as exploratory.
+
+**What it cannot do.** A *go* does not promise an effect. If there is none, the check notices in about 98% of cases when seeds vary little (an SD of 0.04), but in only about 55% when they vary more (0.06). These figures come from a simulation without real data.
 
 ---
 
@@ -975,7 +1005,7 @@ Three qualifiers apply to every headline:
 
 Writing this thesis alongside the work, and a critical reading by AI reviewers, produced a list of 31 open points in the draft design. Draft v0.8 of the protocol settled 25 of them on 22 December 2026, and five more that came up on the way. Draft v0.9, of the same day, selected the independent dataset and corrected the errors found by three further AI reviews. After a fourth, version 1.0 was frozen. Version 1.1 amends it (§4.14.2). Table 4.36 shows the state of each point. The decisions were taken by the AI assistant on the author's instruction, and nobody independent has checked them.
 
-**Table 4.36 — The design points, and how each was settled ([Protocol], version 1.2)**
+**Table 4.36 — The design points, and how each was settled ([Protocol], version 1.3)**
 
 | # | Point | Settled as | State |
 |---|---|---|---|
@@ -1022,7 +1052,7 @@ Points 12 to 16 are judgements, and so are six further positions: that the SC5 c
 
 ```mermaid
 flowchart TB
-    P["Protocol 1.2 with SC1–SC7<br/>(steps 2.1–2.3a)"] --> F["Design frozen, hash recorded<br/>(step 2.5)"]
+    P["Protocol 1.3 with SC1–SC7<br/>(steps 2.1–2.3a)"] --> F["Design frozen, hash recorded<br/>(step 2.5)"]
     F --> I["Stage 3 may start"]
     I --> E["Stage 5: experiments"]
     R["Any later change"] -. "only by<br/>recorded amendment" .-> F
@@ -1053,6 +1083,8 @@ AI agents have attacked the design in several rounds. They are not independent r
 The design was frozen on 22 December 2026 as version 1.0 and amended the same day. The literature check had opened published error studies of CIC-IDS2017, and three of its errors reached into SC1–SC4. No detector had been trained, so no outcome could have influenced the changes. They are: the payload rule; a new definition of SC2's change; a new benign source for SC4; and a planned analysis on the corrected dataset (all in §4.9.1). The arms, estimands, hypotheses, tests, margins and seeds did not change.
 
 A second amendment (version 1.2, 24 December 2026) added SC6 and SC7 and widened the synthesis and the claim rules to them (§4.9.5). It also states that SC5 hardly changes. Again no detector had been trained. SC1–SC5, the arms, hypotheses, tests and margins stayed as they were.
+
+A third amendment (version 1.3, the same day) added the two comparisons of §4.5.1 and the early check of §4.13.1. An AI agent then attacked the second and third amendments. Two of its findings show what could have gone wrong. With the 10 seeds first planned, the early check would hardly ever have said *no-go*, whatever the truth; it now has 40. And a calm stream such as SC5 could have "confirmed" that trigger and schedule are equal, simply because maintenance did nothing there; such a result is now called trivial and supports no wider claim.
 
 **The lesson of SC2.** Version 1.0 chose its shift by a large distance between two sets of flows, without asking what caused it. The cause was mostly broken flows. Had the study run that way, SC2 would have measured how rules cope with extraction errors.
 
@@ -1139,4 +1171,4 @@ flowchart TB
 
 ## 4.18 Chapter summary
 
-The solution to a lack of controlled evidence is a controlled study. One adaptive detector history per seed is shared by every arm, so that rule-maintenance policies can be compared with everything else held still. Four switchable groups of operations make recovery attributable, a common budget and evidence rule make trigger and schedule comparable, and an analysis plan written beforehand decides what each pattern of results will be allowed to mean. The arms, factors, estimands and integrity requirements are decided. The evidence rule, the operator mapping, the tests, the margins, the seed rule and all seven scenarios are specified in version 1.2 of the protocol, which is frozen. How the independent dataset was labelled has been checked against its paper. No independent person has reviewed the design, and none will; this is stated as a limitation. Nothing has been implemented or run.
+The solution to a lack of controlled evidence is a controlled study. One adaptive detector history per seed is shared by every arm, so that rule-maintenance policies can be compared with everything else held still. Four switchable groups of operations make recovery attributable, a common budget and evidence rule make trigger and schedule comparable, and an analysis plan written beforehand decides what each pattern of results will be allowed to mean. The arms, factors, estimands and integrity requirements are decided. The evidence rule, the operator mapping, the tests, the margins, the seed rule and all seven scenarios are specified in version 1.3 of the protocol, which is frozen. How the independent dataset was labelled has been checked against its paper. No independent person has reviewed the design, and none will; this is stated as a limitation. Nothing has been implemented or run.

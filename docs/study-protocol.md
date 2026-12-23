@@ -1,6 +1,6 @@
 # Study protocol
 
-**Version:** 1.2, 24 December 2026 (version 1.0 with the dated amendments in §15). **Status:** FROZEN, **without review by an independent person**; the owner decided on 23 December 2026 that the study does without one (decision log). The hash of this file is in the decision log. Every change is a dated amendment, listed in §15 and in the decision log.
+**Version:** 1.3, 24 December 2026 (version 1.0 with the dated amendments in §15). **Status:** FROZEN, **without review by an independent person**; the owner decided on 23 December 2026 that the study does without one (decision log). The hash of this file is in the decision log. Every change is a dated amendment, listed in §15 and in the decision log.
 **Governed by:** [`research-gap.md`](research-gap.md). "D1–D7" and "Amendment 1" to "Amendment 8" refer to it.
 
 **What this document is.** The concrete study design required by the research gap. It must be complete and frozen before any experiment runs. No independent person has reviewed it.
@@ -10,6 +10,8 @@
 **What changed in v1.1.** How SC1–SC4 are built: attack flows without attacker payload are removed, SC2 changes in a different way, SC4 takes its benign traffic from other half-days, and one analysis on a corrected version of the dataset is now planned (§11.1–11.2, §15). Nothing else changed.
 
 **What changed in v1.2.** Two scenarios are added, SC6 and SC7. They repeat the designs of SC3 and SC4 on a second dataset, the corrected CSE-CIC-IDS2018 (§11.6). The synthesis and the claim rules are extended to them (§8.4, §8.7). Arms, estimands, hypotheses, tests, margins and the seeds of SC1–SC5 are unchanged.
+
+**What changed in v1.3.** Two comparisons are added: an arm that rebuilds the whole rule layer (M-reb, §4) and an established adaptive method (ARF, §4.1). An early check on spare rows comes before the experiments (§10.1). All three are estimation or feasibility only. Two claim rules become stricter: a wider claim of equivalence needs a scenario in which maintenance gained something (§8.4), and headlines name their data exactly (§8.7). Hypotheses, tests and margins are unchanged.
 
 ---
 
@@ -26,9 +28,10 @@ On the fixed trajectory it scores a family of rule-layer arms, which differ only
 - frozen;
 - at drift-signal events;
 - on a fixed schedule;
-- with operator groups disabled.
+- with operator groups disabled;
+- rebuilt as a whole at drift-signal events.
 
-Every maintained arm uses one common evidence rule (§5.4), so arms differ only in *when* the operator runs and *which* transitions it may publish. Arms are compared within seed. There are seven scenarios: four constructed CIC-IDS2017 streams (SC1–SC4), two constructed CSE-CIC-IDS2018 streams (SC6, SC7), and one stream in natural time order from an independent dataset (SC5, APPRAISE). "Constructed scenarios" means SC1–SC4, SC6 and SC7. Seeds are disjoint per scenario, and their number is fixed by a pre-registered blinded re-estimation (§8.5).
+Every maintained arm uses one common evidence rule (§5.4), so arms differ only in *when* the operator runs and *which* transitions it may publish. M-reb is the exception: it replaces the layer instead of maintaining it. Arms are compared within seed. There are seven scenarios: four constructed CIC-IDS2017 streams (SC1–SC4), two constructed CSE-CIC-IDS2018 streams (SC6, SC7), and one stream in natural time order from an independent dataset (SC5, APPRAISE). "Constructed scenarios" means SC1–SC4, SC6 and SC7. Seeds are disjoint per scenario, and their number is fixed by a pre-registered blinded re-estimation (§8.5).
 
 ## 2. Terms
 
@@ -55,7 +58,7 @@ Every maintained arm uses one common evidence rule (§5.4), so arms differ only 
 | **G_re: reactivation** | `demoted → active` and `retired → active` (`reactivated`), subject to §5.6 |
 | **G_cr: confidence refresh** | Updating a retained rule's confidence score at completed opportunities |
 
-- **Completeness.** If the implementation publishes any effect not in this table, the implementation-stage tests fail. The failure is not resolved by assigning the effect to a group after the fact.
+- **Completeness.** If the implementation publishes any effect not in this table, the implementation-stage tests fail. The failure is not resolved by assigning the effect to a group after the fact. M-reb (§4) is the one exception. It does not use the lifecycle operator, and its only published effect is `rebuilt`: the old layer out and the new one in, as one step. Any other effect in M-reb fails the tests.
 - **The operator acts on the published state only.** It never acts on a shadow state with all groups on. Consequences:
   - A failed completed validation whose demotion cannot be published (G_wd off) is logged as `withdrawal_suppressed`, and the rule's failure streak does not advance.
   - Reactivation applies only to rules that are demoted or retired in the published state.
@@ -77,13 +80,27 @@ Every arm runs on the same Phase-A trajectory per scenario and seed (D1).
 | **M-per** | R0, all groups | As many clocks as the cap, equally spaced. With cap m and a stream of T rows, the spacing is ⌊T/(m + 2)⌋ and the first clock is drawn per seed, uniformly from one spacing up to, but not including, two. Constructed scenarios: 20,000 rows apart, first between rows 20,000 and 39,999. SC5: 31,678 rows (63 hours) apart | Primary schedule comparator, budget-matched to M-drift: the same cap and the same evidence rule (§5.4) |
 | **M-lag** | R0, all groups | Each *opened* M-drift opportunity's clock plus 10,000 rows. Clocks beyond the stream are dropped and counted, so M-lag opens at most as many opportunities as M-drift | Secondary: separates timing by the drift signal from immediacy after a neural update |
 | **M-lf** | R0, all groups | Events of the label-free input-shift monitor (§5.3), which does not trigger neural updates | Secondary trigger-signal contrast (D2) |
+| **M-reb** | R0, then replaced as a whole | as M-drift | Secondary: does keeping and maintaining single rules do better than distilling a new layer each time? |
 | **K-{S}** | R0, groups S on | as M-drift | The 14 non-empty proper subsets S of {G_add, G_wd, G_re, G_cr}; RQ2 |
 
 - **What M-drift − M-per measures.** Maintenance timed by the shared supervised drift signal against maintenance on a fixed schedule, under one evidence rule.
 - **Why the schedule's phase is random.** Fixed clocks could happen to fall just after the boundary, which would flatter the schedule, or just before it, which would harm it. With a random phase, the distance from the boundary to the next clock is spread evenly over a full interval, and Δ₃ averages over it. The price is more seed-to-seed variation in Δ₃.
 - **M-drift is synchronised with neural updates.** The M-drift signal is the one that triggers neural updates. An M-drift advantage is therefore reported as an advantage of *maintenance timed with detector updates by the supervised signal*, not of drift detection as such.
 - **M-lag and M-lf are descriptive only.** No causal attribution rests on them.
+- **M-reb, exactly.** It has the clocks, the generation and validation evidence, the candidates (§5.6) and the gate of M-drift. Only publication differs: at a completed validation the whole active layer is dropped, and every candidate that passed the gate becomes the new layer, with its confidence from the validation evidence. There is no comparison with old rules, no merging, no reactivation and no record of failures. If no candidate passes, the layer is empty and the detector decides alone; such rebuilds are counted. The four operator groups do not apply to it, and it takes no part in RQ2.
 - **The budget is matched by cap and evidence rule.** Realised counts are reported, not forced equal: opened, completed and censored transactions per arm. A sensitivity analysis restricted to seeds in which M-drift and M-per completed the same number of transactions is reported descriptively.
+
+### 4.1 External reference: an adaptive random forest
+
+All arms above are versions of one system. **ARF** is an established adaptive method from the literature, run on the same streams: the adaptive random forest of Gomes et al. (*Machine Learning* 106, 2017), in which each tree has its own drift detectors and is replaced when they fire. Among the adaptive learners in the reviewed intrusion-detection studies, it is one of the most used.
+
+- **It is not an arm.** It has no rule layer and does not run on the Phase-A trajectory.
+- **Implementation.** `ARFClassifier` of the Python library `river`, in the version pinned for §5.2, with every parameter at the library default (10 trees; ADWIN for warnings and for drift). Nothing is tuned.
+- **Same information as the detector.** The same preprocessed features (§5.1). It learns the training partition once, in row order. In the stream it predicts row t first, and then learns the row whose label is released at t, so it has the same label latency.
+- **Threshold.** By the rule of §5.1, on its own scores on the development partition, which it does not learn.
+- **Seeds.** The first 10 of each block, at the primary latency. The seed controls the forest's random numbers.
+- **What it shows.** Whether the neural detector, and the hybrid built on it, detect better or worse than an established method. MCC(N) − MCC(ARF), MCC(F) − MCC(ARF) and MCC(M-drift) − MCC(ARF) are reported for the pre and post regions, with 95% intervals. It is a different kind of model, so the difference says nothing about rule maintenance. No claim to beat the state of the art is made from it. The wording is fixed in §8.7.
+- **A known handicap.** With late labels, a forest with drift detectors did worse than one without them in one study (Ceschin et al. 2024). This is stated beside the result.
 
 ## 5. Shared design
 
@@ -168,7 +185,7 @@ Every maintained arm uses one evidence rule, whatever opens its opportunities.
 
 ### 5.5 Seeds and units
 
-- **Disjoint seed blocks per scenario:** SC1 1000–1119, SC2 2000–2119, SC3 3000–3119, SC4 4000–4119, SC5 5000–5119, SC6 6000–6119, SC7 7000–7119. Each block is used in ascending order. The first n₀ = 40 are always run, and §8.5 fixes how many more.
+- **Disjoint seed blocks per scenario:** SC1 1000–1119, SC2 2000–2119, SC3 3000–3119, SC4 4000–4119, SC5 5000–5119, SC6 6000–6119, SC7 7000–7119. The early check (§10.1) uses 8000–8039 and 9000–9039. Each block is used in ascending order. The first n₀ = 40 are always run, and §8.5 fixes how many more.
 - **What a seed controls:** detector initialisation, dropout, minibatch order, surrogate fitting, attribution sampling, replay and anchor sampling, and the phase of the M-per clocks. The data stream is fixed per scenario.
 - **Scope of inference.** Inference is **conditional on each fixed stream**. Seed-level intervals describe algorithmic variability on that stream. They are not a sampling distribution over environments.
 - **Shared structure.** SC1–SC4 share no row, and no two of them take benign traffic from the same capture day (§11). They still share one network, one capture week, one flow extractor and two attack families, so they are not independent environments. SC6 and SC7 come from a second network and another year, but from the same makers, with the same kind of attack tools. They share two attack families with each other, and their designs with SC3 and SC4. This limits the synthesis (§8.4).
@@ -248,7 +265,7 @@ Each step publishes only if its group is on (§3). Steps 1 and 2 belong to G_add
 
 Every outcome is computed per scenario, seed and arm.
 - **Windows.** Non-overlapping windows of 5,000 rows that never cross the boundary. A shorter final window of a region is kept and flagged. Window means are row-weighted.
-- **Undefined scores.** If a window or region holds only one true class, its MCC and MCSC are NA; it is left out of window means and counted. If both classes occur but only one is predicted, MCC is 0. Temporal consistency, churn and compatibility are NA when their row set is empty, and the cases are counted. In the constructed scenarios every window holds both classes.
+- **Undefined scores.** If a window or region holds only one true class, its MCC and MCSC are NA; it is left out of window means and counted. If both classes occur but only one is predicted, MCC is 0. Temporal consistency, churn and compatibility are NA when their row set is empty, and the cases are counted. Shares over rules, or over decisions made with rule authority, are NA when there are none, and are counted. In the constructed scenarios every window holds both classes.
 
 **Detection:**
 - MCC of the hybrid decision, over the pre and post regions and per window. "Post region" always means the whole of it, scored at once;
@@ -260,7 +277,7 @@ Every outcome is computed per scenario, seed and arm.
 - **Changed decisions:** the share of rows on which the hybrid decision differs from the neural-only one. Without it, an arm whose rules never change anything could be mistaken for a harmless one.
 - **MCSC (macro correct symbolic coverage).** For class c, correct symbolic coverage is the share of true class-c rows that receive a resolved, correct symbolic prediction. Uncovered, conflict-abstained and symbolically wrong rows count as zero. MCSC is the unweighted mean over the benign and attack classes. Its components are always reported, so MCSC cannot hide whether a change came from benign or attack coverage, from correctness, or from abstention.
 - **Temporal consistency.** The rows of window w + 1 are scored by the rule bases in force at the last row of w and of w + 1. Among rows to which both give a symbolic class, it is the share with the same class.
-- **Churn and compatibility** compare two successive published versions of a rule layer on the 5,000 rows after the publication, or on as many as remain. *Churn* (Fard et al. 2016) is the share of rows on which the two hybrids decide differently. *Compatibility* (Bansal et al. 2019) is the share of rows decided correctly by the old version that the new one also decides correctly.
+- **Churn and compatibility** compare two successive published versions of a rule layer on the 5,000 rows after the publication, or on as many as remain. *Churn* (Fard et al. 2016) is the share of rows on which the two hybrids decide differently. *Compatibility* (Bansal et al. 2019) is the share of rows decided correctly by the old version that the new one also decides correctly. For M-drift against M-reb, both are averaged over *completed transactions*; one that published nothing has churn 0 and compatibility 1.
 
 **Staleness (RQ1).** Computed per rule and per window, for the rules active in that arm. In F, these are all the R0 rules throughout.
 - **Evidence rows:** both quantities use the rows the rule covered in window w.
@@ -276,13 +293,13 @@ Every outcome is computed per scenario, seed and arm.
   - the share of rule-authority decisions made by invalid rules;
   - withdrawal lag: rows from a rule's first invalid window to the publication that withdraws it;
   - false withdrawals: rules withdrawn although *valid* in the window before;
-  - withdrawals classified by reason (quality failure, atomic replacement, merge).
+  - withdrawals classified by reason (quality failure, atomic replacement, merge, rebuild). A rule dropped by a rebuild counts as withdrawn only if no rule of its class in the new layer has J ≥ 0.95 with it (§5.6).
 - **Censoring:** a rule that never becomes invalid, or is never withdrawn, is counted as censored at the end of the stream. Times are summarised by medians and by the censored share.
 
 **Trigger and lifecycle:**
 - detector events and their timing relative to the boundary (evaluator only);
 - transactions by outcome (completed, censored), those that published nothing, and those during which the detector changed;
-- every lifecycle transition, with its group;
+- every lifecycle transition, with its group (`rebuilt` has none);
 - rule-layer versions.
 
 **Cost.** Wall-clock and CPU time per phase and arm, and the number of candidate evaluations.
@@ -377,7 +394,7 @@ No ratio of the two is reported, because coverage differences near zero make it 
 - **Degenerate results.**
   - If every seed gives the same difference, there is no variance to test with. A two-sided test then rejects only if that constant is not 0, and TOST rejects only if it lies inside the margin. The result is labelled *degenerate* and is not pooled.
   - *Rule layer not exercised.* If, in more than half of the seeds, F decides fewer than 1% of the pre-region rows with rule authority, H1 and H5 are reported as "not evaluable: no effective initial rule layer". If M-drift built rules later, its post-region coverage and Δ₅ are reported as estimates without a test. HR, H2 and H2m are still tested, but their text says "over a detector with almost no initial rules" instead of "over frozen rules".
-  - *Maintenance not exercised.* If, in more than half of the seeds, M-drift completes no transaction opened in the post region, HR, H2, H2m, H3 and H3m are reported as "not evaluable: the drift signal did not lead to maintenance". That is a finding about the signal, and it is reported as one. H5 is then reported as describing rules that were not maintained after the boundary.
+  - *Maintenance not exercised.* If, in more than half of the seeds, M-drift completes no transaction opened in the post region, HR, H2, H2m, H3 and H3m are reported as "not evaluable: the drift signal did not lead to maintenance". That is a finding about the signal, and it is reported as one. H5 is then reported as describing rules that were not maintained after the boundary. M-drift − M-reb is not evaluable either, and is not pooled.
   - A scenario labelled "not evaluable" gets no pattern of §8.7 for those hypotheses, and is not pooled for them.
   - *Precedence.* "Not evaluable" takes precedence over "degenerate". A degenerate result is classified from its constant value, treated as an interval of zero width. A scenario left out of a synthesis for either reason is named in it, with its value, and does not count toward the minimum of three.
 - **Error rates across scenarios.** Holm works within a scenario. Over six confirmatory scenarios, the chance of at least one false claim could reach 0.81. This is stated beside every claim that rests on single scenarios. SC1 is exploratory: its tests are labelled so, and it cannot set a headline.
@@ -390,12 +407,14 @@ Estimation-only, with intervals and no claims based on p-values:
 - the same estimands on PR-AUC;
 - the total post-region N − F;
 - M-lag − M-drift, M-lf − M-drift and M-lf − M-per;
+- **M-drift − M-reb** in post-region MCC, MCSC and coverage, with the churn and compatibility of both, per scenario and by the synthesis model of §8.4;
+- N, F and M-drift against ARF (§4.1), on the seeds that ARF has;
 - exact four-player Shapley values, with interactions, for MCC and MCSC. They are reported with the caveat that Shapley credit moves part of G_re's conditional effect to the groups it depends on;
 - the single-group contrasts v({g}) − v(∅) for each group, and v({G_wd}) − v({G_add});
 - full-context effects v(all) − v(all∖g);
 - all factor contrasts (§6);
 - the completed-transaction-matched sensitivity (§4);
-- the corrected-data sensitivity (§11.2);
+- the corrected-data sensitivity (end of §11.5);
 - MCC(M-per) − MCC(F), and the pre-to-post change of M-drift − F;
 - F, M-drift and M-per with the threshold re-selected for each λ (§5.1).
 
@@ -430,7 +449,7 @@ Estimation-only, with intervals and no claims based on p-values:
 1. the HKSJ 90% interval lies within the margin;
 2. every pooled scenario's point estimate lies within the margin, and its 90% interval within twice the margin;
 3. no pooled scenario is classified *superior* or *inferior* under §8.2;
-4. for a claim beyond CIC-IDS2017 on constructed streams, SC6 and SC7 are each classified *equivalent*; for natural traffic or another environment, SC5 is.
+4. for a claim beyond CIC-IDS2017 on constructed streams, SC6 and SC7 are each classified *equivalent*; for natural traffic or another environment, SC5 is. A scenario supports such a claim only if maintenance gained something in it: the 95% interval of MCC(M-drift) − MCC(F) or of MCC(M-per) − MCC(F) lies above 0 (for H3m, the same with MCSC). Otherwise its equivalence is called *trivial: maintenance showed no measurable gain there*, and is named as such beside the synthesis.
 
 The claim reads "on average across these streams", and scenarios that are not *equivalent* on their own are named.
 
@@ -438,7 +457,7 @@ The claim reads "on average across these streams", and scenarios that are not *e
 
 ### 8.5 Seed count: blinded sample-size re-estimation
 
-No pilot data are used. The seed count is set by a blinded re-estimation, pre-registered here:
+No pilot data are used for the seed count. The early check of §10.1 returns only go or no-go. The seed count is set by a blinded re-estimation, pre-registered here:
 1. Run seeds n₀ = 40 of each scenario's block, all arms.
 2. Automated evaluator code computes, per scenario, the second moment of the H3 differences about zero: s²_b = Σd²/(n₀ − 1).
    - It is never smaller than the *sample* variance of the same differences. It can still fall below the true variance by chance, so it is cautious but not guaranteed to be conservative.
@@ -471,7 +490,7 @@ In a reviewing agent's simulation (6,000 repetitions per cell), the label caught
 ### 8.6 Missing and failed runs
 
 - Every run is retained. A failed seed is never replaced or redrawn.
-- A seed is excluded from the confirmatory contrasts if any arm they need has failed: N, F, M-drift, M-per or a knockout. A failure in another arm removes the seed only from that arm's own contrasts. Every exclusion is reported.
+- A seed is excluded from the confirmatory contrasts if any arm they need has failed: N, F, M-drift, M-per or a knockout. A failure in another arm, or of ARF, removes the seed only from the contrasts of that arm or of ARF. Every exclusion is reported.
 - If more than 10% of a scenario's n_final seeds are excluded from the confirmatory contrasts, its confirmatory tests are void. It is then reported descriptively and excluded from the synthesis.
 
 ### 8.7 Outcome-to-claim map (pre-registered)
@@ -516,11 +535,17 @@ In patterns C, D and E, the H5 result is reported beside the headline.
 | **RQ3**, superior | "Maintenance timed with detector updates by the supervised signal outperformed a fixed schedule." No attribution to drift detection as such |
 | **RQ3**, inferior | "A fixed schedule outperformed signal-timed maintenance." |
 | **RQ3**, inconclusive | "The study could not distinguish the two within ±0.03 MCC." |
-| **H3m** | The same four wordings, for class-balanced correct rule coverage and ±0.05. If H3 and H3m differ, both are given in one sentence |
+| **H3m** | The four wordings of RQ3, for class-balanced correct rule coverage and ±0.05. If H3 and H3m differ, both are given in one sentence |
+| **M-reb** (estimation only; not adjusted, and outside the error rates of §8.2, which is said in the same sentence) | A direction is stated only for the synthesis, and only if conditions 1–3 of §8.4 for a consistent direction hold. Positive: "Maintaining single rules detected better than rebuilding the rule layer." Negative: "Rebuilding the whole rule layer detected better than maintaining single rules." Otherwise, or with fewer than three evaluable scenarios: "The study did not distinguish the two", with the interval. In the last two cases, maintenance rule by rule is not recommended for its detection. The same sentence gives the differences in MCSC, coverage and churn, and the share of post-region rows on which M-reb's layer was empty. Per scenario, only the estimate and its interval are given |
+| **ARF** (estimation only, 10 seeds) | Per scenario, for N and for M-drift, post region. Interval above 0: "detected better than an adaptive random forest with default settings". Below 0: "detected worse than an adaptive random forest with default settings", stated among the main results, not only in an appendix. Otherwise: "no difference was established", with the interval |
 
 **Scope qualifiers:**
 - If scenarios disagree, in the sense of point 3 above, there is no general headline. Each scenario's pattern is reported, and the heterogeneity is the result.
-- Every headline names its data: "on constructed CIC-IDS2017 streams", unless condition 4 of §8.4 is met. With SC6 and SC7, it may say "on constructed streams from CIC-IDS2017 and CSE-CIC-IDS2018". With SC5, it may add the natural stream.
+- Every headline names its data:
+  - A synthesis claim reads "on average across the pooled streams", and lists them by dataset.
+  - "On constructed CIC-IDS2017 streams" is used only if the synthesis of SC2–SC5 also meets the rule, or for single scenarios.
+  - Wider wording needs condition 4 of §8.4 for *every* claim in the sentence; otherwise the narrowest scope applies to all of it. With SC6 and SC7 it may say "on constructed streams from CIC-IDS2017 and CSE-CIC-IDS2018"; with SC5 it may add natural traffic.
+  - For a dominance claim (§8.1), conditions 3 and 4 of that rule must also hold in each scenario that condition 4 of §8.4 names.
 - Retained rules that are the same in F and in a maintained arm contribute nothing to the difference between them, by construction, apart from refreshed confidence. This is never reported as a finding.
 - Every headline carries the scope of Amendment 2: delayed complete labels, non-adversarial drift, binary flow detection, and transparency as rule coverage.
 
@@ -533,7 +558,7 @@ In patterns C, D and E, the H5 result is reported beside the headline.
 
 **Blinding:**
 - No outcome is computed or viewed until the design is frozen and the analysis code is frozen.
-- Experiment outcomes stay sealed until the verification step has passed. The single exception is the automated n_final computation (§8.5).
+- Experiment outcomes stay sealed until the verification step has passed. There are three exceptions: the n_final computation (§8.5) and the verdict of the early check (§10.1), both automated; and, after a no-go only, the values of the early check.
 
 **Analysis code** is frozen before the experiments. It is first tested on synthetic streams, including a null construction in which every arm is a copy of one arm, and a planted-effect construction.
 
@@ -546,11 +571,45 @@ The project runs in stages, one after another. [`status.md`](status.md) shows wh
 | Stage | Content | Complete when |
 |---|---|---|
 | 2. Design | This protocol completed (§14); scenario specifications SC1–SC7; freeze | The protocol and scenario specifications are complete and frozen with a recorded hash. There is no independent review, and this is stated wherever the design is described |
-| 3. Implementation | The harness: Phase A and B, group flags, the common evidence rule, M-per, M-lag and M-lf, P2, B2, analysis code, blinded re-estimation | The synthetic tests pass. They show Phase-A/B isolation, that all-off equals F and all-on equals M-drift, the coalition identities, that publishing any unmapped effect fails, the null and planted-effect analysis tests, and the simulated operating characteristics of the re-estimation |
-| 4. Compute planning | Compute budget from synthetic timing only | A recorded plan. If it is infeasible, reduce in this order: (1) λ = 0.7 and 0.9 on the first 10 seeds only; (2) M-lag, then M-lf, on the first 10 seeds only; (3) n_max of §8.5, never below 40, fixed before Stage 5. No D2 factor may be dropped |
-| 5. Experiments | The first 40 seeds of each block, for every arm; the corrected-data runs (end of §11.5); blinded re-estimation; remaining seeds; everything recorded | All runs recorded, failures included |
+| 3. Implementation | The harness: Phase A and B, group flags, the common evidence rule, M-per, M-lag, M-lf and M-reb, P2, B2, ARF, the streams and the verdict code of the early check, analysis code, blinded re-estimation | The synthetic tests pass. They show Phase-A/B isolation, that all-off equals F and all-on equals M-drift, the coalition identities, that publishing any unmapped effect fails, the null and planted-effect analysis tests, and the simulated operating characteristics of the re-estimation |
+| 4. Compute planning and early check | Compute budget from synthetic timing only, recorded as a plan; then the early check of §10.1 | The plan was recorded before the check was run, and the verdict is recorded. If the plan is infeasible, reduce in this order: (1) λ = 0.7 and 0.9 on the first 10 seeds only; (2) M-lag, then M-lf, on the first 10 seeds only; (3) n_max of §8.5, never below 40, fixed before Stage 5. No D2 factor may be dropped, and neither may M-reb or ARF |
+| 5. Experiments | The first 40 seeds of each scenario's block, for every arm (ARF: the first 10); the corrected-data runs (end of §11.5); blinded re-estimation; remaining seeds; everything recorded | All runs recorded, failures included |
 | 6. Verification | Integrity, isolation and completeness checked before any outcome is read | A verification record |
 | 7. Analysis and write-up | Exactly as §8 | The manuscript |
+
+### 10.1 The early check
+
+**Question.** Can stale rules change detection by an amount that matters, in streams of this kind? The attacks are easy to recognise (§11.6). If the detector and the frozen rules both stay near-perfect after the change, the full study would find nothing to explain. It is better to learn this before thousands of runs than after.
+
+**When.** In Stage 4, after all code, the analysis code included, is frozen, and before any run on SC1–SC7. It is run once.
+
+**Data.** Two streams from CIC-IDS2017 rows that SC1–SC4 do not use, built as in §11.1:
+
+| ID | Built like | Benign source | Change at row 40,000 | Seeds |
+|---|---|---|---|---|
+| EC1 | SC1 | Monday, rows left over (164,609 without HTTPS, 113,514 with; 162,000 and 18,000 needed) | HTTPS becomes 25% of benign traffic at once | 8000–8039 |
+| EC2 | SC4 | Wednesday, rows left over (199,437; 180,000 needed) | FTP-Patator becomes 25% of attacks (3,915 rows left over; 2,000 needed) | 9000–9039 |
+
+Each pool keeps its name and its hash order; rows used by SC1–SC4 are skipped. The leftover Hulk rows, in hash order, are numbered again from 0; even numbers go to EC1, odd ones to EC2. The leftover DDoS rows are treated the same way. Within each stream, rows go first to training, then to development, then to the stream.
+
+**What is run.** The detector with its adaptation, and arms N and F only, in the primary configuration. No maintained arm is run, so the check says nothing about recovery, timing or operator groups.
+
+**Verdict,** computed by code. For each stream, Δ₁ of §8.1 with its 95% t-interval over the 40 seeds. A stream is *without visible effect* if:
+- that interval lies wholly between −0.03 and +0.03; or
+- the rule layer is not exercised, by the rule of §8.2.
+
+**No-go** if both streams are without visible effect; otherwise **go**. The direction plays no part: a large effect against the expectation is also a go.
+
+**What follows.**
+- *Go:* the code gives out this one word. All values stay sealed until Stage 6 has passed. Nothing in the design changes.
+- *No-go:* Stage 5 does not start. The values of the check are opened and recorded in the decision log. The owner then decides: run the study as it is and expect a null result, or amend the design. Such an amendment may only change or add scenarios. Hypotheses, estimands, margins, tests, claim rules, λ, the gate and the detector stay as they are. A scenario added or changed then is exploratory: it is reported in full, but not in the primary synthesis. Every report states that the amendment was made with knowledge of these values.
+
+**Integrity and failures.** The code checks completeness and the isolation of Phase A before it computes a verdict. Until then it reports only run status and error messages, never a score, a rule count or an update count. If a run fails for a technical reason, the fault is fixed and logged, and all seeds of both streams are run again. Once a verdict is given, the check is not repeated. If more than 10% of a stream's seeds still fail, there is no verdict, and the owner decides without seeing any value. The outputs are stored sealed, and their hash is recorded with the verdict.
+
+**Limits.**
+- *Neither verdict is a proof.* Go says that an effect of 0.03 was not ruled out in at least one stream. If the true effect is 0 in both, the check says no-go in about 98% of cases at a seed-to-seed SD of 0.04, 84% at 0.05 and 55% at 0.06. A no-go can be wrong if few seeds carry the effect: in about 2% of cases if 5% of seeds carry a mean effect of 0.03 in both streams. (Simulation of 24 December 2026, 40,000 repetitions, no real data. Stage 3 repeats it.) With 10 seeds instead of 40, these figures would be 5%, 1%, 0% and 36%, which is why 40 are used.
+- *It is close to the study's own data.* Both streams use the main attack families of SC1–SC4. EC1 shares its benign day and its change with SC1. EC2 shares its benign day with SC2 and its new attack family with SC4. No row is shared. That is why only the verdict leaves the code.
+- *It is reported either way,* with its values, beside the main results, and it is never pooled with them.
 
 ## 11. Scenarios (D3)
 
@@ -587,7 +646,7 @@ Feature values are compared as the exact text in the file, joined by commas.
 
 **Order.** The stream is filled in blocks of 2,000 rows, each with exactly 200 attacks and the family and service shares given below. Positions within a block are a random permutation, fixed per scenario: NumPy's PCG64 generator, seeded with the first 64 bits (read big-endian) of the SHA-256 of `"v2:<scenario>:order"`. Training and development rows are ordered in the same way. Prevalence is therefore near-constant in every window.
 
-**Exact strings.** "Feature values" always means all feature columns except `Destination Port`, in file order. The pool names are `benign-nohttps-monday`, `benign-nohttps-tuesday`, `benign-https-monday`, `benign-https-tuesday`, `benign-all-wednesday`, `benign-all-thursday-friday-mornings`, `dos-hulk`, `ddos`, `goldeneye-answered`, `goldeneye-unanswered` and `ftp-patator`. `<scenario>` is `SC1` to `SC7`. The pools of SC6 and SC7 are named in §11.6.
+**Exact strings.** "Feature values" always means all feature columns except `Destination Port`, in file order. The pool names are `benign-nohttps-monday`, `benign-nohttps-tuesday`, `benign-https-monday`, `benign-https-tuesday`, `benign-all-wednesday`, `benign-all-thursday-friday-mornings`, `dos-hulk`, `ddos`, `goldeneye-answered`, `goldeneye-unanswered` and `ftp-patator`. `<scenario>` is `SC1` to `SC7`, or `EC1` or `EC2` for the early check (§10.1). The pools of SC6 and SC7 are named in §11.6.
 
 **Exact order within a block.** Before the permutation, a block lists its attack rows and then its benign rows, each by pool in the order just given, and within a pool in hash order. One generator, `numpy.random.Generator(numpy.random.PCG64(seed))`, serves a scenario. It draws `permutation(2000)` once per block: training blocks first, then development, then the stream. Position j of the block receives row `perm[j]`.
 
@@ -636,7 +695,7 @@ In SC2 and SC4 the benign mix is drawn from the pool as it is, without a service
 
 ### 11.3 SC5: selection criteria
 
-These criteria were fixed by commit `6660867`, before any candidate was assessed against them, and have not been changed since. *Declared:* an archived assessment of 19 December 2026 had selected UGR'16, so its author, Claude, knew that result when writing them. The reviewer is asked to check that they do not favour it.
+These criteria were fixed by commit `6660867`, before any candidate was assessed against them, and have not been changed since. *Declared:* an archived assessment of 19 December 2026 had selected UGR'16, so its author, Claude, knew that result when writing them. No independent person has checked that they do not favour it.
 
 **Eligibility (all required, judged from source facts):**
 1. Public, with terms that permit research use.
@@ -770,7 +829,7 @@ These were decided on 18 December 2026 and remain in force (see the decision log
 
 ## 14. Open items: how each was settled
 
-All decisions below were taken by Claude on 22 December 2026, on the owner's instruction to resume Stage 2. None has been checked by an independent person. Until one does, Claude's positions on the reviewer's questions below are the rules in force.
+All decisions below were taken by Claude on 22 December 2026, on the owner's instruction to resume Stage 2. None has been checked by an independent person. No such check is planned, and Claude's positions on the reviewer's questions below are final.
 
 | # | Item | Settled as | Where |
 |---|---|---|---|
@@ -780,7 +839,7 @@ All decisions below were taken by Claude on 22 December 2026, on the owner's ins
 | 4 | Neural adaptation | 500 steps, half recent rows and half training rows; cooldown of one latency; one follow-up update | §5.2 |
 | 5 | M-per clocks | Equally spaced, with a random phase per seed | §4 |
 | 6 | SC1–SC4 specifications | Written; Bot replaced by FTP-Patator | §11.1–11.2 |
-| 7 | SC5 | APPRAISE selected and specified; **one condition open** (labelling section to be read by a person) | §11.3–11.5 |
+| 7 | SC5 | APPRAISE selected and specified; condition met on 23 December 2026 (labelling section read by the owner) | §11.3–11.5 |
 | 8 | Preprocessing and features | 68 features, signed log, standardised on training data | §5.1 |
 | 9 | One-sided H1 | Made two-sided | §8.1 |
 | 10 | Margins | Kept, now justified in recall and false-positive terms | §8.1 |
@@ -854,3 +913,11 @@ All decisions below were taken by Claude on 22 December 2026, on the owner's ins
   5. Outdated statements corrected: the review by an independent person is dropped, not postponed; the condition on SC5 is met; one wrong section reference in §10.
 
   Arms, estimands, hypotheses, tests, margins, the seed rule and SC1–SC5 are unchanged.
+- **v1.3 (24 December 2026). Dated amendment to the frozen design.** By Claude; the owner decided to add all three items (loose ends L28 and L30). No detector trained and no outcome computed.
+  1. M-reb: an arm that replaces the whole rule layer at each M-drift opportunity (§4, §8.3, §8.7).
+  2. ARF: an adaptive random forest as an external reference, on 10 seeds per scenario (§4.1, §8.3).
+  3. An early check on rows that no scenario uses, with a go or no-go rule fixed here (§10.1). Stage 4 now ends with it.
+  4. Two claim rules made stricter: no wider claim of equivalence from a scenario in which maintenance gained nothing (§8.4), and exact naming of the data in headlines (§8.7).
+  5. Outdated passages of §11.3 and §14 and a section reference in §8.3 corrected.
+
+  A Claude agent without knowledge of the drafting attacked versions 1.2 and 1.3 before this freeze; its 15 findings are corrected here ([`design-review.md`](design-review.md)). It is not an independent review. Hypotheses, estimands, tests, margins, scenarios, the seed rule and the arms N, F, M-drift, M-per, M-lag, M-lf and the knockouts are unchanged.

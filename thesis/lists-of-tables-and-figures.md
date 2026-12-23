@@ -253,7 +253,7 @@
 | [4.33](04-proposed-solution.md) | Core patterns of the outcome-to-claim map |
 | [4.34](04-proposed-solution.md) | Wording added for RQ2 and RQ3 in the map |
 | [4.35](04-proposed-solution.md) | Safeguards ([Decided] D5, D7; [Protocol] procedures) |
-| [4.36](04-proposed-solution.md) | The design points, and how each was settled ([Protocol], version 1.2) |
+| [4.36](04-proposed-solution.md) | The design points, and how each was settled ([Protocol], version 1.3) |
 | [4.37](04-proposed-solution.md) | Flaws found in drafts v0.8 and v0.9 that could have spoiled the study |
 | [4.38](04-proposed-solution.md) | Traceability matrix |
 | [4.39](04-proposed-solution.md) | Threats identified before any data are seen (to be revisited in Chapter 7) |

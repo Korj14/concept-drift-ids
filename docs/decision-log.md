@@ -463,3 +463,16 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Unchanged:** the gap, the questions, the kill conditions, SC1–SC5, arms, hypotheses, tests and margins. No detector has been trained and no outcome computed.
 - **SHA-256** of `docs/study-protocol.md` as stored in Git: `e56411c21c4af3d7f8454e094ee9dd8c6daf706eecf856a432066019e1393fd6`
 - **Replaces:** the hash of the protocol in the entry "Changes after Round 7".
+
+## 24 December 2026 — Two comparisons and an early check added; protocol 1.3
+
+- **Decided by:** the owner, on Claude's proposal (loose ends L28 and L30). The specification is Claude's.
+- **What:**
+  - **M-reb**, an arm that replaces the whole rule layer at each M-drift opportunity.
+  - **An adaptive random forest** (Gomes et al. 2017) as an established method from the literature, with default settings, on 10 seeds per scenario. *Why this one:* it is used in several of the reviewed intrusion-detection studies, it accepts late labels, and it comes with the library that the study already uses.
+  - **An early check** in Stage 4, on CIC-IDS2017 rows that no scenario uses: frozen rules against no rules, 40 seeds on each of two streams. It says no-go only if stale rules change detection by less than 0.03 MCC, in either direction, in both. Only the verdict is given out.
+- **Changed after an attack by a Claude agent** (not an independent review): 10 seeds became 40, the freedom after a no-go was limited, and two claim rules became stricter. Details: [`design-review.md`](design-review.md), Part 1.
+- **Effect on the sentence "No pilot data are used" (§8.5):** it now concerns the seed count only.
+- **Unchanged:** the gap, the questions, the kill conditions, scenarios, hypotheses, tests and margins. No detector has been trained and no outcome computed.
+- **SHA-256** of `docs/study-protocol.md` as stored in Git: `2fa0ae87c5d267ccb811c6e797d0cd141fcb5e0c6002c93b7ed0016f90b54b0e`
+- **Replaces:** the hash of the protocol in the entry "Datasets chosen; protocol 1.2".

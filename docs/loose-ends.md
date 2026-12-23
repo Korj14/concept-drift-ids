@@ -9,8 +9,6 @@ Everything from Stages 1 and 2 that could not be closed, as of 24 December 2026.
 | # | Item | Why it is open | What closes it | Who | Needed before |
 |---|---|---|---|---|---|
 | L4 | **HOIDS** (De Paola et al., 2026), doi 10.1016/j.jnca.2026.104556. A hybrid online detector; bears on the comparator design | Closed access. The library has no ScienceDirect. The owner e-mailed the authors on 23 December. On hold until the paper arrives | The full text, then a reading | Owner, then Claude | Submission |
-| L28 | **Two comparisons that reviewers are likely to ask for:** an arm that rebuilds the whole rule layer from the current detector at each update, and an established adaptive method from the literature | Found on 23 December, after the freeze. All arms are now versions of our own system | The owner's decision. If yes: a dated amendment of the protocol before any outcome exists, and the code in Stage 3 | Owner, then Claude | The experiments (Stage 5); best before coding |
-| L30 | **No early check that an effect can appear at all.** The protocol uses no pilot data (§8.5) | The attacks are scripted and easy to recognise, in both datasets (design review, Part 3). If the detector is near-perfect after the change, stale rules may cost nothing, and this would be seen only after all runs | The owner's decision. Proposed: a small check on CIC-IDS2017 rows that no scenario uses, frozen rules against no rules only, with a go or no-go rule written first. Needs an amendment | Owner, then Claude | The experiments (Stage 5) |
 
 ## 2. Literature coverage
 
@@ -41,6 +39,8 @@ Closed between 22 and 24 December 2026. The proof is in the commits "Close loose
 
 | # | Item | Result |
 |---|---|---|
+| L28 | Two comparisons that reviewers are likely to ask for | Closed on 24 December: the owner decided to add both. M-reb rebuilds the whole rule layer; an adaptive random forest is the outside reference (protocol 1.3, §§4, 4.1) |
+| L30 | No early check that an effect can appear | Closed on 24 December: the owner decided to add it. Protocol 1.3, §10.1. It is run in Stage 4 |
 | L29 | APPRAISE (SC5) hardly changes over time | Closed on 24 December. LUFlow and CSE-CIC-IDS2018 were measured in full against a rule written first, and neither passed as a stream in natural order. SC5 stays as the calm case. SC6 and SC7, which repeat SC3 and SC4 on CSE-CIC-IDS2018, were added (protocol 1.2, §11.6). What remains is a stated limit: no natural stream with a large, lasting change |
 | L31 | Oversized packets in CIC-IDS2017 (Pietikäinen 2026) | Closed on 24 December. Added to the thesis (§2.12.3). No extra run is planned: the attack rows of SC6 and SC7 hold no such packets, so they show whether the results need that trace |
 | L24 | Liu et al. (2022), the error study of CIC-IDS2017 | Read in full. It supports the cleaning rules and the planned analysis on corrected data in protocol 1.1. No change needed (thesis §2.12) |

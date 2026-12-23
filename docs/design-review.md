@@ -67,6 +67,24 @@ A fourth agent checked v0.9 with the corrections above. It concluded *not ready 
 
 It recounted the SC1–SC4 supply figures from all eight files and rebuilt the SC5 sample from the text alone; everything matched. *Not checked:* the published facts about the other datasets, and the distances between distributions in §11.2. The corrections of this last round were not reviewed again.
 
+### Versions 1.2 and 1.3 (24 December 2026)
+
+A fifth agent, which had not seen the drafting, attacked the two amendments of 24 December before version 1.3 was frozen. It is not an independent review. It reported 8 serious, 3 medium and 4 minor findings. All were accepted.
+
+| Finding | Correction | Protocol |
+|---|---|---|
+| A calm scenario could license a wide claim that trigger and schedule are equal, because nothing happened in it | Equivalence without a gain from maintenance is called trivial and supports no wider claim | §8.4 |
+| With 10 seeds, the early check would hardly ever say no-go (5% of cases at an SD of 0.04, with no true effect) | 40 seeds (98%). Simulation repeated, same figures | §10.1 |
+| After a no-go, anything could have been changed with the values in view | Only scenarios may change, and those count as exploratory | §10.1 |
+| No rule for crashed runs of the check; sealing had a gap; the compute plan could follow the verdict | Rules added; plan first, then check | §9, §10, §10.1 |
+| The overlap between the check and SC2 and SC4 was not fully stated; its streams had no names for the hash recipe | Corrected | §10.1, §11.1 |
+| The rebuild arm broke the rule that every published effect belongs to a group | One stated exception | §3 |
+| The rebuild arm had a significance claim without safeguards | Direction only for the synthesis, under the consistency conditions | §8.7 |
+| A result carried by SC6 and SC7 could have been credited to CIC-IDS2017 alone | Exact naming of the data | §8.7 |
+| Counts of withdrawals and churn were not comparable for the rebuild arm; no wording for the forest | Defined | §7, §8.7 |
+
+It checked the counts of leftover rows, the seed blocks, the clocks of the rebuild arm and the error bounds, and found them right. The corrections were not reviewed again.
+
 ## Part 2. Datasets screened for SC5
 
 The main candidates are judged in the protocol, §11.4. The others were screened on 22 December 2026 from their published descriptions, not from their files. The table gives the deciding fact; other criteria were not always checked. Facts marked † are secondhand, mostly from the survey by Goldschmidt and Chudá (arXiv 2502.06688).

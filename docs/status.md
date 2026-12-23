@@ -8,7 +8,7 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stages 1 and 2 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.2: version 1.0 with two dated amendments), without review by an independent person: the owner decided that the study does without one. The datasets are chosen: seven scenarios from CIC-IDS2017, CSE-CIC-IDS2018 and APPRAISE. Stage 3 (Implementation) is next; the owner decides two design questions first (loose ends L28 and L30). Nothing has been implemented or run.**
+**Stages 1 and 2 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.3: version 1.0 with three dated amendments), without review by an independent person: the owner decided that the study does without one. The datasets are chosen: seven scenarios from CIC-IDS2017, CSE-CIC-IDS2018 and APPRAISE. Two comparisons and an early check were added on the owner's decision. No design question is open. Stage 3 (Implementation) is next. Nothing has been implemented or run.**
 
 The thesis is written alongside the work: when a stage finishes, its part of [`thesis/`](../thesis/00-front-matter.md) is written before the next stage goes on.
 
@@ -17,7 +17,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 1. Research definition | Title, literature review, research gap and questions, scope | **Complete** (with the open literature items below) |
 | 2. Design | A complete, frozen study protocol and scenario specifications | **Complete**, frozen 22 December 2026; amended the same day and on 24 December |
 | 3. Implementation | Code, tested on synthetic data | Not started |
-| 4. Compute planning | A compute budget from synthetic timing | Not started |
+| 4. Compute planning and early check | A compute budget from synthetic timing; then a go or no-go from the early check (protocol §10.1) | Not started |
 | 5. Experiments | All runs recorded | Not started |
 | 6. Verification | Integrity and completeness checked before outcomes are read | Not started |
 | 7. Analysis and write-up | Results and manuscript | Not started |
@@ -49,12 +49,13 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 
 | Step | State | Proof or what is missing |
 |---|---|---|
-| 2.1 Study protocol complete | **Done**, 22 December 2026 (version 1.0), amended the same day (version 1.1) and on 24 December (version 1.2) | [`study-protocol.md`](study-protocol.md). §14 lists how every open item was settled, and the position taken on eleven further questions |
+| 2.1 Study protocol complete | **Done**, 22 December 2026 (version 1.0), amended the same day (version 1.1) and on 24 December (versions 1.2 and 1.3) | [`study-protocol.md`](study-protocol.md). §14 lists how every open item was settled, and the position taken on eleven further questions |
 | 2.2 Scenario specifications SC1–SC4 | **Done**, 22 December 2026 | [`study-protocol.md`](study-protocol.md) §11.1–11.2, checked against row counts of the raw files. SC2, SC4 and the cleaning rules were amended in version 1.1. The streams themselves are built in Stage 3 |
 | 2.3 SC5 selection and specification | **Done**, 22 December 2026; its condition was met on 23 December | APPRAISE selected: [`study-protocol.md`](study-protocol.md) §11.3–11.5. The owner read how the paper says the flows were labelled and found no contradiction (decision log, 23 December 2026) |
 | 2.3a Datasets checked for real change; SC6 and SC7 added | **Done**, 24 December 2026 | [`design-review.md`](design-review.md), Part 3; [`study-protocol.md`](study-protocol.md) §11.6; decision log, 23 and 24 December. No natural stream with a large, lasting change was found |
+| 2.3b Rebuild arm, outside reference and early check added | **Done**, 24 December 2026 | [`study-protocol.md`](study-protocol.md) §§4, 4.1, 10.1; [`design-review.md`](design-review.md), Part 1 |
 | 2.4 Independent review of the design | **Dropped** by the owner, 23 December 2026. Not done | Decision log. The checks made by Claude agents are in [`design-review.md`](design-review.md); they are not an independent review |
-| 2.5 Design frozen, with a recorded hash | **Done**, 22 December 2026 | Decision log, entries "Design frozen" and "Changes after Round 7"; Git tags `design-v1.0`, `design-v1.1` and `design-v1.2` |
+| 2.5 Design frozen, with a recorded hash | **Done**, 22 December 2026 | Decision log, entries "Design frozen" and "Changes after Round 7"; Git tags `design-v1.0`, `design-v1.1`, `design-v1.2` and `design-v1.3` |
 | 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026; read and accepted by the owner, 23 December 2026 | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
 
 ## Stages 3–7 — not started

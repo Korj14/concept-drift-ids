@@ -417,3 +417,30 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Declared:** the other reading would give another answer. If 45,000 rows are pooled into one window, LUFlow just passes in some windows (0.19 to 0.20, 3.0 to 3.2 times the noise). In blocks of 5,000 rows the change is not continuous either. The stricter reading is kept because the study needs a change that lasts, and this one is a passing episode of under three weeks.
 - **Consequence:** LUFlow is not added.
 - **Unchanged:** the protocol, the gap and the scenarios.
+
+## 24 December 2026 — CSE-CIC-IDS2018 measured in natural order: it does not pass either
+
+- **Decided by:** Claude, under the rule of 23 December.
+- **File:** `CSECICIDS2018_improved.zip`, 10,426,851,729 bytes, SHA-256 `7f7b6f8065a88527bcb6e1579f088e1d0480a49903c5fd7e4e907ab238344f6e`. Sampled and split as fixed: ten days, 400,000 rows.
+- **Result by criterion.**
+  - *Real change:* met. From row 45,000 after the boundary, benign traffic differs from training by a mean distance of 0.10 to 0.13, 4.9 to 6.2 times the noise, in five blocks in a row.
+  - *Not trivially easy:* **not met,** narrowly. `Fwd Seg Size Min` alone has an AUROC of 0.9901; the limit is 0.99.
+  - *Enough attacks:* **not met.** 1,427 attack rows after the boundary; 2,000 are required. A larger sample per day would have more, but the sample was fixed first and is not changed. Attacks are only 1.1% of the training rows.
+- **Consequence:** neither candidate is added as a scenario in natural order. APPRAISE stays the only one.
+- **A correction to the measurement.** The first run put 23 February before 22 February, because of one flow with a stray time stamp, and counted blocks from the start of the stream. The figures above use the right order and count from the boundary, as the rule says. Counted that way, LUFlow still fails: two blocks in a row, not three.
+
+## 24 December 2026 — Repeating two constructed scenarios on CSE-CIC-IDS2018: recipe and pass mark, written before they are measured
+
+- **Decided by:** Claude, on the owner's request to choose the best combination of datasets.
+- **Why.** SC1–SC4 are built streams, and all come from one dataset. The rule of 23 December was for scenarios in natural order. A built stream does not need lasting natural change or a natural attack share, because both are set by design. Repeating the design on a second network would show whether the results depend on CIC-IDS2017.
+- **What it cannot show.** It is not natural drift, and the makers are the same as for CIC-IDS2017. Claims about natural environments still rest on SC5 alone.
+- **Declared:** this idea came after both candidates had failed in natural order. The counts per class and day, and the figures in the entry above, were known. No detector has been trained.
+- **Recipe.** Protocol §11.1 is used unchanged, on the corrected files, with "attempted" flows removed and the 68 features already fixed for the corrected CIC-IDS2017 (thesis §2.12.3).
+  - **SC6 repeats SC3.** Benign traffic of Thursday 22 February 2018. Flows to port 443 are absent at first, then rise evenly to 25% of benign traffic over 30,000 rows. Attacks: DoS Hulk 50%, DDoS-LOIC-HTTP 50%.
+  - **SC7 repeats SC4.** Benign traffic of Friday 23 February 2018, all services. Attacks: DoS Hulk and DDoS-LOIC-HTTP, 50% each. After the boundary SSH-BruteForce, unseen before, becomes 25% of attacks.
+  - *Why these choices.* The two attack families are the counterparts of those in SC1–SC4. SSH-BruteForce is the only password-guessing attack left, because every FTP flow is marked "attempted". The two days are those with the fewest attacks. SC2 is not repeated, because it needs a size limit chosen by looking at the data; SC1 is exploratory.
+- **Pass mark,** for each scenario on its own:
+  1. every pool has the rows it needs after cleaning;
+  2. the designed change is large: the median Kolmogorov–Smirnov distance over the features is at least 0.30, between port 443 and other benign traffic (SC6), and between SSH-BruteForce and each of the two flooding attacks (SC7);
+  3. no single feature separates attack from benign traffic in the training partition with an AUROC of 0.99 or more.
+- A scenario that passes is added by a dated amendment. One that fails is not. **No other design will be tried on this dataset,** whatever the result.

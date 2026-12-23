@@ -266,3 +266,10 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Result:** the condition in protocol §11.4 is met and SC5 may be used in Stage 5. The protocol text is unchanged and stays at version 1.1.
 - **Limit:** the paper does not say how the manual labelling was done. This is reported as a limitation.
 - **Replaces:** the open condition on SC5 in the entries of 22 December 2026.
+
+## 23 December 2026 — Five Chinese references removed
+
+- **Decided by:** the owner, on Claude's recommendation.
+- **What:** Cai Yun, Chen Decheng, He Guofeng, Qian Guangyu and Tang Han leave the thesis and the reference list, with the 14 passages that named them. They had been seen in CNKI during the search, but their records could not be opened again.
+- **Effect:** no claim changes. The CNKI queries and their result counts stay in the review method, because they were run. The list now has 760 entries, none without a record, and 61 unchecked passages in 21 entries.
+- **Replaces:** the decision in "Loose ends, second pass" to keep the five as search results.

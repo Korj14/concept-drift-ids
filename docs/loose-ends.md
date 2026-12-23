@@ -27,8 +27,7 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 
 | # | Item | Why it is open | What closes it | Who | Needed before |
 |---|---|---|---|---|---|
-| L12 | **5 Chinese references without a confirmed record:** Cai Yun, Chen Decheng, Tang Han, He Guofeng, Qian Guangyu | Seen in CNKI during the search. CNKI now asks for a verification step, which Claude must not complete. They support no claim | A person passes the step and the records are opened, or they are removed | Owner, then Claude | Submission |
-| L13 | **75 passages** in 26 entries that could not be compared with their source. The largest: Simonetto et al. (18, read in the workshop version), Alencar et al. (7), HOIDS (4) | The source could not be opened | Opened, reworded or removed | Claude | Submission |
+| L13 | **61 passages** in 21 entries that could not be compared with their source. The largest: Simonetto et al. (18, read in the workshop version), Alencar et al. (7), HOIDS (4) | The source could not be opened | Opened, reworded or removed | Claude | Submission |
 | L14 | **5 background works** of which only the opening lines were read: McCloskey & Cohen, Page, Shapley, Umer et al., Wilson | No open copy from the publisher | Each opened | Claude | Submission |
 | L16 | **Full texts searched, not read through** | Time | The works a chapter leans on are read in full | Claude | Submission |
 | L17 | **No de-duplicated count of search records and no exclusion log** | Not kept during rounds 1–6; cannot be rebuilt | Stays a stated limitation (thesis §2.1.13) | – | – |
@@ -57,6 +56,7 @@ Closed on 22 and 23 December 2026. The proof is in the commits "Close loose ends
 | L25 | The corrected CIC-IDS2017 | Obtained on 23 December; hash and row counts recorded (thesis §2.12.3). All four scenarios can be built. No design change |
 | L1 | CRISPR-AF | Read in full on 23 December. It meets no kill condition; RQ2 stands (gap, Amendment 5; thesis §2.11.2.3) |
 | L27 | Outdated count in the gap document | Corrected by Amendment 5: 22 studies, 3 for the trigger |
+| L12 | References without a confirmed record | None left: 19 were identified, and 24 were removed, the last five by the owner's decision of 23 December |
 | L2 | How APPRAISE was labelled | The owner read §3.1 on 23 December: attacks came from separate attacking machines, labelling was manual, and nothing contradicts the rule. SC5 is no longer conditional (decision log) |
 | L22 | Backup of `private/` and `data/` | Closed on 23 December. `private/` is now a repository of its own, pushed to a private GitHub repository. By the owner's decision `data/` is not backed up: the datasets are public and can be downloaded again |
 | L20 | University rules for the thesis | Closed by the owner on 23 December: not relevant |
@@ -68,7 +68,6 @@ Reduced, not closed:
 | # | Before | Now | What happened |
 |---|---|---|---|
 | L10 | 13 works | 10 | INSOMNIA, the AMRules journal version and Ventorim Nunes et al. read in full |
-| L12 | 42 | 5 | 19 identified, 19 removed; one bundled thesis became a single entry without a record |
-| L13 | 286 (first given as 283) | 75 | 175 compared with a source opened since, 34 removed with their references, 2 with a placeholder |
+| L13 | 286 (first given as 283) | 61 | 175 compared with a source opened since, 48 removed with their references, 2 with a placeholder |
 | L14 | 29 | 5 | 24 read at abstract level, in part, or searched in full |
 | L9 | 7 works | 2 | 5 swept with OpenAlex: 19 citing works, none maintains a rule layer under drift |

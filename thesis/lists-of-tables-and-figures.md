@@ -301,8 +301,8 @@
 | [2.21](02-literature-review/2.05-drift-in-intrusion-detection.md) | Roles that symbolic artefacts play in the drift-adaptive security literature, against the role studied in this thesis |
 | [2.22](02-literature-review/2.05-drift-in-intrusion-detection.md) | What the reviewed works typically assume about label timing, against the thesis's delayed-label protocol |
 | [2.23](02-literature-review/2.05-drift-in-intrusion-detection.md) | Timeline of drift-adaptive work in intrusion and malware detection reviewed in this section |
-| [2.24](02-literature-review/2.05-drift-in-intrusion-detection.md) | Works in the comparison matrix (Table 2.57) by year of publication |
-| [2.25](02-literature-review/2.05-drift-in-intrusion-detection.md) | Works in the comparison matrix (Table 2.57) by reading level |
+| [2.24](02-literature-review/2.05-drift-in-intrusion-detection.md) | Works in the comparison matrix (Table 2.56) by year of publication |
+| [2.25](02-literature-review/2.05-drift-in-intrusion-detection.md) | Works in the comparison matrix (Table 2.56) by reading level |
 | [2.26](02-literature-review/2.05-drift-in-intrusion-detection.md) | Model-level drift adaptation (this strand) against the rule-layer maintenance question studied in this thesis |
 | [2.27](02-literature-review/2.05-drift-in-intrusion-detection.md) | Closeness of selected works to the thesis's object, against the realism of their label regime (positions are the author's qualitative assessment) |
 | [2.28](02-literature-review/2.06-evolving-rule-learners.md) | Family tree of the rule-learning families reviewed in §2.6 |

@@ -1,6 +1,6 @@
 # Research gap
 
-**Status:** adopted on 18 December 2026 by the project owner; last amended on 23 December 2026 (Amendment 6, §15). This is the governing document for the research gap, the research questions, the claim rules and the design requirements. The study protocol ([`study-protocol.md`](study-protocol.md)) must conform to it.
+**Status:** adopted on 18 December 2026 by the project owner; last amended on 23 December 2026 (Amendment 7, §16). This is the governing document for the research gap, the research questions, the claim rules and the design requirements. The study protocol ([`study-protocol.md`](study-protocol.md)) must conform to it.
 
 **Title:** *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*. It was set on 18 December 2026 at the owner's request. Wording rule: plain, descriptive terms only.
 
@@ -37,7 +37,7 @@
 - **RQ1 is about validity and fidelity, not activity.** Prior per-rule work measures activity: firing rates, alert and incident counts, sampling rates and edits (Vermeer et al. 2022; Katz & Livshits 2018; Long & Evans 2026; Dhananjeyan & Kumaran 2026). None measures validity and fidelity together inside a hybrid with an adaptive ML detector.
 - **RQ2's novelty is the design,** not the attribution method: combinatorial operator knockouts on a shared adaptive trajectory, with a frozen-rule arm. Multi-perturbation Shapley analysis dates from Keinan et al. 2004, and single-operator ablations are routine (eT2RFNN, SSF, S3PAFES). One exists for rule retirement in intrusion detection (MARTO 2025), and one compares fixed with evolving rules at flow level, in cross-validation (Young & Ji 2025).
 - **Removing rules is not new in intrusion detection.** Built systems do it (Li et al. 2022; ADF-RL 2026; MARTO 2025; CyberSentinel 2024; CRISPR-AF 2026). What was not found is a test of what removal contributes on its own beside an adapting neural detector.
-- **RQ3 is the rule-layer analogue** of a question that is well studied for model retraining. There, schedules are often at least as good as triggers, with exceptions (Simonetto et al. 2025; Sadeghian et al. 2026, a preprint). Of 22 studies with a verdict, 7 favour the schedule, 4 find a tie, 3 favour the trigger, 5 are mixed and 3 favour a learned or cost-based controller (thesis §2.9). A count-matched random trigger has been used for a rule base, in a student project (dsm-t14, 2026), so matching the number of interventions is not new either. Ceschin et al. (2024) is related evidence only: under a one-day label delay, updating gated by a drift detector did worse than ungated updating, but the study has no scheduled arm. A null or schedule-favouring result is the expected outcome and is framed as such.
+- **RQ3 is the rule-layer analogue** of a question that is well studied for model retraining. There, schedules are often at least as good as triggers, with exceptions (Simonetto et al. 2025; Sadeghian et al. 2026, a preprint). Of 24 studies with a verdict, 7 favour the schedule, 5 find a tie, 3 favour the trigger, 5 are mixed and 4 favour a learned or cost-based controller (thesis §2.9). A count-matched random trigger has been used for a rule base, in a student project (dsm-t14, 2026), so matching the number of interventions is not new either. Ceschin et al. (2024) is related evidence only: under a one-day label delay, updating gated by a drift detector did worse than ungated updating, but the study has no scheduled arm. A null or schedule-favouring result is the expected outcome and is framed as such.
 - **RQ4 is a drift-time instance in NIDS of a known trade-off.** The precedents are static (Wang & Lin 2021; Frost et al. 2024) or about updates (Matsuno 2024; Suzuki 2026; Cossu et al. 2024).
 - **RQ5 has a contested sign.** In spam filtering, frozen expert rules fused with an adaptive learner helped (Cormack & Lynam 2007). Either sign is reportable.
 - **The rule layer is not presumed to improve detection.** It is studied as an inspectable, versioned decision surface whose cost and maintenance are the objects of study.
@@ -330,3 +330,12 @@ Items read only at abstract level, or transcribed from web pages, must be read i
 - **What it shows.** In a case-based spam filter, adding misclassified examples brings nearly all of the gain. Forgetting keeps the store small, and removing the least accurate cases raised false alarms on one of two mailboxes. This belongs with the evidence that learning matters more than removal, so the prior evidence for RQ2 stays mixed.
 - **Conditions.** None is met: no intrusion data, no neural detector, no arm that only removes, and no drift trigger.
 - **What does not change.** The gap wording, the questions, the expected directions and the design.
+
+## 16. Amendment 7 (23 December 2026): key IEEE and ACM papers read
+
+**Adjudicated by** Claude, on the owner's instruction to read the key papers known so far mostly from their abstracts.
+
+- **What changes.** The tally of RQ3 in §2: 24 studies with a verdict (before: 22). One more tie with a cheaper trigger (Huynh et al. 2026) and one more for a learned controller (DARE 2026).
+- **Nearest new neighbour.** Krishna & Reddy (2026, doi:10.1109/tce.2026.3713043; full text searched) add and remove links of a symbolic graph while a neural network keeps learning from it. **(d) is not met:** a link goes when it is unused and weak. No check against true labels, no record of the removal and no way back is described. **(e) is not met:** the ablation never switches removal off. **(a), (b) and (c) are not met** either.
+- **Other works.** None of the 25 papers opened meets a condition (thesis §§2.5–2.12).
+- **What does not change.** The gap wording, its qualifiers, the questions, the expected directions, the kill conditions and the design.

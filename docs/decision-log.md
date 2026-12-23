@@ -282,3 +282,17 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **HOIDS:** on hold until the paper arrives.
 - **SHA-256** of `docs/research-gap.md` as stored in Git: `58f268a0a315b33bd24d093bd0ccae54161f90b6fc720e8fe7c0f6cf9f5caa89`
 - **Replaces:** the hash of `research-gap.md` in the entry "CRISPR-AF read".
+
+## 23 December 2026 — Key IEEE and ACM papers read (Amendment 7)
+
+- **Decided by:** Claude, on the owner's instruction "Read the key ones".
+- **What:** 25 papers that carry an argument and were known mostly from their abstracts were opened through the library. AEGIS was read in full; the other 24 were searched for the passages the thesis relies on.
+- **Result:** no kill condition is met. The nearest new neighbour is Krishna & Reddy (2026), whose graph loses unused, weak links beside a neural network that keeps learning. They do not test that removal.
+- **Wrong in the thesis, now corrected:**
+  - Li, Wu & Tong (2026) were listed with a scheduled arm. The full text has none.
+  - GDD-MKA was described as updating only after real drift. It updates in every window.
+  - Splitting in Lughofer et al. (2018) was presented as an effect of its own. It is always switched on together with forgetting.
+- **Bearing on RQ3:** 24 studies now carry a verdict, not 22. Huynh et al. (2026) is a tie with a cheaper trigger, and DARE (2026) favours a learned controller. In both, a plain drift trigger did not beat a schedule. The expected direction is unchanged.
+- **Left at abstract level:** about 70 other IEEE and ACM entries. The thesis states their reading level.
+- **SHA-256** of `docs/research-gap.md` as stored in Git: `a9834ae70873545f9ad17bbbd4c2184e581141eb56e6cbf0965929655e0c50cc`
+- **Replaces:** the hash of `research-gap.md` in the entry "Delany & Bridge read", and the count of 22 in the entry that added Maranto & Thua.

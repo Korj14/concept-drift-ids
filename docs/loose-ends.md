@@ -28,7 +28,7 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 |---|---|---|---|---|---|
 | L13 | **61 passages** in 21 entries that could not be compared with their source. The largest: Simonetto et al. (18, read in the workshop version), Alencar et al. (7), HOIDS (4) | The source could not be opened | Opened, reworded or removed | Claude | Submission |
 | L14 | **4 background works** of which only the opening lines were read: McCloskey & Cohen, Page, Shapley, Umer et al. | Outside the library's subscription. JSTOR offers Page for free reading with a personal account | Each opened | Claude | Submission |
-| L16 | **Full texts searched, not read through** | Time | The works a chapter leans on are read in full | Claude | Submission |
+| L16 | **Full texts searched, not read through.** On 23 December 25 key IEEE and ACM papers were opened: one read in full, 24 searched. About 70 less important ones stay at abstract level | Time | The works a chapter leans on are read in full | Claude | Submission |
 | L17 | **No de-duplicated count of search records and no exclusion log** | Not kept during rounds 1–6; cannot be rebuilt | Stays a stated limitation (thesis §2.1.13) | – | – |
 
 ## 4. Review by people
@@ -54,7 +54,7 @@ Closed on 22 and 23 December 2026. The proof is in the commits "Close loose ends
 | L15 | 32 bundled entries | Split, merged, or moved to a separate list of 14 groups that are not used as evidence |
 | L25 | The corrected CIC-IDS2017 | Obtained on 23 December; hash and row counts recorded (thesis §2.12.3). All four scenarios can be built. No design change |
 | L1 | CRISPR-AF | Read in full on 23 December. It meets no kill condition; RQ2 stands (gap, Amendment 5; thesis §2.11.2.3) |
-| L27 | Outdated count in the gap document | Corrected by Amendment 5: 22 studies, 3 for the trigger |
+| L27 | Outdated count in the gap document | Corrected by Amendment 5: 22 studies, 3 for the trigger. Amendment 7 then raised it to 24, still 3 for the trigger |
 | L5 | Delany & Bridge (2007) | Read in full on 23 December. It meets no kill condition; the evidence for RQ2 stays mixed (thesis §2.11.1.4) |
 | L12 | References without a confirmed record | None left: 19 were identified, and 24 were removed, the last five by the owner's decision of 23 December |
 | L2 | How APPRAISE was labelled | The owner read §3.1 on 23 December: attacks came from separate attacking machines, labelling was manual, and nothing contradicts the rule. SC5 is no longer conditional (decision log) |

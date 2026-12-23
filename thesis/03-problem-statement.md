@@ -709,7 +709,7 @@ A published or preprinted study that did any of the following would require the 
 - **(d)** empirically implements governed symbolic forgetting in intrusion detection (affects RQ2 and the framing). *Governed* means that a rule loses or regains authority on evidence about that rule's current quality, through a recorded and reversible step;
 - **(e)** measures what removing rules contributes on its own, beside an adapting neural detector, in intrusion detection (affects RQ2).
 
-Amendment 4 added the definition in (d) and the whole of (e). None of the built detectors opened so far meets either. CRISPR-AF (Muruganandham et al., 2026), the last one unread, was read on 23 December 2026: it evicts signatures for disuse, not on evidence that they are wrong, and has no neural partner (§2.11.2.3). MARTO (Manimekalai & Lavanya, 2025) comes closest to (e): it switches rule retirement off on its own, but has no identified adapting neural partner.
+Amendment 4 added the definition in (d) and the whole of (e). None of the built detectors opened so far meets either. CRISPR-AF (Muruganandham et al., 2026), the last one unread, was read on 23 December 2026: it evicts signatures for disuse, not on evidence that they are wrong, and has no neural partner (§2.11.2.3). MARTO (Manimekalai & Lavanya, 2025) comes closest to (e): it switches rule retirement off on its own, but has no identified adapting neural partner. Krishna and Reddy (2026) have such a partner, but do not test removal, and describe no record of it and no way back.
 
 ### 3.9.3 Residual uncertainty about the gap
 

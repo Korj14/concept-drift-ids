@@ -32,7 +32,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 1.4 Amendment 1 (operator groups, RQ1 estimand, RQ2 primary) | Done, 18 December 2026, decided by Claude on the owner's delegation | [`research-gap.md`](research-gap.md) §9 |
 | 1.5 Amendment 2 (scope and definitions) | Done, 18 December 2026, decided by Claude on the owner's delegation | [`research-gap.md`](research-gap.md) §10 |
 | 1.5a Amendment 3 (when validity is measured) and Amendment 4 (what Round 7 changed) | Done, 22 December 2026, decided by Claude on the owner's instruction | [`research-gap.md`](research-gap.md) §§12–13 |
-| 1.5b Amendments 5 and 6 (CRISPR-AF and Delany & Bridge read; one count corrected) | Done, 23 December 2026, decided by Claude on the owner's instruction | [`research-gap.md`](research-gap.md) §§14–15 |
+| 1.5b Amendments 5 to 7 (CRISPR-AF, Delany & Bridge and 25 key IEEE and ACM papers read; counts corrected) | Done, 23 December 2026, decided by Claude on the owner's instruction | [`research-gap.md`](research-gap.md) §§14–16 |
 | 1.6 Stage 1 chapters of the thesis | Draft written, 22 December 2026. Not yet reviewed by the owner or by anyone else | [`thesis/`](../thesis/00-front-matter.md): front matter with a provisional abstract, introduction, literature review, problem statement, references |
 
 **Checked on 19 December 2026:**
@@ -43,7 +43,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 - Open items are tracked in [`loose-ends.md`](loose-ends.md), with who has to act and by when. CRISPR-AF, until now the most important, was read on 23 December 2026: it meets no kill condition.
 - A re-run of the search is due between mid-January and mid-February 2027, and again before submission.
 - The thesis citations were checked on 22 and 23 December 2026, by Claude and Claude agents, not by a person. Background works: all 107 exist as cited; for 4 of them only the opening lines could be read, so they must be opened before submission. Works from the literature search: 761 entries after merging, splitting, removing and adding. No work is left without a record (three matches are only probable); 24 were removed. Passages: 591 were wrong or overstated in the first check and were corrected; 61 still could not be compared with their source. Both leftovers need checking by hand before submission. The counts and limits are in [`thesis/references.md`](../thesis/references.md).
-- No one outside this project has reviewed stage 1. The review panel and all six amendments were Claude's work, on the owner's delegation.
+- No one outside this project has reviewed stage 1. The review panel and all seven amendments were Claude's work, on the owner's delegation.
 
 ## Stage 2: Design — complete, independent review postponed
 

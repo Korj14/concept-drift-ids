@@ -257,3 +257,12 @@ The decisions in force, newest last. Each records its date, who decided, and why
   - `private/archive/` moved out of the project folder to the local archive. Its documents and small result tables are on that repository's `archive` branch;
   - the large outputs of the earlier experiments stay on the local disk only. They exceed GitHub's file limit and are not used.
 - **Replaces:** the location `private/archive/` in the entry of 19 December 2026, and the "Backup" item of the entry before this one.
+
+## 23 December 2026 — APPRAISE labelling checked; SC5 no longer conditional
+
+- **Checked by:** the owner, who read §3.1 of the paper (Komisarek et al., ARES 2023) in a browser.
+- **Answers:** the malicious traffic came from machines set up for attacking, separate from normal users: yes. Labelling: manual. Anything that contradicts the rule "attack = sent by an attacking machine": no.
+- **Agreement:** this matches Claude's earlier reading and the data file, in which all attack flows come from five addresses that have no benign flow.
+- **Result:** the condition in protocol §11.4 is met and SC5 may be used in Stage 5. The protocol text is unchanged and stays at version 1.1.
+- **Limit:** the paper does not say how the manual labelling was done. This is reported as a limitation.
+- **Replaces:** the open condition on SC5 in the entries of 22 December 2026.

@@ -11,7 +11,7 @@
 **What to read.** The protocol, §§2–8 and 11. The research gap document, §§1–4, gives the questions the design must answer. The protocol's §14 lists every decision.
 
 **What to do:**
-1. **Read the labelling section of the APPRAISE paper** (doi:10.1145/3600160.3605094, free to read in a browser). In the data file, every attack flow comes from one of five source addresses, and these addresses have no benign flow. *Does the paper describe labelling that fits this?* If not, the dataset is dropped (protocol §11.4).
+1. *(Done by the owner on 23 December 2026: no contradiction. A second reading is welcome, not required.)* **Read the labelling section of the APPRAISE paper** (doi:10.1145/3600160.3605094, free to read in a browser). In the data file, every attack flow comes from one of five source addresses, and these addresses have no benign flow. *Does the paper describe labelling that fits this?* If not, the dataset is dropped (protocol §11.4).
 2. **Answer the eleven questions** below.
 3. **Look for what nobody asked.** The most useful finding is a way in which the study could produce a wrong or empty answer.
 

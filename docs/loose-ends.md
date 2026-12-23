@@ -8,7 +8,6 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 
 | # | Item | Why it is open | What closes it | Who | Needed before |
 |---|---|---|---|---|---|
-| L2 | **How APPRAISE was labelled** (§3.1 of the paper). Claude's reading: separate attacker and legitimate networks, labelled manually, no procedure described | The protocol (§11.4) requires a person | The owner reads §3.1 and confirms or contradicts | Owner | Any SC5 run (Stage 5) |
 | L3 | **Independent review of the design** | Postponed by the owner | A reviewer completes Part 1 of [`design-review.md`](design-review.md) | Owner | Best before Stage 5 |
 | L4 | **HOIDS** (De Paola et al., 2026), doi 10.1016/j.jnca.2026.104556. A hybrid online detector; bears on the comparator design | Closed access; the owner has requested a copy | The full text, then a reading | Owner, then Claude | Submission |
 | L5 | **Delany & Bridge (2007)**: compares retention and forgetting policies | Only the abstract could be opened (tried again on 23 December) | The chapter (ICCBR 2007, LNCS 4626) | Owner or Claude | Submission |
@@ -58,6 +57,7 @@ Closed on 22 and 23 December 2026. The proof is in the commits "Close loose ends
 | L25 | The corrected CIC-IDS2017 | Obtained on 23 December; hash and row counts recorded (thesis §2.12.3). All four scenarios can be built. No design change |
 | L1 | CRISPR-AF | Read in full on 23 December. It meets no kill condition; RQ2 stands (gap, Amendment 5; thesis §2.11.2.3) |
 | L27 | Outdated count in the gap document | Corrected by Amendment 5: 22 studies, 3 for the trigger |
+| L2 | How APPRAISE was labelled | The owner read §3.1 on 23 December: attacks came from separate attacking machines, labelling was manual, and nothing contradicts the rule. SC5 is no longer conditional (decision log) |
 | L22 | Backup of `private/` and `data/` | Closed on 23 December. `private/` is now a repository of its own, pushed to a private GitHub repository. By the owner's decision `data/` is not backed up: the datasets are public and can be downloaded again |
 | L20 | University rules for the thesis | Closed by the owner on 23 December: not relevant |
 | L21 | Licence and citation file | Closed by the owner on 23 December: not relevant |

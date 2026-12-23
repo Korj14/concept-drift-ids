@@ -51,12 +51,12 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 |---|---|---|
 | 2.1 Study protocol complete | **Done**, 22 December 2026 (version 1.0), amended the same day (version 1.1) | [`study-protocol.md`](study-protocol.md). §14 lists how every open item was settled, and eleven questions for the reviewer |
 | 2.2 Scenario specifications SC1–SC4 | **Done**, 22 December 2026 | [`study-protocol.md`](study-protocol.md) §11.1–11.2, checked against row counts of the raw files. SC2, SC4 and the cleaning rules were amended in version 1.1. The streams themselves are built in Stage 3 |
-| 2.3 SC5 selection and specification | **Done**, 22 December 2026, with one condition open | APPRAISE selected: [`study-protocol.md`](study-protocol.md) §11.3–11.5. *Open, and required before any SC5 run in Stage 5:* a person must read how the paper says the flows were labelled. The publisher's site refuses automated access |
+| 2.3 SC5 selection and specification | **Done**, 22 December 2026; its condition was met on 23 December | APPRAISE selected: [`study-protocol.md`](study-protocol.md) §11.3–11.5. The owner read how the paper says the flows were labelled and found no contradiction (decision log, 23 December 2026) |
 | 2.4 Independent review of the design | **Postponed** by the owner, 22 December 2026. Not done | Decision log. The pack is ready: [`design-review.md`](design-review.md), Part 1. The reviews by Claude agents, Part 2, do not count |
 | 2.5 Design frozen, with a recorded hash | **Done**, 22 December 2026 | Decision log, entries "Design frozen" and "Changes after Round 7"; Git tags `design-v1.0` and `design-v1.1` |
 | 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026 | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
 
-**Waiting for a person:** the APPRAISE labelling check, before Stage 5; and the independent review, best before Stage 5, while no outcome exists.
+**Waiting for a person:** the independent review, best before Stage 5, while no outcome exists.
 
 ## Stages 3–7 — not started
 

@@ -584,7 +584,7 @@ Among those eligible, real production traffic ranked before a testbed of another
 
 | Candidate | Verdict | Deciding fact |
 |---|---|---|
-| **APPRAISE** (Komisarek et al., 2023) | **Selected**, with one condition | Production network in Ljubljana; attacks on every recorded day from 17 February to the end of the stream; CC BY 4.0 |
+| **APPRAISE** (Komisarek et al., 2023) | **Selected**; its one condition is met (see below) | Production network in Ljubljana; attacks on every recorded day from 17 February to the end of the stream; CC BY 4.0 |
 | LUFlow | Eligible, ranked second | "Benign" is the traffic of the laboratory's own services and "malicious" is honeypot traffic. The label largely says which machine was contacted |
 | CSE-CIC-IDS2018 | Eligible, ranked last | Made by the makers of CIC-IDS2017 |
 | UGR'16 | Not eligible | No terms of use are stated for the flows; unlabelled attacks were later found in the "background" class |
@@ -594,7 +594,7 @@ Among those eligible, real production traffic ranked before a testbed of another
 
 About twenty more datasets were screened, and none clearly passed every criterion. That is itself informative. Public flow data with a natural order, real traffic, clear labels and clear terms are rare, and Chapter 2 found few drift studies that use such data (§2.12).
 
-**The condition.** The authors' own account of how they labelled the flows has not been read. The paper is free, but its site refuses automated access. The file itself shows a simple pattern: every attack flow comes from one of five source addresses, and those five addresses have no benign flow at all. The labels therefore mean "sent by an attack machine". A person must confirm this in the paper before any run on SC5. Until then SC5 is conditional. If the paper contradicts it, LUFlow is assessed next, by a recorded amendment.
+**The condition, now met.** The file shows a simple pattern: every attack flow comes from one of five source addresses, and those five addresses have no benign flow at all. The labels therefore mean "sent by an attack machine". Because this was inferred from the data, the protocol required a person to compare it with the paper before any run on SC5. The author did so on 23 December 2026. Section 3.1 of the paper describes separate attacking machines and manual labelling, and nothing in it contradicts the rule. One limit remains: the paper does not explain how the manual labelling was done, so individual labels cannot be checked.
 
 ### 4.9.3 Specification of SC5
 
@@ -960,7 +960,7 @@ Writing this thesis alongside the work, and a critical reading by AI reviewers, 
 | 4 | Neural adaptation | 500 steps on half recent and half training rows; a pause of one label latency between updates; one follow-up update | Settled |
 | 5 | M-per clocks | Equally spaced, with a random phase per seed | Settled |
 | 6 | Specifications of SC1–SC4 | Written (protocol §11) | Settled |
-| 7 | SC5 | APPRAISE selected and specified; its labelling description must still be read by a person | **One condition open** |
+| 7 | SC5 | APPRAISE selected and specified; its labelling description read by the author on 23 December 2026 | Settled |
 | 8 | Preprocessing and features | 68 features, signed logarithm, standardised on training data | Settled |
 | 9 | One-sided H1 | Made two-sided | Settled |
 | 10 | Equivalence margins | Kept; 0.03 MCC equals about 5 points of recall at 10% attacks | Settled |
@@ -1001,7 +1001,7 @@ flowchart TB
     F --> I["Stage 3 may start"]
     I --> E["Stage 5: experiments"]
     R["Independent review by a person<br/>(step 2.4, postponed)"] -. "changes only by<br/>recorded amendment" .-> F
-    L["A person reads the labelling<br/>section of the APPRAISE paper"] -- "required before<br/>any SC5 run" --> E
+    L["Labelling section of the<br/>APPRAISE paper read"] -- "done,<br/>23 December 2026" --> E
 ```
 
 **What the freeze is worth.** It proves that the rules were written before any outcome existed. It does not prove that they are good rules. No independent person has checked them, and the design's author is an AI assistant. A review before the experiments could still improve the design. A review after them could only criticise it.
@@ -1080,7 +1080,7 @@ flowchart TB
 | External | CIC-IDS2017 streams are constructed, and share a network, a capture week and two attack families | SC5 as the only environmental replication; synthesis read as a summary across these streams |
 | External | CIC-IDS2017 label and feature errors | Payload rule and choice of half-days (§4.9.1); planned sensitivity analysis on the corrected dataset |
 | External | SC5's attacks were staged, from five machines | Addresses are not used as features; stated with every SC5 result |
-| Construct | SC5's labelling method was inferred from the data | A person confirms it in the paper before any SC5 run |
+| Construct | SC5's labelling rule was inferred from the data, and the paper gives no labelling procedure | The author compared the rule with the paper: no contradiction (23 December 2026) |
 | Statistical conclusion | A test returns a number although no maintenance took place | "Not evaluable" fixed in advance (§4.12.3) |
 | External | One rule class and one fusion rule | Scope limits (Amendment 2, S4) |
 | Internal | Neural-only and hybrid arms could decide differently on uncovered rows | One threshold for every arm |
@@ -1110,4 +1110,4 @@ flowchart TB
 
 ## 4.18 Chapter summary
 
-The solution to a lack of controlled evidence is a controlled study. One adaptive detector history per seed is shared by every arm, so that rule-maintenance policies can be compared with everything else held still. Four switchable groups of operations make recovery attributable, a common budget and evidence rule make trigger and schedule comparable, and an analysis plan written beforehand decides what each pattern of results will be allowed to mean. The arms, factors, estimands and integrity requirements are decided. The evidence rule, the operator mapping, the tests, the margins, the seed rule and all five scenarios are specified in version 1.1 of the protocol, which is frozen. Two checks by a person are outstanding: how the independent dataset was labelled, which must be read before that dataset is used, and an independent review of the whole, which was postponed. Nothing has been implemented or run.
+The solution to a lack of controlled evidence is a controlled study. One adaptive detector history per seed is shared by every arm, so that rule-maintenance policies can be compared with everything else held still. Four switchable groups of operations make recovery attributable, a common budget and evidence rule make trigger and schedule comparable, and an analysis plan written beforehand decides what each pattern of results will be allowed to mean. The arms, factors, estimands and integrity requirements are decided. The evidence rule, the operator mapping, the tests, the margins, the seed rule and all five scenarios are specified in version 1.1 of the protocol, which is frozen. How the independent dataset was labelled has been checked against its paper. One check by a person is outstanding: an independent review of the whole, which was postponed. Nothing has been implemented or run.

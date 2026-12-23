@@ -339,7 +339,7 @@ Crossing the two measures gives four states. One of them, "valid but unfaithful"
 
 Operational evidence suggests that rule decay is real, and that withdrawal is the neglected part of maintenance.
 - **Signature rulesets.** Vermeer, van Eeten and Gañán (2022) followed about 130,000 rules of a managed security provider over 2008–2021. New rules produced the most incidents per week and their productivity fell within weeks; about 85% of rules never fired; rules were rarely deleted.
-- **Rule repositories.** Long and Evans (2026) report, for 6,859 Sigma and Splunk rules, that about 56% had their detection logic revised at least once, with common reversions. Dhananjeyan and Kumaran (2026) report that exclusions in the SigmaHQ repository were added 1,642 times and withdrawn 304 times over nine years.
+- **Rule repositories.** Long and Evans (2026) report, for 6,859 Sigma and Splunk rules, that about 56% had their detection logic revised at least once; an edit was later exactly undone in 9% of the edited Sigma rules and 25% of the Splunk rules. Dhananjeyan and Kumaran (2026) report that exclusions in the SigmaHQ repository were added 1,642 times and withdrawn 304 times over nine years.
 - **Simulated maintenance.** Katz and Livshits (2018) show, on simulated traces calibrated to signature lifespans, that choosing a sampling rate for each signature, a soft form of disabling, reduces false positives by about 20% at the price of a moderate rise in false negatives.
 
 **Figure 1.8 — Exclusions (false-positive suppressions inside rules) are added far more readily than they are withdrawn: the SigmaHQ repository over nine years (as reported by Dhananjeyan and Kumaran, 2026)**
@@ -435,8 +435,8 @@ It might be thought that the answer could be assembled from the parts. It cannot
 | Neighbour | What it contributes | Why it does not answer the question |
 |---|---|---|
 | Vermeer, van Eeten & Gañán (2022) | Long-run decay of production signature rules | Measures activity, not validity or fidelity; no learned detector shares the decision |
-| QuickSign (Guo et al., 2026); MEID (Fan et al., 2026) | Rules extracted from neural intrusion detectors | The rules replace or explain the detector; they do not share authority with it as it adapts |
-| IDSForge (Fu et al., 2026) | Rules and a neural detector that evolve together on analyst feedback | Rule and model updates are coupled, and its ablation freezes the model, not the rules, so the effect of maintaining the rules is not isolated |
+| QuickSign (Guo et al., 2026); MEID (Fan et al., 2026) | Rules extracted from neural intrusion detectors | The rules run beside the detector or explain it; they do not share authority with it as it adapts |
+| IDSForge (Fu et al., 2026) | Rules and a neural detector that evolve together on analyst feedback | Rule and model updates are coupled, and the only ablation of its update step freezes the model, not the rules, so the effect of maintaining the rules is not isolated |
 | COML-IDS (Golchin et al., 2024) | Frozen against alert-updated rules in the network, beside the same second detector | That second detector is fixed, not adaptive; there is no scheduled arm and no rule-quality measure |
 | LUCID (Lee et al., 2026) | Drift-triggered against periodic retraining at equal count | Classifies device types with immediate labels; no neural detector shares authority with the rules |
 | Wang & Lin (2021); Frost et al. (2024) | A precise notion of coverage-based transparency | Static: no drift and no time |
@@ -578,7 +578,7 @@ The contribution is **empirical and controlled**. It does not rest on the novelt
 |---|---|---|
 | C1 | A rule-by-rule, longitudinal measurement of **validity and fidelity** of a rule layer sharing authority with an adaptive neural detector under drift with delayed labels, with the **cost of stale authority** measured as a difference-in-differences against the same detector alone | Rule-decay studies: Vermeer et al. (2022), which measures activity (firing and alerts), and Katz & Livshits (2018), which uses simulated true and false positives of signatures; neither measures validity and fidelity inside a hybrid |
 | C2 | **Combinatorial counterfactual knockouts** of four rule-lifecycle operator groups against a frozen-rule arm on a shared adaptive trajectory, with Shapley attribution | Single-operator ablations of evolving rule systems (e.g. eT2RFNN, S3PAFES, SSF); Shapley attribution over knockouts as a method (Keinan et al., 2004) |
-| C3 | A **rule-layer** comparison of drift-triggered and budget-matched periodic maintenance | Triggered-versus-scheduled comparisons for **model retraining** (Simonetto et al., 2025; Sadeghian et al., 2026; Ceschin et al., 2024, gated against ungated only) |
+| C3 | A **rule-layer** comparison of drift-triggered and budget-matched periodic maintenance | Triggered-versus-scheduled comparisons for **model retraining** (Simonetto et al., 2025; Sadeghian et al., 2026; Ceschin et al., 2024, with against without a drift detector only) |
 | C4 | A **drift-time** account of the hybrid's accuracy–transparency trade-off in NIDS | Static hybrid transparency (Wang & Lin, 2021; Frost et al., 2024); explanation consistency under updates outside NIDS (Matsuno, 2024; Suzuki, 2026; Bansal et al., 2019) |
 | C5 | Evidence on **when fused rule authority helps or harms** an adaptive detector, with moderators | Frozen expert rules fused with an adaptive spam filter (Cormack & Lynam, 2007) |
 | C6 | A reusable **experimental design**, frozen before any outcome, for isolating a rule layer's contribution on a shared adaptive trajectory | The conceptual proposal of lifecycle-ablation baselines for governed symbolic forgetting (Shahzad, 2026), which has no implementation |

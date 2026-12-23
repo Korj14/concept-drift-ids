@@ -18,16 +18,13 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 | L7 | **Scopus and Lens** | No institutional access; Lens repeats its verification step | Access, or a stated limitation | Owner | Submission |
 | L8 | **Regional databases and late-2026 conference programmes** | Only partly covered | Included in the re-run (L6), or a stated limitation | Claude | Submission |
 | L9 | **Forward citations** of Visman and Oluwakemi et al. | Not in the index used. The other five were swept on 23 December | Repeated during the re-run (L6) | Claude | Submission |
-| L10 | **Works read only as abstracts:** Olaymi, Qian et al. (O-EBRB), Pawlicki et al., Keinan et al., and the LNCS version of Simonetto et al. (the workshop version was read) | Tried again through the library on 23 December, which now works. These are outside its subscription | An author's copy; or the reading level stays stated | Claude | Submission |
+| L10 | **Works on which only an abstract could be read:** Olaymi, Qian et al. (O-EBRB), Pawlicki et al., Keinan et al., and the LNCS version of Simonetto et al. (the workshop version was read) | Tried again through the library on 23 December, which now works. These are outside its subscription | An author's copy; or the reading level stays stated | Claude | Submission |
 | L11 | **Watch list:** the QuickSign group, and new work on maintaining distilled rules | Continuing | Checked at each re-run | Claude | Each re-run |
 
 ## 3. Records and passages in the thesis
 
 | # | Item | Why it is open | What closes it | Who | Needed before |
 |---|---|---|---|---|---|
-| L13 | **61 passages** in 21 entries that could not be compared with their source. The largest: Simonetto et al. (18, read in the workshop version), Alencar et al. (7), HOIDS (4). Also check the class counts of Irwin & Friedman (2008), which do not add up | The source could not be opened | Opened, reworded or removed | Claude | Submission |
-| L14 | **4 background works** of which only the opening lines were read: McCloskey & Cohen, Page, Shapley, Umer et al. | Outside the library's subscription. JSTOR offers Page for free reading with a personal account | Each opened | Claude | Submission |
-| L16 | **Full texts searched, not read through.** On 23 December 25 key IEEE and ACM papers were opened: one read in full, 24 searched. About 70 less important ones stay at abstract level | Time | The works a chapter leans on are read in full | Claude | Submission |
 | L17 | **No de-duplicated count of search records and no exclusion log** | Not kept during rounds 1–6; cannot be rebuilt | Stays a stated limitation (thesis §2.1.13) | – | – |
 
 ## 4. Housekeeping
@@ -56,12 +53,15 @@ Closed on 22 and 23 December 2026. The proof is in the commits "Close loose ends
 | L26 | The feature list for the corrected dataset | Fixed on 23 December, before any run: the 68 columns that match the 68 protocol features (thesis §2.12.3) |
 | L18 | The owner's reading of Chapters 1–4 | Read and accepted by the owner on 23 December (decision log) |
 | L3, L19 | Outside review of the design and of Stage 1 | Dropped by the owner on 23 December: the study does without one. The thesis states it as a limitation |
+| L13 | 61 passages that could not be compared with their source | Settled on 23 December: 57 compared with a source opened since, reworded to what could be read, or removed. The other 4 only say that HOIDS is unread (L4). The class counts of Irwin & Friedman still do not add up; the paper could not be opened again, and the thesis says so |
+| L14 | 4 background works read only in their opening lines | Closed on 23 December without the originals, which are behind paywalls: the library's sign-in site has an expired security certificate. The content cited from McCloskey & Cohen, Page and Shapley was confirmed in later works that describe it; for Umer et al. the publisher's abstract was read. `references.md` says so |
+| L16 | Full texts searched, not read through | The 29 works the chapters lean on most were read in full on 23 December. No kill condition is met; the corrections are in Amendment 8. Less important works keep their stated reading level |
 
 Reduced, not closed:
 
 | # | Before | Now | What happened |
 |---|---|---|---|
 | L10 | 13 works | 5 | INSOMNIA, the AMRules journal version, Ventorim Nunes et al., Helios and Axon opened in full text; FedTrident searched. SFC-NIDS and DyNA-IDS dropped: the thesis does not cite them |
-| L13 | 286 (first given as 283) | 61 | 175 compared with a source opened since, 48 removed with their references, 2 with a placeholder |
-| L14 | 29 | 4 | 25 read at abstract level, in part, or searched in full |
+| L13 (now closed) | 286 (first given as 283) | 61 | 175 compared with a source opened since, 48 removed with their references, 2 with a placeholder |
+| L14 (now closed) | 29 | 4 | 25 read at abstract level, in part, or searched in full |
 | L9 | 7 works | 2 | 5 swept with OpenAlex: 19 citing works, none maintains a rule layer under drift |

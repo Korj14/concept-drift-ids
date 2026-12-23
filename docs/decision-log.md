@@ -336,3 +336,22 @@ The decisions in force, newest last. Each records its date, who decided, and why
   - The frozen protocol is not edited. Where it says "postponed", this entry holds.
 - **Order of work:** the owner also decided that loose ends L13, L14 and L16 are done before Stage 3 starts.
 - **Replaces:** the entry "Independent human review of the design postponed" (22 December 2026).
+
+## 23 December 2026 — Last reading before Stage 3 (Amendment 8)
+
+- **Decided by:** Claude, on the owner's instruction to finish loose ends L13, L14 and L16 before implementation.
+- **What:**
+  - 29 works on which the thesis leans most were read from beginning to end. Six Claude agents did the reading, and Claude checked the findings that carry weight against the papers. This is not a review by a person.
+  - The 61 passages without a checked source are settled: 57 were compared with a source opened since, reworded to what could be read, or removed. The other 4 only say that HOIDS is unread.
+  - The four background works: the originals of McCloskey & Cohen, Page and Shapley could not be opened, so their content was confirmed in later works that describe them. For Umer et al. the publisher's abstract was read.
+- **Outcome:** no kill condition is met. The gap wording, the questions, the expected directions and the frozen protocol are unchanged.
+- **What was wrong, main points:**
+  - Ceschin et al. (2024) compare an online model with and without a drift detector, for label delays of 0 to 30 days. The detector helped with immediate labels and hurt from one day on. We had described it as gated against ungated updating, always worse.
+  - Castro-Maldonado et al. (2026): the null result for rules follows from the paper's own formula and says nothing about rules. It had been used as evidence for RQ3 and RQ5.
+  - Dhananjeyan & Kumaran (2026) had been used as evidence for RQ2; it concerns narrowing rules, not retiring them.
+  - Al Bataineh et al. (2026) favour the schedule on one of two data sets, not in general, and have no retraining arm.
+  - The thresholds of 7 and 22 retrainings in Simonetto et al. hold for one data set.
+  - QuickSign reports no agreement between rules and teacher, and its rules run beside the detector.
+- **Bearing on RQ3:** 23 studies carry a verdict, not 24: 6 for the schedule, 6 at rough parity with fewer updates, 3 for the trigger, 5 mixed, 3 for a learned controller. The support for the expected direction is somewhat weaker than stated before.
+- **SHA-256** of `docs/research-gap.md` as stored in Git: `c6fb2fb2429acfcb5f6fa16c5d14f230c89d403b85b1fbf5391f52e4531d5d80`
+- **Replaces:** the hash of `research-gap.md` in the entry "Documents brought up to date"; the count of 24 in the entry "Key IEEE and ACM papers read (Amendment 7)"; and the description of Ceschin et al. in earlier entries.

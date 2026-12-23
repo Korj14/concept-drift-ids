@@ -59,7 +59,7 @@ Material items that now bound the claim:
 - Interpretation threats that must be engaged:
   - Dasari (arXiv 2608.19488): periodic retraining beat drift-triggered retraining under abrupt and gradual drift.
   - Fernández-Barrios et al. (arXiv 2609.04388): a drift alarm alone does not justify promotion.
-  - Castro-Maldonado et al. (*Computers* 15(12):928, 2026): in another domain, drift-gated rule induction added no statistically detectable value.
+  - Castro-Maldonado et al. (*Computers* 15(12):928, 2026): in another domain, drift-gated rule induction added no statistically detectable value. (*Corrected, 23 December 2026:* by the paper's own formula the rules could not change a decision, so this is no evidence about rules.)
 
 Novelty verdict at this checkpoint:
 
@@ -245,7 +245,7 @@ Consequences:
   - SpamAssassin rule-trend studies;
   - ARMS (arXiv 2002.06075);
   - Long & Evans (arXiv 2605.05383);
-  - Dhananjeyan (arXiv 2608.31062).
+  - Dhananjeyan & Kumaran (arXiv 2608.31062).
 - **Operator attribution (RQ2): partly occupied.**
   - Single-operator ablations are routine: SSF (INFOCOM 2025); S3PAFES; eT2RFNN (IEEE TFS 2017, full text: one group off at a time, no combinations); Elwell & Polikar 2009.
   - Shapley-over-knockouts is old (Keinan et al. 2004).
@@ -294,17 +294,19 @@ Consequences:
 - **CRISPR-AF** (Muruganandham et al., *Procedia Computer Science* 289, 2026; read in full on 23 December): signatures without a match in the last 2,000 decisions are evicted. No test of whether a signature is right, no neural partner, and no test of eviction alone. It meets no kill condition.
 - **Li et al. 2022** (IEEE TFS): an intrusion detector that discards and replaces its worst rule tree when accuracy drops.
 - **ADF-RL 2026** (IEEE 11502823): a neural detector plus an agent that adds, changes and removes firewall rules; compared only with a static firewall.
-- **CyberSentinel 2024** (arXiv 2412.16693): deletes old blacklist rules by age or last use.
+- **CyberSentinel 2024** (arXiv 2412.16693): deletes block entries for single flows by age or last use (described, not evaluated).
 - **Tandon & Chan, KDD 2007**: in intrusion detection, removing contradicted rules lost detections that down-weighting kept.
 - **AVFDR** (Kosina & Gama): removing rules on drift lowered error on three of five streams and raised it on two. **AMRules** (Duarte, Gama & Bifet 2016, read later the same day): no significant difference with or without removal.
 - **Krishna & Reddy 2026** (IEEE TCE; searched on 23 December): a causal graph loses unused, weak links while a neural network keeps learning from it. The effect of removal is not tested. It meets no kill condition.
 
 **Key IEEE and ACM papers (23 December).** 25 papers that carry an argument and were known mostly from their abstracts were opened: one read in full, 24 searched. None meets a kill condition (Amendment 7). About 70 less important ones stay at abstract level.
 
+**Key works read in full (23 December).** 29 works on which the thesis leans most were read from beginning to end, most of them for the first time. None meets a kill condition. Several statements were corrected (Amendment 8).
+
 **What this changes in the reading of the field:**
 - Removing rules by age or poor performance is *already built* in intrusion detection. What was not found is a test of what removal contributes on its own, in a hybrid with an adapting neural detector.
 - Evidence on removal is mixed, not one-sidedly weaker than learning.
-- Trigger against schedule, for models: 21 studies now carry a verdict, not 23. Seven favour the schedule, 4 are ties with a cheaper trigger, 2 favour the trigger, 5 are mixed and 3 favour a learned controller. Two "trigger" entries fell away: Prakash et al. has no scheduled arm, and the "meta-analysis" of Wong & Perumal uses simulated data. *Update, 23 December 2026:* 22 studies and 3 for the trigger. Maranto & Thua (2026) was read in full and has a periodic arm: the trigger leads by 0.006 macro-F1, untested (thesis §2.9). *Later the same day:* 24 studies. Huynh et al. (2026) is a tie with a cheaper trigger, and DARE (2026) favours a learned controller.
+- Trigger against schedule, for models: 21 studies now carry a verdict, not 23. Seven favour the schedule, 4 are ties with a cheaper trigger, 2 favour the trigger, 5 are mixed and 3 favour a learned controller. Two "trigger" entries fell away: Prakash et al. has no scheduled arm, and the "meta-analysis" of Wong & Perumal uses simulated data. *Update, 23 December 2026:* 22 studies and 3 for the trigger. Maranto & Thua (2026) was read in full and has a periodic arm: the trigger leads by 0.006 macro-F1, untested (thesis §2.9). *Later the same day:* 24 studies. Huynh et al. (2026) is a tie with a cheaper trigger, and DARE (2026) favours a learned controller. *After the full readings, the same day:* 23 studies: 6 for the schedule, 6 at rough parity with fewer updates, 3 for the trigger, 5 mixed, 3 for a learned controller (Amendment 8).
 
 **The data behind SC1–SC4.** Two published error studies of CIC-IDS2017 were opened (Engelen et al. 2021; Lanvin et al. 2023). They report a large unlabelled port scan on Thursday afternoon, a misconfigured DoS Hulk attack, duplicated packets, and flows split by the extraction tool (thesis §2.12).
 

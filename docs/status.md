@@ -8,7 +8,7 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stages 1 and 2 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.1: version 1.0 with one dated amendment), without review by an independent person: the owner decided that the study does without one. Stage 3 (Implementation) starts once the last reading for Stages 1 and 2 is done (loose ends L13, L14 and L16). Nothing has been implemented or run.**
+**Stages 1 and 2 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.1: version 1.0 with one dated amendment), without review by an independent person: the owner decided that the study does without one. The last reading for Stages 1 and 2 is done. Stage 3 (Implementation) is next. Nothing has been implemented or run.**
 
 The thesis is written alongside the work: when a stage finishes, its part of [`thesis/`](../thesis/00-front-matter.md) is written before the next stage goes on.
 
@@ -32,7 +32,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 1.4 Amendment 1 (operator groups, RQ1 estimand, RQ2 primary) | Done, 18 December 2026, decided by Claude on the owner's delegation | [`research-gap.md`](research-gap.md) §9 |
 | 1.5 Amendment 2 (scope and definitions) | Done, 18 December 2026, decided by Claude on the owner's delegation | [`research-gap.md`](research-gap.md) §10 |
 | 1.5a Amendment 3 (when validity is measured) and Amendment 4 (what Round 7 changed) | Done, 22 December 2026, decided by Claude on the owner's instruction | [`research-gap.md`](research-gap.md) §§12–13 |
-| 1.5b Amendments 5 to 7 (CRISPR-AF, Delany & Bridge and 25 key IEEE and ACM papers read; counts corrected) | Done, 23 December 2026, decided by Claude on the owner's instruction | [`research-gap.md`](research-gap.md) §§14–16 |
+| 1.5b Amendments 5 to 8 (CRISPR-AF, Delany & Bridge, 25 key IEEE and ACM papers, then 29 key works read in full; counts and evidence corrected) | Done, 23 December 2026, decided by Claude on the owner's instruction | [`research-gap.md`](research-gap.md) §§14–17 |
 | 1.6 Stage 1 chapters of the thesis | Draft written, 22 December 2026. Chapters 1–4 read from start to finish and corrected by Claude and Claude agents, then read and accepted by the owner, 23 December 2026. Not reviewed by anyone outside the project | [`thesis/`](../thesis/00-front-matter.md): front matter with a provisional abstract, introduction, literature review, problem statement, references |
 
 **Checked on 19 December 2026:**
@@ -42,8 +42,8 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 **What "complete" does not mean here:**
 - Open items are tracked in [`loose-ends.md`](loose-ends.md), with who has to act and by when. The most important unread work is HOIDS, requested from its authors on 23 December 2026.
 - A re-run of the search is due between mid-January and mid-February 2027, and again before submission.
-- The thesis citations were checked on 22 and 23 December 2026, by Claude and Claude agents, not by a person. Background works: all 107 exist as cited; for 4 of them only the opening lines could be read, so they must be opened before submission. Works from the literature search: 761 entries after merging, splitting, removing and adding. No work is left without a record (three matches are only probable); 24 were removed. Passages: 591 were wrong or overstated in the first check and were corrected; 61 still could not be compared with their source. Both leftovers need checking by hand before submission. The counts and limits are in [`thesis/references.md`](../thesis/references.md).
-- No one outside this project has reviewed stage 1, and by the owner's decision no such review is planned. The review panel and all seven amendments were Claude's work, on the owner's delegation.
+- The thesis citations were checked on 22 and 23 December 2026, by Claude and Claude agents, not by a person. Background works: all 107 exist as cited; three old ones (McCloskey & Cohen, Page, Shapley) could not be opened beyond their first lines, and were confirmed through later works that describe them. Works from the literature search: 761 entries after merging, splitting, removing and adding. No work is left without a record (three matches are only probable); 24 were removed. Passages: 591 were wrong or overstated in the first check and were corrected; the 61 left over were settled on 23 December, except 4 that name HOIDS, which is unread. The 29 works the thesis leans on most were read in full. The counts and limits are in [`thesis/references.md`](../thesis/references.md).
+- No one outside this project has reviewed stage 1, and by the owner's decision no such review is planned. The review panel and all eight amendments were Claude's work, on the owner's delegation.
 
 ## Stage 2: Design — complete
 

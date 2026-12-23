@@ -1,6 +1,6 @@
 # Research gap
 
-**Status:** adopted on 18 December 2026 by the project owner; last amended on 23 December 2026 (Amendment 7, §16). This is the governing document for the research gap, the research questions, the claim rules and the design requirements. The study protocol ([`study-protocol.md`](study-protocol.md)) must conform to it.
+**Status:** adopted on 18 December 2026 by the project owner; last amended on 23 December 2026 (Amendment 8, §17). This is the governing document for the research gap, the research questions, the claim rules and the design requirements. The study protocol ([`study-protocol.md`](study-protocol.md)) must conform to it.
 
 **Title:** *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*. It was set on 18 December 2026 at the owner's request. Wording rule: plain, descriptive terms only.
 
@@ -36,8 +36,8 @@
 - **The contribution is empirical and controlled.** The conceptual framing of governed symbolic authority is credited to prior proposals (Shahzad 2026). The drift-gated lifecycle mechanism by itself is not a novelty claim.
 - **RQ1 is about validity and fidelity, not activity.** Prior per-rule work measures activity: firing rates, alert and incident counts, sampling rates and edits (Vermeer et al. 2022; Katz & Livshits 2018; Long & Evans 2026; Dhananjeyan & Kumaran 2026). None measures validity and fidelity together inside a hybrid with an adaptive ML detector.
 - **RQ2's novelty is the design,** not the attribution method: combinatorial operator knockouts on a shared adaptive trajectory, with a frozen-rule arm. Multi-perturbation Shapley analysis dates from Keinan et al. 2004, and single-operator ablations are routine (eT2RFNN, SSF, S3PAFES). One exists for rule retirement in intrusion detection (MARTO 2025), and one compares fixed with evolving rules at flow level, in cross-validation (Young & Ji 2025).
-- **Removing rules is not new in intrusion detection.** Built systems do it (Li et al. 2022; ADF-RL 2026; MARTO 2025; CyberSentinel 2024; CRISPR-AF 2026). What was not found is a test of what removal contributes on its own beside an adapting neural detector.
-- **RQ3 is the rule-layer analogue** of a question that is well studied for model retraining. There, schedules are often at least as good as triggers, with exceptions (Simonetto et al. 2025; Sadeghian et al. 2026, a preprint). Of 24 studies with a verdict, 7 favour the schedule, 5 find a tie, 3 favour the trigger, 5 are mixed and 4 favour a learned or cost-based controller (thesis §2.9). A count-matched random trigger has been used for a rule base, in a student project (dsm-t14, 2026), so matching the number of interventions is not new either. Ceschin et al. (2024) is related evidence only: under a one-day label delay, updating gated by a drift detector did worse than ungated updating, but the study has no scheduled arm. A null or schedule-favouring result is the expected outcome and is framed as such.
+- **Removing rules is not new in intrusion detection.** Built systems do it (Li et al. 2022; ADF-RL 2026; MARTO 2025; CyberSentinel 2024, for block entries only; CRISPR-AF 2026). What was not found is a test of what removal contributes on its own beside an adapting neural detector.
+- **RQ3 is the rule-layer analogue** of a question that is well studied for model retraining. There, schedules are often at least as good as triggers, with exceptions (Simonetto et al. 2025; Sadeghian et al. 2026, a preprint). Of 23 studies with a verdict, 6 favour the schedule, 6 find rough parity with fewer updates for the trigger, 3 favour the trigger, 5 are mixed and 3 favour a learned or cost-based controller (thesis §2.9). A count-matched random trigger has been used for a rule base, in a student project (dsm-t14, 2026), so matching the number of interventions is not new either. Ceschin et al. (2024) is related evidence only: with labels a day late or more, an online model with a drift detector did worse than the same model without one (with immediate labels it did better), but the study has no scheduled arm. A null or schedule-favouring result is the expected outcome and is framed as such.
 - **RQ4 is a drift-time instance in NIDS of a known trade-off.** The precedents are static (Wang & Lin 2021; Frost et al. 2024) or about updates (Matsuno 2024; Suzuki 2026; Cossu et al. 2024).
 - **RQ5 has a contested sign.** In spam filtering, frozen expert rules fused with an adaptive learner helped (Cormack & Lynam 2007). Either sign is reportable.
 - **The rule layer is not presumed to improve detection.** It is studied as an inspectable, versioned decision surface whose cost and maintenance are the objects of study.
@@ -51,7 +51,7 @@
 | RQ | Primary estimand | Secondary / descriptive | Expected direction |
 |---|---|---|---|
 | RQ1 | **Cost of staleness:** [MCC(neural-only) − MCC(frozen-rule hybrid)]_post − [same]_pre, a difference-in-differences. The post-shift difference alone is reported as the total cost of rule authority | Per-rule validity `V_r(w)` and fidelity `F_r(w)` (§4); four-state occupancy over time; time to first invalidity; share of covered decisions made by invalid rules; withdrawal lag and false withdrawals | A positive cost |
-| RQ2 | Shapley value of each operator group {G_add, G_wd, G_re, G_cr} for post-shift MCC and MCSC. Withdrawal dominance is claimed only if the single-group contrast (G_wd alone − G_add alone, each added to the frozen arm) agrees in sign | Pairwise interactions | None registered. Prior evidence is mixed. Where removal was ablated beside learning, it mostly contributed less (SSF, S3PAFES). But switching retirement off lowered F1 from 94.2 to 88.6 in MARTO, and removal on drift helped on 3 of 5 streams and hurt on 2 in AVFDR. In Tandon & Chan (2007), removing contradicted rules lost detections that down-weighting kept |
+| RQ2 | Shapley value of each operator group {G_add, G_wd, G_re, G_cr} for post-shift MCC and MCSC. Withdrawal dominance is claimed only if the single-group contrast (G_wd alone − G_add alone, each added to the frozen arm) agrees in sign | Pairwise interactions | None registered. Prior evidence is mixed. Where removal was ablated beside learning, it mostly contributed less (SSF, S3PAFES). But switching retirement off lowered F1 from 94.2 to 88.6 in MARTO, and removal on drift helped on 3 of 5 streams and hurt on 2 in AVFDR. In Tandon & Chan (2007), removing contradicted rules lost detections that down-weighting kept, on most data sets at a 1% false-alarm rate |
 | RQ3 | MCC and MCSC, drift-triggered − budget-matched periodic | Trigger timing against the evaluator-only boundary: fires, lead and lag, pre- and post-boundary publications, opportunities consumed without change | Null, or periodic at least as good as drift-triggered (the model-retraining norm) |
 | RQ4 | Area between the per-window MCC and coverage trajectories, per arm | Coverage; MCSC; fidelity; churn between rule-layer versions; compatibility; temporal consistency of explanations | Maintenance raises MCC and lowers coverage |
 | RQ5 | Sign and size of MCC(maintained hybrid) − MCC(neural-only), across moderators | Moderators: rule provenance, authority weight, label latency, detector capacity | Surrogate rules help only on "valid but unfaithful" rows; label-induced rules help more |
@@ -237,42 +237,42 @@ Reading levels updated on 23 December 2026.
 - Shahzad, M. A., *Forgetting as Intelligence in Neurosymbolic AI*, Research Square preprint, 2026, doi:10.21203/rs.3.rs-10021866/v1 [full text]
 - Vermeer, van Eeten & Gañán, *Ruling the Rules*, ACM ASIA CCS 2022, doi:10.1145/3488932.3517412 [full text]
 - Katz & Livshits, arXiv 1802.08915 [full text]
-- Long & Evans, arXiv 2605.05383, 2026 [full text searched]
-- Dhananjeyan & Kumaran, arXiv 2608.31062, 2026 [full text searched]
+- Long & Evans, arXiv 2605.05383, 2026 [full text]
+- Dhananjeyan & Kumaran, arXiv 2608.31062, 2026 [full text]
 - Fan et al., *MEID*, J. Networking and Network Applications 6(4), 2026 [full text]
-- Guo et al., *QuickSign*, arXiv 2612.02701, 2026 [full text searched]
+- Guo et al., *QuickSign*, arXiv 2612.02701, 2026 [full text]
 - LUCID, SECON 2026 [full text]
 - Young & Ji, CommNet 2025, doi:10.1109/CommNet68224.2025.11288861 [full text]
 - Li, Zhao, Wang, Chen, Liew & Ding, IEEE TFS 30(11):4605–4617, 2022 [full text searched]
 - Shanthini et al., *ADF-RL*, ICICCS 2026, IEEE document 11502823 [full text searched]
 - Manimekalai & Lavanya, *MARTO*, ICTCT 2025 [full text]
-- Mittal, *CyberSentinel*, arXiv 2412.16693, 2024 [full text searched]
-- Aldahlan, Sensors 26(13):4179, 2026 [full text searched]: a fuzzy rule layer tuned online by a neural model's error, without a fixed-rule comparison
+- Mittal, *CyberSentinel*, arXiv 2412.16693, 2024 [full text]: deletes block entries for single flows by age or last use; described, not evaluated
+- Aldahlan, Sensors 26(13):4179, 2026 [full text]: a fuzzy rule layer trained once, offline, together with a neural model, without a fixed-rule comparison
 - Muruganandham et al., *CRISPR-AF*, Procedia Computer Science 289:1181–1190, 2026, doi:10.1016/j.procs.2026.08.338 [full text]
 
 **Hybrid and partially interpretable models:**
 - Wang & Lin, JMLR 22(137), 2021 [full text: Definition 1 defines transparency; no drift, streaming or temporal setting]
-- Frost et al., ALT 2024, PMLR 237 [full text searched]
+- Frost et al., ALT 2024, PMLR 237 [full text]
 - Cormack & Lynam, ACM TOIS 2007, doi:10.1145/1247715.1247717 [full text]
 
 **Operators and attribution:**
 - Keinan et al., Neural Computation 2004, doi:10.1162/0899766041336387 [abstract]
 - eT2RFNN, IEEE TFS 25(5), 2017 [full text]
-- Tandon & Chan, KDD 2007 [results]
+- Tandon & Chan, KDD 2007 [full text]
 - Kosina & Gama, *VFDR and AVFDR*, Data Mining and Knowledge Discovery 2015, doi:10.1007/s10618-013-0340-z [full text searched]
 - eT2Class, IEEE TFS 2016, doi:10.1109/TFUZZ.2015.2463732 [full text]
-- SSF, INFOCOM 2025, doi:10.1109/INFOCOM55648.2025.11044615 [full text searched]
+- SSF, INFOCOM 2025, doi:10.1109/INFOCOM55648.2025.11044615 [full text]
 - Elwell & Polikar, IJCNN 2009, doi:10.1109/ijcnn.2009.5178779 [full text searched]
 
 **Triggers under delayed labels:**
 - Simonetto et al., LNCS 2025, doi:10.1007/978-3-031-82346-6_4 [full text of the workshop version; the LNCS version was not read]
 - Sadeghian et al., arXiv 2611.02251, 2026 [full text]
-- Ceschin et al., DTRAP 2024, doi:10.1145/3617897 [delayed-label section]
+- Ceschin et al., DTRAP 2024, doi:10.1145/3617897 [full text]
 
 **Explanation under updates:**
 - Matsuno, ECAI 2024, doi:10.3233/FAIA240591 [full text]
 - Suzuki, KDD 2026, doi:10.1145/3770855.3817736 [full text]
-- Cossu et al., Neurocomputing 2024, doi:10.1016/j.neucom.2024.127960 [full text searched]
+- Cossu et al., Neurocomputing 2024, doi:10.1016/j.neucom.2024.127960 [full text]
 - Bansal et al., AAAI 2019, doi:10.1609/aaai.v33i01.33012429 [full text]
 - Fard et al., NeurIPS 2016 [definition read]
 - Guidotti et al., ACM CSUR 2018 [definition read]
@@ -341,3 +341,15 @@ Items read only at abstract level, or transcribed from web pages, must be read i
 - **Nearest new neighbour.** Krishna & Reddy (2026, doi:10.1109/tce.2026.3713043; full text searched) add and remove links of a symbolic graph while a neural network keeps learning from it. **(d) is not met:** a link goes when it is unused and weak. No check against true labels, no record of the removal and no way back is described. **(e) is not met:** the ablation never switches removal off. **(a), (b) and (c) are not met** either.
 - **Other works.** None of the 25 papers opened meets a condition (thesis §§2.5–2.12).
 - **What does not change.** The gap wording, its qualifiers, the questions, the expected directions, the kill conditions and the design.
+
+## 17. Amendment 8 (23 December 2026): 29 key works read in full
+
+**Adjudicated by** Claude, on the owner's instruction to read in full the works the thesis relies on most, before Stage 3. Until then most had only been searched. Six Claude agents did the reading; Claude checked the findings that carry weight against the papers.
+
+- **What changes in the evidence, §2.**
+  - *RQ3 tally:* 23 studies with a verdict (before: 24), now 6 for the schedule, 6 at rough parity, 3 for the trigger, 5 mixed, 3 for a learned controller (before: 7, 5, 3, 5, 4). Ceschin et al. moves to mixed: the drift detector helped with immediate labels and hurt only with late ones. Lyu et al. moves to parity, Sabbah et al. to mixed. Fernández-Barrios et al. has no verdict any more: it compares gates, not timing.
+  - *Support for RQ3's expected direction is somewhat weaker than stated before.* Al Bataineh et al. favours the schedule on one data set of two, and Simonetto et al.'s thresholds hold for one data set. The direction itself is unchanged: a null or a schedule advantage.
+  - *RQ5:* the null result for rules in Castro-Maldonado et al. follows from their formula, in which the rules cannot change a decision. The thesis no longer uses it as evidence.
+  - *RQ2:* Dhananjeyan & Kumaran is about narrowing rules, not retiring them. It is no longer cited as evidence for RQ2.
+- **Conditions.** None is met. The nearest approach to (e) is Visman (2026), who compares a constantly retrained classifier with and without re-mined rule features. The classifier is not neural, the rules are only input features, and they are present or absent as a whole.
+- **What does not change.** The gap wording, its qualifiers, the questions, the expected directions, the kill conditions and the design. The frozen protocol cites none of these works.

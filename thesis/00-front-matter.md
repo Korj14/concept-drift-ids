@@ -4,7 +4,7 @@
 
 **Status:** working draft, 23 December 2026. Each chapter is written when the stage of work it reports is finished. Stage 1 (research definition) and Stage 2 (design) are finished, so Chapters 1 to 4 are written. The study protocol on which Chapter 4 rests is frozen, but has had no independent human review. **No experiment has been run, and this draft reports no results.**
 
-**Use of AI.** The text of this draft, the literature searches behind it and the design review panel were produced with an AI assistant (Claude) under the author's direction. The review has had no independent human check, and the citations were checked by the AI assistant, not by a person. That check covered whether each work found by the search exists as cited and whether it supports the passages citing it; 61 passages could not be checked (see [References](references.md)).
+**Use of AI.** The text of this draft, the literature searches behind it and the design review panel were produced with an AI assistant (Claude) under the author's direction. The review has had no independent human check, and the citations were checked by the AI assistant, not by a person. That check covered whether each work found by the search exists as cited and whether it supports the passages citing it; one work (HOIDS, named in 4 passages) could not be read, and for a few others only a part or a later description could be read (see [References](references.md)).
 
 ---
 
@@ -54,7 +54,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | Chapter 6 — Results | Not started (Stages 5–7) |
 | Chapter 7 — Discussion | Not started (Stage 7) |
 | Chapter 8 — Conclusion | Not started (Stage 7) |
-| [References](references.md) | Checked against sources; no work left without a record; 61 passages still to check by hand |
+| [References](references.md) | Checked against sources; no work left without a record; one work, HOIDS, still unread |
 | [Lists of tables and figures](lists-of-tables-and-figures.md) | Up to date with this draft |
 
 ### The thesis at a glance

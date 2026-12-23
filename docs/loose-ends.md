@@ -9,7 +9,7 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 | # | Item | Why it is open | What closes it | Who | Needed before |
 |---|---|---|---|---|---|
 | L3 | **Independent review of the design** | Postponed by the owner | A reviewer completes Part 1 of [`design-review.md`](design-review.md) | Owner | Best before Stage 5 |
-| L4 | **HOIDS** (De Paola et al., 2026), doi 10.1016/j.jnca.2026.104556. A hybrid online detector; bears on the comparator design | Closed access. The owner e-mailed the authors on 23 December. On hold until the paper arrives | The full text, then a reading | Owner, then Claude | Submission |
+| L4 | **HOIDS** (De Paola et al., 2026), doi 10.1016/j.jnca.2026.104556. A hybrid online detector; bears on the comparator design | Closed access. The library has no ScienceDirect. The owner e-mailed the authors on 23 December. On hold until the paper arrives | The full text, then a reading | Owner, then Claude | Submission |
 
 ## 2. Literature coverage
 
@@ -19,7 +19,7 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 | L7 | **Scopus and Lens** | No institutional access; Lens repeats its verification step | Access, or a stated limitation | Owner | Submission |
 | L8 | **Regional databases and late-2026 conference programmes** | Only partly covered | Included in the re-run (L6), or a stated limitation | Claude | Submission |
 | L9 | **Forward citations** of Visman and Oluwakemi et al. | Not in the index used. The other five were swept on 23 December | Repeated during the re-run (L6) | Claude | Submission |
-| L10 | **Works read only as abstracts:** Helios, Axon, FedTrident, Olaymi, Qian et al., Pawlicki et al., SFC-NIDS, DyNA-IDS, Keinan et al., and the LNCS version of Simonetto et al. (the workshop version was read) | No full text. On 23 December the library's sign-in server (`search.sdl.edu.sa`) could not be used: its security certificate expired on 25 January 2026. The portal and the proxy have valid certificates | The library renews it, then the full texts; or the reading level stays stated | Library, then Claude | Submission |
+| L10 | **Works read only as abstracts:** Olaymi, Qian et al. (O-EBRB), Pawlicki et al., Keinan et al., and the LNCS version of Simonetto et al. (the workshop version was read) | Tried again through the library on 23 December, which now works. These are outside its subscription | An author's copy; or the reading level stays stated | Claude | Submission |
 | L11 | **Watch list:** the QuickSign group, and new work on maintaining distilled rules | Continuing | Checked at each re-run | Claude | Each re-run |
 
 ## 3. Records and passages in the thesis
@@ -27,7 +27,7 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 | # | Item | Why it is open | What closes it | Who | Needed before |
 |---|---|---|---|---|---|
 | L13 | **61 passages** in 21 entries that could not be compared with their source. The largest: Simonetto et al. (18, read in the workshop version), Alencar et al. (7), HOIDS (4) | The source could not be opened | Opened, reworded or removed | Claude | Submission |
-| L14 | **5 background works** of which only the opening lines were read: McCloskey & Cohen, Page, Shapley, Umer et al., Wilson | No open copy from the publisher | Each opened | Claude | Submission |
+| L14 | **4 background works** of which only the opening lines were read: McCloskey & Cohen, Page, Shapley, Umer et al. | Outside the library's subscription. JSTOR offers Page for free reading with a personal account | Each opened | Claude | Submission |
 | L16 | **Full texts searched, not read through** | Time | The works a chapter leans on are read in full | Claude | Submission |
 | L17 | **No de-duplicated count of search records and no exclusion log** | Not kept during rounds 1–6; cannot be rebuilt | Stays a stated limitation (thesis §2.1.13) | – | – |
 
@@ -67,7 +67,7 @@ Reduced, not closed:
 
 | # | Before | Now | What happened |
 |---|---|---|---|
-| L10 | 13 works | 10 | INSOMNIA, the AMRules journal version and Ventorim Nunes et al. read in full |
+| L10 | 13 works | 5 | INSOMNIA, the AMRules journal version, Ventorim Nunes et al., Helios and Axon opened in full text; FedTrident searched. SFC-NIDS and DyNA-IDS dropped: the thesis does not cite them |
 | L13 | 286 (first given as 283) | 61 | 175 compared with a source opened since, 48 removed with their references, 2 with a placeholder |
-| L14 | 29 | 5 | 24 read at abstract level, in part, or searched in full |
+| L14 | 29 | 4 | 25 read at abstract level, in part, or searched in full |
 | L9 | 7 works | 2 | 5 swept with OpenAlex: 19 citing works, none maintains a rule layer under drift |

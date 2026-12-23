@@ -675,7 +675,7 @@ flowchart LR
 
 | # | Assumption | Source | If violated |
 |---|---|---|---|
-| A1 | Labels are complete and correct, released after a fixed delay | Amendment 2, S2 | Validity and every maintained arm are mis-specified; claims do not transfer to label-scarce or noisy-label settings |
+| A1 | Labels are complete and correct, released after a fixed delay | Amendment 2, S2 | Validity and every maintained arm are mis-specified; claims do not transfer to label-scarce or noisy-label settings. In one system in production, 8–12% of the labels returned by operators were wrong (SiteGuard; §2.5.2.5) |
 | A2 | Drift is non-adversarial | Amendment 2, S3 | No claim about attackers adapting to the rules or detector |
 | A3 | Attack prevalence is held near-constant in controlled scenarios | Amendment 2, S1 | No claim about prevalence change |
 | A4 | Binary flow classification | Amendment 2, S4 | No claim about multiclass detection |

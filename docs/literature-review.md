@@ -288,7 +288,7 @@ Consequences:
 | pClass, GENEFIS, PANFIS | Rules added and pruned; no combinatorial knockouts, no frozen-rule arm | No |
 | MARTO, ICTCT 2025 | Switching rule retirement off lowers F1 from 94.2 to 88.6. One operator, no frozen-rule arm | No |
 | CLEX; Lebichot et al. 2024 | Explanation drift in continual learning; daily scheduled model updates, no trigger arm | No |
-| Delany & Bridge 2007 | Abstract only | Not known |
+| Delany & Bridge 2007 (read in full on 23 December) | Adding misclassified cases brings the gain; forgetting keeps the store small. No removal-only arm, no trigger, no intrusion data | No |
 
 **New and relevant:**
 - **CRISPR-AF** (Muruganandham et al., *Procedia Computer Science* 289, 2026; read in full on 23 December): signatures without a match in the last 2,000 decisions are evicted. No test of whether a signature is right, no neural partner, and no test of eviction alone. It meets no kill condition.

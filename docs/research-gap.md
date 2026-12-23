@@ -1,6 +1,6 @@
 # Research gap
 
-**Status:** adopted on 18 December 2026 by the project owner; last amended on 23 December 2026 (Amendment 5, §14). This is the governing document for the research gap, the research questions, the claim rules and the design requirements. The study protocol ([`study-protocol.md`](study-protocol.md)) must conform to it.
+**Status:** adopted on 18 December 2026 by the project owner; last amended on 23 December 2026 (Amendment 6, §15). This is the governing document for the research gap, the research questions, the claim rules and the design requirements. The study protocol ([`study-protocol.md`](study-protocol.md)) must conform to it.
 
 **Title:** *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*. It was set on 18 December 2026 at the owner's request. Wording rule: plain, descriptive terms only.
 
@@ -153,10 +153,9 @@ The project's earlier implementation, its results and its governance records (Oc
 
 **Unread items that could narrow one research question** (tracked in [`loose-ends.md`](loose-ends.md)):
 - HOIDS (De Paola et al. 2026; copy requested): the comparator design;
-- Delany & Bridge 2007 (abstract only): RQ2 or RQ3 framing;
 - Scopus, which could not be searched. Web of Science was, on 22 December 2026.
 
-Young & Ji, pClass, GENEFIS, PANFIS, CLEX and Lebichot et al. stood in this list until 22 December 2026. They have been opened, and none meets a condition below. CRISPR-AF was read on 23 December 2026 and meets none either (§14).
+Young & Ji, pClass, GENEFIS, PANFIS, CLEX and Lebichot et al. stood in this list until 22 December 2026. They have been opened, and none meets a condition below. CRISPR-AF and Delany & Bridge (2007) were read on 23 December 2026 and meet none either (§§14–15).
 
 **Kill or narrow conditions.** A published or preprinted study that:
 - (a) runs frozen-rule and maintained-rule arms on a shared adaptive detector, with rule-layer quality outcomes over time;
@@ -322,3 +321,12 @@ Items read only at abstract level, or transcribed from web pages, must be read i
 - **(a), (b) and (c) are not met.** There is no shared detector and no drift trigger, and eviction runs at one fixed interval.
 
 **Status of (d) and (e) now.** No work opened so far meets either. This replaces the statement in §13 that CRISPR-AF is unread.
+
+## 15. Amendment 6 (23 December 2026): Delany & Bridge read
+
+**Adjudicated by** Claude, on the owner's instruction to check the chapter once it was supplied.
+
+- **What changes.** Delany & Bridge (2007) leaves the unread list in §8.
+- **What it shows.** In a case-based spam filter, adding misclassified examples brings nearly all of the gain. Forgetting keeps the store small, and removing the least accurate cases raised false alarms on one of two mailboxes. This belongs with the evidence that learning matters more than removal, so the prior evidence for RQ2 stays mixed.
+- **Conditions.** None is met: no intrusion data, no neural detector, no arm that only removes, and no drift trigger.
+- **What does not change.** The gap wording, the questions, the expected directions and the design.

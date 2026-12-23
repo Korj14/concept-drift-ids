@@ -718,7 +718,6 @@ Amendment 4 added the definition in (d) and the whole of (e). None of the built 
 | Item | Why unread | Could affect |
 |---|---|---|
 | HOIDS (De Paola et al., 2026) | Closed; copy requested | The comparator design |
-| Delany & Bridge (2007) | Only the abstract could be opened | Framing of RQ2 or RQ3 |
 | Scopus | No institutional access; Web of Science was searched on 22 December 2026 with seven queries | Any |
 
 Young & Ji (2025), pClass, GENEFIS, PANFIS, CLEX and Lebichot et al. stood in this table until 22 December 2026. They have since been opened, and none meets a kill condition (§2.1.11.1).

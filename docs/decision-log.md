@@ -273,3 +273,12 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **What:** Cai Yun, Chen Decheng, He Guofeng, Qian Guangyu and Tang Han leave the thesis and the reference list, with the 14 passages that named them. They had been seen in CNKI during the search, but their records could not be opened again.
 - **Effect:** no claim changes. The CNKI queries and their result counts stay in the review method, because they were run. The list now has 760 entries, none without a record, and 61 unchecked passages in 21 entries.
 - **Replaces:** the decision in "Loose ends, second pass" to keep the five as search results.
+
+## 23 December 2026 — Delany & Bridge read (Amendment 6)
+
+- **Decided by:** Claude, on the owner's instruction to check the supplied chapter.
+- **Result:** no kill condition is met. In their spam filter, adding misclassified examples cut the error from 15.9% to 2.3% and from 12.6% to 3.2%. Forgetting kept the size constant without a consistent further gain, and removing the least accurate cases raised false alarms on one mailbox (3.5% to 6.4%).
+- **Bearing on RQ2:** it supports "learning matters more than removal". That is one side of evidence already called mixed, so no direction is registered.
+- **HOIDS:** on hold until the paper arrives.
+- **SHA-256** of `docs/research-gap.md` as stored in Git: `58f268a0a315b33bd24d093bd0ccae54161f90b6fc720e8fe7c0f6cf9f5caa89`
+- **Replaces:** the hash of `research-gap.md` in the entry "CRISPR-AF read".

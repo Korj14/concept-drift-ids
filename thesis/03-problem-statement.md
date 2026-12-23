@@ -1,6 +1,6 @@
 # Chapter 3 — Problem statement
 
-> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. The problem, the gap wording, the research questions, the constructs and the claim rules in this chapter were **adopted** on 18 December 2026 (research gap v2, with Amendments 1 and 2). They are not provisional. Amendment 3 (22 December 2026) changed one of them: when validity is measured (§3.5.6). The numerical design parameters quoted in §§3.5–3.6 (thresholds, window sizes) belong to the draft study protocol (v0.8) and are marked as such. They are confirmed or changed when the design is frozen in Stage 2.
+> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. The problem, the gap wording, the research questions, the constructs and the claim rules in this chapter were **adopted** on 18 December 2026 (research gap v2, with Amendments 1 and 2). They are not provisional. Amendment 3 (22 December 2026) changed one of them: when validity is measured (§3.5.6). Amendments 4 to 6 (22 and 23 December 2026) changed none of these questions. The numerical design parameters quoted in §§3.5–3.6 are those of the frozen study protocol, version 1.1.
 
 ---
 
@@ -215,7 +215,7 @@ The **rule layer** at time $`t`$ is the set $`\mathcal{R}_t`$ of **active** rule
 \mathrm{Cov}_t(x) = \{ r \in \mathcal{R}_t : \mathrm{cond}_r(x) \text{ is true} \}.
 ```
 
-A row is **resolved-covered** if $`\mathrm{Cov}_t(x) \neq \emptyset`$ and all rules in it share the same class. If rules of different classes cover it, the rule layer **abstains**. The symbolic score $`p_R(x) \in [0,1]`$ is derived from the classes and confidences of the covering rules. In the draft design, the most confident covering rule is used. Its confidence $`c`$ gives $`u = (c - 0.5)/0.5`$, limited to $`[0,1]`$, and the score is $`\tau + (1-\tau)u`$ for an attack rule and $`\tau - \tau u`$ for a benign rule, where $`\tau`$ is the decision threshold (study protocol, §5.6).
+A row is **resolved-covered** if $`\mathrm{Cov}_t(x) \neq \emptyset`$ and all rules in it share the same class. If rules of different classes cover it, the rule layer **abstains**. The symbolic score $`p_R(x) \in [0,1]`$ is derived from the classes and confidences of the covering rules. In the protocol, the most confident covering rule is used. Its confidence $`c`$ gives $`u = (c - 0.5)/0.5`$, limited to $`[0,1]`$, and the score is $`\tau + (1-\tau)u`$ for an attack rule and $`\tau - \tau u`$ for a benign rule, where $`\tau`$ is the decision threshold (study protocol, §5.6).
 
 ### 3.5.4 Hybrid decision
 

@@ -9,7 +9,7 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 | # | Item | Why it is open | What closes it | Who | Needed before |
 |---|---|---|---|---|---|
 | L3 | **Independent review of the design** | Postponed by the owner | A reviewer completes Part 1 of [`design-review.md`](design-review.md) | Owner | Best before Stage 5 |
-| L4 | **HOIDS** (De Paola et al., 2026), doi 10.1016/j.jnca.2026.104556. A hybrid online detector; bears on the comparator design | Closed access. A request to the authors is in the owner's Gmail drafts (23 December). On hold until the paper arrives | The full text, then a reading | Owner, then Claude | Submission |
+| L4 | **HOIDS** (De Paola et al., 2026), doi 10.1016/j.jnca.2026.104556. A hybrid online detector; bears on the comparator design | Closed access. The owner e-mailed the authors on 23 December. On hold until the paper arrives | The full text, then a reading | Owner, then Claude | Submission |
 
 ## 2. Literature coverage
 

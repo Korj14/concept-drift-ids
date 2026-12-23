@@ -384,3 +384,16 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Declared:** any dataset added after this check is chosen with knowledge of these distributions, but of no outcome.
 - **Open:** loose ends L28 to L31.
 - **Unchanged:** the protocol, the gap and the scenarios.
+
+## 23 December 2026 — Rule for adding datasets, written before the candidates are measured
+
+- **Decided by:** the owner asked Claude to choose the best combination of datasets (loose end L29). The rule is Claude's.
+- **Candidates:** LUFlow, and CSE-CIC-IDS2018 in the corrected version of Liu et al. They are the two datasets that protocol §11.4 found eligible beside APPRAISE.
+- **Rule.** A candidate is added as a scenario of its own if its files show all of the following. Natural time order is kept, and the split and sampling use no label.
+  1. It meets the seven eligibility criteria of protocol §11.3.
+  2. **Real change.** In the stream after the boundary, benign or attack traffic differs from the same class in training by a mean Kolmogorov–Smirnov distance of at least 0.10, and at least three times the distance between the first and second half of training. This holds over at least 45,000 consecutive rows, the length of three maintenance transactions.
+  3. **Not trivially easy.** No single feature separates attack from benign traffic in training with an AUROC of 0.99 or more.
+  4. **Enough attacks.** At least 2,000 attack rows after the boundary.
+- Every candidate that passes is added. If none passes, this is reported.
+- **APPRAISE stays,** whatever the result, as the case with little change. Removing it now would mean choosing data by what they are expected to show.
+- **Declared:** seven sample days of LUFlow had been measured when this was written (benign 0.09 to 0.13, malicious 0.09 to 0.15). CSE-CIC-IDS2018 had not been measured; only its attack schedule and a published remark about a change from 28 February 2018 were known. No detector has been trained on any of them.

@@ -364,3 +364,14 @@ The decisions in force, newest last. Each records its date, who decided, and why
   - In the private repository: the leftover assets of a saved web page (Saqib et al., 2025; the article text was never in them) and two e-mail drafts for papers that have been read since.
 - **Why:** the same review was told twice, and the rest was no longer of use.
 - **Replaces:** nothing. Earlier entries that link to `literature-review.md` still lead to the review.
+
+## 23 December 2026 — Map and handoff to Stage 3
+
+- **Decided by:** the owner asked for a map and a handoff to a new chat; the content is Claude's.
+- **What:** [`map.md`](map.md) says where everything is, what to read for which task, what Stage 3 builds, and known traps. The handoff text is in the private repository. A Claude agent without any background tested both. It found its way, and its corrections are in.
+- **Implementation choices.** The protocol leaves some small choices open; the map lists them. Each is settled in this log before the part that uses it is frozen, and before any run on real data. A choice that contradicts the protocol needs an amendment instead.
+- **Corrected:** four sentences of thesis Chapter 4 that were out of date or less exact than the protocol. Amendment 8 of the gap no longer calls Visman the nearest approach to condition (e): MARTO stays the closest case, as Amendment 4 says.
+- **Open:** whether to add two comparisons to the design (loose end L28).
+- **Unchanged:** the protocol, the gap wording, the questions and the kill conditions.
+- **SHA-256** of `docs/research-gap.md` as stored in Git: `73c9139dac3a649a11b26da7d3dd54641ae8a3eddc3c2d526b2677ad3699b28d`
+- **Replaces:** the hash of `research-gap.md` in the entry "Last reading before Stage 3 (Amendment 8)".

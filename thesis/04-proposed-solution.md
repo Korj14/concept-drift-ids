@@ -421,7 +421,7 @@ flowchart TD
 
 Candidates are not compared with rules that are already out. If the tree finds an old rule again, it enters as a new one, and the old copy stays out. Reactivation is therefore credited only with rules that were not learned again at the same opportunity. This is a property of the design, and it is stated beside every result on reactivation.
 
-If a group is switched off in a knockout arm, its steps are still computed but not published. The evidence is then the same in all 16 combinations, and only the published rules differ.
+If a group is switched off in a knockout arm, candidates are still generated and validated, but the steps of that group are not published. The evidence is then the same in all 16 combinations. The operator always acts on the rules that arm has published, never on a hidden rule base with all groups on.
 
 ---
 
@@ -851,7 +851,7 @@ These are estimation-only and carry no p-value-based claims [Protocol §8.3]:
 ```mermaid
 flowchart TD
     A["Run seeds 1–40 of each scenario's block, all arms"] --> B["Automated evaluator computes the blinded<br/>second moment of the H3 differences about 0:<br/>s²_b = Σd² / (n₀ − 1)"]
-    B --> C["Output n_final only (no mean, SD or test)"]
+    B --> C["Output n_final and the underpowered flag only (no mean, SD or test)"]
     C --> D{"Smallest multiple of 10 giving 0.80 TOST power<br/>at true mean 0, margin 0.03, α = 0.01, SD = s_b"}
     D -- "≤ 120" --> E["Run seeds up to n_final (bounded to [40, 120])"]
     D -- "> 120" --> F["Run 120, declare H3 underpowered<br/>for that scenario BEFORE unblinding"]
@@ -917,7 +917,7 @@ The map fixes, before any outcome exists, what may be said for each pattern of r
 | Question | Result | Wording | Condition or limit |
 |---|---|---|---|
 | RQ2 | Withdrawal-dominance rule met | Most of the improvement over frozen rules comes from withdrawing rules that failed validation, which hands their rows back to the detector, and more than from learning new rules | Only if its share is shown to exceed one half; otherwise "the largest share" |
-| RQ2 | Addition-dominance rule met | The same two wordings, for learning new rules | Agrees with prior ablations |
+| RQ2 | Addition-dominance rule met | The same two wordings, for learning new rules | Agrees with most prior ablations; the evidence is mixed |
 | RQ2 | H2 rejects, but the dominance rule is not met | [Group] receives more Shapley credit than [the other], but not robustly | — |
 | RQ2 | H2 does not reject | Attribution reported as estimated; no dominance wording | — |
 | RQ3 | Equivalent | Timing maintenance by the supervised drift signal gave no benefit as large as 0.03 MCC over a fixed schedule, in line with much of the model-retraining literature | A smaller difference may still exist |
@@ -1113,4 +1113,4 @@ flowchart TB
 
 ## 4.18 Chapter summary
 
-The solution to a lack of controlled evidence is a controlled study. One adaptive detector history per seed is shared by every arm, so that rule-maintenance policies can be compared with everything else held still. Four switchable groups of operations make recovery attributable, a common budget and evidence rule make trigger and schedule comparable, and an analysis plan written beforehand decides what each pattern of results will be allowed to mean. The arms, factors, estimands and integrity requirements are decided. The evidence rule, the operator mapping, the tests, the margins, the seed rule and all five scenarios are specified in version 1.1 of the protocol, which is frozen. How the independent dataset was labelled has been checked against its paper. One check by a person is outstanding: an independent review of the whole, which was postponed. Nothing has been implemented or run.
+The solution to a lack of controlled evidence is a controlled study. One adaptive detector history per seed is shared by every arm, so that rule-maintenance policies can be compared with everything else held still. Four switchable groups of operations make recovery attributable, a common budget and evidence rule make trigger and schedule comparable, and an analysis plan written beforehand decides what each pattern of results will be allowed to mean. The arms, factors, estimands and integrity requirements are decided. The evidence rule, the operator mapping, the tests, the margins, the seed rule and all five scenarios are specified in version 1.1 of the protocol, which is frozen. How the independent dataset was labelled has been checked against its paper. No independent person has reviewed the design, and none will; this is stated as a limitation. Nothing has been implemented or run.

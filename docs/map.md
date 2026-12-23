@@ -1,0 +1,115 @@
+# Map
+
+**For a new chat, or a new person.** Where everything is, what to read for which task, and what was learned that the other documents do not say in one place. For the current state, read [`status.md`](status.md); for the rules of work, [`CLAUDE.md`](../CLAUDE.md). If this page and another document differ, the other document holds.
+
+## 1. The study in ten lines
+
+- A network intrusion detector in two parts: a **neural detector** that keeps adapting, and a **rule layer** distilled from it that shares each decision. Traffic changes over time (concept drift), and labels arrive 5,000 flows late.
+- The question: what do rules cost once they are out of date, and what is maintaining them worth?
+- **Phase A:** for each scenario and seed, the detector runs once over the stream and is recorded. **Phase B:** every rule-layer arm is replayed on that same recording, so arms differ only in their rules.
+- **Arms:** N (no rules), F (frozen rules), M-drift (maintained at drift signals), M-per (maintained on a schedule), M-lag, M-lf, and 14 knockouts of four operator groups: add, withdraw, reactivate, refresh confidence.
+- **Questions:** RQ1 the cost of stale rules; RQ2 which operation recovers it; RQ3 signal against schedule; RQ4 detection against explanation; RQ5 whether maintained rules help at all.
+- **Scenarios:** SC1–SC4 are streams built from CIC-IDS2017. SC5 is APPRAISE, in natural time order.
+- **Main outcome:** MCC after the change. 40 to 120 seeds per scenario. What may be claimed for each pattern of results is fixed in advance (protocol §8.7).
+- **Known and conceded:** drift-triggered updates, evolving rules, versioned rules, and trigger against schedule for *models*. None of these is claimed as new.
+- **Expected:** stale rules cost something; trigger and schedule come out about equal. A null result is reported as such.
+- **Nothing has been coded, trained or run for this study.**
+
+## 2. What to read for which task
+
+| Task | Read | Skip |
+|---|---|---|
+| **Any** | [`status.md`](status.md), this page, [`loose-ends.md`](loose-ends.md) §§1–4 | – |
+| **Stage 3, implementation** | [`study-protocol.md`](study-protocol.md) **in full** (about 15,000 words; it is the specification). Then [`research-gap.md`](research-gap.md) §§1–8 | Thesis Chapter 2 |
+| Understand *why* a design choice was made | Thesis [Chapter 4](../thesis/04-proposed-solution.md), which explains the protocol with figures and worked examples; Chapter 3, [§3.5](../thesis/03-problem-statement.md), for exact formulas and for properties that make good unit tests; [`design-review.md`](design-review.md) for errors already found and fixed | – |
+| Write or defend the gap | [`research-gap.md`](research-gap.md); thesis [Chapter 3](../thesis/03-problem-statement.md) and [§2.13](../thesis/02-literature-review/2.13-synthesis.md) | – |
+| Look up one paper | Search its author in [`references.md`](../thesis/references.md). The entry gives how far it was read and the sections that use it | Reading Chapter 2 through (over 200,000 words) |
+| Look up a past decision | [`decision-log.md`](decision-log.md), newest last | – |
+| Interpret results (Stage 7) | Protocol §8, above all §8.7; thesis §§2.8–2.11 | – |
+
+## 3. Where things are
+
+| What | Where |
+|---|---|
+| The specification, frozen; it changes only by a dated amendment | [`study-protocol.md`](study-protocol.md), Git tag `design-v1.1` |
+| The governing gap, questions and kill conditions, with Amendments 1–8 | [`research-gap.md`](research-gap.md) |
+| The thesis: introduction, review, problem, solution. Chapters 5–8 are written with Stages 3–7 | [`thesis/`](../thesis/00-front-matter.md) |
+| Notes of every search round, and 34 papers as PDF | `private/literature-review/` (a separate private repository) |
+| Small check scripts, including independent recounts of both datasets | `private/tools/` |
+| CIC-IDS2017, original: eight CSV files | `data/raw/cicids2017/` |
+| CIC-IDS2017, corrected (Liu et al. 2022): a zip, and five CSV files in `csv/` | `data/raw/cicids2017_improved/` |
+| APPRAISE: one zip, read without unpacking | `data/raw/appraise/a.zip` |
+| LUFlow: a file listing only. The second choice for SC5, not used | `data/raw/luflow/` |
+| Earlier project, never used or cited | Branch `archive`; its large files are outside this folder |
+
+`private/` and `data/` exist on the owner's computer only, or in the private repository. Neither may enter this public one.
+
+## 4. Stage 3: what to build, and where it is specified
+
+| Part | Protocol | Must be shown |
+|---|---|---|
+| Scenario builder, SC1–SC5: cleaning, pools, order, hashes | §11.1, §11.2, §11.5 | Pool counts equal §11.2 and §11.5; rebuilt twice, same hashes |
+| Corrected-data variant of SC1–SC4 | End of §11.5 (the protocol itself points to §11.2 by mistake); feature list in the decision log, "Loose ends, second pass"; thesis §2.12.3 | Same recipe; a scenario that is too small is reported, not shrunk |
+| Preprocessing, detector B1 (MLP), one threshold τ | §5.1 | Fitted on training and development data only |
+| Detector B2 (FT-Transformer) and its fallback | §6 | The fallback is decided on synthetic timing, before experiments |
+| Initial rules R0 | §5.1 | An empty rule layer is allowed, and reported |
+| Neural adaptation: ADWIN, cooldown, follow-up update | §5.2 | Only a *rise* in error counts |
+| Label-free monitor | §5.3 | Never triggers a neural update |
+| Order of events at one row; evidence windows; the gate, with three verdicts | §5.4 | Pass, fail and *undecided* |
+| Seeds and named random streams | §5.2, §5.5 | Names listed in the code and frozen with it |
+| Lifecycle operator, four groups, fusion score | §3, §5.6 | All groups off equals F; all on equals M-drift; an effect without a group makes the test fail |
+| Factor modules: P2 rules, λ, accept-all, latency, horizon, B2 | §6 | None may be dropped |
+| Outcomes per window, region, rule and arm | §7 | Undefined scores follow the stated rules |
+| Tests, Holm, equivalence, synthesis, claim map | §8 | A null stream gives nulls; a planted effect is found |
+| Seed-number rule | §8.5 | Simulated error rates, including effects carried by few seeds |
+| Records and sealing of outcomes | §9 | Nobody sees an outcome until the verification of Stage 6 has passed |
+
+**In Stage 3 the code is tested on synthetic data only.** Building the scenario streams uses real rows; training a detector on them does not belong to this stage. Timing for the compute plan (Stage 4) also uses synthetic data.
+
+**Saves much computing:** all 14 knockouts share M-drift's clocks and evidence, so candidates are generated and validated once per opportunity and reused. Only what each arm publishes differs.
+
+**Choices the protocol leaves open.** They were found by a cold reading on 23 December 2026. Settle each in the decision log before the part that uses it is frozen, and before any run on real data. If a choice would contradict the protocol instead of filling a gap, it needs an amendment.
+
+| Open choice | Protocol |
+|---|---|
+| Synthetic streams: the generator, the size of the planted effect, and how close repeated simulation figures must come | §9, §10 |
+| Names of the random streams. Seeds for candidate generation must depend on the opportunity, never on the arm, or the evidence differs between knockouts | §3, §5.2 |
+| Mutual-information estimator for P2; number of samples for the SHAP explainer; whether its background rows may overlap the explained ones | §5.1, §6 |
+| When B2 counts as infeasible; optimiser settings and adaptation rate of its fallback | §6 |
+| Whether the symbolic score also uses the threshold re-selected for each λ | §5.1, §5.6, §8.3 |
+| From which row "first invalid window" is measured, for withdrawal lag and time to first invalid state | §7 |
+| PR-AUC, precision, recall and F1 in windows with one class (possible in SC5) | §7 |
+| The Shapley interaction index; the standard error of the test on trimmed means; how the joint bootstrap region is built | §8.1–8.3 |
+| Corrected data: order of the five files; which columns enter the selection hash | §11.5 |
+| The tie-break when two rules of equal confidence cover a row; rounding when a fused score falls exactly on τ | §5.6, §8.1 |
+| Where sealed outcomes are stored, and who or what can open them | §9 |
+
+## 5. Traps
+
+**In the code**
+- **The rule layer can be nearly all-powerful, or powerless.** With weight λ on the detector, a benign rule is outvoted only if the detector's score p is at least τ·(1 + u·(1 − λ)/λ), where u = (c − 0.5)/0.5. At λ = 0.5, τ = 0.5 and c = 0.98 that is p ≥ 0.98; with a slightly higher τ it is impossible. This follows from §5.6 and is no error, but log *changed decisions* (§7) from the start.
+- **A null by construction.** In one published study the rule term cancelled out, so rules could never change a decision (Castro-Maldonado et al., thesis §2.9). A synthetic test must show that a rule *can* change one.
+- **One large benign rule** may carry most of the coverage. Results can then be close to all-or-nothing within a seed.
+- **Reactivation needs an earlier withdrawal.** Some knockouts are therefore identical by structure (§3). Test for this; do not report it as a finding.
+- **Raw files:** CIC-IDS2017 headers have leading spaces, `Fwd Header Length` appears twice, and the three "Web Attack" labels contain a broken character (U+FFFD). Keep values as text for hashing. The corrected dataset names its columns differently.
+
+- **A detection inside the cooldown** can occur only when the label latency is 0. A test of that rule needs L = 0.
+
+**In the design, learned from other studies' weaknesses**
+- Tuning thresholds on the evaluated stream (LUCID, Visman, Chungata et al.): nothing here is tuned on a scenario.
+- A schedule that happens to retrain at the drift points (Dasari): the schedule's phase is random.
+- Calling an unequal number of updates "timing" (several studies): same cap, and realised counts are reported.
+- Immediate labels, which flatter drift detectors (Ceschin et al.): labels are late, and latency is a factor.
+
+**Frozen text that later decisions have overtaken.** The protocol cannot be edited without an amendment, so it still says:
+- that the outside review is "postponed". The owner dropped it on 23 December 2026;
+- that SC5 is conditional on reading the labelling section. That was done on 23 December 2026, and nothing contradicts the rule;
+- "Amendments 1 to 4" of the gap. There are eight now. The later ones changed no design choice.
+
+## 6. What the literature review found, in short
+
+- **No study does what this one does.** That is a finding of a finite search, not proof. HOIDS (De Paola et al. 2026) is the one important paper still unread.
+- **Nearest neighbours:** Young & Ji 2025 (evolving against fixed rules for flows, not over time); Visman 2026 (frozen, scheduled and triggered rule updates, for alerts, in a retrained non-neural classifier); LUCID 2026 (triggered against scheduled updates of a tree in a switch); IDSForge 2026 (rules that only grow); DeepWeave 2026 (rules beside a detector, static); Shahzad 2026 (the idea of governed forgetting, without an experiment).
+- **Trigger against schedule, for models:** of 23 studies with a verdict, 6 favour the schedule, 6 find rough parity with fewer updates for the trigger, 3 favour the trigger, 5 are mixed, 3 favour a learned controller.
+- **Adding against removing rules:** the evidence is mixed. Removal mostly contributes less than learning, with exceptions (MARTO, AVFDR on some streams).
+- **CIC-IDS2017 has known errors.** §11.1 removes the ones that matter most here, and a corrected version is run as a check.

@@ -9,6 +9,7 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 | # | Item | Why it is open | What closes it | Who | Needed before |
 |---|---|---|---|---|---|
 | L4 | **HOIDS** (De Paola et al., 2026), doi 10.1016/j.jnca.2026.104556. A hybrid online detector; bears on the comparator design | Closed access. The library has no ScienceDirect. The owner e-mailed the authors on 23 December. On hold until the paper arrives | The full text, then a reading | Owner, then Claude | Submission |
+| L28 | **Two comparisons that reviewers are likely to ask for:** an arm that rebuilds the whole rule layer from the current detector at each update, and an established adaptive method from the literature | Found on 23 December, after the freeze. All arms are now versions of our own system | The owner's decision. If yes: a dated amendment of the protocol before any outcome exists, and the code in Stage 3 | Owner, then Claude | The experiments (Stage 5); best before coding |
 
 ## 2. Literature coverage
 

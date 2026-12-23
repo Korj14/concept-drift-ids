@@ -1,6 +1,6 @@
 # Working in this repository
 
-1. **Read [`docs/status.md`](docs/status.md) first.** It is the only statement of where the project stands. Keep it current.
+1. **Read [`docs/status.md`](docs/status.md) first.** It is the only statement of where the project stands. Keep it current. Then read [`docs/map.md`](docs/map.md): where everything is, and what to read for which task.
 2. **Work in stage order.** A stage starts only when status.md shows the stage before it complete. Mark each step done only with proof (a document, a commit, a test result).
 3. **Governing document:** [`docs/research-gap.md`](docs/research-gap.md). The study protocol must conform to it. Never weaken the gap wording or its qualifiers.
 4. **Record decisions** in [`docs/decision-log.md`](docs/decision-log.md): date, who decided, what, why, and the entry it replaces. Do not edit old entries.

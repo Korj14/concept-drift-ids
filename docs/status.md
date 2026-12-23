@@ -1,6 +1,6 @@
 # Project status
 
-**Updated:** 23 December 2026. This page is the only statement of where the project stands. Read it first.
+**Updated:** 23 December 2026. This page is the only statement of where the project stands. Read it first, then the [map](map.md).
 
 **Title:** *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*
 
@@ -8,7 +8,7 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stages 1 and 2 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.1: version 1.0 with one dated amendment), without review by an independent person: the owner decided that the study does without one. The last reading for Stages 1 and 2 is done. Stage 3 (Implementation) is next. Nothing has been implemented or run.**
+**Stages 1 and 2 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.1: version 1.0 with one dated amendment), without review by an independent person: the owner decided that the study does without one. The last reading for Stages 1 and 2 is done. Stage 3 (Implementation) is next; one design question comes first (loose end L28). Nothing has been implemented or run.**
 
 The thesis is written alongside the work: when a stage finishes, its part of [`thesis/`](../thesis/00-front-matter.md) is written before the next stage goes on.
 

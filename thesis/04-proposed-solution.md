@@ -2,7 +2,7 @@
 
 > **Manuscript status.** Written in outline at the close of Stage 1, and in full on 22 December 2026, when the design was completed and frozen. Two kinds of content appear, and each statement is marked by its source:
 > - **[Decided]** — fixed in Stage 1 by the research gap's design requirements D1–D7 and Amendments 1 to 4 ([`docs/research-gap.md`](../docs/research-gap.md)). These do not change without a recorded amendment.
-> - **[Protocol]** — taken from the study protocol, version 1.1 ([`docs/study-protocol.md`](../docs/study-protocol.md)), frozen on 22 December 2026 and amended the same day (§4.14.2). Several reviews by AI agents have corrected it, but **no independent person has reviewed it**; the author postponed that review. Any later change is a recorded amendment.
+> - **[Protocol]** — taken from the study protocol, version 1.1 ([`docs/study-protocol.md`](../docs/study-protocol.md)), frozen on 22 December 2026 and amended the same day (§4.14.2). Several reviews by AI agents have corrected it, but **no independent person has reviewed it**, and the author decided to do without such a review. Any later change is a recorded amendment.
 >
 > Where the two differ, the protocol decides. No component of the solution has been implemented or run. The numbers in this chapter are counts of raw data, calculations from the design, or invented examples, and each is labelled.
 
@@ -245,7 +245,7 @@ Labels arrive 5,000 rows late. When a sudden change is detected, almost everythi
 
 Without the follow-up, new rules would be learned from evidence that is 94% out of date, and the monitor would then often stay silent. Signal-timed maintenance would look worse than it needs to, for a reason that has nothing to do with timing by a signal. The first opportunity is still useful: its validation rows are all new, so rules that have gone stale can be withdrawn at row 60,600.
 
-The follow-up gives M-drift two opportunities per detected change. Whether that is a fair rule is one of the questions put to the independent reviewer.
+The follow-up gives M-drift two opportunities per detected change. That is a judgement: without the second opportunity, signal-timed maintenance would act once, on evidence from before the shift.
 
 ### 4.4.3 Seeds
 
@@ -968,11 +968,11 @@ Writing this thesis alongside the work, and a critical reading by AI reviewers, 
 | 9 | One-sided H1 | Made two-sided | Settled |
 | 10 | Equivalence margins | Kept; 0.03 MCC equals about 5 points of recall at 10% attacks | Settled |
 | 11 | n₀ = 40 | Kept; detects a standardised effect of 0.56 at the strictest level | Settled |
-| 12 | Four-group mapping | Proposed: keep | **For the reviewer** |
-| 13 | Re-estimation rule and its bounds | Proposed: keep | **For the reviewer** |
-| 14 | Common evidence rule | Proposed: keep | **For the reviewer** |
-| 15 | Whether D4 covers the 10-seed factor modules | Proposed: no, they are estimation only | **For the reviewer** |
-| 16 | Whether to keep Amendment 1 | Proposed: keep | **For the reviewer** |
+| 12 | Four-group mapping | Kept | Settled |
+| 13 | Re-estimation rule and its bounds | Kept | Settled |
+| 14 | Common evidence rule | Kept | Settled |
+| 15 | Whether D4 covers the 10-seed factor modules | No, they are estimation only | Settled |
+| 16 | Whether to keep Amendment 1 | Kept | Settled |
 | 17 | "H1 positive, recovery not shown" was missing from the claim map | Patterns D and E added | Settled |
 | 18 | Different thresholds for N and the hybrids | One threshold for every arm | Settled |
 | 19 | Bounds in the acceptance gate | One-sided; redundant criteria dropped | Settled |
@@ -994,7 +994,7 @@ Writing this thesis alongside the work, and a critical reading by AI reviewers, 
 | 35 | *New:* different explainers for B1 and B2 | One explainer | Settled |
 | 36 | *New:* synthesis intervals are not adjusted for multiplicity | Stated with every result | Settled |
 
-For points 12 to 16, the proposed answer is in force until a reviewer changes it. Six further questions go to the reviewer: whether the SC5 criteria were applied fairly; whether adding HR, which makes the strictest test level 0.01 instead of 0.0125, is right; whether the follow-up update is reasonable; whether 500 flows per hour is a fair sample of SC5; whether SC2's change by the server's answer is a fair shift of one attack family; and whether two pooled mornings, and dropping attack flows without payload, are right for SC1–SC4.
+Points 12 to 16 are judgements, and so are six further positions: that the SC5 criteria were applied fairly; that adding HR is right, although it makes the strictest test level 0.01 instead of 0.0125; that the follow-up update is reasonable; that 500 flows per hour is a fair sample of SC5; that SC2's change by the server's answer is a fair shift of one attack family; and that two pooled mornings, and dropping attack flows without payload, are right for SC1–SC4. The reasons are in the protocol, §14. The protocol addresses these questions to an independent reviewer. The author has since decided to do without one, so the positions stand as they are, unchecked by anyone independent.
 
 **Figure 4.14 — What is done, and what can still change the design**
 
@@ -1003,11 +1003,11 @@ flowchart TB
     P["Protocol 1.1 with SC1–SC5<br/>(steps 2.1–2.3)"] --> F["Design frozen, hash recorded<br/>(step 2.5)"]
     F --> I["Stage 3 may start"]
     I --> E["Stage 5: experiments"]
-    R["Independent review by a person<br/>(step 2.4, postponed)"] -. "changes only by<br/>recorded amendment" .-> F
+    R["Any later change"] -. "only by<br/>recorded amendment" .-> F
     L["Labelling section of the<br/>APPRAISE paper read"] -- "done,<br/>23 December 2026" --> E
 ```
 
-**What the freeze is worth.** It proves that the rules were written before any outcome existed. It does not prove that they are good rules. No independent person has checked them, and the design's author is an AI assistant. A review before the experiments could still improve the design. A review after them could only criticise it.
+**What the freeze is worth.** It proves that the rules were written before any outcome existed. It does not prove that they are good rules. No independent person has checked them, and the design was written by an AI assistant.
 
 ### 4.14.1 What the reviews by AI agents changed
 
@@ -1107,7 +1107,7 @@ flowchart TB
 | Reproducibility | The design, code, seeds and the record of every run, including failures, are kept. Datasets are not redistributed; instructions for obtaining and preparing them are given |
 | Preregistration | The design was frozen with a recorded hash on 22 December 2026, before any detector was trained |
 | Use of AI | The literature search, drafting and review so far were carried out with an AI assistant under the author's direction; this is stated wherever it bears on the evidence (§2.1.16) |
-| Independence | No independent human review of the design has taken place yet. The author postponed it, and the design was frozen without it (step 2.4). This is a limitation of the study until the review takes place |
+| Independence | No independent person has reviewed the design, and none will: the author decided to do without such a review. This is a limitation of the study |
 
 ---
 

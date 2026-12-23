@@ -11,7 +11,7 @@ A study of a network intrusion detector in which a validated rule layer shares d
 | [`docs/research-gap.md`](docs/research-gap.md) | The research gap, research questions, claim rules and design requirements (governing) |
 | [`docs/literature-review.md`](docs/literature-review.md) | The literature review behind the gap |
 | [`docs/study-protocol.md`](docs/study-protocol.md) | The study design (version 1.1, frozen) |
-| [`docs/design-review.md`](docs/design-review.md) | Pack for the independent reviewer of the design, and record of earlier checks |
+| [`docs/design-review.md`](docs/design-review.md) | Record of the checks made on the design by Claude agents, and of the datasets screened |
 | [`docs/decision-log.md`](docs/decision-log.md) | Decisions in force, with dates and reasons |
 | [`docs/loose-ends.md`](docs/loose-ends.md) | What Stages 1 and 2 left open, who has to act, and by when |
 

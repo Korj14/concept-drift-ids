@@ -8,7 +8,6 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 
 | # | Item | Why it is open | What closes it | Who | Needed before |
 |---|---|---|---|---|---|
-| L3 | **Independent review of the design** | Postponed by the owner | A reviewer completes Part 1 of [`design-review.md`](design-review.md) | Owner | Best before Stage 5 |
 | L4 | **HOIDS** (De Paola et al., 2026), doi 10.1016/j.jnca.2026.104556. A hybrid online detector; bears on the comparator design | Closed access. The library has no ScienceDirect. The owner e-mailed the authors on 23 December. On hold until the paper arrives | The full text, then a reading | Owner, then Claude | Submission |
 
 ## 2. Literature coverage
@@ -31,13 +30,7 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 | L16 | **Full texts searched, not read through.** On 23 December 25 key IEEE and ACM papers were opened: one read in full, 24 searched. About 70 less important ones stay at abstract level | Time | The works a chapter leans on are read in full | Claude | Submission |
 | L17 | **No de-duplicated count of search records and no exclusion log** | Not kept during rounds 1–6; cannot be rebuilt | Stays a stated limitation (thesis §2.1.13) | – | – |
 
-## 4. Review by people
-
-| # | Item | What closes it | Who | Needed before |
-|---|---|---|---|---|
-| L19 | Nobody outside the project has reviewed Stage 1, and all citation checks were made by Claude | A supervisor or colleague reviews the gap and samples the citations | Owner | Submission |
-
-## 5. Housekeeping
+## 4. Housekeeping
 
 | # | Item | What closes it | Who | Needed before |
 |---|---|---|---|---|
@@ -62,6 +55,7 @@ Closed on 22 and 23 December 2026. The proof is in the commits "Close loose ends
 | L21 | Licence and citation file | Closed by the owner on 23 December: not relevant |
 | L26 | The feature list for the corrected dataset | Fixed on 23 December, before any run: the 68 columns that match the 68 protocol features (thesis §2.12.3) |
 | L18 | The owner's reading of Chapters 1–4 | Read and accepted by the owner on 23 December (decision log) |
+| L3, L19 | Outside review of the design and of Stage 1 | Dropped by the owner on 23 December: the study does without one. The thesis states it as a limitation |
 
 Reduced, not closed:
 

@@ -8,14 +8,14 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stages 1 and 2 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.1: version 1.0 with one dated amendment), but without review by an independent person: the owner postponed that. Stage 3 (Implementation) may start, and waits for the owner's go-ahead. Nothing has been implemented or run.**
+**Stages 1 and 2 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.1: version 1.0 with one dated amendment), without review by an independent person: the owner decided that the study does without one. Stage 3 (Implementation) starts once the last reading for Stages 1 and 2 is done (loose ends L13, L14 and L16). Nothing has been implemented or run.**
 
 The thesis is written alongside the work: when a stage finishes, its part of [`thesis/`](../thesis/00-front-matter.md) is written before the next stage goes on.
 
 | Stage | What it produces | State |
 |---|---|---|
 | 1. Research definition | Title, literature review, research gap and questions, scope | **Complete** (with the open literature items below) |
-| 2. Design | A complete, reviewed, frozen study protocol and scenario specifications | **Complete**, frozen 22 December 2026 and amended the same day; independent review postponed by the owner |
+| 2. Design | A complete, frozen study protocol and scenario specifications | **Complete**, frozen 22 December 2026 and amended the same day |
 | 3. Implementation | Code, tested on synthetic data | Not started |
 | 4. Compute planning | A compute budget from synthetic timing | Not started |
 | 5. Experiments | All runs recorded | Not started |
@@ -43,20 +43,18 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 - Open items are tracked in [`loose-ends.md`](loose-ends.md), with who has to act and by when. The most important unread work is HOIDS, requested from its authors on 23 December 2026.
 - A re-run of the search is due between mid-January and mid-February 2027, and again before submission.
 - The thesis citations were checked on 22 and 23 December 2026, by Claude and Claude agents, not by a person. Background works: all 107 exist as cited; for 4 of them only the opening lines could be read, so they must be opened before submission. Works from the literature search: 761 entries after merging, splitting, removing and adding. No work is left without a record (three matches are only probable); 24 were removed. Passages: 591 were wrong or overstated in the first check and were corrected; 61 still could not be compared with their source. Both leftovers need checking by hand before submission. The counts and limits are in [`thesis/references.md`](../thesis/references.md).
-- No one outside this project has reviewed stage 1. The review panel and all seven amendments were Claude's work, on the owner's delegation.
+- No one outside this project has reviewed stage 1, and by the owner's decision no such review is planned. The review panel and all seven amendments were Claude's work, on the owner's delegation.
 
-## Stage 2: Design — complete, independent review postponed
+## Stage 2: Design — complete
 
 | Step | State | Proof or what is missing |
 |---|---|---|
-| 2.1 Study protocol complete | **Done**, 22 December 2026 (version 1.0), amended the same day (version 1.1) | [`study-protocol.md`](study-protocol.md). §14 lists how every open item was settled, and eleven questions for the reviewer |
+| 2.1 Study protocol complete | **Done**, 22 December 2026 (version 1.0), amended the same day (version 1.1) | [`study-protocol.md`](study-protocol.md). §14 lists how every open item was settled, and the position taken on eleven further questions |
 | 2.2 Scenario specifications SC1–SC4 | **Done**, 22 December 2026 | [`study-protocol.md`](study-protocol.md) §11.1–11.2, checked against row counts of the raw files. SC2, SC4 and the cleaning rules were amended in version 1.1. The streams themselves are built in Stage 3 |
 | 2.3 SC5 selection and specification | **Done**, 22 December 2026; its condition was met on 23 December | APPRAISE selected: [`study-protocol.md`](study-protocol.md) §11.3–11.5. The owner read how the paper says the flows were labelled and found no contradiction (decision log, 23 December 2026) |
-| 2.4 Independent review of the design | **Postponed** by the owner, 22 December 2026. Not done | Decision log. The pack is ready: [`design-review.md`](design-review.md), Part 1. The reviews by Claude agents, Part 2, do not count |
+| 2.4 Independent review of the design | **Dropped** by the owner, 23 December 2026. Not done | Decision log. The checks made by Claude agents are in [`design-review.md`](design-review.md); they are not an independent review |
 | 2.5 Design frozen, with a recorded hash | **Done**, 22 December 2026 | Decision log, entries "Design frozen" and "Changes after Round 7"; Git tags `design-v1.0` and `design-v1.1` |
 | 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026; read and accepted by the owner, 23 December 2026 | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
-
-**Waiting for a person:** the independent review, best before Stage 5, while no outcome exists.
 
 ## Stages 3–7 — not started
 

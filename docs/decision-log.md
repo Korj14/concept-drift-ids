@@ -325,3 +325,14 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Effect:** loose end L18 is closed. The chapters stay drafts: they change with any amendment, and Chapter 2 is condensed at the end.
 - **Not covered:** a review by someone outside the project (L3 for the design, L19 for Stage 1) is still open.
 - **Replaces:** nothing.
+
+## 23 December 2026 — No outside review
+
+- **Decided by:** the owner ("eliminate the need for outside review").
+- **What:** the study no longer waits for, or plans, a review by an independent person, neither of the design (step 2.4, loose end L3) nor of Stage 1 and its citations (L19). The pack for a reviewer is removed from [`design-review.md`](design-review.md); it stays in the Git history.
+- **Consequences,** set by Claude:
+  - Claude's positions on questions 12–16 and 37–42 in §14 of the protocol are final. Any later change is still a recorded amendment.
+  - The thesis keeps saying that no independent person reviewed the design or the citation checks. That is a fact about the study, and a limitation.
+  - The frozen protocol is not edited. Where it says "postponed", this entry holds.
+- **Order of work:** the owner also decided that loose ends L13, L14 and L16 are done before Stage 3 starts.
+- **Replaces:** the entry "Independent human review of the design postponed" (22 December 2026).

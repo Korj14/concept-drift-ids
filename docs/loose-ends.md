@@ -45,7 +45,6 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 
 | # | Item | What closes it | Who | Needed before |
 |---|---|---|---|---|
-| L22 | **`private/` and `data/` have no backup.** GitHub holds only the documents and the thesis. The repository is public, so papers and datasets must not go there | A copy on another disk or in a private cloud folder | Owner | Stage 3 |
 | L23 | The abstract is provisional, Chapters 5–8 are unwritten, and Chapter 2 is long | Written with Stages 3–7; Chapter 2 is condensed at the end | Claude | Stage 7 |
 
 ## Closed
@@ -59,6 +58,7 @@ Closed on 22 and 23 December 2026. The proof is in the commits "Close loose ends
 | L25 | The corrected CIC-IDS2017 | Obtained on 23 December; hash and row counts recorded (thesis §2.12.3). All four scenarios can be built. No design change |
 | L1 | CRISPR-AF | Read in full on 23 December. It meets no kill condition; RQ2 stands (gap, Amendment 5; thesis §2.11.2.3) |
 | L27 | Outdated count in the gap document | Corrected by Amendment 5: 22 studies, 3 for the trigger |
+| L22 | Backup of `private/` and `data/` | Closed on 23 December. `private/` is now a repository of its own, pushed to a private GitHub repository. By the owner's decision `data/` is not backed up: the datasets are public and can be downloaded again |
 | L20 | University rules for the thesis | Closed by the owner on 23 December: not relevant |
 | L21 | Licence and citation file | Closed by the owner on 23 December: not relevant |
 | L26 | The feature list for the corrected dataset | Fixed on 23 December, before any run: the 68 columns that match the 68 protocol features (thesis §2.12.3) |

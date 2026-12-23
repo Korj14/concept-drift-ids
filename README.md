@@ -16,9 +16,9 @@ A study of a network intrusion detector in which a validated rule layer shares d
 | [`docs/loose-ends.md`](docs/loose-ends.md) | What Stages 1 and 2 left open, who has to act, and by when |
 
 **Not in the repository:**
-- `private/`: literature notes and papers;
+- `private/`: literature notes and papers, kept in a separate private repository;
 - `data/`: datasets.
 
-Both are ignored by Git.
+Both are ignored by this repository.
 
 **Earlier work** (October–December 2026, under an earlier design) is archived on the `archive` branch and is not used.

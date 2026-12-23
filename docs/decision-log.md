@@ -245,3 +245,15 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Backup:** GitHub holds the repository only. `private/` and `data/` are excluded from it, and the repository is public, so L22 stays open.
 - **SHA-256** of `docs/research-gap.md` as stored in Git: `41f647721799a731ad9e120bf07ed27177388f7734bbba81620c525398db11d1`
 - **Replaces:** the hash of `research-gap.md` in the entry "Changes after Round 7", its item "Not settled", and the note on the gap document's count in the entry before this one.
+
+## 23 December 2026 — Where project files live
+
+- **Decided by:** the owner; carried out by Claude.
+- **What:**
+  - everything that bears on the project stays in the project folder; earlier material goes to the archive;
+  - everything except the datasets goes on GitHub. Papers and notes go to a separate **private** repository, because this one is public and the papers may not be republished.
+- **Done:**
+  - `private/` is now a repository of its own, `concept-drift-ids-private`;
+  - `private/archive/` moved out of the project folder to the local archive. Its documents and small result tables are on that repository's `archive` branch;
+  - the large outputs of the earlier experiments stay on the local disk only. They exceed GitHub's file limit and are not used.
+- **Replaces:** the location `private/archive/` in the entry of 19 December 2026, and the "Backup" item of the entry before this one.

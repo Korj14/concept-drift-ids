@@ -318,3 +318,10 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Other documents:** outdated lines corrected in the literature review, the status page, the loose ends and the design review pack.
 - **SHA-256** of `docs/research-gap.md` as stored in Git: `89b0499209513dee226b6791746282bb0d40187a96afe2aab89d869e7703c892`
 - **Replaces:** the hash of `research-gap.md` in the entry "Key IEEE and ACM papers read (Amendment 7)".
+
+## 23 December 2026 — Chapters 1–4 accepted by the owner
+
+- **Decided by:** the owner, who reports having read Chapters 1–4 and accepts them.
+- **Effect:** loose end L18 is closed. The chapters stay drafts: they change with any amendment, and Chapter 2 is condensed at the end.
+- **Not covered:** a review by someone outside the project (L3 for the design, L19 for Stage 1) is still open.
+- **Replaces:** nothing.

@@ -33,7 +33,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 1.5 Amendment 2 (scope and definitions) | Done, 18 December 2026, decided by Claude on the owner's delegation | [`research-gap.md`](research-gap.md) §10 |
 | 1.5a Amendment 3 (when validity is measured) and Amendment 4 (what Round 7 changed) | Done, 22 December 2026, decided by Claude on the owner's instruction | [`research-gap.md`](research-gap.md) §§12–13 |
 | 1.5b Amendments 5 to 7 (CRISPR-AF, Delany & Bridge and 25 key IEEE and ACM papers read; counts corrected) | Done, 23 December 2026, decided by Claude on the owner's instruction | [`research-gap.md`](research-gap.md) §§14–16 |
-| 1.6 Stage 1 chapters of the thesis | Draft written, 22 December 2026. Chapters 1–4 read from start to finish and corrected by Claude and Claude agents, 23 December 2026. Not yet reviewed by the owner or by anyone else | [`thesis/`](../thesis/00-front-matter.md): front matter with a provisional abstract, introduction, literature review, problem statement, references |
+| 1.6 Stage 1 chapters of the thesis | Draft written, 22 December 2026. Chapters 1–4 read from start to finish and corrected by Claude and Claude agents, then read and accepted by the owner, 23 December 2026. Not reviewed by anyone outside the project | [`thesis/`](../thesis/00-front-matter.md): front matter with a provisional abstract, introduction, literature review, problem statement, references |
 
 **Checked on 19 December 2026:**
 - The gap wording in [`research-gap.md`](research-gap.md) §2 is word-for-word identical to the owner's MAIN document, Section 3; the comparison was run by script. Amendment 4 has since added one concession, so [`research-gap.md`](research-gap.md) is now the only source of the wording.
@@ -54,7 +54,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 2.3 SC5 selection and specification | **Done**, 22 December 2026; its condition was met on 23 December | APPRAISE selected: [`study-protocol.md`](study-protocol.md) §11.3–11.5. The owner read how the paper says the flows were labelled and found no contradiction (decision log, 23 December 2026) |
 | 2.4 Independent review of the design | **Postponed** by the owner, 22 December 2026. Not done | Decision log. The pack is ready: [`design-review.md`](design-review.md), Part 1. The reviews by Claude agents, Part 2, do not count |
 | 2.5 Design frozen, with a recorded hash | **Done**, 22 December 2026 | Decision log, entries "Design frozen" and "Changes after Round 7"; Git tags `design-v1.0` and `design-v1.1` |
-| 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026 | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
+| 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026; read and accepted by the owner, 23 December 2026 | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
 
 **Waiting for a person:** the independent review, best before Stage 5, while no outcome exists.
 

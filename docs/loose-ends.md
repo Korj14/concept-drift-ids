@@ -35,7 +35,6 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 
 | # | Item | What closes it | Who | Needed before |
 |---|---|---|---|---|
-| L18 | Chapters 1–4 have not been read by the owner. Claude read them through and corrected them on 23 December | The owner reads them once the other loose ends are settled (owner's decision, 23 December) | Owner | Submission |
 | L19 | Nobody outside the project has reviewed Stage 1, and all citation checks were made by Claude | A supervisor or colleague reviews the gap and samples the citations | Owner | Submission |
 
 ## 5. Housekeeping
@@ -62,6 +61,7 @@ Closed on 22 and 23 December 2026. The proof is in the commits "Close loose ends
 | L20 | University rules for the thesis | Closed by the owner on 23 December: not relevant |
 | L21 | Licence and citation file | Closed by the owner on 23 December: not relevant |
 | L26 | The feature list for the corrected dataset | Fixed on 23 December, before any run: the 68 columns that match the 68 protocol features (thesis §2.12.3) |
+| L18 | The owner's reading of Chapters 1–4 | Read and accepted by the owner on 23 December (decision log) |
 
 Reduced, not closed:
 

@@ -8,12 +8,10 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 
 | # | Item | Why it is open | What closes it | Who | Needed before |
 |---|---|---|---|---|---|
-| L1 | **CRISPR-AF** (Muruganandham et al., 2026), [doi 10.1016/j.procs.2026.08.338](https://doi.org/10.1016/j.procs.2026.08.338). A firewall that maintains its own signature memory; bears on kill condition (d), hence RQ2 | Open access, but the publisher blocks automated access | The PDF in `private/literature-review/sources/`, then a full reading | Owner downloads, Claude reads | Any claim about RQ2 |
 | L2 | **How APPRAISE was labelled** (§3.1 of the paper). Claude's reading: separate attacker and legitimate networks, labelled manually, no procedure described | The protocol (§11.4) requires a person | The owner reads §3.1 and confirms or contradicts | Owner | Any SC5 run (Stage 5) |
 | L3 | **Independent review of the design** | Postponed by the owner | A reviewer completes Part 1 of [`design-review.md`](design-review.md) | Owner | Best before Stage 5 |
 | L4 | **HOIDS** (De Paola et al., 2026), doi 10.1016/j.jnca.2026.104556. A hybrid online detector; bears on the comparator design | Closed access; the owner has requested a copy | The full text, then a reading | Owner, then Claude | Submission |
 | L5 | **Delany & Bridge (2007)**: compares retention and forgetting policies | Only the abstract could be opened (tried again on 23 December) | The chapter (ICCBR 2007, LNCS 4626) | Owner or Claude | Submission |
-| L27 | **One figure in the frozen gap document is out of date.** §2 counts 21 studies with a trigger-or-schedule verdict, 2 of them for the trigger. It is now 22 and 3 (thesis §2.9) | The document is frozen; the question and the expected result do not change | Corrected at the next amendment | Claude, with the owner's agreement | Submission |
 
 ## 2. Literature coverage
 
@@ -42,14 +40,12 @@ Everything from Stages 1 and 2 that could not be closed, as of 23 December 2026.
 |---|---|---|---|---|
 | L18 | Chapters 1–4 have not been read by the owner | The owner reads them | Owner | Submission |
 | L19 | Nobody outside the project has reviewed Stage 1, and all citation checks were made by Claude | A supervisor or colleague reviews the gap and samples the citations | Owner | Submission |
-| L20 | The university's rules for the thesis (format, length, use of AI) are not recorded | The rules, noted in [`status.md`](status.md) | Owner | Stage 7 |
 
 ## 5. Housekeeping
 
 | # | Item | What closes it | Who | Needed before |
 |---|---|---|---|---|
-| L21 | The public repository has no licence and no citation file | The owner chooses a licence | Owner | Publication |
-| L22 | No backup is recorded for `private/` and `data/`, which are not on GitHub | The owner confirms one | Owner | Stage 3 |
+| L22 | **`private/` and `data/` have no backup.** GitHub holds only the documents and the thesis. The repository is public, so papers and datasets must not go there | A copy on another disk or in a private cloud folder | Owner | Stage 3 |
 | L23 | The abstract is provisional, Chapters 5–8 are unwritten, and Chapter 2 is long | Written with Stages 3–7; Chapter 2 is condensed at the end | Claude | Stage 7 |
 
 ## Closed
@@ -61,6 +57,10 @@ Closed on 22 and 23 December 2026. The proof is in the commits "Close loose ends
 | L24 | Liu et al. (2022), the error study of CIC-IDS2017 | Read in full. It supports the cleaning rules and the planned analysis on corrected data in protocol 1.1. No change needed (thesis §2.12) |
 | L15 | 32 bundled entries | Split, merged, or moved to a separate list of 14 groups that are not used as evidence |
 | L25 | The corrected CIC-IDS2017 | Obtained on 23 December; hash and row counts recorded (thesis §2.12.3). All four scenarios can be built. No design change |
+| L1 | CRISPR-AF | Read in full on 23 December. It meets no kill condition; RQ2 stands (gap, Amendment 5; thesis §2.11.2.3) |
+| L27 | Outdated count in the gap document | Corrected by Amendment 5: 22 studies, 3 for the trigger |
+| L20 | University rules for the thesis | Closed by the owner on 23 December: not relevant |
+| L21 | Licence and citation file | Closed by the owner on 23 December: not relevant |
 | L26 | The feature list for the corrected dataset | Fixed on 23 December, before any run: the 68 columns that match the 68 protocol features (thesis §2.12.3) |
 
 Reduced, not closed:

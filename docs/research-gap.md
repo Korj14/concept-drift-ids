@@ -1,6 +1,6 @@
 # Research gap
 
-**Status:** adopted on 18 December 2026 by the project owner; last amended on 22 December 2026 (Amendment 4, §13). This is the governing document for the research gap, the research questions, the claim rules and the design requirements. The study protocol ([`study-protocol.md`](study-protocol.md)) must conform to it.
+**Status:** adopted on 18 December 2026 by the project owner; last amended on 23 December 2026 (Amendment 5, §14). This is the governing document for the research gap, the research questions, the claim rules and the design requirements. The study protocol ([`study-protocol.md`](study-protocol.md)) must conform to it.
 
 **Title:** *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*. It was set on 18 December 2026 at the owner's request. Wording rule: plain, descriptive terms only.
 
@@ -36,8 +36,8 @@
 - **The contribution is empirical and controlled.** The conceptual framing of governed symbolic authority is credited to prior proposals (Shahzad 2026). The drift-gated lifecycle mechanism by itself is not a novelty claim.
 - **RQ1 is about validity and fidelity, not activity.** Prior per-rule work measures activity: firing rates, alert and incident counts, sampling rates and edits (Vermeer et al. 2022; Katz & Livshits 2018; Long & Evans 2026; Dhananjeyan & Kumaran 2026). None measures validity and fidelity together inside a hybrid with an adaptive ML detector.
 - **RQ2's novelty is the design,** not the attribution method: combinatorial operator knockouts on a shared adaptive trajectory, with a frozen-rule arm. Multi-perturbation Shapley analysis dates from Keinan et al. 2004, and single-operator ablations are routine (eT2RFNN, SSF, S3PAFES). One exists for rule retirement in intrusion detection (MARTO 2025), and one compares fixed with evolving rules at flow level, in cross-validation (Young & Ji 2025).
-- **Removing rules is not new in intrusion detection.** Built systems do it (Li et al. 2022; ADF-RL 2026; MARTO 2025; CyberSentinel 2024). What was not found is a test of what removal contributes on its own beside an adapting neural detector.
-- **RQ3 is the rule-layer analogue** of a question that is well studied for model retraining. There, schedules are often at least as good as triggers, with exceptions (Simonetto et al. 2025; Sadeghian et al. 2026, a preprint). Of 21 studies with a verdict, 7 favour the schedule, 4 find a tie, 2 favour the trigger, 5 are mixed and 3 favour a learned or cost-based controller (thesis §2.9). A count-matched random trigger has been used for a rule base, in a student project (dsm-t14, 2026), so matching the number of interventions is not new either. Ceschin et al. (2024) is related evidence only: under a one-day label delay, updating gated by a drift detector did worse than ungated updating, but the study has no scheduled arm. A null or schedule-favouring result is the expected outcome and is framed as such.
+- **Removing rules is not new in intrusion detection.** Built systems do it (Li et al. 2022; ADF-RL 2026; MARTO 2025; CyberSentinel 2024; CRISPR-AF 2026). What was not found is a test of what removal contributes on its own beside an adapting neural detector.
+- **RQ3 is the rule-layer analogue** of a question that is well studied for model retraining. There, schedules are often at least as good as triggers, with exceptions (Simonetto et al. 2025; Sadeghian et al. 2026, a preprint). Of 22 studies with a verdict, 7 favour the schedule, 4 find a tie, 3 favour the trigger, 5 are mixed and 3 favour a learned or cost-based controller (thesis §2.9). A count-matched random trigger has been used for a rule base, in a student project (dsm-t14, 2026), so matching the number of interventions is not new either. Ceschin et al. (2024) is related evidence only: under a one-day label delay, updating gated by a drift detector did worse than ungated updating, but the study has no scheduled arm. A null or schedule-favouring result is the expected outcome and is framed as such.
 - **RQ4 is a drift-time instance in NIDS of a known trade-off.** The precedents are static (Wang & Lin 2021; Frost et al. 2024) or about updates (Matsuno 2024; Suzuki 2026; Cossu et al. 2024).
 - **RQ5 has a contested sign.** In spam filtering, frozen expert rules fused with an adaptive learner helped (Cormack & Lynam 2007). Either sign is reportable.
 - **The rule layer is not presumed to improve detection.** It is studied as an inspectable, versioned decision surface whose cost and maintenance are the objects of study.
@@ -152,12 +152,11 @@ The project's earlier implementation, its results and its governance records (Oc
 ## 8. Residual risks and kill conditions
 
 **Unread items that could narrow one research question** (tracked in [`loose-ends.md`](loose-ends.md)):
-- **CRISPR-AF** (Muruganandham et al. 2026), a firewall with a self-curating signature memory: condition (d), hence RQ2. The publisher blocks automated access. Until it is read, (d) is not settled;
 - HOIDS (De Paola et al. 2026; copy requested): the comparator design;
 - Delany & Bridge 2007 (abstract only): RQ2 or RQ3 framing;
 - Scopus, which could not be searched. Web of Science was, on 22 December 2026.
 
-Young & Ji, pClass, GENEFIS, PANFIS, CLEX and Lebichot et al. stood in this list until 22 December 2026. They have been opened, and none meets a condition below.
+Young & Ji, pClass, GENEFIS, PANFIS, CLEX and Lebichot et al. stood in this list until 22 December 2026. They have been opened, and none meets a condition below. CRISPR-AF was read on 23 December 2026 and meets none either (§14).
 
 **Kill or narrow conditions.** A published or preprinted study that:
 - (a) runs frozen-rule and maintained-rule arms on a shared adaptive detector, with rule-layer quality outcomes over time;
@@ -248,7 +247,7 @@ Any one of these requires the affected research question to be reassessed, not h
 - Manimekalai & Lavanya, *MARTO*, ICTCT 2025 [full text]
 - Mittal, *CyberSentinel*, arXiv 2412.16693, 2024 [full text searched]
 - Aldahlan, Sensors 26(13):4179, 2026 [full text searched]: a fuzzy rule layer tuned online by a neural model's error, without a fixed-rule comparison
-- Muruganandham et al., *CRISPR-AF*, Procedia Computer Science 289:1181–1190, 2026, doi:10.1016/j.procs.2026.08.338 [**not read**]
+- Muruganandham et al., *CRISPR-AF*, Procedia Computer Science 289:1181–1190, 2026, doi:10.1016/j.procs.2026.08.338 [full text]
 
 **Hybrid and partially interpretable models:**
 - Wang & Lin, JMLR 22(137), 2021 [full text: Definition 1 defines transparency; no drift, streaming or temporal setting]
@@ -304,3 +303,22 @@ Items read only at abstract level, or transcribed from web pages, must be read i
 **Status of (d).** By this definition, none of the systems opened meets it. Li et al. replace the weakest member when accuracy falls, without a recorded or reversible step. MARTO's rules expire by a risk score, CyberSentinel's by age or last use. In the parts of the ADF-RL paper searched, no evidence rule for removal was found. **CRISPR-AF is unread and could meet it.** If it does, RQ2 and this amendment are reassessed.
 
 **Status of (e).** MARTO switches retirement off on its own, but no adapting neural partner was identified in it. It is the closest case, and it is reported as such.
+
+## 14. Amendment 5 (23 December 2026): CRISPR-AF read
+
+**Adjudicated by** Claude, on the owner's instruction to do what the paper requires once it was supplied.
+
+| Place | Change | Reason |
+|---|---|---|
+| §8 | CRISPR-AF leaves the unread list | Read in full |
+| §2, claim rules | CRISPR-AF joins the built systems that remove rules | It evicts signatures that stop matching |
+| §2, RQ3 rule | 22 studies with a verdict, 3 of them for the trigger (before: 21 and 2) | Maranto & Thua (2026), decision log of 23 December |
+
+**What does not change.** The gap wording, its qualifiers, the research questions, the expected directions, the kill conditions and the design.
+
+**CRISPR-AF against the conditions.**
+- **(d) is not met.** A signature is evicted when it had no match in the last 2,000 decisions. That is evidence of disuse, not of whether the signature is right. No recorded or reversible step is described.
+- **(e) is not met.** There is no neural partner: the neural network is a separate baseline. Eviction is never switched off alone. The only ablation disables learning and eviction together.
+- **(a), (b) and (c) are not met.** There is no shared detector and no drift trigger, and eviction runs at one fixed interval.
+
+**Status of (d) and (e) now.** No work opened so far meets either. This replaces the statement in §13 that CRISPR-AF is unread.

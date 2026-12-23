@@ -5,7 +5,6 @@
 **Status.** The search phase closed provisionally on 16 December 2026, rounds 5–6 (18 December 2026) tested the revised research questions, and round 7 (22 December 2026) opened the works left unread. The entries for rounds 1–6 record what was known at the time; where round 7 corrects them, round 7 holds.
 
 **Pending:**
-- the full text of CRISPR-AF (Muruganandham et al., 2026), which bears on kill condition (d);
 - a copy of HOIDS (De Paola et al., 2026), requested by the owner;
 - re-running the search between mid-January and mid-February 2027, and again before submission;
 - watching the QuickSign group (arXiv 2612.02701) for follow-ups.
@@ -292,7 +291,7 @@ Consequences:
 | Delany & Bridge 2007 | Abstract only | Not known |
 
 **New and relevant:**
-- **CRISPR-AF** (Muruganandham et al., *Procedia Computer Science* 289, 2026): **not read**. Signatures that go unmatched are acted on. It could bear on (d).
+- **CRISPR-AF** (Muruganandham et al., *Procedia Computer Science* 289, 2026; read in full on 23 December): signatures without a match in the last 2,000 decisions are evicted. No test of whether a signature is right, no neural partner, and no test of eviction alone. It meets no kill condition.
 - **Li et al. 2022** (IEEE TFS): an intrusion detector that discards and replaces its worst rule tree when accuracy drops.
 - **ADF-RL 2026** (IEEE 11502823): a neural detector plus an agent that adds, changes and removes firewall rules; compared only with a static firewall.
 - **CyberSentinel 2024** (arXiv 2412.16693): deletes old blacklist rules by age or last use.
@@ -306,6 +305,6 @@ Consequences:
 
 **The data behind SC1–SC4.** Two published error studies of CIC-IDS2017 were opened (Engelen et al. 2021; Lanvin et al. 2023). They report a large unlabelled port scan on Thursday afternoon, a misconfigured DoS Hulk attack, duplicated packets, and flows split by the extraction tool (thesis §2.12).
 
-**Verdict:** no kill condition is shown to be met. (d) stays unresolved until CRISPR-AF is read. The changes that follow from this round were made on 22 December 2026: Amendment 4 of the gap, and version 1.1 of the protocol (decision log).
+**Verdict:** no kill condition is shown to be met. CRISPR-AF, unread in this round, was read on 23 December 2026 and does not meet (d) either (Amendment 5). The changes that follow from this round were made on 22 December 2026: Amendment 4 of the gap, and version 1.1 of the protocol (decision log).
 
 **Still not covered:** Scopus; regional databases beyond the earlier rounds; forward citations of Frost, Matsuno, Suzuki, Visman, RuleGuild, HOIDS and Oluwakemi et al.; the works listed in thesis §2.1.11.1 as abstract only. The re-run of January–February 2027 stands.

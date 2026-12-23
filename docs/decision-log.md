@@ -234,3 +234,14 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Forward citations:** of five key papers, swept in one index. No citing work maintains a rule layer beside an adapting detector, so no kill condition is met.
 - **Unchanged:** the research gap, the study protocol and their hashes. The gap document still says 21 and 2; this entry gives the right figures until its next amendment (loose end L27).
 - **Replaces:** the count of 21 studies in the entry of 22 December on Round 7. Open items: [`loose-ends.md`](loose-ends.md).
+
+## 23 December 2026 — CRISPR-AF read (Amendment 5), housekeeping
+
+- **Decided by:** Claude for the reading and Amendment 5, on the owner's instruction; the owner for the closed items.
+- **CRISPR-AF** (Muruganandham et al. 2026), supplied by the owner and read in full, meets no kill condition. It evicts signatures that have stopped matching, whether or not they are right, and has no neural partner. RQ2 and Amendment 4 stand.
+- **Research gap, Amendment 5** (§14): records this, and corrects the count of studies to 22, with 3 for the trigger. The gap wording, the questions, the expected directions and the design are unchanged. The protocol stays at version 1.1.
+- **Closed by the owner as not relevant:** university thesis rules (L20) and a licence (L21).
+- **Cleaned up:** no document in the repository is redundant or fully outdated. From the private folder, two exact duplicates of archived material and two superseded drafts went to the Recycle Bin.
+- **Backup:** GitHub holds the repository only. `private/` and `data/` are excluded from it, and the repository is public, so L22 stays open.
+- **SHA-256** of `docs/research-gap.md` as stored in Git: `41f647721799a731ad9e120bf07ed27177388f7734bbba81620c525398db11d1`
+- **Replaces:** the hash of `research-gap.md` in the entry "Changes after Round 7", its item "Not settled", and the note on the gap document's count in the entry before this one.

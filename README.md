@@ -7,9 +7,8 @@ A study of a network intrusion detector in which a validated rule layer shares d
 | Document | What it is |
 |---|---|
 | [`docs/status.md`](docs/status.md) | Stages and steps: what is done, what is not |
-| [`thesis/`](thesis/00-front-matter.md) | The thesis, written stage by stage alongside the work |
+| [`thesis/`](thesis/00-front-matter.md) | The thesis, written stage by stage alongside the work. Chapter 2 is the literature review behind the gap |
 | [`docs/research-gap.md`](docs/research-gap.md) | The research gap, research questions, claim rules and design requirements (governing) |
-| [`docs/literature-review.md`](docs/literature-review.md) | The literature review behind the gap |
 | [`docs/study-protocol.md`](docs/study-protocol.md) | The study design (version 1.1, frozen) |
 | [`docs/design-review.md`](docs/design-review.md) | Record of the checks made on the design by Claude agents, and of the datasets screened |
 | [`docs/decision-log.md`](docs/decision-log.md) | Decisions in force, with dates and reasons |

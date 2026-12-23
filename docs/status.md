@@ -27,7 +27,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | Step | State | Proof |
 |---|---|---|
 | 1.1 Title | Done, 18 December 2026 | [`research-gap.md`](research-gap.md), header |
-| 1.2 Literature review | Done, with a provisional close: six rounds, 15–18 December 2026, and a seventh on 22 and 23 December to close loose ends | [`literature-review.md`](literature-review.md) |
+| 1.2 Literature review | Done, with a provisional close: six rounds, 15–18 December 2026, and a seventh on 22 and 23 December to close loose ends | [Thesis, Chapter 2](../thesis/02-literature-review/README.md) |
 | 1.3 Research gap and research questions | Done, adopted by the owner on 18 December 2026 | [`research-gap.md`](research-gap.md) §§1–3 |
 | 1.4 Amendment 1 (operator groups, RQ1 estimand, RQ2 primary) | Done, 18 December 2026, decided by Claude on the owner's delegation | [`research-gap.md`](research-gap.md) §9 |
 | 1.5 Amendment 2 (scope and definitions) | Done, 18 December 2026, decided by Claude on the owner's delegation | [`research-gap.md`](research-gap.md) §10 |

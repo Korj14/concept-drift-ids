@@ -355,3 +355,12 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Bearing on RQ3:** 23 studies carry a verdict, not 24: 6 for the schedule, 6 at rough parity with fewer updates, 3 for the trigger, 5 mixed, 3 for a learned controller. The support for the expected direction is somewhat weaker than stated before.
 - **SHA-256** of `docs/research-gap.md` as stored in Git: `c6fb2fb2429acfcb5f6fa16c5d14f230c89d403b85b1fbf5391f52e4531d5d80`
 - **Replaces:** the hash of `research-gap.md` in the entry "Documents brought up to date"; the count of 24 in the entry "Key IEEE and ACM papers read (Amendment 7)"; and the description of Ceschin et al. in earlier entries.
+
+## 23 December 2026 — Redundant files removed
+
+- **Decided by:** the owner, on a check of both repositories for redundancy by Claude.
+- **What:**
+  - `docs/literature-review.md` is now a short page that points to Chapter 2 of the thesis. Every source, name and figure in the old text is also in the thesis (checked by script). The last full version is in commit `1de1fb1`.
+  - In the private repository: the leftover assets of a saved web page (Saqib et al., 2025; the article text was never in them) and two e-mail drafts for papers that have been read since.
+- **Why:** the same review was told twice, and the rest was no longer of use.
+- **Replaces:** nothing. Earlier entries that link to `literature-review.md` still lead to the review.

@@ -375,3 +375,12 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Unchanged:** the protocol, the gap wording, the questions and the kill conditions.
 - **SHA-256** of `docs/research-gap.md` as stored in Git: `73c9139dac3a649a11b26da7d3dd54641ae8a3eddc3c2d526b2677ad3699b28d`
 - **Replaces:** the hash of `research-gap.md` in the entry "Last reading before Stage 3 (Amendment 8)".
+
+## 23 December 2026 — Dataset check before coding
+
+- **Decided by:** the owner asked whether the datasets can carry the study. The check is Claude's; nothing is decided yet.
+- **What:** the change over time was measured in CIC-IDS2017, APPRAISE and seven sample days of LUFlow, from feature distributions only. No detector was trained and no arm was scored. Method and figures: [`design-review.md`](design-review.md), Part 3.
+- **Found:** the designed changes in CIC-IDS2017 are large. APPRAISE hardly changes, and its one new attack wave ends before one maintenance transaction can finish.
+- **Declared:** any dataset added after this check is chosen with knowledge of these distributions, but of no outcome.
+- **Open:** loose ends L28 to L31.
+- **Unchanged:** the protocol, the gap and the scenarios.

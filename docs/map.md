@@ -39,7 +39,7 @@
 | CIC-IDS2017, original: eight CSV files | `data/raw/cicids2017/` |
 | CIC-IDS2017, corrected (Liu et al. 2022): a zip, and five CSV files in `csv/` | `data/raw/cicids2017_improved/` |
 | APPRAISE: one zip, read without unpacking | `data/raw/appraise/a.zip` |
-| LUFlow: a file listing only. The second choice for SC5, not used | `data/raw/luflow/` |
+| LUFlow: a file listing and seven sample days. A candidate for a third dataset (loose end L29) | `data/raw/luflow/` |
 | Earlier project, never used or cited | Branch `archive`; its large files are outside this folder |
 
 `private/` and `data/` exist on the owner's computer only, or in the private repository. Neither may enter this public one.
@@ -85,6 +85,8 @@
 | Where sealed outcomes are stored, and who or what can open them | §9 |
 
 ## 5. Traps
+
+**In the data:** SC5 hardly changes over time, so it is unlikely to show a benefit of maintenance ([`design-review.md`](design-review.md), Part 3).
 
 **In the code**
 - **The rule layer can be nearly all-powerful, or powerless.** With weight λ on the detector, a benign rule is outvoted only if the detector's score p is at least τ·(1 + u·(1 − λ)/λ), where u = (c − 0.5)/0.5. At λ = 0.5, τ = 0.5 and c = 0.98 that is p ≥ 0.98; with a slightly higher τ it is impossible. This follows from §5.6 and is no error, but log *changed decisions* (§7) from the start.

@@ -94,3 +94,21 @@ The main candidates are judged in the protocol, §11.4. The others were screened
 | UWF-ZeekData24 | none shown | Four weeks without published dates; scripted attacks on a cyber range; the choice of benign rows is not explained |
 
 The last two were not ruled out by a criterion. Both are testbeds, so APPRAISE ranks above them on provenance.
+
+## Part 3. Do the datasets change enough? (23 December 2026)
+
+A check of the data before coding. It compares feature distributions with the Kolmogorov–Smirnov (KS) distance: 0 means identical, 1 means no overlap. **No detector was trained, no rule was built and no arm was scored.** Labels were used to separate attack from benign traffic. "Separability" is the best single feature's AUROC between attack and benign traffic *before* the change: 0.5 is chance, 1 is perfect.
+
+| Dataset | Separability | Change measured |
+|---|---|---|
+| CIC-IDS2017 (SC1–SC4) | 0.87 to 0.93 | Large. HTTPS against other benign traffic: median KS 0.53 (Monday), 0.56 (Tuesday). FTP-Patator against Hulk: 0.84. GoldenEye not answered against answered: 32 of 66 features differ by at least 0.3 |
+| APPRAISE (SC5) | 0.994 (bytes in) | **Almost none.** Weekly benign traffic against training: mean KS 0.02 to 0.03, largest feature 0.08 to 0.12. The two halves of the training week differ by 0.03 and 0.22. Reconnaissance: mean 0.02 to 0.03 |
+| LUFlow (seven days, June 2020 to February 2021) | 0.83 (port), 0.79 (entropy) | Moderate. Benign: mean KS 0.09 to 0.13 against a noise level of 0.01. Malicious: 0.09 to 0.15 |
+
+**What this means for SC5.** The one new attack wave, DDoS, spans stream rows 90,264 to 97,487: about 7,200 rows. One maintenance transaction needs 15,000 rows at the primary latency. No rule built or validated on that wave can be published before it ends. The other new attack has 123 rows. SC5 can therefore show whether maintenance does *harm* in calm traffic, but it is unlikely to show that maintenance *helps*. The protocol already warned that its drift may be mild (§11.5); this measures it.
+
+**LUFlow's weaknesses.** Between 65% and 75% of the benign flows in the sampled days go to one port (9200). The label still largely says which machine was contacted. Malicious flows are 29% to 44% of a day, and "outlier" flows 6% to 26%.
+
+**CSE-CIC-IDS2018, not measured here.** The makers of GraphIDS (NeurIPS 2025) report on their code page that benign traffic in its NetFlow version changes lastingly from 28 February 2018, together with the attack scenarios and victim machines. They give no figures there. Its terms allow redistribution with citation. It is a testbed by the makers of CIC-IDS2017.
+
+**A new criticism of CIC-IDS2017.** Pietikäinen (arXiv 2612.12931, 8 December 2026) finds packets larger than a network frame in nearly all DoS Hulk and DDoS rows of the *corrected* version, against 12.5% of benign rows: a trace of how traffic was recorded. In the original files used here, after cleaning, the share is 94% for Hulk and 64% for DDoS, against 3% to 11% in the benign pools, and 27% and 36% in HTTPS. A detector could partly learn this trace.

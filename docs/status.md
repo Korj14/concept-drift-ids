@@ -8,7 +8,7 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stages 1 and 2 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.1: version 1.0 with one dated amendment), without review by an independent person: the owner decided that the study does without one. The last reading for Stages 1 and 2 is done. Stage 3 (Implementation) is next; one design question comes first (loose end L28). Nothing has been implemented or run.**
+**Stages 1 and 2 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.1: version 1.0 with one dated amendment), without review by an independent person: the owner decided that the study does without one. The last reading for Stages 1 and 2 is done. Stage 3 (Implementation) is next; the owner decides three design questions first (loose ends L28 to L30). The most serious: the independent dataset, SC5, hardly changes over time. Nothing has been implemented or run.**
 
 The thesis is written alongside the work: when a stage finishes, its part of [`thesis/`](../thesis/00-front-matter.md) is written before the next stage goes on.
 

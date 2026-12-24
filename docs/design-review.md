@@ -158,3 +158,36 @@ The rules were committed before each measurement (decision log, 23 and 24 Decemb
 | 2017: FTP-Patator | Longest packet | 99.5% | 0.0% |
 
 The attacks in both datasets are scripted and nearly uniform. A detector will probably be close to perfect on families it was trained on. What the study measures is what happens when something new arrives.
+
+## Part 4. Audit of the data before the freeze of the code (24 December 2026)
+
+The owner asked for the most rigorous checks possible of integrity, reliability and validity before the work goes on. The audit read every row of every raw file and of all 13 built streams. **No detector was trained, no rule was built and nothing was scored.**
+
+**Verdict: the data can be used as they are.** No stream was changed. The audit found one flaw that was not on record here before, and five limits that the thesis must state.
+
+| Question | Check | Result |
+|---|---|---|
+| **Integrity.** Are the raw files complete and readable? | Every cell read as a number, every row counted, archive check sums tested | Yes. 83,242,024 rows in 24 files. No incomplete row; every feature cell is a number, "NaN" or "Infinity" |
+| Are the original CIC-IDS2017 files what others use? | Rows per class | 2,830,743 rows. The counts of all 15 classes equal those of Ahmim et al. (2018, arXiv 1812.09059, Table II) |
+| Are the built streams intact? | Hashes, missing values, labels, repeats | 13 of 13 equal the manifest. No missing value. No source row used twice. No constructed stream holds the same feature values under both labels |
+| **Reliability.** Does the same recipe give the same streams? | Built a second time from the raw files | 13 of 13 identical |
+| Does separately written code give the same streams? | Rebuilt without the builder's code, compared value by value | 13 of 13: every value, label, position and source line equal |
+| **Validity.** Does the change start where it should, and only there? | Composition of every block of 2,000 rows | In all 12 constructed streams, all blocks before row 40,000 are alike, and the first that differs starts at row 40,000 |
+| Does the traffic that should stay the same stay the same? | 120 comparisons of the same kind of traffic between parts of a stream | None significant (smallest corrected p 0.07). Largest KS distance 0.07 |
+| Is the designed change large? | New traffic against the old of the same class | Median KS 0.29 to 1.00 |
+| Is the order within a block random? | Positions of the attacks; runs of equal labels | Yes, in all 12 (p from 0.37 to 0.99; z from −0.9 to 1.2) |
+| Are the labels believable? | Times, machines, targets and ports in the corrected files | Yes. All attack families used here come from the machines, hit the servers and lie in the hours that the makers' web pages give. One exception: the SSH attack of 2017 goes on for an hour longer than the page says |
+
+**The flaw.** In seven of the eight original CIC-IDS2017 files, most columns hold values from 10 million up (10 seconds and more, for times) with three digits only: 16,400,000 instead of, say, 16,412,345. Monday's file holds them in full.
+- *Where it matters:* only SC1 and EC1 mix Monday's traffic with traffic from other files. There, the way a number is written could in principle tell attack from benign.
+- *How much:* rounding Monday's values in the same way would change about 10% of the rows, and no value by more than 0.004 training standard deviations. Telling rounded from full numbers would take many cuts per feature; a rule of this study has one or two.
+- *Decision:* the data stay as published. Both kinds of benign traffic in SC1 come from Monday, so the flaw does not touch the designed change. The corrected files, on which SC1 is repeated, do not have it.
+
+**Limits to state in the thesis**
+1. **Much of the stream repeats what training showed.** No two rows of a constructed stream are equal. But without the features that measure time, 41% to 93% of the stream rows equal some training row; in SC5 it is 79% to 96%. High scores on unchanged traffic are therefore partly recognition. The study compares arms on the same rows, so this does not favour an arm.
+2. **A few impossible values remain.** The cleaning rules remove missing values and negative durations. Negative header lengths and negative gaps between packets stay, in at most 0.15% of the rows of a stream. They are errors of the tool that made the files.
+3. **SC5 has few different rows.** Its 16 features are coarse: 87% of its rows equal another row. Only 189 of 575,500 rows occur under both labels, so at least 89 errors are unavoidable for any detector: 0.02%.
+4. **Labels follow machines.** Each attack family comes from one or a few machines. In the corrected CIC-IDS2017 files, 4,128 flows are labelled benign although one end is the attack machine; most were sent by an attacked server. SC2 on the corrected data holds 1,573 of them, 0.9% of its benign rows; SC3 and SC4 hold 60 and 23, SC1 none. They may be attack traffic with a wrong label. The original files have no addresses, so the same check is impossible there. In APPRAISE no benign flow touches an attack machine.
+5. **A few flows carry another day's date.** The 23 February file of 2018 holds 2,609 flows dated 21 or 22 February; SC7 has 65 of them among 180,000 benign rows. The builder goes by the file, not by the date, and all of it is ordinary benign traffic.
+
+The full numbers are in the private repository (`data-audit/`), with the programs that made them (`tools/audit_*.py`, `tools/rebuild_*.py`).

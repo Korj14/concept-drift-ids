@@ -79,7 +79,7 @@
 
 ## 5. Traps
 
-**In the data:** SC5 hardly changes over time, so it is unlikely to show a benefit of maintenance ([`design-review.md`](design-review.md), Part 3). In CIC-IDS2017 and CSE-CIC-IDS2018 the attacks are scripted and nearly uniform, so scores close to perfect before the change are to be expected and are no sign of a bug by themselves. One flow in the 23 February 2018 file carries a time stamp of 21 February.
+**In the data:** SC5 hardly changes over time, so it is unlikely to show a benefit of maintenance ([`design-review.md`](design-review.md), Part 3). In CIC-IDS2017 and CSE-CIC-IDS2018 the attacks are scripted and nearly uniform, so scores close to perfect before the change are to be expected and are no sign of a bug by themselves. The 23 February 2018 file holds 2,609 flows dated 21 or 22 February, so a day is always taken from the file name. All raw files and streams were audited on 24 December 2026: [`design-review.md`](design-review.md), Part 4.
 
 **In the code**
 - **The rule layer can be nearly all-powerful, or powerless.** With weight λ on the detector, a benign rule is outvoted only if the detector's score p is at least τ·(1 + u·(1 − λ)/λ), where u = (c − 0.5)/0.5. At λ = 0.5, τ = 0.5 and c = 0.98 that is p ≥ 0.98; with a slightly higher τ it is impossible. This follows from §5.6 and is no error, but log *changed decisions* (§7) from the start.

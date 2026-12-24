@@ -67,7 +67,8 @@ The code is in [`rulelayer/`](../rulelayer/), its tests in [`tests/`](../tests/)
 |---|---|---|
 | 3.1 Environment: pinned versions, test runner, layout | **Done**, 24 December 2026 | [`requirements.txt`](../requirements.txt), [`pytest.ini`](../pytest.ini) |
 | 3.2 Choices that the protocol leaves open | **Done**, 24 December 2026 | Decision log, "Stage 3: the choices that the protocol leaves open" |
-| 3.3 Scenario streams SC1–SC7, EC1, EC2, and SC1–SC4 on the corrected data | **Done**, 24 December 2026. All row counts equal the protocol. Every stream was built twice with the same hashes. The ten streams from CIC-IDS2017 were also rebuilt by separately written code: every value, label and position is equal. For SC5 the counts, and for SC6 and SC7 the size of each pool, were confirmed by separate code | [`rulelayer/manifest.json`](../rulelayer/manifest.json); `private/tools/rebuild_2017.py`, `recount_appraise.py`, `pass18.py` |
+| 3.3 Scenario streams SC1–SC7, EC1, EC2, and SC1–SC4 on the corrected data | **Done**, 24 December 2026. All row counts equal the protocol. Every stream was built twice with the same hashes. All 13 were also rebuilt by separately written code: every value, label and position is equal | [`rulelayer/manifest.json`](../rulelayer/manifest.json); `private/tools/rebuild_2017.py`, `rebuild_sc5.py`, `rebuild_2018.py` |
+| 3.3a Audit of the data (integrity, reliability, validity), asked for by the owner | **Done**, 24 December 2026. The data can be used as they are. One new flaw found (large values rounded in seven files of CIC-IDS2017), too small to matter; five limits to state | [`design-review.md`](design-review.md), Part 4; `private/data-audit/` |
 | 3.4 Synthetic streams | In progress | |
 | 3.5 Detector and its recording (Phase A) | In progress | |
 | 3.6 Rules, gate, lifecycle operator, fusion | In progress | |

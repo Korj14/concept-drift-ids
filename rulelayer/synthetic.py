@@ -20,11 +20,21 @@ KINDS = {
 FULL = {"train": 60_000, "dev": 20_000, "pre": 40_000, "post": 80_000, "ramp": 30_000}
 
 # A made-up counterpart of every scenario, for the rehearsal of the whole programme: SYN-SC1, ...
-# SC5 is a stream without any change here. The number draws another set of rows.
+# The number draws another set of rows. SC5 is a stream without any change here, in the shape of the
+# real one (11.5): longer, 16 features, whole numbers with many ties.
 COUNTERPARTS = {
     "SC1": ("service", 1), "SC2": ("variant", 2), "SC3": ("ramp", 3), "SC4": ("family", 4), "SC5": ("none", 5),
     "SC6": ("ramp", 6), "SC7": ("family", 7), "EC1": ("service", 8), "EC2": ("family", 9),
 }  # fmt: skip
+
+SHAPES = {"SC5": {"rows": {"train": 75_500, "dev": 56_500, "pre": 90_000, "post": 353_500, "ramp": 0}, "n_features": 16, "digits": 0}}
+
+
+def counterpart(role: str, factor: int = 1, corrected: bool = False) -> tuple:
+    kind, draw = COUNTERPARTS[role]
+    shape = {"rows": FULL} | SHAPES.get(role, {})
+    shape["rows"] = {k: v // factor for k, v in shape["rows"].items()}
+    return make(kind, seed=draw + 100 * corrected, **shape)
 
 
 def small(factor: int = 10) -> dict:
@@ -48,7 +58,7 @@ def _clusters(n_features, seed64):
     return benign, attack, spread
 
 
-def make(kind: str, rows: dict = FULL, n_features: int = 68, attacks: float = 0.10, seed: int = 0) -> tuple:
+def make(kind: str, rows: dict = FULL, n_features: int = 68, attacks: float = 0.10, seed: int = 0, digits: int = 3) -> tuple:
     """Returns (Stream, Truth). The scenario name is SYN-<kind>."""
     assert kind in KINDS and n_features >= 9
     name = f"SYN-{kind}"
@@ -79,7 +89,7 @@ def make(kind: str, rows: dict = FULL, n_features: int = 68, attacks: float = 0.
     noise = rng.standard_normal((n, n_features))
     noise[:, 1:] = 0.9 * noise[:, 1:] + np.sqrt(0.19) * noise[:, :-1]  # neighbouring features correlate
     z = centre[cluster] + noise * spread
-    x = np.round(np.sign(z) * np.expm1(np.abs(z)), 3)
+    x = np.round(np.sign(z) * np.expm1(np.abs(z)), digits)
     a, b = rows["train"], rows["train"] + rows["dev"]
     stream = Stream(name, tuple(f"feature {j}" for j in range(n_features)), x[:a], y[:a], x[a:b], y[a:b], x[b:], y[b:])
     return stream, Truth(pre, y[b:], cluster[b:].astype(np.int8))

@@ -1,4 +1,5 @@
 import hashlib
+import json
 
 import numpy as np
 import pytest
@@ -63,8 +64,6 @@ def test_composition_of_the_constructed_scenarios(name):
 
 
 def test_manifest_holds_the_counts_of_the_protocol():
-    import json
-
     m = json.loads(scenarios.MANIFEST.read_text("utf-8"))
     s = m["cicids2017"]["supply_after_cleaning"]
     assert (s["benign-nohttps-monday"], s["benign-nohttps-tuesday"]) == (326_609, 287_981)
@@ -104,3 +103,17 @@ def test_built_streams_have_the_recorded_hashes():
 
 def test_sc5_has_its_own_cap():
     assert design_for("SC5").cap == 12 and design_for("SC4").cap == 4
+
+
+def test_made_up_counterparts_have_the_shape_of_the_real_streams():
+    """Rows of every part, features and boundary: the rehearsal must meet what the study will meet."""
+    from rulelayer.synthetic import FULL, SHAPES, counterpart
+
+    recorded = {n: s for source, m in json.loads(scenarios.MANIFEST.read_text("utf-8")).items() if "corrected" not in source for n, s in m["scenarios"].items()}
+    assert set(recorded) == set(SCENARIOS)
+    for name, s in recorded.items():
+        shape = {"rows": FULL, "n_features": 68} | SHAPES.get(name, {})
+        assert [shape["rows"][k] for k in ("train", "dev", "pre", "post")] == [s["rows"][k] for k in ("training", "development", "pre", "post")]
+        assert shape["n_features"] == s["features"] and s["boundary"] == s["rows"]["pre"]
+    stream, truth = counterpart("SC5", 10)
+    assert stream.x.shape == (44_350, 16) and truth.boundary == 9_000 and np.array_equal(stream.x, np.round(stream.x))

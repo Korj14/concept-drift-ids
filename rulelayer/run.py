@@ -93,10 +93,9 @@ def permitted(job, scenario, seeds, store):
 # ------------------------------------------------------------------ data
 def load(scenario, corrected):
     if scenario.startswith("SYN-"):
-        from .synthetic import COUNTERPARTS, FULL, make, small
+        from .synthetic import counterpart
 
-        kind, draw = COUNTERPARTS[role(scenario)]
-        stream, truth = make(kind, small() if scenario.endswith("-small") else FULL, seed=draw + 100 * corrected)
+        stream, truth = counterpart(role(scenario), 10 if scenario.endswith("-small") else 1, corrected)
         return replace(stream, scenario=scenario), truth
     from . import scenarios
 

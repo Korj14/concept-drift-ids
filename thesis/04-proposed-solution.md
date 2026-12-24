@@ -185,7 +185,7 @@ flowchart LR
 In formula form, with $`m_j`$ and $`s_j`$ the mean and standard deviation of the transformed feature $`j`$ in the training partition:
 
 ```math
-z_j = \min\!\left(10,\ \max\!\left(-10,\ \frac{\operatorname{sign}(x_j)\,\ln(1+|x_j|) - m_j}{s_j}\right)\right).
+z_j = \min\!\left(10,\ \max\!\left(-10,\ \frac{\mathrm{sign}(x_j)\,\ln(1+|x_j|) - m_j}{s_j}\right)\right).
 ```
 
 A feature that is constant in training becomes 0. The value −1 in the two columns for the initial TCP window means "not present" and is kept as it is. Table 4.6 follows five values through the steps.

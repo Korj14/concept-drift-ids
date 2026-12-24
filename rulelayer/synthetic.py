@@ -19,6 +19,13 @@ KINDS = {
 }
 FULL = {"train": 60_000, "dev": 20_000, "pre": 40_000, "post": 80_000, "ramp": 30_000}
 
+# A made-up counterpart of every scenario, for the rehearsal of the whole programme: SYN-SC1, ...
+# SC5 is a stream without any change here. The number draws another set of rows.
+COUNTERPARTS = {
+    "SC1": ("service", 1), "SC2": ("variant", 2), "SC3": ("ramp", 3), "SC4": ("family", 4), "SC5": ("none", 5),
+    "SC6": ("ramp", 6), "SC7": ("family", 7), "EC1": ("service", 8), "EC2": ("family", 9),
+}  # fmt: skip
+
 
 def small(factor: int = 10) -> dict:
     return {k: v // factor for k, v in FULL.items()}

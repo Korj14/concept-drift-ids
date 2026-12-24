@@ -526,6 +526,9 @@ def describe(name: str, s: dict) -> dict:
         "boundary": s["boundary"],
         "source_rows_sha256": listing.hexdigest(),
         "content_sha256": hash_arrays(np.array(s["features"]), s["x"], s["y"], np.array(s["cuts"]), s["origin"]),
+        "stream_sha256": hash_arrays(  # the same as Stream.fingerprint: what a run reads
+            np.array(s["features"]), s["x"][:a], s["y"][:a], s["x"][a:b], s["y"][a:b], s["x"][b:], s["y"][b:]
+        ),
     }
 
 
@@ -556,6 +559,14 @@ def load(name: str, corrected: bool = False):
             scenario=name, features=tuple(str(f) for f in z["features"]),
             train_x=z["train_x"], train_y=z["train_y"], dev_x=z["dev_x"], dev_y=z["dev_y"], x=z["x"], y=z["y"],
         )  # fmt: skip
+
+
+def recorded_hash(name: str, corrected: bool = False) -> str:
+    """What `Stream.fingerprint` must give, by the manifest."""
+    for source, entry in json.loads(MANIFEST.read_text("utf-8")).items():
+        if (source == "cicids2017-corrected") == corrected and name in entry["scenarios"]:
+            return entry["scenarios"][name]["stream_sha256"]
+    raise KeyError(name)
 
 
 def load_truth(name: str, corrected: bool = False):

@@ -1,0 +1,307 @@
+"""Runs of the study, one seed at a time, with a record of each (protocol 8.6, 9, 10).
+
+    python -m rulelayer.run <job> <scenario> <first seed>-<last seed> [--workers 4] [--programme study]
+    python -m rulelayer.run status [--programme study]
+
+Jobs:
+    primary        the recording, all 21 arms, lambda 0.7 and 0.9; on the first 10 seeds also the factor
+                   modules that share the recording (P1o, P2, accept-all, evidence horizons)
+    latency-0, latency-10000, detector-B2      a recording of their own, 4 arms, first 10 seeds
+    forest         the adaptive random forest, first 10 seeds
+    corrected      SC1-SC4 on the corrected dataset, 4 arms, first 10 seeds
+    check          the early check: EC1 and EC2, arms N and F
+
+It prints and records states and error messages only, never a result. A finished run is skipped, so
+the same command goes on after an interruption. A run that the computer stopped (no memory, disk
+full, switched off) has not ended: it is noted and runs again, with the same seed and code. An error
+of the code or the data is a failure: it is kept and never repeated. One exception is the early
+check, which protocol 10.1 repeats as a whole after a repair: --again.
+
+Real scenarios run only with the frozen code (frozen.json). SYN-SC1 ... SYN-EC2 are their made-up
+counterparts; with -small at the end they have a tenth of the size.
+"""
+import argparse
+import json
+import os
+import platform
+import sys
+import time
+import traceback
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import replace
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+
+from .settings import CORE_ARMS, FIRST_SEEDS, MODULES, REFERENCE_SEEDS, SCENARIOS, design_for
+from .store import Results, code_hash, sha256_file, write_arrays, write_json, write_sealed
+
+ROOT = Path(__file__).resolve().parent.parent
+FROZEN = Path(__file__).with_name("frozen.json")
+FOUR = ("N", "F", "M-drift", "M-per")
+JOBS = ("primary", "latency-0", "latency-10000", "detector-B2", "forest", "corrected", "check")
+SHARED = ("provenance-P1o", "provenance-P2", "accept-all", "horizon-5000", "horizon-15000")
+
+
+def frozen_code() -> str | None:
+    return json.loads(FROZEN.read_text("utf-8"))["code_sha256"] if FROZEN.exists() else None
+
+
+def role(scenario) -> str:
+    """SC3 for SC3, SYN-SC3 and SYN-SC3-small."""
+    name = scenario.removeprefix("SYN-").removesuffix("-small") if scenario.startswith("SYN-") else scenario
+    if name not in SCENARIOS:
+        raise SystemExit(f"unknown scenario {scenario}")
+    return name
+
+
+def first_seed(scenario) -> int:
+    return SCENARIOS[role(scenario)].first_seed
+
+
+def permitted(job, scenario, seeds, store):
+    """What the protocol allows; raises if a run is not part of the design or comes too early."""
+    name, real = role(scenario), scenario in SCENARIOS
+    if real == store.root.name.startswith("synthetic"):
+        raise SystemExit("synthetic runs go to a programme whose name begins with 'synthetic', real runs never do")
+    if (name in ("EC1", "EC2")) != (job == "check"):
+        raise SystemExit("EC1 and EC2 are for the early check only, and it uses nothing else")
+    if job == "corrected" and name not in ("SC1", "SC2", "SC3", "SC4"):
+        raise SystemExit("only SC1 to SC4 exist on the corrected dataset")
+    if real and frozen_code() != code_hash():
+        raise SystemExit("the code is not frozen, or it differs from the frozen code: no run on a real scenario")
+    limit, why = REFERENCE_SEEDS, f"{job} uses the first {REFERENCE_SEEDS} seeds"
+    if job == "check":
+        limit, why = SCENARIOS[name].seeds, "the early check has 40 seeds"
+        if store.note("early-check"):
+            raise SystemExit("the early check has given its verdict and is not repeated")
+    elif job == "primary":
+        known = (store.note("seed-numbers") or {}).get(scenario)
+        limit = known["n_final"] if known else FIRST_SEEDS
+        why = "set by the seed rule" if known else "more only after the seed rule (rulelayer.programme seeds)"
+    if job != "check":
+        check = store.note("early-check")
+        if not check or (check["verdict"] != "go" and not check.get("owner_decision")):
+            raise SystemExit("before any run of the study comes the early check, and it must say go or the owner decide")
+    first = first_seed(scenario)
+    if not (first <= min(seeds) and max(seeds) < first + limit):
+        raise SystemExit(f"{job} of {scenario} has the seeds {first} to {first + limit - 1}: {why}")
+
+
+# ------------------------------------------------------------------ data
+def load(scenario, corrected):
+    if scenario.startswith("SYN-"):
+        from .synthetic import COUNTERPARTS, FULL, make, small
+
+        kind, draw = COUNTERPARTS[role(scenario)]
+        stream, truth = make(kind, small() if scenario.endswith("-small") else FULL, seed=draw + 100 * corrected)
+        return replace(stream, scenario=scenario), truth
+    from . import scenarios
+
+    return scenarios.load(scenario, corrected), scenarios.load_truth(scenario, corrected)
+
+
+def design_of(scenario, module="core"):
+    d = design_for(role(scenario), module)
+    if scenario.endswith("-small"):  # a tenth of every window, for tests of the whole path
+        tenth = {k: getattr(d, k) // 10 for k in ("latency", "generation_rows", "validation_rows", "lag_rows", "cooldown_min",
+                 "follow_up_rows", "replay_rows", "anchor_rows", "min_matured", "window")}  # fmt: skip
+        d = replace(d, **tenth, update_steps=40, max_epochs=5, shap_explained=100, shap_background=20)
+    return d
+
+
+# ------------------------------------------------------------------ one run
+def _plain(record) -> dict:
+    """An arm's record as plain data: every rule, transaction, verdict and version."""
+    rules = {u: e.rule for v in record.versions for u, e in v.base.items()}
+    return {
+        "arm": record.arm,
+        "clocks_dropped": record.clocks_dropped,
+        "rules": {u: {"class": r.cls, "conditions": [list(c) for c in r.conditions]} for u, r in rules.items()},
+        "transactions": [
+            {k: v for k, v in t.items() if k not in ("effects", "evidence", "notes", "renewed")}
+            | {
+                "effects": [[e.kind, e.group, e.uid, e.other] for e in t["effects"]],
+                "notes": [list(n) for n in t["notes"]],
+                "evidence": {u: [e.covered, e.correct, e.agreeing] for u, e in t["evidence"].items()},
+            }
+            for t in record.transactions
+        ],
+        "versions": [
+            {"start": v.start, "transaction": v.transaction, "rules": {u: [e.state, e.confidence, e.streak, e.active_from] for u, e in v.base.items()}}
+            for v in record.versions
+        ],
+    }  # fmt: skip
+
+
+def compute(job, scenario, seed) -> tuple:
+    """Returns the sealed content of a run and the hashes that show its isolation."""
+    stream, truth = load(scenario, job == "corrected")
+    facts = {"stream_sha256": stream.fingerprint()}
+    if job == "forest":
+        from .forest import run_forest
+        from .outcomes import scores
+
+        got = run_forest(stream, seed, design_of(scenario))
+        hit, b = (got["score"] >= got["tau"]).astype(np.int8), truth.boundary
+        regions = {g: scores(truth.y[s], hit[s], got["score"][s]) for g, s in (("pre", slice(0, b)), ("post", slice(b, None)))}
+        return {"outcomes": {"forest": {"regions": regions, "tau": got["tau"], "seconds": got["seconds"]}},
+                "arrays": {"score": got["score"]}}, facts  # fmt: skip
+
+    from . import outcomes
+    from .arms import Replay
+    from .trajectory import record
+
+    module = job if job in MODULES else "core"
+    d = design_of(scenario, module)
+    a = record(stream, seed, d)
+    before = a.digest()
+    leaves, failed = {}, {}
+    core = Replay(stream, a, d, leaves)
+    arms = {"primary": CORE_ARMS, "check": ("N", "F")}.get(job, FOUR)
+    kept, results = {}, {}
+
+    def go(name, replay, wanted, lam=None, records=None):
+        """Arms of one module. An arm that fails is recorded; the others go on (8.6)."""
+        results[name], done = {}, {}
+        for arm in wanted:
+            try:
+                done[arm] = records[arm] if records else replay.run(arm)
+                results[name][arm] = outcomes.evaluate(replay, done[arm], truth, lam)
+            except Exception as e:
+                if from_outside(e):
+                    raise
+                failed[f"{name}/{arm}"] = _message(e)
+        if not records:
+            kept[name] = {arm: _plain(r) for arm, r in done.items()}
+        return done
+
+    done = go("core", core, arms)
+    if job == "primary":
+        three = [x for x in ("F", "M-drift", "M-per") if x in done]
+        for m in ("lambda-0.7", "lambda-0.9"):
+            go(m, core, three, MODULES[m].changes["lam"], done)
+        results["reselected"] = outcomes.reselected(core, {x: done[x] for x in three}, truth, a.pre(stream.dev_x), stream.dev_y)
+        if seed - first_seed(scenario) < REFERENCE_SEEDS:
+            for m in SHARED:
+                go(m, Replay(stream, a, design_of(scenario, m), leaves), MODULES[m].arms)
+    results["detector"] = outcomes.detector_log(core, truth)
+    facts |= {"phase_a_sha256": before, "phase_a_sha256_after": a.digest(), "arms_failed": failed}
+    if facts["phase_a_sha256_after"] != before:
+        raise RuntimeError("integrity: an arm changed the recording of the detector")
+    return {"outcomes": results, "arms": kept, "arrays": a.arrays(), "log": a.log}, facts
+
+
+def from_outside(e) -> bool:
+    """The computer stopped the run, not the code or the data."""
+    text = str(e).lower()
+    return isinstance(e, (MemoryError, OSError)) or (isinstance(e, RuntimeError) and "memory" in text)
+
+
+def _message(e) -> str:
+    where = traceback.extract_tb(e.__traceback__)[-1]
+    return f"{type(e).__name__} at {Path(where.filename).name}:{where.lineno}: {e}"[:500]
+
+
+def versions() -> dict:
+    from importlib.metadata import version
+
+    names = ("numpy", "scipy", "scikit-learn", "river", "shap", "torch")
+    return {n: version(n) for n in names} | {"python": platform.python_version(), "system": platform.platform()}
+
+
+def one(job, scenario, seed, root) -> dict:
+    """A run from beginning to end. The status is written last, so a run without one has not ended."""
+    store, began = Results(root), time.perf_counter()
+    status = {"scenario": scenario, "job": job, "seed": seed, "code_sha256": code_hash(), "versions": versions()}
+    try:
+        content, facts = compute(job, scenario, seed)
+        folder = store.sealed_path(scenario, job, seed)
+        content["outcomes"]["cost"] = {"wall_seconds": time.perf_counter() - began, "cpu_seconds": time.process_time()}
+        arrays = content.pop("arrays")
+        for name, value in content.items():
+            write_sealed(folder / f"{name}.json.gz", value)
+        write_arrays(folder / "recording.npz", **arrays)
+        files = {f: sha256_file(folder / f) for f in [f"{n}.json.gz" for n in content] + ["recording.npz"]}
+        status |= {"state": "done", "error": None, "files": files} | facts
+    except Exception as e:
+        status |= {"state": "interrupted" if from_outside(e) else "failed", "error": _message(e), "files": {}}
+    status["finished"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    write_json(store.status_path(scenario, job, seed), status)
+    return status
+
+
+# ------------------------------------------------------------------ many runs
+def pending(job, scenario, seeds, store) -> list:
+    """Seeds that still have to run. A finished run whose files are gone or changed is an error."""
+    out = []
+    for seed in seeds:
+        s = store.status(scenario, job, seed)
+        if s and s["code_sha256"] != code_hash():
+            raise SystemExit(f"{scenario} {job} {seed} was made by other code. Results of two versions are not mixed")
+        if s and s["state"] == "done" and not store.intact(s):
+            raise SystemExit(f"{scenario} {job} {seed}: finished, but its files are missing or changed")
+        if s and s["state"] == "failed":
+            print(f"{scenario} {job} {seed}: failed, and is kept as failed ({s['error']})")
+        if s and s["state"] == "interrupted":
+            store.set_aside(scenario, job, seed)
+        if not s or s["state"] == "interrupted":
+            out.append(seed)
+    return out
+
+
+def many(job, scenario, seeds, root, workers=1, again=False) -> dict:
+    store = Results(root)
+    permitted(job, scenario, seeds, store)
+    if again:
+        if job != "check" or len(seeds) != SCENARIOS[role(scenario)].seeds:
+            raise SystemExit("only the early check is repeated, with all its seeds and both streams")
+        for seed in seeds:
+            store.set_aside(scenario, job, seed)
+    todo, count = pending(job, scenario, seeds, store), {"done": 0, "failed": 0, "interrupted": 0}
+    print(f"{scenario} {job}: {len(seeds)} seeds, {len(todo)} to run", flush=True)
+    if not todo:
+        return count
+    if workers == 1:
+        results = (one(job, scenario, s, root) for s in todo)
+    else:
+        pool = ProcessPoolExecutor(min(workers, len(todo)))
+        results = (f.result() for f in as_completed([pool.submit(one, job, scenario, s, root) for s in todo]))
+    for r in results:
+        count[r["state"]] += 1
+        arms = f", arms failed: {r['arms_failed']}" if r.get("arms_failed") else ""
+        print(f"{r['finished']} {scenario} {job} {r['seed']}: {r['state']}{' (' + r['error'] + ')' if r['error'] else ''}{arms}", flush=True)
+    return count
+
+
+def report_status(root):
+    table = {}
+    for s in Results(root).runs():
+        cell = table.setdefault((s["scenario"], s["job"]), {"done": 0, "failed": 0, "interrupted": 0, "with failed arms": 0})
+        cell[s["state"]] += 1
+        cell["with failed arms"] += bool(s.get("arms_failed"))
+    for (scenario, job), cell in sorted(table.items()):
+        print(f"{scenario:22s} {job:14s} " + ", ".join(f"{k} {v}" for k, v in cell.items()))
+    if not table:
+        print("no runs")
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="rulelayer.run")
+    p.add_argument("job", choices=JOBS + ("status",))
+    p.add_argument("scenario", nargs="?")
+    p.add_argument("seeds", nargs="?")
+    p.add_argument("--workers", type=int, default=1)
+    p.add_argument("--programme", default="study")
+    p.add_argument("--again", action="store_true")
+    a = p.parse_args(argv)
+    root = ROOT / "outputs" / a.programme
+    if a.job == "status":
+        return report_status(root)
+    low, _, high = a.seeds.partition("-")
+    many(a.job, a.scenario, list(range(int(low), int(high or low) + 1)), root, a.workers, a.again)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

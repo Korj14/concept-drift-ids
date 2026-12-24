@@ -1,4 +1,5 @@
 """Hashes and records on disk (protocol 9)."""
+import gzip
 import hashlib
 import json
 import os
@@ -43,3 +44,98 @@ def write_arrays(path, **arrays):
     tmp = path.with_name(path.name + f".{os.getpid()}.tmp.npz")
     np.savez_compressed(tmp, **arrays)
     os.replace(tmp, path)
+
+
+def read_arrays(path) -> dict:
+    with np.load(path) as z:
+        return {k: z[k] for k in z.files}
+
+
+def code_hash() -> str:
+    """One hash over the programs and the pinned versions."""
+    here = Path(__file__).resolve().parent
+    files = sorted(here.glob("*.py")) + [here.parent / "requirements.txt"]
+    h = hashlib.sha256()
+    for f in files:  # line ends do not count: Git may change them
+        h.update(f"{f.name}\n".encode() + f.read_bytes().replace(b"\r\n", b"\n"))
+    return h.hexdigest()
+
+
+# ------------------------------------------------------------------ sealed results (protocol 9)
+class Sealed(Exception):
+    """A result was asked for that may not be read yet."""
+
+
+def write_sealed(path, value):
+    """Compressed JSON. Nobody reads it by accident, and the same content gives the same bytes."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
+    text = json.dumps(value, separators=(",", ":"), allow_nan=False).encode()
+    tmp.write_bytes(gzip.compress(text, 6, mtime=0))
+    os.replace(tmp, path)
+
+
+class Results:
+    """The folder of one programme of runs: open status records, sealed results.
+
+    outputs/<programme>/status/<scenario>/<job>/<seed>.json     state, errors, hashes; no result
+    outputs/<programme>/sealed/<scenario>/<job>/<seed>/...      the recording, the arms, the outcomes
+    outputs/<programme>/<note>.json                             early-check, seed-numbers, verification
+    """
+
+    def __init__(self, root):
+        self.root = Path(root)
+
+    def status_path(self, scenario, job, seed):
+        return self.root / "status" / scenario / job / f"{seed}.json"
+
+    def sealed_path(self, scenario, job, seed):
+        return self.root / "sealed" / scenario / job / str(seed)
+
+    def status(self, scenario, job, seed):
+        path = self.status_path(scenario, job, seed)
+        return json.loads(path.read_text("utf-8")) if path.exists() else None
+
+    def runs(self, scenario=None, job=None):
+        """All status records, in order."""
+        out = [json.loads(p.read_text("utf-8")) for p in self.root.glob(f"status/{scenario or '*'}/{job or '*'}/[0-9]*.json")]
+        return sorted(out, key=lambda s: (s["scenario"], s["job"], s["seed"]))
+
+    def intact(self, status) -> bool:
+        """Every file of a finished run is there and unchanged."""
+        folder = self.sealed_path(status["scenario"], status["job"], status["seed"])
+        return all((folder / f).exists() and sha256_file(folder / f) == h for f, h in status["files"].items())
+
+    def note(self, name) -> dict | None:
+        """early-check, seed-numbers or verification, if it has been written."""
+        path = self.root / f"{name}.json"
+        return json.loads(path.read_text("utf-8")) if path.exists() else None
+
+    def set_aside(self, scenario, job, seed):
+        """Keeps the record of an attempt under another name, with its files, and frees the place."""
+        old, files = self.status_path(scenario, job, seed), self.sealed_path(scenario, job, seed)
+        if old.exists():
+            k = 1 + len(list(old.parent.glob(f"attempt-*-{seed}.json")))
+            if files.exists():
+                os.replace(files, files.with_name(f"attempt-{k}-{seed}"))
+            os.replace(old, old.with_name(f"attempt-{k}-{seed}.json"))
+
+    def outcomes(self, status, reason: str) -> dict:
+        """The only way to a result. `reason` says under which exception of protocol 9 it is read."""
+        name = (status["scenario"], status["job"], status["seed"])
+        if reason == "analysis":
+            record = self.note("verification")
+            if not record or not record["passed"]:
+                raise Sealed("the verification of Stage 6 has not passed")
+            if record["files"].get("/".join(map(str, name))) != status["files"]:
+                raise Sealed(f"{name} is not the run that was verified")
+        elif reason == "early check, after a no-go":
+            if name[1] != "check" or (self.note("early-check") or {}).get("verdict") != "no-go":
+                raise Sealed("only a no-go opens the values of the early check")
+        elif reason not in ("seed rule", "early check verdict"):  # their programs give out no value
+            raise Sealed(f"no such reason: {reason}")
+        if not self.intact(status):
+            raise Sealed(f"{name} has changed since it was written")
+        with gzip.open(self.sealed_path(*name) / "outcomes.json.gz") as f:
+            return json.load(f)

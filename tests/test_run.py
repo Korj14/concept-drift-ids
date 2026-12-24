@@ -1,0 +1,288 @@
+"""Runs, records, sealing, and the programs that may read sealed results (protocol 8.5, 8.6, 9, 10)."""
+import gzip
+import json
+
+import numpy as np
+import pytest
+
+from rulelayer import blinded, programme, run
+from rulelayer.outcomes import DETECTION, EXPLANATION
+from rulelayer.settings import CONFIRMATORY_ARMS, CORE_ARMS
+from rulelayer.store import Results, Sealed, code_hash, write_json, write_sealed
+
+SCENARIO, SEED = "SYN-SC1-small", 1000
+GO = {"verdict": "go", "given": "2000-01-01T00:00:00+00:00", "sealed_sha256": "", "code_sha256": ""}
+
+
+def fresh(path, name="synthetic-test"):
+    store = Results(path / name)
+    write_json(store.root / "early-check.json", GO)
+    return store
+
+
+@pytest.fixture(scope="module")
+def real(tmp_path_factory):
+    """One small run of everything that shares a recording, made twice from nothing."""
+    out = []
+    for k in range(2):
+        store = fresh(tmp_path_factory.mktemp(f"real{k}"))
+        run.many("primary", SCENARIO, [SEED], store.root)
+        out.append((store, store.status(SCENARIO, "primary", SEED)))
+    return out
+
+
+def opened(store, status, name="outcomes"):
+    with gzip.open(store.sealed_path(status["scenario"], status["job"], status["seed"]) / f"{name}.json.gz") as f:
+        return json.load(f)
+
+
+def without_times(x):
+    if isinstance(x, dict):
+        return {k: without_times(v) for k, v in x.items() if k not in ("seconds", "cost")}
+    return [without_times(v) for v in x] if isinstance(x, list) else x
+
+
+# ---------------------------------------------------------------- a real run
+pytestmark = pytest.mark.xdist_group("runs")
+
+
+def test_a_run_holds_every_arm_and_module(real):
+    store, status = real[0]
+    assert status["state"] == "done" and status["arms_failed"] == {} and status["phase_a_sha256"] == status["phase_a_sha256_after"]
+    got = opened(store, status)
+    assert set(got["core"]) == set(CORE_ARMS) and len(got["core"]) == 21
+    assert set(got["provenance-P2"]) == set(got["provenance-P1o"]) == set(got["lambda-0.9"]) == {"F", "M-drift", "M-per"}
+    assert set(got["accept-all"]) == set(got["horizon-5000"]) == set(got["horizon-15000"]) == {"M-drift", "M-per"}
+    assert got["core"]["M-drift"] != got["accept-all"]["M-drift"]
+    assert programme._inside(store, status) == []
+
+
+def test_the_same_seed_gives_the_same_run(real):
+    (a, first), (b, second) = real
+    assert first["phase_a_sha256"] == second["phase_a_sha256"] and first["stream_sha256"] == second["stream_sha256"]
+    assert first["files"]["arms.json.gz"] == second["files"]["arms.json.gz"]
+    assert without_times(opened(a, first)) == without_times(opened(b, second))
+
+
+def test_the_open_record_holds_no_result(real):
+    _, status = real[0]
+    assert set(status) == {"scenario", "job", "seed", "code_sha256", "versions", "state", "error", "files", "stream_sha256",
+                           "phase_a_sha256", "phase_a_sha256_after", "arms_failed", "finished"}  # fmt: skip
+
+
+def test_a_finished_run_is_not_repeated(real, monkeypatch, capsys):
+    store, _ = real[0]
+    monkeypatch.setattr(run, "compute", lambda *a: pytest.fail("ran again"))
+    run.many("primary", SCENARIO, [SEED], store.root)
+    assert "0 to run" in capsys.readouterr().out
+
+
+def test_faults_inside_a_run_are_noticed(real, tmp_path):
+    """Move one version forward in time, drop one arm, exchange the recording."""
+    store, status = real[0]
+    copy = Results(tmp_path / "synthetic-copy")
+    folder, to = store.sealed_path(SCENARIO, "primary", SEED), copy.sealed_path(SCENARIO, "primary", SEED)
+    to.mkdir(parents=True)
+    for f in status["files"]:
+        (to / f).write_bytes((folder / f).read_bytes())
+    arms = opened(store, status, "arms")
+    arm = next(a for a, r in arms["core"].items() if len(r["versions"]) > 1)
+    arms["core"][arm]["versions"][1]["start"] -= 1
+    write_sealed(to / "arms.json.gz", arms)
+    assert programme._inside(copy, status) == [f"core/{arm}: a version acts before its evidence was complete"]
+    write_sealed(to / "arms.json.gz", opened(store, status, "arms"))
+    got = opened(store, status)
+    del got["core"]["K-wd"]
+    write_sealed(to / "outcomes.json.gz", got)
+    assert programme._inside(copy, status) == ["core: no outcome of K-wd"]
+    assert programme._inside(copy, status | {"arms_failed": {"core/K-wd": "x"}}) == []
+    write_sealed(to / "outcomes.json.gz", opened(store, status))
+    assert programme._inside(copy, status | {"phase_a_sha256": "x"}) == ["the stored recording is not the one that the arms read"]
+    assert not copy.intact(status | {"files": {"arms.json.gz": "x"}})
+
+
+# ---------------------------------------------------------------- failures and interruptions
+def fake(content):
+    return lambda job, scenario, seed: ({"outcomes": content, "arrays": {"x": np.zeros(3)}}, {"arms_failed": {}, "stream_sha256": "s"})
+
+
+def test_a_failure_is_kept_and_not_repeated(tmp_path, monkeypatch, capsys):
+    store = fresh(tmp_path)
+
+    def broken(job, scenario, seed):
+        raise ValueError("a fault")
+
+    monkeypatch.setattr(run, "compute", broken)
+    assert run.many("latency-0", SCENARIO, [1000, 1001], store.root)["failed"] == 2
+    monkeypatch.setattr(run, "compute", lambda *a: pytest.fail("ran again"))
+    run.many("latency-0", SCENARIO, [1000, 1001], store.root)
+    s = store.status(SCENARIO, "latency-0", 1000)
+    assert s["state"] == "failed" and "a fault" in s["error"] and "kept as failed" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("error", [MemoryError("x"), OSError(28, "No space left"), RuntimeError("CUDA out of memory")])
+def test_an_interruption_from_outside_runs_again(tmp_path, monkeypatch, error):
+    store = fresh(tmp_path)
+
+    def stopped(job, scenario, seed):
+        raise error
+
+    monkeypatch.setattr(run, "compute", stopped)
+    assert run.many("latency-0", SCENARIO, [1000], store.root)["interrupted"] == 1
+    monkeypatch.setattr(run, "compute", fake({"core": {}}))
+    assert run.many("latency-0", SCENARIO, [1000], store.root)["done"] == 1
+    kept = store.status_path(SCENARIO, "latency-0", 1000).with_name("attempt-1-1000.json")
+    assert json.loads(kept.read_text())["state"] == "interrupted" and len(store.runs()) == 1
+
+
+def test_one_failed_arm_does_not_stop_the_others(tmp_path, monkeypatch):
+    from rulelayer.arms import Replay
+
+    store, whole = fresh(tmp_path), Replay.run
+
+    def some(self, arm):
+        if arm == "M-per":
+            raise ValueError("this arm fails")
+        return whole(self, arm)
+
+    monkeypatch.setattr(Replay, "run", some)
+    run.many("latency-0", SCENARIO, [1000], store.root)
+    s = store.status(SCENARIO, "latency-0", 1000)
+    assert s["state"] == "done" and list(s["arms_failed"]) == ["core/M-per"] and set(opened(store, s)["core"]) == {"N", "F", "M-drift"}
+    assert programme._usable([s]) == [] and programme._usable([s | {"arms_failed": {"core/M-lag": "x"}}]) != []
+
+
+def test_results_of_other_code_are_not_mixed_in(tmp_path, monkeypatch):
+    store = fresh(tmp_path)
+    monkeypatch.setattr(run, "compute", fake({"core": {}}))
+    run.many("latency-0", SCENARIO, [1000], store.root)
+    monkeypatch.setattr(run, "code_hash", lambda: "other")
+    with pytest.raises(SystemExit, match="other code"):
+        run.many("latency-0", SCENARIO, [1000, 1001], store.root)
+
+
+# ---------------------------------------------------------------- what may run, and when
+def test_what_is_refused(tmp_path, monkeypatch):
+    store = fresh(tmp_path)
+    no = lambda job, scenario, seeds, s=store: pytest.raises(SystemExit, run.permitted, job, scenario, seeds, s)
+    no("primary", "SC1", [1000])  # a real scenario in a synthetic programme
+    no("primary", SCENARIO, [999]), no("primary", SCENARIO, [1040]), no("latency-0", SCENARIO, [1010])
+    no("check", SCENARIO, [1000]), no("primary", "SYN-EC1-small", [8000]), no("corrected", "SYN-SC5-small", [5000])
+    no("check", "SYN-EC1-small", [8000])  # the verdict has been given
+    run.permitted("primary", SCENARIO, [1000, 1039], store)
+    write_json(store.root / "seed-numbers.json", {SCENARIO: {"n_final": 60, "underpowered": False}})
+    run.permitted("primary", SCENARIO, [1059], store), no("primary", SCENARIO, [1060])
+    empty = Results(tmp_path / "synthetic-empty")
+    no("primary", SCENARIO, [1000], empty), run.permitted("check", "SYN-EC1-small", [8000], empty)  # the check comes first
+    stop = fresh(tmp_path, "synthetic-stop")
+    write_json(stop.root / "early-check.json", GO | {"verdict": "no-go"})
+    no("primary", SCENARIO, [1000], stop)
+    write_json(stop.root / "early-check.json", GO | {"verdict": "no-go", "owner_decision": "decision log, date"})
+    run.permitted("primary", SCENARIO, [1000], stop)
+    study = fresh(tmp_path, "study")
+    monkeypatch.setattr(run, "frozen_code", lambda: None)
+    no("primary", "SC1", [1000], study)
+    monkeypatch.setattr(run, "frozen_code", lambda: code_hash())
+    run.permitted("primary", "SC1", [1000], study), no("primary", SCENARIO, [1000], study)
+
+
+# ---------------------------------------------------------------- made-up results for the reading programs
+def outcome(post, coverage=0.8, pre=0.9):
+    cell = lambda v: {m: v for m in DETECTION + EXPLANATION} | {"coverage": coverage}
+    return {
+        "regions": {"pre": cell(pre), "post": cell(post)}, "churn": {"mean": 0.1}, "compatibility": {"mean": 0.9}, "empty_layer": {"post": 0.0},
+        "lifecycle": {"completed": 3, "opened_in_post_and_completed": 2},
+    }  # fmt: skip
+
+
+def put(store, scenario, job, seed, core, **more):
+    folder = store.sealed_path(scenario, job, seed)
+    write_sealed(folder / "outcomes.json.gz", {"core": core})
+    from rulelayer.store import sha256_file
+
+    write_json(store.status_path(scenario, job, seed), {
+        "scenario": scenario, "job": job, "seed": seed, "state": "done", "error": None, "arms_failed": {}, "code_sha256": code_hash(),
+        "files": {"outcomes.json.gz": sha256_file(folder / "outcomes.json.gz")}, "phase_a_sha256": "a", "phase_a_sha256_after": "a",
+        "stream_sha256": "s", "versions": {}, "finished": "2026-01-01T00:00:00+00:00"} | more)  # fmt: skip
+
+
+def checked(path, effect, sd=0.02, **more):
+    store = Results(path / "synthetic-check")
+    rng = np.random.default_rng(0)
+    for scenario, first in (("SYN-EC1", 8000), ("SYN-EC2", 9000)):
+        for seed in range(first, first + 40):
+            put(store, scenario, "check", seed, {"N": outcome(0.9 + effect + rng.normal(0, sd)), "F": outcome(0.9)}, **more)
+    return store
+
+
+def test_early_check(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(programme, "ROOT", tmp_path)
+    store = checked(tmp_path / "outputs", 0.0)
+    programme.main(["check", "--programme", "synthetic-check"])
+    assert capsys.readouterr().out == "early check: no-go\n"  # one word, nothing else
+    assert set(store.note("early-check")) == {"verdict", "sealed_sha256", "code_sha256", "given"}
+    with pytest.raises(SystemExit, match="not repeated"):
+        programme.early_check(store)
+    assert abs(programme.early_values(store)["EC1"]["H1"]["mean"]) < 0.02
+    go = checked(tmp_path / "b", 0.1)
+    assert programme.early_check(go)["verdict"] == "go"
+    with pytest.raises(Sealed):
+        programme.early_values(go)
+
+
+def test_no_verdict_from_incomplete_or_unsound_runs(tmp_path):
+    store = checked(tmp_path / "a", 0.0)
+    store.status_path("SYN-EC1", "check", 8000).unlink()
+    with pytest.raises(SystemExit, match="1 of 40 runs are missing"):
+        programme.early_check(store)
+    touched = checked(tmp_path / "b", 0.0, phase_a_sha256_after="b")
+    with pytest.raises(SystemExit, match="changed by an arm"):
+        programme.early_check(touched)
+    altered = checked(tmp_path / "c", 0.0)
+    write_sealed(altered.sealed_path("SYN-EC1", "check", 8000) / "outcomes.json.gz", {"core": {}})
+    with pytest.raises(SystemExit, match="missing or changed"):
+        programme.early_check(altered)
+    few = checked(tmp_path / "d", 0.0)
+    for seed in range(8000, 8005):
+        write_json(few.status_path("SYN-EC1", "check", seed), few.status("SYN-EC1", "check", seed) | {"state": "failed", "files": {}})
+    assert programme.early_check(few)["verdict"] == "no verdict"
+
+
+def test_seed_numbers(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(programme, "ROOT", tmp_path)
+    store = Results(tmp_path / "outputs" / "synthetic-seeds")
+    rng, drawn = np.random.default_rng(1), {}
+    for scenario, first, sd in (("SYN-SC1", 1000, 0.03), ("SYN-SC2", 2000, 0.07), ("SYN-SC3", 3000, 0.3)):
+        for seed in range(first, first + 40):
+            d = rng.normal(0, sd)
+            drawn.setdefault(scenario, []).append(d)
+            put(store, scenario, "primary", seed, {a: outcome(0.9) for a in CONFIRMATORY_ARMS} | {"M-drift": outcome(0.9 + d)})
+    store.status_path("SYN-SC3", "primary", 3039).unlink()  # its first 40 seeds have not ended
+    programme.main(["seeds", "--programme", "synthetic-seeds"])
+    said = capsys.readouterr().out.splitlines()
+    note = store.note("seed-numbers")
+    assert said[0] == "SYN-SC1: 40 seeds" and len(said) == 2 and "SYN-SC3" not in note
+    assert set(note["SYN-SC2"]) == {"n_final", "underpowered", "n_max", "given"} and note["SYN-SC2"]["n_final"] > 40
+    for scenario in note:
+        assert note[scenario] == note[scenario] | blinded.seeds_needed(drawn[scenario])
+    put(store, "SYN-SC1", "primary", 1000, {a: outcome(0.1) for a in CONFIRMATORY_ARMS} | {"M-drift": outcome(0.9)})
+    assert programme.seed_numbers(store) == note  # a number that was given is not computed again
+
+
+def test_results_stay_sealed_until_verified(tmp_path, monkeypatch):
+    store = fresh(tmp_path)
+    put(store, "SYN-SC1", "primary", 1000, {"N": outcome(0.9)})
+    s = store.status("SYN-SC1", "primary", 1000)
+    for reason in ("analysis", "early check, after a no-go", "curiosity"):
+        with pytest.raises(Sealed):
+            store.outcomes(s, reason)
+    with pytest.raises(Sealed):
+        programme.analyse_all(store) if store.note("seed-numbers") else store.outcomes(s, "analysis")
+    write_json(store.root / "verification.json", {"passed": False, "files": {"SYN-SC1/primary/1000": s["files"]}})
+    with pytest.raises(Sealed):
+        store.outcomes(s, "analysis")
+    write_json(store.root / "verification.json", {"passed": True, "files": {"SYN-SC1/primary/1000": s["files"]}})
+    assert store.outcomes(s, "analysis")["core"]["N"]["regions"]["post"]["mcc"] == 0.9
+    put(store, "SYN-SC1", "primary", 1000, {"N": outcome(0.8)})  # exchanged after the verification
+    with pytest.raises(Sealed, match="not the run that was verified"):
+        store.outcomes(store.status("SYN-SC1", "primary", 1000), "analysis")

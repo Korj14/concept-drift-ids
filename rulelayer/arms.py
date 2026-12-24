@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .lifecycle import ACTIVE, DEMOTED, RETIRED, REBUILT, Effect, Entry, Validation, operate, rebuild
+from .lifecycle import ACTIVE, Entry, Validation, operate, rebuild
 from .monitors import completion, input_shift_events, lagged, scheduled, shift_statistic, triggered
 from .rules import PASSED, Rule, distil, judge, screened, weigh
 from .seeds import derive
@@ -102,10 +102,15 @@ class ArmRecord:
 
 
 class Replay:
-    """All arms of one run. It reads the trajectory and never writes to it."""
+    """All arms of one run. It reads the trajectory and never writes to it.
 
-    def __init__(self, stream: Stream, trajectory: Trajectory, d: Design):
+    `leaves` lets several configurations of one trajectory share the rules distilled at a clock:
+    these depend on the source of the rules, the clock and the generation window, on nothing else.
+    """
+
+    def __init__(self, stream: Stream, trajectory: Trajectory, d: Design, leaves: dict | None = None):
         assert (d.latency, d.detector) == (trajectory.design.latency, trajectory.design.detector)
+        self._leaves = {} if leaves is None else leaves
         self.d, self.a, self.n = d, trajectory, len(stream)
         x = trajectory.pre(stream.x)
         x.setflags(write=False)
@@ -118,6 +123,11 @@ class Replay:
     def _seed(self, name, clock=None):
         return derive(self.a.scenario, self.a.seed, name, clock)
 
+    def _distil(self, key, detector, x, decided, y, seeds) -> list:
+        if key not in self._leaves:
+            self._leaves[key] = distil(detector, x, decided, y, seeds, self.d)
+        return self._leaves[key]
+
     # -------------------------------------------------------------- the initial layer
     def initial(self) -> tuple:
         """R0: distilled on the training rows, admitted on the development rows (5.1)."""
@@ -125,9 +135,9 @@ class Replay:
             began, d, s, a = time.perf_counter(), self.d, self._stream, self.a
             train_x, dev_x = a.pre(s.train_x), a.pre(s.dev_x)
             source = "r0-information" if d.provenance == "P2" else "r0-attribution"
-            leaves = distil(
-                a.detectors[0], train_x, a.detectors[0].decisions(train_x, a.tau), s.train_y,
-                (self._seed(source), self._seed("r0-tree")), d,
+            leaves = self._distil(
+                (source, None, len(train_x)), a.detectors[0], train_x, a.detectors[0].decisions(train_x, a.tau),
+                s.train_y, (self._seed(source), self._seed("r0-tree")),
             )  # fmt: skip
             decided = a.detectors[0].decisions(dev_x, a.tau)
             base, admission = {}, []
@@ -154,7 +164,8 @@ class Replay:
         x, y = self.rows.get(start, stop, t), self.labels.get(start, stop, t)
         decided = a.detectors[k].decisions(x, a.tau)
         source = "candidate-information" if d.provenance == "P2" else "candidate-attribution"
-        leaves = distil(a.detectors[k], x, decided, y, (self._seed(source, t), self._seed("candidate-tree", t)), d)
+        seeds = self._seed(source, t), self._seed("candidate-tree", t)
+        leaves = self._distil((source, t, d.generation_rows), a.detectors[k], x, decided, y, seeds)
         candidates = {
             f"{t}:{i}": rule for i, rule in enumerate(leaves) if screened(rule, weigh(rule, rule.covers(x), y, decided), d)
         }

@@ -1,6 +1,6 @@
 # Research gap
 
-**Status:** adopted on 18 December 2026 by the project owner; last amended on 23 December 2026 (Amendment 8, §17). This is the governing document for the research gap, the research questions, the claim rules and the design requirements. The study protocol ([`study-protocol.md`](study-protocol.md)) must conform to it.
+**Status:** adopted on 18 December 2026 by the project owner; last amended on 24 December 2026 (Amendment 9, §18). This is the governing document for the research gap, the research questions, the claim rules and the design requirements. The study protocol ([`study-protocol.md`](study-protocol.md)) must conform to it.
 
 **Title:** *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*. It was set on 18 December 2026 at the owner's request. Wording rule: plain, descriptive terms only.
 
@@ -23,20 +23,20 @@
 
 ## 2. Governing gap: exact wording
 
-> Prior work has separately demonstrated concept-drift-aware adaptation of predictive intrusion-detection models; online and evolving fuzzy, belief-rule and other interpretable detectors, including rule growing, pruning, merging and recall; neuro-symbolic intrusion detection; distillation of neural intrusion detectors into decision-tree or signature rules; validated, versioned and rollback-capable rule lifecycles; drift- or alarm-triggered regeneration of rule tables, including in programmable data planes; the decay, low productivity and rare purging of signature and filter rules in production; static hybrid models in which an interpretable rule layer covers part of the input and defers the rest to a black-box model; and, for model retraining, comparisons of drift-triggered and scheduled updating under delayed labels. Governed forgetting of symbolic authority in neurosymbolic systems has also been proposed conceptually, and built intrusion detectors already remove or down-weight rules by age or poor performance. However, there is no controlled empirical evidence for a hybrid flow-level network intrusion detector in which a validated symbolic rule layer shares decision authority with an adaptive neural detector on (1) how the rule layer's validity, and its fidelity to the adapting detector, decay rule by rule under concept drift with delayed labels, and what stale symbolic authority costs relative to the same adaptive detector alone; (2) which lifecycle operations (addition and refinement, demotion and retirement, reactivation) recover that cost, as established by counterfactual operator knockouts against a frozen-rule arm; (3) whether a drift signal adds value over a budget-matched schedule for maintaining a rule layer, as distinct from retraining a model; (4) how maintenance moves the hybrid along its accuracy–transparency trade-off over time; and (5) under what conditions fused rule authority helps rather than harms the adaptive detector. Each is assessed on a shared adaptive neural trajectory against a neural-only reference, a frozen-rule comparator and a budget-matched periodic comparator.
+> Prior work has separately demonstrated concept-drift-aware adaptation of predictive intrusion-detection models; online and evolving fuzzy, belief-rule and other interpretable detectors, including rule growing, pruning, merging and recall; neuro-symbolic intrusion detection, including rule updates from external threat intelligence with an acceptance check and optional pruning; distillation of neural intrusion detectors into decision-tree or signature rules; validated, versioned and rollback-capable rule lifecycles; drift- or alarm-triggered regeneration of rule tables, including in programmable data planes; the decay, low productivity and rare purging of signature and filter rules in production; static hybrid models in which an interpretable rule layer covers part of the input and defers the rest to a black-box model; and, for model retraining, comparisons of drift-triggered and scheduled updating under delayed labels. Governed forgetting of symbolic authority in neurosymbolic systems has also been proposed conceptually, and built intrusion detectors already remove or down-weight rules by age or poor performance. However, there is no controlled empirical evidence for a hybrid flow-level network intrusion detector in which a validated symbolic rule layer shares decision authority with an adaptive neural detector on (1) how the rule layer's validity, and its fidelity to the adapting detector, decay rule by rule under concept drift with delayed labels, and what stale symbolic authority costs relative to the same adaptive detector alone; (2) which lifecycle operations (addition and refinement, demotion and retirement, reactivation) recover that cost, as established by counterfactual operator knockouts against a frozen-rule arm; (3) whether a drift signal adds value over a budget-matched schedule for maintaining a rule layer, as distinct from retraining a model; (4) how maintenance moves the hybrid along its accuracy–transparency trade-off over time; and (5) under what conditions fused rule authority helps rather than harms the adaptive detector. Each is assessed on a shared adaptive neural trajectory against a neural-only reference, a frozen-rule comparator and a budget-matched periodic comparator.
 
-**Do not weaken this wording.** "No controlled empirical evidence" is an evidence claim, bounded by six search rounds and a seventh that opened works left unread. It does not claim that no related system exists. Every component named in the first two sentences is occupied and must be credited. These qualifiers all form part of the novelty boundary:
+**Do not weaken this wording.** "No controlled empirical evidence" is an evidence claim, bounded by six search rounds and a seventh that opened works left unread. The rounds missed at least one relevant paper, which was found later by another route (§18). It does not claim that no related system exists. Every component named in the first two sentences is occupied and must be credited. These qualifiers all form part of the novelty boundary:
 - shared decision authority, adaptive neural detector, flow-level NIDS, delayed labels;
 - validity and fidelity, counterfactual operator knockouts;
 - rule layer, as distinct from model retraining;
 - budget-matched schedule, and the three comparators.
 
 **Claim rules (binding):**
-- **Broad novelty claims stay prohibited.** Examples: "first adaptive neuro-symbolic IDS", "first rule-evolving IDS", "first study of rule staleness", "first framework for symbolic forgetting". Nor is the novelty neuro-symbolic IDS itself, automatic rule generation, adaptive rule-based IDS, concept-drift-aware IDS or explainable drift adaptation.
+- **Broad novelty claims stay prohibited.** Examples: "first adaptive neuro-symbolic IDS", "first rule-evolving IDS", "first study of rule staleness", "first framework for symbolic forgetting". Nor is the novelty neuro-symbolic IDS itself, automatic rule generation, updating rules from threat intelligence, adaptive rule-based IDS, concept-drift-aware IDS or explainable drift adaptation.
 - **The contribution is empirical and controlled.** The conceptual framing of governed symbolic authority is credited to prior proposals (Shahzad 2026). The drift-gated lifecycle mechanism by itself is not a novelty claim.
 - **RQ1 is about validity and fidelity, not activity.** Prior per-rule work measures activity: firing rates, alert and incident counts, sampling rates and edits (Vermeer et al. 2022; Katz & Livshits 2018; Long & Evans 2026; Dhananjeyan & Kumaran 2026). None measures validity and fidelity together inside a hybrid with an adaptive ML detector.
 - **RQ2's novelty is the design,** not the attribution method: combinatorial operator knockouts on a shared adaptive trajectory, with a frozen-rule arm. Multi-perturbation Shapley analysis dates from Keinan et al. 2004, and single-operator ablations are routine (eT2RFNN, SSF, S3PAFES). One exists for rule retirement in intrusion detection (MARTO 2025), and one compares fixed with evolving rules at flow level, in cross-validation (Young & Ji 2025).
-- **Removing rules is not new in intrusion detection.** Built systems do it (Li et al. 2022; ADF-RL 2026; MARTO 2025; CyberSentinel 2024, for block entries only; CRISPR-AF 2026). What was not found is a test of what removal contributes on its own beside an adapting neural detector.
+- **Removing rules is not new in intrusion detection.** Built systems do it (Li et al. 2022; ADF-RL 2026; MARTO 2025; CyberSentinel 2024, for block entries only; CRISPR-AF 2026), and one neuro-symbolic system offers it as an optional step (Utsha et al. 2025). What was not found is a test of what removal contributes on its own beside an adapting neural detector.
 - **RQ3 is the rule-layer analogue** of a question that is well studied for model retraining. There, schedules are often at least as good as triggers, with exceptions (Simonetto et al. 2025; Sadeghian et al. 2026, a preprint). Of 23 studies with a verdict, 6 favour the schedule, 6 find rough parity with fewer updates for the trigger, 3 favour the trigger, 5 are mixed and 3 favour a learned or cost-based controller (thesis §2.9). A count-matched random trigger has been used for a rule base, in a student project (dsm-t14, 2026), so matching the number of interventions is not new either. Ceschin et al. (2024) is related evidence only: with labels a day late or more, an online model with a drift detector did worse than the same model without one (with immediate labels it did better), but the study has no scheduled arm. A null or schedule-favouring result is the expected outcome and is framed as such.
 - **RQ4 is a drift-time instance in NIDS of a known trade-off.** The precedents are static (Wang & Lin 2021; Frost et al. 2024) or about updates (Matsuno 2024; Suzuki 2026; Cossu et al. 2024).
 - **RQ5 has a contested sign.** In spam filtering, frozen expert rules fused with an adaptive learner helped (Cormack & Lynam 2007). Either sign is reportable.
@@ -155,7 +155,7 @@ The project's earlier implementation, its results and its governance records (Oc
 - HOIDS (De Paola et al. 2026; copy requested): the comparator design;
 - Scopus, which could not be searched. Web of Science was, on 22 December 2026.
 
-Young & Ji, pClass, GENEFIS, PANFIS, CLEX and Lebichot et al. stood in this list until 22 December 2026. They have been opened, and none meets a condition below. CRISPR-AF and Delany & Bridge (2007) were read on 23 December 2026 and meet none either (§§14–15).
+Young & Ji, pClass, GENEFIS, PANFIS, CLEX and Lebichot et al. stood in this list until 22 December 2026. They have been opened, and none meets a condition below. CRISPR-AF and Delany & Bridge (2007) were read on 23 December 2026 and meet none either (§§14–15). Nor does Utsha et al. (2025), found and read on 24 December 2026 (§18).
 
 **Kill or narrow conditions.** A published or preprinted study that:
 - (a) runs frozen-rule and maintained-rule arms on a shared adaptive detector, with rule-layer quality outcomes over time;
@@ -231,7 +231,7 @@ Any one of these requires the affected research question to be reassessed, not h
 
 ## 11. Key references (reading level in brackets)
 
-Reading levels updated on 23 December 2026.
+Reading levels updated on 24 December 2026.
 
 **Gap boundary and closest neighbours:**
 - Shahzad, M. A., *Forgetting as Intelligence in Neurosymbolic AI*, Research Square preprint, 2026, doi:10.21203/rs.3.rs-10021866/v1 [full text]
@@ -243,6 +243,7 @@ Reading levels updated on 23 December 2026.
 - Guo et al., *QuickSign*, arXiv 2612.02701, 2026 [full text]
 - LUCID, SECON 2026 [full text]
 - Young & Ji, CommNet 2025, doi:10.1109/CommNet68224.2025.11288861 [full text]
+- Utsha et al., *NeSy-IDS*, ICCIT 2025, doi:10.1109/ICCIT68739.2025.11491212 [full text]
 - Li, Zhao, Wang, Chen, Liew & Ding, IEEE TFS 30(11):4605–4617, 2022 [full text searched]
 - Shanthini et al., *ADF-RL*, ICICCS 2026, IEEE document 11502823 [full text searched]
 - Manimekalai & Lavanya, *MARTO*, ICTCT 2025 [full text]
@@ -353,3 +354,26 @@ Items read only at abstract level, or transcribed from web pages, must be read i
   - *RQ2:* Dhananjeyan & Kumaran is about narrowing rules, not retiring them. It is no longer cited as evidence for RQ2.
 - **Conditions.** None is met. MARTO (§13) stays the closest case to (e). Visman (2026) comes near it from another side: the study compares a constantly retrained classifier with and without re-mined rule features. The classifier is not neural, the rules are only input features, and they are present or absent as a whole.
 - **What does not change.** The gap wording, its qualifiers, the questions, the expected directions, the kill conditions and the design. The frozen protocol cites none of these works.
+
+## 18. Amendment 9 (24 December 2026): rules updated from threat intelligence
+
+**Decided by** the owner, on Claude's proposal. The assessment is Claude's.
+
+**The paper.** Utsha, Rafiq, Aurna, Patwary, Choudhury & Hoque (2025), *Neuro-Symbolic AI for Transparent and Adaptive Intrusion Detection Systems* (ICCIT 2025), read in full. An autoencoder groups the traffic, and a probabilistic rule engine over those groups decides. When a threat-intelligence entry arrives, candidate rules are built from templates. They are checked on held-out data or on recent traffic, and added if precision and support are high enough. Low-utility rules may then be pruned.
+
+| Place | Change | Reason |
+|---|---|---|
+| §2, gap wording | The first sentence now also concedes rule updates from external threat intelligence, with an acceptance check and optional pruning, as part of neuro-symbolic intrusion detection | The paper does this. Leaving it out would overstate the gap. Every qualifier, and everything after "However", is unchanged |
+| §2, claim rules | Updating rules from threat intelligence is named as not new. The paper joins the systems that can remove rules | The same paper |
+| §2, evidence claim | It now says that the search missed at least one relevant paper | See "How it was found" |
+
+**Against the conditions.**
+- **(a) is not met.** The autoencoder is not retrained when threats arrive. No arm keeps the rules fixed while the rest runs on, and rule quality is not followed over time.
+- **(b) is not met.** Updates follow the arrival of threat intelligence. There is no drift signal and no schedule.
+- **(c) is not met.** No rule operation is switched off against frozen rules.
+- **(d) is not met.** Pruning is optional and by low utility. No record of a removal and no way back is described.
+- **(e) is not met.** The effect of pruning on detection is not reported separately, and the neural part does not adapt.
+
+**How it was found.** Through the reference list of an earlier, unpublished document, not by the seven search rounds. IEEE Xplore has listed it since 6 May 2026, so the rounds missed it. "No study was found" therefore stays what §2 says it is: the result of a finite search. The re-run in January and February 2027 covers the citations of this paper too.
+
+**What does not change.** The rest of the gap wording, its qualifiers, the ten conceded components, the questions, the expected directions, the kill conditions and the design. The frozen protocol cites neither the paper nor this wording.

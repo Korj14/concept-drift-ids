@@ -476,3 +476,15 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Unchanged:** the gap, the questions, the kill conditions, scenarios, hypotheses, tests and margins. No detector has been trained and no outcome computed.
 - **SHA-256** of `docs/study-protocol.md` as stored in Git: `2fa0ae87c5d267ccb811c6e797d0cd141fcb5e0c6002c93b7ed0016f90b54b0e`
 - **Replaces:** the hash of the protocol in the entry "Datasets chosen; protocol 1.2".
+
+## 24 December 2026 — One more concession in the gap wording (Amendment 9)
+
+- **Decided by:** the owner, on Claude's proposal. The assessment of the paper is Claude's.
+- **What:** Utsha et al. (2025, ICCIT; read in full) is added. In it, the rules of a neuro-symbolic intrusion detector are updated from external threat intelligence, after a check of precision and support, and may then be pruned. The first sentence of the gap wording now concedes this. Everything after "However" is word for word as before.
+- **Why:** the paper does something that the wording did not credit. It meets none of the kill conditions (a) to (e): its neural part is fixed, it has no arm with frozen rules, no drift signal and no schedule, and it does not report what pruning does to detection (gap, §18).
+- **How it was found:** through the reference list of an earlier, unpublished document. The seven search rounds had missed it. This is now stated in the gap document and in the thesis (§2.1.11.1), and the re-run of the search is widened (loose end L6).
+- **Also added:** ReCDA (Yang et al. 2025), which adapts a model and has no rules (thesis §2.5.2.2). Works from the same list that are unread, or read only in part, are loose end L32.
+- **Brought into line:** the abstract, Chapters 1 to 3, the references, the status page, the map and the loose ends. The dataset counts in thesis §2.12.2 rise accordingly (CIC-IDS2017 from 35 to 37 works, UNSW-NB15 from 25 to 26, NSL-KDD and KDD Cup 1999 from 16 to 17).
+- **Unchanged:** the qualifiers of the gap, the ten conceded components, the questions, the expected directions, the kill conditions and the design. The study protocol is not touched. Its text names Amendments 1 to 8, which was right on its date.
+- **SHA-256** of `docs/research-gap.md` as stored in Git: `8e515b70ff91b01e7d3092897c0dc6a7e9b244e98a51afd71954dba7dd7ad7d1`
+- **Replaces:** the hash of `research-gap.md` in the entry "Map and handoff to Stage 3".

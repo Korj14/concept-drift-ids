@@ -32,7 +32,7 @@
 | What | Where |
 |---|---|
 | The specification, frozen; it changes only by a dated amendment | [`study-protocol.md`](study-protocol.md), Git tag `design-v1.3` |
-| The governing gap, questions and kill conditions, with Amendments 1–8 | [`research-gap.md`](research-gap.md) |
+| The governing gap, questions and kill conditions, with Amendments 1–9 | [`research-gap.md`](research-gap.md) |
 | The thesis: introduction, review, problem, solution. Chapters 5–8 are written with Stages 3–7 | [`thesis/`](../thesis/00-front-matter.md) |
 | Notes of every search round, and 34 papers as PDF | `private/literature-review/` (a separate private repository) |
 | Small check scripts, including independent recounts of the datasets | `private/tools/` |
@@ -108,12 +108,12 @@
 - Calling an unequal number of updates "timing" (several studies): same cap, and realised counts are reported.
 - Immediate labels, which flatter drift detectors (Ceschin et al.): labels are late, and latency is a factor.
 
-**Outdated in the protocol,** in places that quote history (§§13–15): decisions are described as they stood on their date.
+**Outdated in the protocol,** in places that quote history (§§13–15): decisions are described as they stood on their date. Its header names Amendments 1–8 of the gap document. Amendment 9 came later and does not touch the design.
 
 ## 6. What the literature review found, in short
 
 - **No study does what this one does.** That is a finding of a finite search, not proof. HOIDS (De Paola et al. 2026) is the one important paper still unread.
-- **Nearest neighbours:** Young & Ji 2025 (evolving against fixed rules for flows, not over time); Visman 2026 (frozen, scheduled and triggered rule updates, for alerts, in a retrained non-neural classifier); LUCID 2026 (triggered against scheduled updates of a tree in a switch); IDSForge 2026 (rules that only grow); DeepWeave 2026 (rules beside a detector, static); Shahzad 2026 (the idea of governed forgetting, without an experiment).
+- **Nearest neighbours:** Young & Ji 2025 (evolving against fixed rules for flows, not over time); Visman 2026 (frozen, scheduled and triggered rule updates, for alerts, in a retrained non-neural classifier); LUCID 2026 (triggered against scheduled updates of a tree in a switch); IDSForge 2026 (rules that only grow); DeepWeave 2026 (rules beside a detector, static); Utsha et al. 2025 (rules updated from threat intelligence, beside a fixed network); Shahzad 2026 (the idea of governed forgetting, without an experiment).
 - **Trigger against schedule, for models:** of 23 studies with a verdict, 6 favour the schedule, 6 find rough parity with fewer updates for the trigger, 3 favour the trigger, 5 are mixed, 3 favour a learned controller.
 - **Adding against removing rules:** the evidence is mixed. Removal mostly contributes less than learning, with exceptions (MARTO, AVFDR on some streams).
 - **CIC-IDS2017 has known errors.** §11.1 removes the ones that matter most here, and a corrected version is run as a check.

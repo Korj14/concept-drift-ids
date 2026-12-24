@@ -14,12 +14,13 @@ Everything from Stages 1 and 2 that could not be closed, as of 24 December 2026.
 
 | # | Item | Why it is open | What closes it | Who | Needed before |
 |---|---|---|---|---|---|
-| L6 | **Re-run of the search** | Due later | One run between mid-January and mid-February 2027, one before submission | Claude | Those dates |
+| L6 | **Re-run of the search** | Due later | One run between mid-January and mid-February 2027, one before submission. It includes the citations of Utsha et al. (2025) and new neuro-symbolic queries in IEEE Xplore, because the seven rounds missed that paper | Claude | Those dates |
 | L7 | **Scopus and Lens** | No institutional access; Lens repeats its verification step | Access, or a stated limitation | Owner | Submission |
 | L8 | **Regional databases and late-2026 conference programmes** | Only partly covered | Included in the re-run (L6), or a stated limitation | Claude | Submission |
 | L9 | **Forward citations** of Visman and Oluwakemi et al. | Not in the index used. The other five were swept on 23 December | Repeated during the re-run (L6) | Claude | Submission |
 | L10 | **Works on which only an abstract could be read:** Olaymi, Qian et al. (O-EBRB), Pawlicki et al., Keinan et al., and the LNCS version of Simonetto et al. (the workshop version was read) | Tried again through the library on 23 December, which now works. These are outside its subscription | An author's copy; or the reading level stays stated | Claude | Submission |
 | L11 | **Watch list:** the QuickSign group, and new work on maintaining distilled rules | Continuing | Checked at each re-run | Claude | Each re-run |
+| L32 | **Works from the same reference list as Utsha et al., not read or read only in part:** Kalutharage et al. (2024 and 2025) and the survey by Acharya, not read; DynaFlow and NS-ZTFedIDS, abstract only; Guo et al. and the survey by Hakim, in part | Found on 24 December. Nothing read so far points to a kill condition | A reading of each, or a stated limitation | Claude | Submission |
 
 ## 3. Records and passages in the thesis
 
@@ -41,6 +42,7 @@ Closed between 22 and 24 December 2026. The proof is in the commits "Close loose
 |---|---|---|
 | L28 | Two comparisons that reviewers are likely to ask for | Closed on 24 December: the owner decided to add both. M-reb rebuilds the whole rule layer; an adaptive random forest is the outside reference (protocol 1.3, §§4, 4.1) |
 | L30 | No early check that an effect can appear | Closed on 24 December: the owner decided to add it. Protocol 1.3, §10.1. It is run in Stage 4 |
+| – | Utsha et al. (2025), a relevant paper that the search missed | Read in full on 24 December. It meets no kill condition. The gap wording concedes what it does (gap, Amendment 9; thesis §2.7.4.4) |
 | L29 | APPRAISE (SC5) hardly changes over time | Closed on 24 December. LUFlow and CSE-CIC-IDS2018 were measured in full against a rule written first, and neither passed as a stream in natural order. SC5 stays as the calm case. SC6 and SC7, which repeat SC3 and SC4 on CSE-CIC-IDS2018, were added (protocol 1.2, §11.6). What remains is a stated limit: no natural stream with a large, lasting change |
 | L31 | Oversized packets in CIC-IDS2017 (Pietikäinen 2026) | Closed on 24 December. Added to the thesis (§2.12.3). No extra run is planned: the attack rows of SC6 and SC7 hold no such packets, so they show whether the results need that trace |
 | L24 | Liu et al. (2022), the error study of CIC-IDS2017 | Read in full. It supports the cleaning rules and the planned analysis on corrected data in protocol 1.1. No change needed (thesis §2.12) |

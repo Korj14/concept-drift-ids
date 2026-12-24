@@ -40,6 +40,7 @@ Part A lists the works found by the literature search. Part B lists background w
 - **Key works read in full** (23 December 2026). 29 works on which the chapters lean most were read from beginning to end, and all passages naming them were compared again. Before that, most had only been searched. This brought further corrections; the decision log lists the important ones.
 - **Bundles.** The 32 entries that were not single works were split into single works, merged with entries that already existed, or moved to the list of groups at the end of Part A.
 - **New works** found in these rounds are listed after the groups.
+- **Two more works** were added on 24 December 2026. They were not found by the search rounds, and are listed last.
 
 **Support** in each entry gives these counts for that work, and the most that was read of it during this check. One of the partly supported passages (row K7 of the table of conceded components in Chapter 3) was left as it was, because it quotes the wording of the adopted gap.
 
@@ -833,6 +834,15 @@ These are not part of the entries counted above. Each record was checked with Cr
 | Pan, Zhao, Leng, Luo, Cai, Yu & Meng (2026). DriftTrace: Combating Concept Drift in Security Applications Through Detection and Explanation. *IEEE Transactions on Information Forensics and Security* 21, 1957–1972. doi 10.1109/tifs.2026.3659398 | full text searched | §2.1 |
 | Shanthini K. S., Ajayanand K., Vivek S. & Arjun K. (2026). Intelligent Anomaly Detection and Prevention Through Adaptive Firewall Optimization Using Reinforcement Learning. *ICICCS 2026*, 1370–1376. doi 10.1109/iciccs67901.2026.11502823 | full text searched | §2.11 |
 | Tandon, G. & Chan, P. K. (2007). Weighting versus pruning in rule validation for detecting network and host anomalies. *KDD 2007*, 697–706. doi 10.1145/1281192.1281267 | read in full | §2.11 |
+
+### Works added on 24 December 2026
+
+Found outside the search rounds (§2.1.11.1), and not part of the entries counted above. Both were opened on IEEE Xplore, and their details match the Crossref records.
+
+| Work | Read | Section |
+|---|---|---|
+| Utsha, M. A. H., Rafiq, F., Aurna, F. N., Patwary, M., Choudhury, A. & Hoque, M. A. (2025). Neuro-Symbolic AI for Transparent and Adaptive Intrusion Detection Systems. *2025 28th International Conference on Computer and Information Technology (ICCIT)*, 2348–2353. doi 10.1109/ICCIT68739.2025.11491212 | read in full; meets no kill condition | §§2.1, 2.7–2.13, 3.4, 3.9 |
+| Yang, S., Zheng, X., Li, J., Xu, J., Zhang, X. & Ngai, E. C. H. (2025). Self-Supervised Adaptation Method to Concept Drift for Network Intrusion Detection (ReCDA). *IEEE Transactions on Dependable and Secure Computing* 22(6), 7632–7646. doi 10.1109/TDSC.2025.3599321 | full text searched | §§2.1, 2.5, 2.12 |
 
 ## B. Background works (standard literature cited for context)
 

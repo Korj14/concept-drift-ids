@@ -391,7 +391,7 @@ These dilemmas raise practical questions that a security team adopting a hybrid 
 Chapter 2 reports seven adversarial literature search rounds (15–23 December 2026; the last one mainly opened works that had been left unread) and reviews what they found. The conclusion, stated in full in Chapter 3, is that **every component of the problem has prior work, but no study was found that does the whole**. Prior work has separately demonstrated each of the following:
 - drift-aware adaptation of predictive intrusion detectors;
 - online and evolving fuzzy, belief-rule and other interpretable detectors, including rule growing, pruning, merging and recall;
-- neuro-symbolic intrusion detection;
+- neuro-symbolic intrusion detection, including rule updates from external threat intelligence with an acceptance check and optional pruning;
 - distillation of neural intrusion detectors into decision-tree or signature rules;
 - validated, versioned and rollback-capable rule lifecycles;
 - drift- or alarm-triggered regeneration of rule tables, including in programmable data planes;

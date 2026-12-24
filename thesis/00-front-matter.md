@@ -2,7 +2,7 @@
 
 **Author:** Mohammad Al-korj
 
-**Status:** working draft, 23 December 2026. Each chapter is written when the stage of work it reports is finished. Stage 1 (research definition) and Stage 2 (design) are finished, so Chapters 1 to 4 are written. The study protocol on which Chapter 4 rests is frozen, but has had no independent human review. **No experiment has been run, and this draft reports no results.**
+**Status:** working draft, 24 December 2026. Each chapter is written when the stage of work it reports is finished. Stage 1 (research definition) and Stage 2 (design) are finished, so Chapters 1 to 4 are written. The study protocol on which Chapter 4 rests is frozen, but has had no independent human review. **No experiment has been run, and this draft reports no results.**
 
 **Use of AI.** The text of this draft, the literature searches behind it and the design review panel were produced with an AI assistant (Claude) under the author's direction. The review has had no independent human check, and the citations were checked by the AI assistant, not by a person. That check covered whether each work found by the search exists as cited and whether it supports the passages citing it; one work (HOIDS, named in 4 passages) could not be read, and for a few others only a part or a later description could be read (see [References](references.md)).
 
@@ -10,13 +10,14 @@
 
 ## Abstract (provisional)
 
-> **Status: PROVISIONAL.** Written at the close of Stage 1 and revised on 22 and 23 December 2026. The background, gap, aim and method sentences reflect decisions already adopted. The sentences marked **[to be completed]** depend on experiments that have not been run; they will be written in Stage 7 from the pre-registered analysis. No result is stated or implied here.
+> **Status: PROVISIONAL.** Written at the close of Stage 1 and revised between 22 and 24 December 2026. The background, gap, aim and method sentences reflect decisions already adopted. The sentences marked **[to be completed]** depend on experiments that have not been run; they will be written in Stage 7 from the pre-registered analysis. No result is stated or implied here.
 
 **Background.** Machine-learning network intrusion detectors face two persistent problems: their decisions are opaque, and the traffic they classify changes over time (concept drift). A pragmatic response to opacity is a **hybrid** detector, in which a small layer of human-readable rules shares decision authority with a neural detector. When the neural detector is adapted to drift but its rules are not, the rules may become wrong about the traffic (invalid), and out of step with the detector they were meant to explain (unfaithful), while still influencing decisions.
 
 **Gap.** An adversarial review of seven literature search rounds found that every ingredient of such a system has prior work:
 - drift-adaptive intrusion detectors;
 - evolving rule-based detectors;
+- neuro-symbolic detectors, including one whose rules are updated from threat intelligence;
 - neural-to-rule distillation;
 - validated, versioned rule lifecycles;
 - drift-triggered regeneration of rule tables;

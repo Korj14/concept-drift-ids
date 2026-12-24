@@ -34,7 +34,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 1.5a Amendment 3 (when validity is measured) and Amendment 4 (what Round 7 changed) | Done, 22 December 2026, decided by Claude on the owner's instruction | [`research-gap.md`](research-gap.md) §§12–13 |
 | 1.5b Amendments 5 to 8 (CRISPR-AF, Delany & Bridge, 25 key IEEE and ACM papers, then 29 key works read in full; counts and evidence corrected) | Done, 23 December 2026, decided by Claude on the owner's instruction | [`research-gap.md`](research-gap.md) §§14–17 |
 | 1.5c Amendment 9 (one more concession in the gap wording: rules updated from threat intelligence, Utsha et al. 2025) | Done, 24 December 2026, decided by the owner on Claude's proposal. The paper was read a second time the same day, by another chat, and the reading held | [`research-gap.md`](research-gap.md) §18; decision log |
-| 1.6 Stage 1 chapters of the thesis | Draft written, 22 December 2026. Chapters 1–4 read from start to finish and corrected by Claude and Claude agents, then read and accepted by the owner, 23 December 2026. Not reviewed by anyone outside the project | [`thesis/`](../thesis/00-front-matter.md): front matter with a provisional abstract, introduction, literature review, problem statement, references |
+| 1.6 Stage 1 chapters of the thesis | Draft written, 22 December 2026. Chapters 1–4 read from start to finish and corrected by Claude and Claude agents, then read and accepted by the owner, 23 December 2026. Tables, diagrams and charts added throughout on 24 December 2026, after the owner had read them. Not reviewed by anyone outside the project | [`thesis/`](../thesis/00-front-matter.md): front matter with a provisional abstract, introduction, literature review, problem statement, references |
 
 **Checked on 19 December 2026:**
 - The gap wording in [`research-gap.md`](research-gap.md) §2 is word-for-word identical to the owner's MAIN document, Section 3; the comparison was run by script. Amendments 4 and 9 have since added one concession each, so [`research-gap.md`](research-gap.md) is now the only source of the wording.
@@ -57,7 +57,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 2.3b Rebuild arm, outside reference and early check added | **Done**, 24 December 2026 | [`study-protocol.md`](study-protocol.md) §§4, 4.1, 10.1; [`design-review.md`](design-review.md), Part 1 |
 | 2.4 Independent review of the design | **Dropped** by the owner, 23 December 2026. Not done | Decision log. The checks made by Claude agents are in [`design-review.md`](design-review.md); they are not an independent review |
 | 2.5 Design frozen, with a recorded hash | **Done**, 22 December 2026 | Decision log, entries "Design frozen" and "Changes after Round 7"; Git tags `design-v1.0`, `design-v1.1`, `design-v1.2` and `design-v1.3` |
-| 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026; read and accepted by the owner, 23 December 2026 | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
+| 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026; read and accepted by the owner, 23 December 2026. Expanded on 24 December 2026 to show the whole design of protocol 1.3, with two new sections (§§4.3.5 and 4.13.2); the owner has not read this part. The thesis now has 387 tables and 355 figures | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
 
 ## Stages 3–7 — not started
 

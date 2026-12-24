@@ -51,7 +51,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | [Chapter 2 — Literature review](02-literature-review/README.md) | Written (Stage 1) |
 | [Chapter 3 — Problem statement](03-problem-statement.md) | Written (Stage 1) |
 | [Chapter 4 — Proposed solution and methodology](04-proposed-solution.md) | Written (Stage 2), from the frozen protocol 1.3; not independently reviewed |
-| Chapter 5 — Implementation and verification | Not started (Stages 3–4) |
+| Chapter 5 — Implementation and verification | Not started (Stage 3) |
 | Chapter 6 — Results | Not started (Stages 5–7) |
 | Chapter 7 — Discussion | Not started (Stage 7) |
 | Chapter 8 — Conclusion | Not started (Stage 7) |
@@ -66,7 +66,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 |---|---|---|
 | What is studied? | A network intrusion detector in which a small set of readable rules shares decisions with a neural detector that keeps adapting | §1.4 |
 | What goes wrong? | The detector is updated and its rules are not, so rules can become wrong, or out of step, while still deciding | §1.5 |
-| What is already known? | Every component of such a system, and that rules age | §2.13, Table 3.2 |
+| What is already known? | Every component of such a system, and that rules age | §2.13, Table 3.3 |
 | What is not known? | What stale rule authority costs, which maintenance operations recover the cost, whether a drift signal beats a schedule for rules, how the trade-off moves, and when rule authority helps | §3.3 |
 | How will it be answered? | By a controlled, paired experiment in which every rule-layer arm runs on the same detector history | Chapter 4 |
 | What would be a disappointing but valid answer? | That a schedule does as well as the drift signal, that maintenance recovers nothing, or that rules harm the detector | §3.7 |
@@ -312,6 +312,7 @@ flowchart TB
     - [4.3.2 Training the detector and choosing the threshold](04-proposed-solution.md#432-training-the-detector-and-choosing-the-threshold)
     - [4.3.3 Distilling the initial rules](04-proposed-solution.md#433-distilling-the-initial-rules)
     - [4.3.4 How a rule and the detector share a decision](04-proposed-solution.md#434-how-a-rule-and-the-detector-share-a-decision)
+    - [4.3.5 The parts of the system, their records, and who may read what](04-proposed-solution.md#435-the-parts-of-the-system-their-records-and-who-may-read-what)
   - [4.4 The two-phase design](04-proposed-solution.md#44-the-two-phase-design)
     - [4.4.1 How the detector adapts](04-proposed-solution.md#441-how-the-detector-adapts)
     - [4.4.2 Why each detected change leads to two updates](04-proposed-solution.md#442-why-each-detected-change-leads-to-two-updates)
@@ -344,6 +345,7 @@ flowchart TB
     - [4.12.8 Outcome-to-claim map](04-proposed-solution.md#4128-outcome-to-claim-map)
   - [4.13 Information timing, blinding and integrity](04-proposed-solution.md#413-information-timing-blinding-and-integrity)
     - [4.13.1 An early check before the experiments](04-proposed-solution.md#4131-an-early-check-before-the-experiments)
+    - [4.13.2 The stages, and what completes each](04-proposed-solution.md#4132-the-stages-and-what-completes-each)
   - [4.14 What is decided and what is still open](04-proposed-solution.md#414-what-is-decided-and-what-is-still-open)
     - [4.14.1 What the reviews by AI agents changed](04-proposed-solution.md#4141-what-the-reviews-by-ai-agents-changed)
     - [4.14.2 What was amended after the freeze](04-proposed-solution.md#4142-what-was-amended-after-the-freeze)
@@ -363,6 +365,7 @@ flowchart TB
 | Abbreviation | Meaning |
 |---|---|
 | ADWIN | Adaptive windowing, a drift detector (§2.4.2) |
+| ARF | Adaptive random forest, the outside reference (§4.5.1) |
 | AUPRC | Area under the precision–recall curve |
 | DDM, EDDM | Drift detection method; early drift detection method |
 | DiD | Difference-in-differences |
@@ -370,7 +373,7 @@ flowchart TB
 | HKSJ | Hartung–Knapp–Sidik–Jonkman confidence interval |
 | IDS, NIDS | Intrusion detection system; network intrusion detection system |
 | IPFIX | IP Flow Information Export |
-| K1–K10 | The ten conceded components of the gap (Table 3.2) |
+| K1–K10 | The ten conceded components of the gap (Table 3.3) |
 | LLM | Large language model |
 | MCC | Matthews correlation coefficient |
 | MCSC | Macro (class-balanced) correct symbolic coverage |
@@ -396,7 +399,7 @@ flowchart TB
 | M-reb | The whole layer is replaced by a newly distilled one | As M-drift |
 | K-S | Maintained with only the operator groups in the set S | As M-drift |
 
-**Notation.** The mathematical symbols are listed in Table 3.8.
+**Notation.** The mathematical symbols are listed in Table 3.12.
 
 ---
 

@@ -71,6 +71,29 @@ Learning-based detectors promise to generalise beyond the signatures that someon
 
 The second concern has an operational side. In a study of security operations centre (SOC) practitioners, Alahmadi, Axon and Martinovic (2022) report that analysts must validate alarms by hand, that this is tedious work that can lead to alarm burnout, and that *explainable* is one of five properties practitioners need in an alarm for quick and effective validation.
 
+Figure 1.3 sorts the criticisms of this section by source. The last branch is not a source: it holds the two concerns that this thesis takes up. Table 1.2 then looks at those two more closely.
+
+**Figure 1.3 — Criticisms of learned detectors named in this section, and the two concerns taken up here**
+
+```mermaid
+mindmap
+  root((Criticisms of learned detectors))
+    Sommer and Paxson 2010
+      Errors are expensive
+      Semantic gap between anomaly and finding
+      Benign traffic is highly diverse
+      Sound evaluation is difficult
+    Gates and Taylor 2006
+      Host assumptions may not carry over to networks
+    Arp et al. 2022
+      Pitfalls of machine learning in security
+    Apruzzese et al. 2023
+      Distance from published results to deployment
+    Taken up in this thesis
+      Non-stationarity
+      Opacity
+```
+
 **Table 1.2 — The two concerns that motivate this thesis**
 
 | Concern | What goes wrong | Why it matters for a NIDS | Representative sources |
@@ -98,7 +121,7 @@ The scenarios of this thesis are named after how the change is *constructed*. Th
 
 Drift is also described by its temporal shape: **sudden** (abrupt), **gradual** (old and new concepts alternate during a transition), **incremental** (a continuous slide), and **recurring** (old concepts return) (Gama et al., 2014; Webb et al., 2016; Lu et al., 2019).
 
-**Figure 1.3 — Forms of drift by mechanism and by temporal shape**
+**Figure 1.4 — Forms of drift by mechanism and by temporal shape**
 
 ```mermaid
 flowchart LR
@@ -134,13 +157,25 @@ Security ML is particularly exposed because one of the parties producing the dat
 
 For the evaluation of security classifiers, Pendlebury et al. (2019) showed that ignoring time inflates performance estimates, and proposed time-aware evaluation constraints. Jordaney et al. (2017) and Barbero et al. (2022) studied the detection of drifting samples with conformal evaluation. Yang et al. (2021) proposed detecting and explaining drifting samples. Andresini et al. (2021a) proposed a network intrusion detector that continuously updates its model under drift, and Chen, Ding and Wagner (2023) studied continuous learning for malware detection. These works share a premise this thesis adopts: **a deployed detector must be adapted, and adaptation must be evaluated over time, not on a shuffled split.**
 
+Figure 1.5 sorts the works by what they contribute to that premise. All of them concern the learned model.
+
+**Figure 1.5 — What the works of this section do about drift, and the premise taken from them (author's grouping)**
+
+```mermaid
+flowchart LR
+    A["Evaluate with time in mind<br/>Pendlebury et al. (2019)"] --> P["Premise adopted here:<br/>a deployed detector must be adapted,<br/>and adaptation must be<br/>evaluated over time"]
+    B["Detect drifting samples<br/>with conformal evaluation<br/>Jordaney et al. (2017)<br/>Barbero et al. (2022)"] --> P
+    C["Detect and explain<br/>drifting samples<br/>Yang et al. (2021)"] --> P
+    D["Keep updating the model<br/>Andresini et al. (2021a), intrusions<br/>Chen, Ding and Wagner (2023), malware"] --> P
+```
+
 ### 1.2.4 The label arrives late
 
 The **delayed-label** setting makes adaptation harder. In operational security, ground truth arrives late, if at all: an alert is confirmed or dismissed after triage, and an attack may be discovered long after it happened. A detector that depends on labels to notice its own degradation therefore notices it late. Stream-learning research has studied which changes can be detected without labels (Žliobaitė, 2010) and how to evaluate when labels are delayed (Grzenda, Gomes & Bifet, 2020).
 
-The delay is felt more than once. Figure 1.4 traces the chain for a rule. Even a maintenance process that reacts to the first possible signal cannot correct a rule before the evidence against it has matured, a replacement has been generated, and that replacement has been checked on data that did not produce it.
+The delay is felt more than once. Figure 1.6 traces the chain for a rule. Even a maintenance process that reacts to the first possible signal cannot correct a rule before the evidence against it has matured, a replacement has been generated, and that replacement has been checked on data that did not produce it.
 
-**Figure 1.4 — Why a stale rule stays in force for a while even under prompt maintenance (schematic; durations not to scale)**
+**Figure 1.6 — Why a stale rule stays in force for a while even under prompt maintenance (schematic; durations not to scale)**
 
 ```mermaid
 flowchart TB
@@ -169,7 +204,7 @@ The vocabulary needs care. Lipton (2018) showed that the literature gives divers
 
 Between the two sits a pragmatic middle ground that is natural in intrusion detection: **a layer of human-readable rules that takes part in the decision alongside a learned detector.**
 
-**Figure 1.5 — Where a hybrid sits between a black box and a rule set**
+**Figure 1.7 — Where a hybrid sits between a black box and a rule set**
 
 ```mermaid
 flowchart LR
@@ -219,7 +254,7 @@ The academic notion of **partially interpretable** or **hybrid** models makes th
 
 This thesis studies a specific and deliberately simple architecture: the **hybrid neural–rule NIDS**. It belongs to the wider family of neuro-symbolic systems, which combine learning in neural networks with symbolic representation and reasoning (Kautz, 2022; Garcez & Lamb, 2023). Within that family it is a modest member: its symbolic part is a set of threshold rules, not a reasoning engine.
 
-**Figure 1.6 — The hybrid neural–rule detector**
+**Figure 1.8 — The hybrid neural–rule detector**
 
 ```mermaid
 flowchart TB
@@ -258,6 +293,14 @@ Table 1.6 follows single flows through the hybrid. The numbers are **invented** 
 
 Cases 3 and 5 are the same event seen from two sides: a rule and the detector disagree, and the rule wins. Whether that is harm or help depends only on which of the two is right. This is the reason the thesis measures both whether a rule is *right* and whether it *agrees with the detector*. Section 3.5.8 turns the observation into a formal statement.
 
+Figure 1.9 draws the five cases. All five flows are attacks, so a bar that ends below the threshold is a wrong decision.
+
+**Figure 1.9 — Fused score of the five cases of Table 1.6, with the detector's own score and the threshold (invented numbers, not results)**
+
+![Paired bars for the five cases: the detector's own score and the fused score, against a threshold of 0.5. Case 3 falls from 0.90 to 0.475, below the threshold. Case 5 rises from 0.20 to 0.56, above it.](figures/five-cases.svg)
+
+*In case 3 the rule pulls the score below the threshold; in case 5 it lifts it above.*
+
 ### 1.4.3 Why this simple form
 
 **Table 1.7 — Design choices of the system under study, and the reason for each**
@@ -282,9 +325,9 @@ The motivation of the thesis is a simple observation with uncomfortable conseque
 
 > **When the neural detector adapts to drift and the rule layer does not, the rules that share decision authority may become wrong about the traffic, and may stop agreeing with the detector they were meant to explain. They continue to influence decisions while being wrong.**
 
-Figure 1.7 illustrates the sequence.
+Figure 1.10 illustrates the sequence.
 
-**Figure 1.7 — How a rule layer goes stale under drift**
+**Figure 1.10 — How a rule layer goes stale under drift**
 
 ```mermaid
 sequenceDiagram
@@ -342,9 +385,10 @@ Operational evidence suggests that rule decay is real, and that withdrawal is th
 - **Rule repositories.** Long and Evans (2026) report, for 6,859 Sigma and Splunk rules, that about 56% had their detection logic revised at least once; an edit was later exactly undone in 9% of the edited Sigma rules and 25% of the Splunk rules. Dhananjeyan and Kumaran (2026) report that exclusions in the SigmaHQ repository were added 1,642 times and withdrawn 304 times over nine years.
 - **Simulated maintenance.** Katz and Livshits (2018) show, on simulated traces calibrated to signature lifespans, that choosing a sampling rate for each signature, a soft form of disabling, reduces false positives by about 20% at the price of a moderate rise in false negatives.
 
-**Figure 1.8 — Exclusions (false-positive suppressions inside rules) are added far more readily than they are withdrawn: the SigmaHQ repository over nine years (as reported by Dhananjeyan and Kumaran, 2026)**
+**Figure 1.11 — Exclusions (false-positive suppressions inside rules) are added far more readily than they are withdrawn: the SigmaHQ repository over nine years (as reported by Dhananjeyan and Kumaran, 2026)**
 
 ```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b82d0, #d9622b, #4c9a6a"}}}}%%
 xychart-beta
     title "Exclusion changes, SigmaHQ (Dhananjeyan and Kumaran, 2026)"
     x-axis ["added", "withdrawn"]
@@ -370,9 +414,18 @@ Maintaining rules is not free of risk either. Every maintenance action can do da
 
 Timing is a second dilemma. Maintenance triggered by a drift alarm promises to act when needed, but the alarm depends on late labels and may be false. Maintenance on a schedule is simple and predictable, but may act too early or too late. Which is better is an empirical matter. For *models*, the published comparisons often favour the schedule or find no difference, with exceptions (§2.9). For a *rule layer* no such comparison with a matched budget was found.
 
+Table 1.11 sets the two ways of timing side by side.
+
+**Table 1.11 — Two ways to time rule maintenance: what each promises, how it can fail, and what is known**
+
+| Timing | What it promises | How it can fail | Published comparisons for *models* (§2.9) | For a *rule layer* |
+|---|---|---|---|---|
+| On a drift alarm | To act when action is needed | The alarm depends on late labels, and may be false | Favoured only in some studies | No comparison with a matched budget found |
+| On a schedule | To be simple and predictable | It may act too early or too late | Often favoured, or no difference found, with exceptions | No comparison with a matched budget found |
+
 These dilemmas raise practical questions that a security team adopting a hybrid detector must answer.
 
-**Table 1.11 — Practical maintenance questions and the research questions that answer them**
+**Table 1.12 — Practical maintenance questions and the research questions that answer them**
 
 | A practitioner asks… | …which this thesis turns into | RQ |
 |---|---|---|
@@ -405,7 +458,7 @@ Governed forgetting of symbolic authority in neurosymbolic systems has also been
 
 What is missing is **controlled empirical evidence** for the specific situation of §1.4–1.5: a validated symbolic rule layer that **shares decision authority** with an **adaptive** neural detector, on **time-ordered flow data with delayed labels**, compared against neural-only, frozen-rule, budget-matched periodic and counterfactual-operator comparators.
 
-**Figure 1.9 — Each component exists; the controlled whole was not found**
+**Figure 1.12 — Each component exists; the controlled whole was not found**
 
 ```mermaid
 flowchart TB
@@ -428,9 +481,9 @@ flowchart TB
 
 ### 1.6.3 Why the pieces do not add up to an answer
 
-It might be thought that the answer could be assembled from the parts. It cannot, because each part leaves out exactly what another part would need. Table 1.12 shows this for well-known representatives. The full comparison, with reading levels, is in §2.13.
+It might be thought that the answer could be assembled from the parts. It cannot, because each part leaves out exactly what another part would need. Table 1.13 shows this for well-known representatives. The full comparison, with reading levels, is in §2.13.
 
-**Table 1.12 — Why no single neighbour answers the question (selection; full matrix in Table 2.153)**
+**Table 1.13 — Why no single neighbour answers the question (selection; full matrix in Table 2.236)**
 
 | Neighbour | What it contributes | Why it does not answer the question |
 |---|---|---|
@@ -460,15 +513,15 @@ The common obstacle is **isolation**. To say what *the rule layer* costs or gain
 
 ### 1.7.2 Objectives
 
-**Table 1.13 — Objectives, with the thesis stage and chapter that deliver each**
+**Table 1.14 — Objectives, with the thesis stage and chapter that deliver each**
 
 | # | Objective | Delivered in stage | Chapter |
 |---|---|---|---|
 | O1 | Establish, by an adversarial literature review, exactly which parts of the problem prior work occupies and which remain open | 1 Research definition (**complete**, with listed open items) | 2 |
 | O2 | State the research gap, research questions, constructs, claim rules and scope without ambiguity | 1 Research definition (**complete**) | 3 |
-| O3 | Specify a controlled experimental design that isolates the rule layer's contribution on a shared adaptive neural trajectory | 2 Design (complete; frozen 22 December 2026) | 4 |
+| O3 | Specify a controlled experimental design that isolates the rule layer's contribution on a shared adaptive neural trajectory | 2 Design (complete; frozen 22 December 2026, last amended 24 December) | 4 |
 | O4 | Implement the hybrid detector, the rule-maintenance operator and the evaluation harness, and verify them on synthetic data | 3 Implementation | 5 (to be written) |
-| O5 | Run the pre-registered experiments on four controlled CIC-IDS2017 scenarios and one independent dataset | 5 Experiments | 6 (to be written) |
+| O5 | Run the pre-registered experiments on seven scenarios: four controlled CIC-IDS2017 streams, two of them repeated on CSE-CIC-IDS2018, and one independent dataset | 5 Experiments | 6 (to be written) |
 | O6 | Analyse the results exactly as pre-registered and report them, including null and unfavourable results | 7 Analysis and write-up | 6–7 (to be written) |
 | O7 | Interpret the findings for researchers and practitioners and state their limits | 7 Analysis and write-up | 7–8 (to be written) |
 
@@ -486,7 +539,7 @@ The five questions, in full. Each concerns a hybrid flow-level network intrusion
 >
 > **RQ5 — Sign of rule authority.** Under what conditions does fused rule authority help rather than harm the adaptive detector?
 
-**Table 1.14 — The five research questions, how each is measured, and what is expected**
+**Table 1.15 — The five research questions, how each is measured, and what is expected**
 
 | RQ | Short form | Primary estimand (Chapter 4 defines each term) | Expected direction, from the literature |
 |---|---|---|---|
@@ -498,7 +551,7 @@ The five questions, in full. Each concerns a hybrid flow-level network intrusion
 
 Here *N* is the neural-only detector, *F* the hybrid with frozen rules, *M-drift* the hybrid with drift-triggered rule maintenance, and *M-per* the hybrid with rule maintenance on a budget-matched schedule. **MCC** is the Matthews correlation coefficient (Matthews, 1975), a single-number summary of binary classification that is high only if all four cells of the confusion matrix are good, which makes it more reliable than accuracy or F1 when classes are imbalanced (Chicco & Jurman, 2020).
 
-**Figure 1.10 — How the research questions depend on one another**
+**Figure 1.13 — How the research questions depend on one another**
 
 ```mermaid
 flowchart LR
@@ -518,9 +571,9 @@ RQ2 names four operations where the gap statement names three. Confidence refres
 
 ### 1.7.4 Results that would contradict the expectations
 
-A question is only worth asking if the answer could come out the other way. Table 1.15 states, for each question, a result that would contradict the expectation, and confirms that it would be reported.
+A question is only worth asking if the answer could come out the other way. Table 1.16 states, for each question, a result that would contradict the expectation, and confirms that it would be reported.
 
-**Table 1.15 — What would count against each expectation**
+**Table 1.16 — What would count against each expectation**
 
 | RQ | Expectation | A result that would contradict it | What the thesis would then say |
 |---|---|---|---|
@@ -536,7 +589,7 @@ A question is only worth asking if the answer could come out the other way. Tabl
 
 The scope was fixed in Amendment 2 to the research gap (18 December 2026), before any outcome existed. It is reproduced here because every finding of the thesis is conditional on it.
 
-**Table 1.16 — Scope: what is studied and what is not**
+**Table 1.17 — Scope: what is studied and what is not**
 
 | Dimension | In scope | Out of scope | Consequence for claims |
 |---|---|---|---|
@@ -551,7 +604,7 @@ The scope was fixed in Amendment 2 to the research gap (18 December 2026), befor
 
 **Why these limits are reasonable, and what they cost.** The strongest assumption is the second row. Real label streams are incomplete and sometimes wrong. Complete, correct and late labels are the *most favourable* setting in which delayed-label maintenance can be studied: missing or wrong labels would add further sources of error to every maintained arm. The thesis therefore cannot say how maintenance performs when labels are scarce. It isolates the effect of delay from the effect of scarcity, and leaves the second to later work.
 
-**Figure 1.11 — The scope as nested limits: each ring narrows what a finding can claim**
+**Figure 1.14 — The scope as nested limits: each ring narrows what a finding can claim**
 
 ```mermaid
 flowchart TB
@@ -570,9 +623,9 @@ flowchart TB
 
 ## 1.9 Contributions, and the claims this thesis will not make
 
-The contribution is **empirical and controlled**. It does not rest on the novelty of a mechanism. Table 1.17 lists the intended contributions next to the specific prior work each one must be distinguished from. Table 1.18 lists the claims that the thesis rules out in advance.
+The contribution is **empirical and controlled**. It does not rest on the novelty of a mechanism. Table 1.18 lists the intended contributions next to the specific prior work each one must be distinguished from. Table 1.19 lists the claims that the thesis rules out in advance.
 
-**Table 1.17 — Intended contributions (subject to the results)**
+**Table 1.18 — Intended contributions (subject to the results)**
 
 | # | Contribution | Distinguished from |
 |---|---|---|
@@ -585,7 +638,7 @@ The contribution is **empirical and controlled**. It does not rest on the novelt
 
 (These contribution numbers are unrelated to the C1–C5 scoring scheme of an earlier gap wording, which appears only in Chapter 2 and is always labelled there.)
 
-**Figure 1.12 — From research question to contribution**
+**Figure 1.15 — From research question to contribution**
 
 ```mermaid
 flowchart LR
@@ -598,7 +651,7 @@ flowchart LR
     D --> C1 & C2 & C3 & C4 & C5
 ```
 
-**Table 1.18 — Claims this thesis will not make (binding)**
+**Table 1.19 — Claims this thesis will not make (binding)**
 
 | Prohibited claim | Why |
 |---|---|
@@ -619,7 +672,7 @@ flowchart LR
 
 The project follows a **sequential, stage-gated (waterfall) lifecycle**. Each stage starts only when the one before it is complete, and this manuscript is written alongside the work: when a stage finishes, its part of the thesis is written. The current state is kept in [`docs/status.md`](../docs/status.md).
 
-**Figure 1.13 — Project stages and the chapters each stage produces**
+**Figure 1.16 — Project stages and the chapters each stage produces**
 
 ```mermaid
 flowchart LR
@@ -642,9 +695,9 @@ The empirical method is a **controlled, paired, seed-replicated experiment**.
 1. **Shared neural trajectory.** For each scenario and seed, one adaptive neural trajectory is computed and fixed.
 2. **Rule-layer arms.** Every rule-layer arm is scored on that same trajectory. Arms differ only in how the rule layer is maintained, so a difference between two rule-layer arms is attributable to rule maintenance, not to differences in the neural detector.
 3. **Inferential unit.** The seed is the inferential unit.
-4. **Fixed in advance.** Hypotheses, margins, multiplicity corrections and the mapping from result patterns to headline claims were frozen on 22 December 2026, before any outcome exists, following the logic of preregistration (Nosek et al., 2018).
+4. **Fixed in advance.** Hypotheses, margins, multiplicity corrections and the mapping from result patterns to headline claims were frozen on 22 December 2026, before any outcome exists, following the logic of preregistration (Nosek et al., 2018). Dated amendments up to 24 December, also made before any outcome existed, added scenarios and comparisons and extended the mapping; hypotheses, margins and tests stayed as they were.
 
-**Figure 1.14 — The experiment in one picture: one detector history, many rule policies**
+**Figure 1.17 — The experiment in one picture: one detector history, many rule policies**
 
 ```mermaid
 flowchart LR
@@ -654,6 +707,7 @@ flowchart LR
     T --> MD["Maintained at drift signals<br/><b>M-drift</b>"]
     T --> MP["Maintained on a schedule<br/><b>M-per</b>"]
     T --> K["Maintained with some<br/>operations switched off<br/><b>14 knockouts</b>"]
+    T --> X["Secondary arms,<br/>estimation only<br/><b>M-lag, M-lf, M-reb</b>"]
     N & F --> R1["RQ1"]
     F & K & MD --> R2["RQ2"]
     MD & MP --> R3["RQ3"]
@@ -663,9 +717,9 @@ flowchart LR
 
 ### 1.10.3 Guarding against self-deception
 
-An experiment with many arms, several outcomes and a preferred story offers many ways to be fooled. Table 1.19 lists the main ones and the guard against each. Chapter 4 gives the detail.
+An experiment with many arms, several outcomes and a preferred story offers many ways to be fooled. Table 1.20 lists the main ones and the guard against each. Chapter 4 gives the detail.
 
-**Table 1.19 — Ways to be misled, and the guard adopted**
+**Table 1.20 — Ways to be misled, and the guard adopted**
 
 | Way to be misled | Guard |
 |---|---|
@@ -681,7 +735,7 @@ An experiment with many arms, several outcomes and a preferred story offers many
 
 ## 1.11 Significance
 
-**Table 1.20 — Who benefits from the answers, and how**
+**Table 1.21 — Who benefits from the answers, and how**
 
 | Audience | What they gain |
 |---|---|
@@ -694,9 +748,9 @@ An experiment with many arms, several outcomes and a preferred story offers many
 
 The wider point concerns maintenance as such. Sculley et al. (2015) argued that machine-learning systems tend to incur large ongoing maintenance costs, and that entangled components are one reason. A hybrid detector entangles two components on purpose. Whether the second component's upkeep pays for itself is a question any such system must face, and it can be answered only if the two can be told apart.
 
-**Every outcome is useful.** The study does not need a favourable result to matter. Table 1.21 sets out what each main outcome would suggest to someone running such a detector, within the scope of §1.8.
+**Every outcome is useful.** The study does not need a favourable result to matter. Table 1.22 sets out what each main outcome would suggest to someone running such a detector, within the scope of §1.8.
 
-**Table 1.21 — What each outcome would suggest in practice (conditional on the results; none exist yet)**
+**Table 1.22 — What each outcome would suggest in practice (conditional on the results; none exist yet)**
 
 | If the study finds… | …then, within scope, it would suggest |
 |---|---|
@@ -711,9 +765,9 @@ The wider point concerns maintenance as such. Sculley et al. (2015) argued that 
 
 ## 1.12 Structure of the thesis
 
-**Table 1.22 — Chapters, their content and their status**
+**Table 1.23 — Chapters, their content and their status**
 
-| Chapter | Content | Status (23 Dec 2026) |
+| Chapter | Content | Status (24 Dec 2026) |
 |---|---|---|
 | Front matter | Title, abstract, contents, abbreviations, notation, glossary | Abstract **provisional**; completed at the end |
 | 1 Introduction | Motivation, problem, aim, research questions, scope, contributions | **Written (Stage 1)** |
@@ -726,14 +780,14 @@ The wider point concerns maintenance as such. Sculley et al. (2015) argued that 
 | 8 Conclusion | Answers to RQ1–RQ5, limitations, future work | Not started (Stage 7) |
 | References | All works cited, with their verification status | **Started** |
 
-The thesis is long, and few readers need all of it. Table 1.23 suggests routes.
+The thesis is long, and few readers need all of it. Table 1.24 suggests routes.
 
-**Table 1.23 — Reading routes**
+**Table 1.24 — Reading routes**
 
 | Reader | Route |
 |---|---|
-| Wants the idea in ten minutes | Abstract; §1.4.2; §1.5; Table 1.14 |
-| Wants the exact claim | §3.2; §3.3; Table 3.3 |
+| Wants the idea in ten minutes | Abstract; §1.4.2; §1.5; Table 1.15 |
+| Wants the exact claim | §3.2; §3.3; Table 3.4 |
 | Doubts the novelty | §2.1.16; §2.13; §3.9 |
 | Doubts the design | §3.8; §4.4; §4.12; §4.16 |
 | New to intrusion detection or drift | §2.3; §2.4; the glossary in the [front matter](00-front-matter.md) |

@@ -499,3 +499,19 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Unchanged:** the questions, the kill conditions, the design and the study protocol.
 - **SHA-256** of `docs/research-gap.md` as stored in Git: `dc0e737586d1b58610480e45a9a8f0a9435f2f1395e9f4fedd1aeef958e52aa5`
 - **Replaces:** the hash of `research-gap.md` in the entry "One more concession in the gap wording (Amendment 9)".
+
+## 24 December 2026 — Thesis Chapters 1 to 4: every section illustrated, Chapter 4 completed
+
+- **Decided by:** the owner, who asked for all sections up to the end of design and methodology in full detail, with as many correct tables, diagrams and charts as possible. Carried out by Claude and Claude agents.
+- **Why:** all sections existed, but about sixty longer ones had no table or figure, and Chapter 4 left out detail that was only in the protocol.
+- **What:** tables and figures rose from 386 to 742 (387 tables, 355 figures). Chapter 4 has two new sections: the parts of the system and who may read what (§4.3.5), and the stages with their completion criteria (§4.13.2). The charts are drawn by one script, `thesis/figures/make_figures.py`.
+- **How it was checked:** each group of new visuals was compared with the thesis and the protocol by an agent that had not made it. The calculated values were recomputed.
+- **Errors found in older parts and corrected:**
+  - Several drawings and sentences still showed the design before protocol 1.2 or 1.3.
+  - Reactivation does not need an earlier withdrawal: a rule can also be out because it was replaced or merged (§2.11). A withdrawal reads fresh evidence, not the stored confidence (§2.11). No arm reads the validity measure (§2.6).
+  - The gate of Fernández-Barrios et al. (2026) changed promotion by 0.38 to 1.67 points. The 1.89 points given before came from a control without drift (§2.9).
+  - The evidence on withdrawing single rules was described too narrowly; it now names six works (§2.8). In EuroP4 '26 and LL-NS-XAI the drift signal is a threshold rule, not a statistical test (§2.13).
+  - One mind map in §2.13 did not display on GitHub, and two charts had axes that misled.
+- **What the visuals are not:** results. Each shows the design, a calculation, an invented example, a count of raw rows, or values published by others, and says which.
+- **Unchanged:** the gap, the questions, the kill conditions, the design and the study protocol. No detector has been trained and no outcome computed.
+- **Numbering:** almost all table and figure numbers in Chapters 1 to 4 changed. Numbers in earlier entries of this log refer to the numbering before this entry.

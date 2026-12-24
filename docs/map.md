@@ -34,6 +34,7 @@
 | The specification, frozen; it changes only by a dated amendment | [`study-protocol.md`](study-protocol.md), Git tag `design-v1.3` |
 | The governing gap, questions and kill conditions, with Amendments 1–9 | [`research-gap.md`](research-gap.md) |
 | The thesis: introduction, review, problem, solution. Chapters 5–8 are written with Stages 3–7 | [`thesis/`](../thesis/00-front-matter.md) |
+| Charts of the thesis, and the one script that draws them all | [`thesis/figures/`](../thesis/figures/make_figures.py) |
 | Notes of every search round, and 34 papers as PDF | `private/literature-review/` (a separate private repository) |
 | Small check scripts, including independent recounts of the datasets | `private/tools/` |
 | CIC-IDS2017, original: eight CSV files | `data/raw/cicids2017/` |

@@ -52,6 +52,20 @@ It has also shown that production signature rules decay in *activity*. But no st
 
 No study was found that measures rule **validity and fidelity** over time while doing so. Without that evidence, a security team cannot tell whether to freeze, schedule or trigger rule maintenance, which maintenance actions matter, or whether to let rules share authority at all.
 
+Figure 3.2 links each comparator to the decision it informs. No decision rests on one comparator alone.
+
+**Figure 3.2 — What each comparator is needed for (author's reading of the paragraph above)**
+
+```mermaid
+flowchart LR
+    C1["Neural-only reference"] --> Q1["Should rules share<br/>authority at all?"]
+    C2["Frozen-rule hybrid"] --> Q1
+    C2 --> Q2["Which maintenance<br/>actions matter?"]
+    C4["Knockouts of each<br/>maintenance operation"] --> Q2
+    C2 --> Q3["Freeze, schedule or<br/>trigger maintenance?"]
+    C3["Budget-matched<br/>periodic schedule"] --> Q3
+```
+
 ### 3.2.3 Terms with one fixed meaning
 
 Every noun and verb in the problem sentence is used in one sense only. Table 3.1 fixes that sense, and names the reading that is *not* meant.
@@ -88,15 +102,36 @@ The following wording was adopted by the project owner on 18 December 2026. Amen
 
 **Note on clause (2).** Amendment 1 (18 December 2026) adopted a fourth operator group, **confidence refresh** of retained rules. The gap sentence was deliberately left unchanged; the research questions and the design use four groups. §3.4.4 explains why.
 
+The statement is long. Table 3.2 is a guide to its four sentences, and Figure 3.3 shows when it was changed. Neither replaces any part of it.
+
+**Table 3.2 — The four sentences of the statement, and where each is unpacked (reading aid only; the statement prevails)**
+
+| Sentence | Its job | Unpacked in |
+|---|---|---|
+| First | Concedes nine components to prior work | Table 3.3, K1 to K9 |
+| Second | Concedes a tenth | Table 3.3, K10 |
+| Third | Says what is missing, in five numbered clauses | Table 3.4 for its qualifiers; Table 3.5 for its clauses |
+| Fourth | Names the conditions under which each clause is assessed | Table 3.4, last two rows |
+
+**Figure 3.3 — The statement since its adoption, December 2026**
+
+```mermaid
+timeline
+    title The governing gap statement since its adoption
+    18 December 2026 : Adopted by the project owner : Amendment 1 adds an operator group to the design, statement left unchanged
+    22 December 2026 : Amendment 4 adds one concession to the second sentence
+    24 December 2026 : Amendment 9 adds one concession to the first sentence
+```
+
 ---
 
 ## 3.4 Decomposition of the gap statement
 
 ### 3.4.1 The concession clause: what prior work has already done
 
-The gap statement concedes ten components to prior work: nine in its first sentence (K1–K9) and one in its second (K10): that governed forgetting has been proposed conceptually, and that built detectors already remove rules. Each is credited in Chapter 2. Table 3.2 lists them with the representative works and states what each concession means for this thesis.
+The gap statement concedes ten components to prior work: nine in its first sentence (K1–K9) and one in its second (K10): that governed forgetting has been proposed conceptually, and that built detectors already remove rules. Each is credited in Chapter 2. Table 3.3 lists them with the representative works and states what each concession means for this thesis.
 
-**Table 3.2 — The ten conceded components**
+**Table 3.3 — The ten conceded components**
 
 | # | Conceded component (gap wording) | Representative prior work (Chapter 2) | What this thesis therefore does **not** claim |
 |---|---|---|---|
@@ -113,9 +148,9 @@ The gap statement concedes ten components to prior work: nine in its first sente
 
 ### 3.4.2 The gap clause: every qualifier and what it excludes
 
-The third and fourth sentences state what is missing. **Every qualifier in them is part of the novelty boundary.** Each marks a border with prior work: without it, the corresponding element is already occupied by the work named in Table 3.3, and the claim as a whole would be broader than the evidence supports. Table 3.3 lists the qualifiers, their exact meaning in this thesis, and what happens without them.
+The third and fourth sentences state what is missing. **Every qualifier in them is part of the novelty boundary.** Each marks a border with prior work: without it, the corresponding element is already occupied by the work named in Table 3.4, and the claim as a whole would be broader than the evidence supports. Table 3.4 lists the qualifiers, their exact meaning in this thesis, and what happens without them.
 
-**Table 3.3 — The qualifiers of the gap clause**
+**Table 3.4 — The qualifiers of the gap clause**
 
 | Qualifier (exact words) | Meaning in this thesis | Prior work that occupies the claim **without** this qualifier |
 |---|---|---|
@@ -140,9 +175,9 @@ The third and fourth sentences state what is missing. **Every qualifier in them 
 
 ### 3.4.3 From the words of the gap to a number
 
-A gap statement is only unambiguous if each of its clauses leads to one quantity that can be computed. Table 3.4 makes that translation for the five numbered clauses. Reading a row from left to right gives the complete path from the adopted wording to the number that will be reported.
+A gap statement is only unambiguous if each of its clauses leads to one quantity that can be computed. Table 3.5 makes that translation for the five numbered clauses. Reading a row from left to right gives the complete path from the adopted wording to the number that will be reported.
 
-**Table 3.4 — Each clause of the gap, translated into its estimands**
+**Table 3.5 — Each clause of the gap, translated into its estimands**
 
 | Clause (exact words) | RQ | Compared arms | Quantity reported | What must be true for the comparison to be fair |
 |---|---|---|---|---|
@@ -152,11 +187,11 @@ A gap statement is only unambiguous if each of its clauses leads to one quantity
 | (4) "how maintenance moves the hybrid along its accuracy–transparency trade-off over time" | RQ4 | Each maintained arm against F | Two signed areas: MCC and coverage | Same windows |
 | (5) "under what conditions fused rule authority helps rather than harms the adaptive detector" | RQ5 | M-drift against N, across factor levels | $`\Delta_5`$ and its variation | Same neural trajectory within each level |
 
-**Figure 3.2 — Anatomy of the gap statement**
+**Figure 3.4 — Anatomy of the gap statement**
 
 ```mermaid
 flowchart TB
-    G["Governing gap statement (§3.3)"] --> A["Concession:<br/>ten components, K1 to K10<br/>(Table 3.2)"]
+    G["Governing gap statement (§3.3)"] --> A["Concession:<br/>ten components, K1 to K10<br/>(Table 3.3)"]
     G --> B["System: hybrid, flow-level, validated rules,<br/>shared authority, adaptive neural detector"]
     G --> C["Setting: concept drift,<br/>delayed labels"]
     G --> D["Five open clauses"]
@@ -173,7 +208,7 @@ flowchart TB
 
 The gap statement names three lifecycle operation groups. The research questions and the design use **four**. Amendment 1 adopted the fourth group, after the gap wording was fixed, for a structural reason.
 
-**Table 3.5 — Operator groups**
+**Table 3.6 — Operator groups**
 
 | Group | Gap wording | What it publishes | Why it is a separate group |
 |---|---|---|---|
@@ -198,9 +233,39 @@ where $`y_t = 1`$ denotes an attack. Time $`t`$ is **logical time**, the row ind
 
 A scenario has an evaluator-only **boundary** $`b`$ where its controlled change begins. (This holds for SC1–SC4, SC6 and SC7. In the independent dataset SC5, nobody controls the change. Its boundary is the first hour with an attack type not seen before, §4.9.3.) The **pre region** is $`\{t < b\}`$ and the **post region** is $`\{t \ge b\}`$. For a gradual shift, $`b`$ is the start of the ramp. The boundary is never available to any detector, scheduler, updater or operator.
 
+Figure 3.5 shows what follows for the information at hand at row *t*. The newest L rows are still unlabelled.
+
+**Figure 3.5 — What the system can know at row t, with label latency L (schematic)**
+
+```mermaid
+flowchart LR
+    A["Rows up to t − L<br/>features and labels known<br/>(matured labels)"] --> B["Rows t − L + 1 to t<br/>features known,<br/>labels still to come"]
+    B --> C["Rows after t<br/>nothing known"]
+    B -. "each label is released<br/>L rows after its row" .-> A
+```
+
+*The boundary b is not drawn, because no part of the system sees it. Only the evaluator does.*
+
 ### 3.5.2 Neural detector
 
 The neural detector is a parametric model $`f_\theta : \mathbb{R}^d \to [0, 1]`$ giving the neural probability of attack $`p_N(x) = f_\theta(x)`$. Its parameters change over time, $`\theta_t`$, piecewise constant between **neural updates**. Updates are triggered by a supervised error monitor on matured labels. The deployed neural decision is $`\hat{y}^{N}_t = \mathbb{1}[p_N(x_t) \ge \tau_N]`$. The sequence $`(\theta_t)_{t=1}^{T}`$ is the **neural trajectory**. It is computed once per scenario and seed, without any rule layer, and fixed.
+
+Figure 3.6 shows the loop that produces the trajectory. The parameters change only at a neural update. A signal of the monitor leads to one update, and to one planned follow-up later (§4.4.2). In between they stay as they are.
+
+**Figure 3.6 — How the neural trajectory arises, row by row**
+
+```mermaid
+flowchart LR
+    P["Parameters in force, θ_t"] --> Y["Neural probability p_N(x_t),<br/>and decision at threshold τ_N"]
+    Y --> M{"Error monitor, reading<br/>matured labels: signal?"}
+    M -- "No, and no follow-up due:<br/>same parameters" --> N["Next row"]
+    M -- "Yes, or a planned<br/>follow-up is due" --> U["Neural update:<br/>new parameters"]
+    U --> N
+    N --> P
+    P -. "recorded for every row" .-> S["Neural trajectory:<br/>one per scenario and seed, fixed"]
+```
+
+*Simplified: a signal in the waiting time after an update acts when that time ends, and a signal with fewer than 2,000 labelled rows is dropped (study protocol, §5.2).*
 
 ### 3.5.3 Rules and rule layer
 
@@ -216,6 +281,29 @@ The **rule layer** at time $`t`$ is the set $`\mathcal{R}_t`$ of **active** rule
 ```
 
 A row is **resolved-covered** if $`\mathrm{Cov}_t(x) \neq \emptyset`$ and all rules in it share the same class. If rules of different classes cover it, the rule layer **abstains**. The symbolic score $`p_R(x) \in [0,1]`$ is derived from the classes and confidences of the covering rules. In the protocol, the most confident covering rule is used. Its confidence $`c`$ gives $`u = (c - 0.5)/0.5`$, limited to $`[0,1]`$, and the score is $`\tau + (1-\tau)u`$ for an attack rule and $`\tau - \tau u`$ for a benign rule, where $`\tau`$ is the decision threshold (study protocol, §5.6).
+
+Figure 3.7 shows the parts and how they nest.
+
+**Figure 3.7 — The parts of a rule layer**
+
+```mermaid
+classDiagram
+    class RuleLayer {
+        set of active rules at row t
+        abstains if covering rules disagree
+    }
+    class Rule {
+        rule class, benign or attack
+        confidence, from 0 to 1
+    }
+    class Condition {
+        one flow feature
+        comparison, at most or greater than
+        one threshold
+    }
+    RuleLayer o-- Rule : contains
+    Rule *-- Condition : conjunction of at most four
+```
 
 ### 3.5.4 Hybrid decision
 
@@ -233,15 +321,25 @@ p_N(x_t) & \text{otherwise,}
 
 where $`\tau_\lambda`$ is fixed on development data before the stream. The frozen design uses one value, $`\tau_\lambda = \tau_N`$, for every $`\lambda`$. Rows in the first case are **decided with rule authority**. Setting $`\lambda = 1`$ gives the neural-only detector $`N`$, whose threshold is $`\tau_1 = \tau_N`$.
 
+Table 3.7 lists the three cases a row can fall into.
+
+**Table 3.7 — How the cover of a row settles its score**
+
+| Rules covering the row | What the rule layer does | Hybrid score | Decided with rule authority? |
+|---|---|---|---|
+| None | Says nothing | Neural probability | No |
+| One or more, all of one class | Gives a symbolic score | Weighted sum of the neural probability and the symbolic score | Yes |
+| Rules of both classes | Abstains | Neural probability | No |
+
 ### 3.5.5 Maintenance policy
 
 A **maintenance policy** $`\pi`$ decides two things:
 - **when** a rule-maintenance opportunity opens: never; at drift-signal events; on a fixed schedule;
 - **which** lifecycle transitions may be published: a subset $`S \subseteq G = \{G_{add}, G_{wd}, G_{re}, G_{cr}\}`$.
 
-All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. Each arm has a cap of four opportunities per stream, or twelve in the longer SC5 (study protocol 1.3, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
+All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. The one exception is $`M`$-reb, which replaces the whole layer instead of maintaining it. Each arm has a cap of four opportunities per stream, or twelve in the longer SC5 (study protocol 1.3, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
 
-**Table 3.6 — The arms as maintenance policies**
+**Table 3.8 — The arms as maintenance policies**
 
 | Arm | When opportunities open | Permitted groups $`S`$ | Role |
 |---|---|---|---|
@@ -250,8 +348,25 @@ All opportunities in all maintained arms use one **common evidence rule**, so po
 | $`M`$-drift | at events of the shared supervised drift monitor | $`G`$ (all four) | Primary maintained arm |
 | $`M`$-per | equally spaced logical clocks, as many as the cap allows (four; twelve in SC5), with a random phase per seed | $`G`$ | Budget-matched schedule |
 | $`K\text{-}S`$ | as $`M`$-drift | each non-empty proper subset $`S \subset G`$ (14 arms) | Counterfactual knockouts |
+| $`M`$-lag | 10,000 rows after each opened $`M`$-drift opportunity | $`G`$ | Secondary: separates timing by the signal from immediacy after a neural update |
+| $`M`$-lf | at events of the label-free input-shift monitor | $`G`$ | Secondary: another trigger signal |
+| $`M`$-reb | as $`M`$-drift | does not apply: the whole layer is replaced by the candidates that passed the gate | Secondary: maintaining single rules against distilling a new layer each time |
 
 By construction, $`K\text{-}\emptyset \equiv F`$ and $`K\text{-}G \equiv M`$-drift.
+
+Table 3.9 places the arms on the two decisions that define a policy. Reading along the second row gives RQ2, and comparing the last cells of the second and third rows gives RQ3.
+
+**Table 3.9 — The rule-layer arms by timing and by permitted groups**
+
+| When opportunities open | No group may publish | Some groups may publish | All four groups may publish |
+|---|---|---|---|
+| Never | F | — | — |
+| At events of the supervised drift monitor | Equal to F | The 14 knockouts K-S | M-drift |
+| On the schedule | — | — | M-per |
+| 10,000 rows after each opened M-drift opportunity | — | — | M-lag |
+| At events of the label-free monitor | — | — | M-lf |
+
+*A dash marks a combination that has no arm in the design. N has no rule layer, and M-reb replaces the whole layer instead of publishing by group, so neither has a place in the grid.*
 
 ### 3.5.6 Constructs
 
@@ -294,6 +409,23 @@ The two classes need different bars because, at 10% attacks, a benign rule that 
 
 Crossing the two gives the four determinate states of Table 1.9.
 
+Figure 3.8 shows how the state is read off the two Wilson bounds, here for validity.
+
+**Figure 3.8 — How a rule is classified in one window, for validity**
+
+```mermaid
+flowchart TD
+    A["Rule r in window w"] --> B{"At least 25<br/>covered rows?"}
+    B -- "No" --> NA["NA"]
+    B -- "Yes" --> C{"Wilson lower bound<br/>at or above the bar ν?"}
+    C -- "Yes" --> V["Valid"]
+    C -- "No" --> D{"Wilson upper bound<br/>below the bar ν?"}
+    D -- "Yes" --> I["Invalid"]
+    D -- "No" --> X["Indeterminate"]
+```
+
+*Fidelity follows the same path, with agreement in place of correctness and the threshold φ in place of ν. The end points are then faithful, unfaithful, indeterminate and NA.*
+
 **Coverage**, the transparency measure, over a set of rows $`W`$:
 
 ```math
@@ -306,17 +438,48 @@ Crossing the two gives the four determinate states of Table 1.9.
 \mathrm{MCSC} = \tfrac{1}{2}\big( \mathrm{CSC}_0 + \mathrm{CSC}_1 \big).
 ```
 
+Figure 3.9 follows one row through this measure. There are three ways to count as zero, and only one way to count as one.
+
+**Figure 3.9 — How one row counts toward MCSC**
+
+```mermaid
+flowchart LR
+    A["Row of true class c"] --> B{"Covered by an<br/>active rule?"}
+    B -- "No" --> Z["Counts 0"]
+    B -- "Yes" --> C{"All covering rules<br/>of one class?"}
+    C -- "No: abstention" --> Z
+    C -- "Yes" --> D{"Is it the<br/>true class?"}
+    D -- "No" --> Z
+    D -- "Yes" --> O["Counts 1"]
+    O --> S["Share within each class,<br/>then the mean of the two classes"]
+    Z --> S
+```
+
 **Shapley value of operator group $`g`$** (Shapley, 1953), where $`v(S)`$ is a post-region outcome (MCC or MCSC) of arm $`K\text{-}S`$:
 
 ```math
 \varphi_g = \sum_{S \subseteq G \setminus \{g\}} \frac{|S|! \, (|G| - |S| - 1)!}{|G|!} \Big[ v(S \cup \{g\}) - v(S) \Big], \qquad |G| = 4.
 ```
 
+Table 3.10 puts the constructs of this section side by side.
+
+**Table 3.10 — The constructs: what each is measured on, what it compares, and what it answers**
+
+| Construct | Measured on | Compares | Question |
+|---|---|---|---|
+| MCC | A set of rows, per arm | The arm's decisions with the true labels | How good is detection? |
+| Validity | One rule in one window | The rule's class with the true labels, on the rows it covers | Is the rule right about the traffic? |
+| Fidelity | One rule in one window | The rule's class with the stored neural decisions, on the rows it covers | Does the rule agree with the detector? |
+| Rule state | One rule in one window | Both Wilson bounds with the thresholds ν and φ | Is the rule stale, and in which way? |
+| Coverage | A set of rows, per arm | Nothing: it counts the rows decided with rule authority | How large is the rule-decided share? |
+| MCSC | A set of rows, per arm | Resolved symbolic predictions with the true labels, class by class | How much of each class do the rules get right? |
+| Shapley value | One operator group | A post-region outcome over all 16 coalitions | How much of the recovery is credited to the group? |
+
 ### 3.5.7 The problem, formally
 
 For each scenario, with seeds as the inferential unit and every quantity a paired within-seed difference averaged over seeds, the thesis estimates the following:
 
-**Table 3.7 — The formal estimands**
+**Table 3.11 — The formal estimands**
 
 | Sub-problem | Estimand | Hypothesis test |
 |---|---|---|
@@ -326,7 +489,7 @@ For each scenario, with seeds as the inferential unit and every quantity a paire
 | P4 (RQ4) | The area between the per-window MCC trajectories of each arm and of $`F`$, and the same for coverage, post region | Estimation only, with a joint 95% bootstrap region over seeds |
 | P5 (RQ5) | $`\Delta_5 = \mathrm{MCC}(M\text{-drift}) - \mathrm{MCC}(N)`$, post region, and its variation across moderators | H5: two-sided |
 
-**Table 3.8 — Notation used in the formal statement**
+**Table 3.12 — Notation used in the formal statement**
 
 | Symbol | Meaning |
 |---|---|
@@ -349,7 +512,7 @@ For each scenario, with seeds as the inferential unit and every quantity a paire
 | $`\varphi_g`$ | Shapley value of group $`g`$ (not to be confused with the threshold $`\phi`$) |
 | $`\Delta_1, \Delta_2, \Delta_3, \Delta_5`$ | Estimands of RQ1, RQ2, RQ3 and RQ5 |
 
-**Figure 3.3 — The formal problem as a pipeline**
+**Figure 3.10 — The formal problem as a pipeline**
 
 ```mermaid
 flowchart LR
@@ -359,7 +522,8 @@ flowchart LR
     A --> B2["Arm M-drift<br/>all groups, drift-timed"]
     A --> B3["Arm M-per<br/>all groups, scheduled"]
     A --> B4["14 knockout arms K-S"]
-    B0 & B1 & B2 & B3 & B4 --> O["Per-window outcomes<br/>MCC, coverage, MCSC,<br/>V_r(w), F_r(w), states"]
+    A --> B5["Secondary arms<br/>M-lag, M-lf, M-reb"]
+    B0 & B1 & B2 & B3 & B4 & B5 --> O["Per-window outcomes<br/>MCC, coverage, MCSC,<br/>V_r(w), F_r(w), states"]
     O --> E["Paired, seed-level<br/>estimands Δ₁ … Δ₅"]
 ```
 
@@ -397,7 +561,19 @@ Harmful authority acts through $`H`$ and protective authority through $`B`$. $`H
 
 **Property 5 (identical rules, identical decisions).** Two rule-layer arms with the same neural trajectory, the same initial rules and the same $`\lambda`$ share the same threshold and the same neural score. They can decide differently only on rows where their active rules give a different resolved cover or a different symbolic score. Rows on which the active rules act identically in both arms therefore contribute no differing decision.
 
-**Figure 3.4 — The fate of one row under conditions (i) and (ii)**
+Table 3.13 sums up the five properties.
+
+**Table 3.13 — The five properties, and what each rules out**
+
+| # | Property | Stated under (i) and (ii)? | What it rules out |
+|---|---|---|---|
+| 1 | Agreement changes nothing | Yes | A changed decision on a row where rule and detector agree |
+| 2 | Only disagreement can change a decision | Yes | A changed decision on an uncovered row, or by a rule too weak to cross the threshold |
+| 3 | Every changed decision is either help or harm | Yes | A changed decision that is neutral. The identity holds for counts, not for MCC |
+| 4 | Recovery is shared out exactly | No | Recovery that no operator group is credited with |
+| 5 | Identical rules, identical decisions | No | Different decisions of two rule-layer arms on rows where their active rules act identically |
+
+**Figure 3.11 — The fate of one row under conditions (i) and (ii)**
 
 ```mermaid
 flowchart TD
@@ -416,9 +592,9 @@ flowchart TD
     class H bad
 ```
 
-**How strong is a rule?** Property 2 fixes how far a rule can overrule the detector at each weight. Table 3.9 evaluates the most extreme case, a rule with a symbolic score of 0 or 1, at a common threshold of 0.5.
+**How strong is a rule?** Property 2 fixes how far a rule can overrule the detector at each weight. Table 3.14 evaluates the most extreme case, a rule with a symbolic score of 0 or 1, at a common threshold of 0.5.
 
-**Table 3.9 — Reach of rule authority at each weight (calculated; common threshold 0.5, maximally confident rule)**
+**Table 3.14 — Reach of rule authority at each weight (calculated; common threshold 0.5, maximally confident rule)**
 
 | $`\lambda`$ (neural weight) | A benign rule can overrule an attack decision up to a neural probability of | An attack rule can overrule a benign decision down to a neural probability of |
 |---|---|---|
@@ -428,6 +604,22 @@ flowchart TD
 
 At $`\lambda = 0.5`$ a fully confident rule can overrule the detector however sure the detector is, short of absolute certainty. At 0.9 it can do so only when the detector is nearly undecided. The factor levels of $`\lambda`$ therefore span the range from *equal authority* to *tie-breaker*.
 
+Figure 3.12 draws Table 3.14. The gap between the lines is the range of neural probabilities at which a fully confident rule of the other class can overrule the detector.
+
+**Figure 3.12 — The reach of a fully confident rule narrows as the neural weight grows (calculated; values of Table 3.14)**
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b82d0, #d9622b, #4c9a6a"}}}}%%
+xychart-beta
+    title "Reach of a fully confident rule, common threshold 0.5"
+    x-axis ["λ = 0.5", "λ = 0.7", "λ = 0.9"]
+    y-axis "Neural probability" 0 --> 1
+    line [1.00, 0.71, 0.56]
+    line [0.00, 0.29, 0.44]
+```
+
+*Upper line: how high the neural probability can be and still be overruled by a benign rule. Lower line: how low it can be and still be overruled by an attack rule.*
+
 **What this means for the four states.** The states of Table 1.9 limit how *often* a rule and the detector disagree. They do not settle who is right when they do, because validity is measured over all covered rows and help or harm arises only on the rows of disagreement. If every disagreement changes the decision, the net effect on the rows of one rule is
 
 ```math
@@ -436,7 +628,7 @@ B - H = n \left( \mathrm{acc}_{\text{rule}} - \mathrm{acc}_{\text{detector}} \ri
 
 where $`n`$ is the number of its covered rows and the accuracies are measured on them. A rule therefore helps where it is *more accurate than the detector*, whatever its state.
 
-**Table 3.10 — The four rule states and their possible effect on decisions, relative to the neural detector alone (under conditions (i) and (ii); thresholds of the frozen protocol)**
+**Table 3.15 — The four rule states and their possible effect on decisions, relative to the neural detector alone (under conditions (i) and (ii); thresholds of the frozen protocol)**
 
 | State | How often rule and detector disagree | Possible effect on decisions |
 |---|---|---|
@@ -445,7 +637,7 @@ where $`n`$ is the number of its covered rows and the accuracies are measured on
 | Faithful but invalid | On about one covered row in ten at most | Small in either direction: rule and detector are mostly wrong together |
 | Invalid and unfaithful | Often | **Can harm**, if the detector is more accurate on these rows. Can still help, if the detector is worse still |
 
-**Table 3.11 — Why the state alone does not decide the sign (invented numbers; 1,000 covered rows; every disagreement changes the decision)**
+**Table 3.16 — Why the state alone does not decide the sign (invented numbers; 1,000 covered rows; every disagreement changes the decision)**
 
 | State | Rule correct | Rule agrees with detector | Detector correct | Help $`B`$ | Harm $`H`$ | Net |
 |---|---|---|---|---|---|---|
@@ -469,9 +661,9 @@ Three consequences are carried into the design.
 
 ## 3.6 The five sub-problems
 
-Table 3.12 gives the five sub-problems side by side. The subsections then take each in turn.
+Table 3.17 gives the five sub-problems side by side. The subsections then take each in turn.
 
-**Table 3.12 — The five sub-problems at a glance**
+**Table 3.17 — The five sub-problems at a glance**
 
 | | P1 (RQ1) | P2 (RQ2) | P3 (RQ3) | P4 (RQ4) | P5 (RQ5) |
 |---|---|---|---|---|---|
@@ -488,9 +680,25 @@ Table 3.12 gives the five sub-problems side by side. The subsections then take e
 
 *Why a difference-in-differences.* Fusing rules can cost detection **before** any drift, for example if fusion with fresh rules is itself slightly harmful. The post-region difference $`N - F`$ alone would then mix the cost of fusing *fresh* rules with the cost of *stale* rules. Subtracting the pre-region difference isolates the change from before to after the boundary (Amendment 1, D-2). Reading that change as the cost of *staleness* assumes that fusing fresh rules would have cost the same after the drift as before it. N and F alone cannot test that assumption. The post-only difference is still reported, labelled the **cost of rule authority**.
 
-**Figure 3.5 — Schematic of the difference-in-differences (invented shape, not data)**
+Figure 3.13 shows how four scores become one estimand, and where the assumption enters.
+
+**Figure 3.13 — From four MCC values to the cost of staleness**
 
 ```mermaid
+flowchart LR
+    N1["MCC of N, pre region"] --> G1["Pre-region gap:<br/>cost of fusing fresh rules"]
+    F1["MCC of F, pre region"] --> G1
+    N2["MCC of N, post region"] --> G2["Post-region gap:<br/>cost of rule authority"]
+    F2["MCC of F, post region"] --> G2
+    G1 --> D["Δ₁ = post gap minus pre gap:<br/>cost of staleness"]
+    G2 --> D
+    X["Assumed: fresh rules would have cost<br/>the same after the drift as before"] -. "needed for this reading" .-> D
+```
+
+**Figure 3.14 — Schematic of the difference-in-differences (invented shape, not data)**
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b82d0, #d9622b, #4c9a6a"}}}}%%
 xychart-beta
     title "Schematic only: how Δ₁ is read (not results)"
     x-axis ["pre-1", "pre-2", "pre-3", "post-1", "post-2", "post-3", "post-4"]
@@ -505,9 +713,20 @@ xychart-beta
 
 *Problem.* Among the four operator groups, attribute the recovery of post-region detection (and of MCSC) to each group.
 
-*Why Shapley over knockouts.* The groups interact. Reactivation can act only on rules that something else withdrew; addition can replace an incumbent. A single-group ablation therefore depends on which other groups are present. The Shapley value averages each group's marginal contribution over all $`2^3 = 8`$ coalitions of the other groups, using all $`2^4 = 16`$ arms. Because reactivation depends on withdrawal, Shapley credit can tilt toward withdrawal; the conjunctive claim rule (Chapter 4) guards against reading that tilt as dominance.
+*Why Shapley over knockouts.* The groups interact. Reactivation can act only on rules that something else withdrew; addition can replace an incumbent. A single-group ablation therefore depends on which other groups are present. The Shapley value averages each group's marginal contribution over all $`2^3 = 8`$ coalitions of the other groups, using all $`2^4 = 16`$ arms. Because reactivation depends largely on withdrawal, Shapley credit can tilt toward withdrawal; the conjunctive claim rule (Chapter 4) guards against reading that tilt as dominance.
 
-**Figure 3.6 — The 16 coalitions of operator groups (knockout lattice)**
+Table 3.18 shows how much each of the eight comparisons counts. The effect of a group added to frozen rules and its effect when all others are on weigh most.
+
+**Table 3.18 — Weight of the eight comparisons in the Shapley value of one group (calculated from the formula in §3.5.6)**
+
+| Other groups already on | Number of such coalitions | Weight of each comparison | Weight of the row |
+|---|---|---|---|
+| 0 (frozen rules) | 1 | 1/4 | 1/4 |
+| 1 | 3 | 1/12 | 1/4 |
+| 2 | 3 | 1/12 | 1/4 |
+| 3 (all the others) | 1 | 1/4 | 1/4 |
+
+**Figure 3.15 — The 16 coalitions of operator groups (knockout lattice)**
 
 ```mermaid
 flowchart BT
@@ -549,11 +768,46 @@ flowchart BT
 
 *Confound fixed by design.* In the primary drift-triggered arm, the drift signal is the same one that triggers neural updates. An $`M`$-drift advantage is therefore an advantage of **maintenance timed with detector updates by the supervised signal**, not of drift detection as such. Two secondary arms help interpret it. $`M`$-lag delays each $`M`$-drift opportunity by 10,000 rows; $`M`$-lf uses a label-free input-shift signal that does not trigger neural updates.
 
+Table 3.19 sets the four arms side by side. Only the first two carry the test.
+
+**Table 3.19 — The four arms of the timing question: what differs and what does not**
+
+| | M-drift | M-per | M-lag | M-lf |
+|---|---|---|---|---|
+| Opportunities open | At events of the supervised drift signal | At equally spaced clocks with a random phase | 10,000 rows after each opened M-drift opportunity | At events of a label-free input-shift signal |
+| Tied to the neural updates? | Yes: one signal triggers both | No | Only through M-drift, and later | No: its signal triggers no update |
+| Cap and evidence rule | The same | The same | The same | The same |
+| Role in RQ3 | Primary | Primary comparator | Secondary: helps to interpret | Secondary: helps to interpret |
+
+*The cap is the same, but the numbers of opportunities that M-drift and M-per actually open may differ. They are reported.*
+
 ### P4 — The accuracy–transparency trajectory (RQ4)
 
 *Problem.* Describe how each maintenance policy moves the hybrid's detection quality and its rule coverage over time, relative to the frozen arm.
 
 *Why trajectories, not a ratio.* Coverage differences can be near zero, which makes a ratio unstable. The thesis reports the two areas between trajectories, and their joint uncertainty.
+
+Figure 3.16 shows how the two areas are formed, and Table 3.20 how their signs are read.
+
+**Figure 3.16 — From trajectories to the two reported areas**
+
+```mermaid
+flowchart LR
+    A["MCC per window,<br/>maintained arm and F"] --> D1["Difference in<br/>each window"]
+    D1 --> S1["Area between the<br/>MCC trajectories"]
+    B["Coverage per window,<br/>maintained arm and F"] --> D2["Difference in<br/>each window"]
+    D2 --> S2["Area between the<br/>coverage trajectories"]
+    S1 --> R["Reported side by side,<br/>with their joint uncertainty"]
+    S2 --> R
+    R -. "not formed" .-> X["A ratio of the two:<br/>unstable near zero"]
+```
+
+**Table 3.20 — How the signs of the two areas, each taken against frozen rules, are read (by definition; not results)**
+
+| | Coverage area negative | Coverage area positive |
+|---|---|---|
+| **MCC area positive** | Better detection, with fewer rows decided with rules. This is the expected direction (Table 1.15) | Better detection, with more rows decided with rules |
+| **MCC area negative** | Worse detection, with fewer rows decided with rules | Worse detection, with more rows decided with rules |
 
 ### P5 — When rule authority helps (RQ5)
 
@@ -565,7 +819,7 @@ flowchart BT
 
 *Why the sign is open.* In spam filtering, frozen expert rules fused with an adaptive learner helped (Cormack & Lynam, 2007). With rules *distilled from* the detector, the rules may add little the detector does not already know, except where they are valid but unfaithful.
 
-**Figure 3.7 — What each moderator is expected to change, in terms of help (B) and harm (H) (hypotheses, not findings)**
+**Figure 3.17 — What each moderator is expected to change, in terms of help (B) and harm (H) (hypotheses, not findings)**
 
 ```mermaid
 flowchart LR
@@ -579,14 +833,18 @@ flowchart LR
 
 ## 3.7 What counts as an answer
 
-Each sub-problem has an answer whatever the data show. Table 3.13 lists the possible outcomes and the statement each licenses. The full outcome-to-claim map is in §4.12.8; it has been binding since the design was frozen on 22 December 2026.
+Each sub-problem has an answer whatever the data show. Table 3.21 lists the possible outcomes and the statement each licenses. The full outcome-to-claim map is in §4.12.8; it has been binding since the design was frozen on 22 December 2026, and was last amended on 24 December 2026, before any outcome existed.
 
-**Table 3.13 — Outcomes and what they license**
+**Table 3.21 — Outcomes and what they license**
 
 | Sub-problem | Possible outcome | Statement licensed |
 |---|---|---|
 | P1 | $`\Delta_1 > 0`$, rejected under Holm | "Stale rule authority costs detection beyond the cost of fusion itself" |
-| P1 | Not rejected | "Under these drifts, staleness did not measurably cost detection beyond the cost of fusion"; RQ2 is then reported without any recovery claim |
+| P1 | Not rejected | "Under these drifts, staleness did not measurably cost detection beyond the cost of fusion". One more sentence then says whether maintenance improved on frozen rules, made no measurable difference, or did harm |
+| P1 | $`\Delta_1 < 0`$, rejected under Holm | The same, and: "rule authority cost less after the shift than before it" |
+| P2 | $`\Delta_1 > 0`$ shown, but HR does not reject | "Stale rule authority costs detection, and this maintenance did not measurably improve on frozen rules" |
+| P2 | $`\Delta_1 > 0`$ shown, and HR rejects in the direction of recovery | "Maintaining the rules improves detection over frozen rules after the shift" |
+| P2 | $`\Delta_1 > 0`$ shown, and HR rejects in the direction of harm | "Stale rule authority costs detection, and maintaining the rules made detection worse" |
 | P2 | H2 rejects with $`\Delta_2 > 0`$, the single-group contrast agrees, and $`\varphi_{G_{wd}}`$ is the largest | "Withdrawal contributed more to the recovery than any other operator group", provided HR shows a recovery. "Most of the recovery" also needs its share to be shown to exceed one half |
 | P2 | H2 rejects with $`\Delta_2 < 0`$ | The same rule with the groups exchanged: "Addition and refinement contributed more to the recovery than any other operator group" if its conditions hold; otherwise "more credit, but not robustly" |
 | P2 | H2 rejects with $`\Delta_2 > 0`$, but another condition fails | "Withdrawal receives more Shapley credit than addition, but not robustly" |
@@ -597,7 +855,7 @@ Each sub-problem has an answer whatever the data show. Table 3.13 lists the poss
 | P4 | Any | The estimated trajectories and their joint uncertainty |
 | P5 | H5 rejected under Holm with $`\Delta_5 > 0`$ / not rejected / rejected with $`\Delta_5 < 0`$ | "Maintained rule authority helped / made no detectable difference / harmed", with moderators |
 
-**Figure 3.8 — How the thesis headline is selected (simplified from the frozen map)**
+**Figure 3.18 — How the thesis headline is selected (simplified from the frozen map)**
 
 ```mermaid
 flowchart TD
@@ -607,10 +865,10 @@ flowchart TD
     Q3 -- "No" --> A["Pattern A:<br/>staleness costs, maintenance improves<br/>on frozen rules, no loss shown<br/>against neural-only"]
     Q3 -- "Yes" --> B["Pattern B (cautionary):<br/>staleness costs, maintenance reduces<br/>but does not remove it"]
     Q2 -- "No" --> B2["Pattern D: recovery not shown<br/>Pattern E: maintenance did harm"]
-    A & B & B2 & C --> O["Overlays: RQ2 dominance wording, RQ3 four-way outcome,<br/>scope qualifiers (Amendment 2), 'on CIC-IDS2017 streams' unless<br/>the own tests of SC6 and SC7, or of SC5, support a wider claim"]
+    A & B & B2 & C --> O["Overlays: RQ2 dominance wording, RQ3 four-way outcome,<br/>scope qualifiers (Amendment 2), and the exact data: 'on average across<br/>the pooled streams', listed by dataset. Wider wording only if the own<br/>tests of SC6 and SC7, or of SC5, support it"]
 ```
 
-**Table 3.14 — Answers that would not count as answers**
+**Table 3.22 — Answers that would not count as answers**
 
 | Tempting statement | Why it is not accepted |
 |---|---|
@@ -627,9 +885,9 @@ flowchart TD
 
 ## 3.8 Why the problem cannot be answered by simpler means
 
-Several simpler designs suggest themselves. Each fails because of a specific confound. Table 3.15 lists them.
+Several simpler designs suggest themselves. Each fails because of a specific confound. Table 3.23 lists them.
 
-**Table 3.15 — Confounds and how the design removes them**
+**Table 3.23 — Confounds and how the design removes them**
 
 | Simpler design | Confound | How the design removes it |
 |---|---|---|
@@ -643,7 +901,7 @@ Several simpler designs suggest themselves. Each fails because of a specific con
 | Report whichever framing the results favour | Interpretation after the fact | Pre-registered **outcome-to-claim map** |
 | Let the detector or scheduler see the drift boundary | Information leakage | The boundary is **evaluator-only** |
 
-**Figure 3.9 — The causal structure the design must respect**
+**Figure 3.19 — The causal structure the design must respect**
 
 ```mermaid
 flowchart LR
@@ -671,7 +929,7 @@ flowchart LR
 
 ### 3.9.1 Assumptions
 
-**Table 3.16 — Assumptions on which every finding depends**
+**Table 3.24 — Assumptions on which every finding depends**
 
 | # | Assumption | Source | If violated |
 |---|---|---|---|
@@ -680,10 +938,10 @@ flowchart LR
 | A3 | Attack prevalence is held near-constant in controlled scenarios | Amendment 2, S1 | No claim about prevalence change |
 | A4 | Binary flow classification | Amendment 2, S4 | No claim about multiclass detection |
 | A5 | Conjunctive rules of at most four conditions, fused convexly | Amendment 2, S4 | No claim about other rule classes or authority-sharing mechanisms |
-| A6 | Logical (row) time for CIC-IDS2017 scenarios | Amendment 2, S6 | No wall-clock or deployment-time claim |
+| A6 | Logical (row) time for the constructed scenarios, on CIC-IDS2017 and on CSE-CIC-IDS2018 | Amendment 2, S6; study protocol, §11.6 | No wall-clock or deployment-time claim |
 | A7 | Inference is conditional on each fixed stream | Study protocol, §5.5 | Seed-level intervals describe algorithmic variability, not a population of environments |
 
-**Figure 3.10 — Which assumption carries which question**
+**Figure 3.20 — Which assumption carries which question**
 
 ```mermaid
 flowchart LR
@@ -711,9 +969,36 @@ A published or preprinted study that did any of the following would require the 
 
 Amendment 4 added the definition in (d) and the whole of (e). None of the built detectors opened so far meets either. CRISPR-AF (Muruganandham et al., 2026), the last one unread, was read on 23 December 2026: it evicts signatures for disuse, not on evidence that they are wrong, and has no neural partner (§2.11.2.3). MARTO (Manimekalai & Lavanya, 2025) comes closest to (e): it switches rule retirement off on its own, but has no identified adapting neural partner. Krishna and Reddy (2026) have such a partner, but do not test removal, and describe no record of it and no way back. Utsha et al. (2025), found and read on 24 December 2026, meet none of the five: their neural encoder is fixed, and pruning is an optional step whose effect on detection is not reported (§2.7.4.4).
 
+Figure 3.21 shows which question each condition touches. Table 3.25 shows how close the works named above come to the two conditions on removal.
+
+**Figure 3.21 — The five conditions, and what each would reopen**
+
+```mermaid
+flowchart LR
+    CA["(a) Frozen and maintained arms on<br/>a shared adaptive detector, with<br/>rule quality measured over time"] --> R1["RQ1"]
+    CB["(b) Drift-triggered against budget-matched<br/>periodic rule maintenance"] --> R3["RQ3"]
+    CC["(c) Combinatorial operator knockouts<br/>against frozen rules"] --> R2["RQ2"]
+    CD["(d) Governed symbolic forgetting,<br/>implemented in intrusion detection"] --> R2
+    CD --> FR["The framing"]
+    CE["(e) Removal tested on its own beside<br/>an adapting neural detector"] --> R2
+    R1 --> Z["Reassessed, and the<br/>reassessment reported"]
+    R2 --> Z
+    R3 --> Z
+    FR --> Z
+```
+
+**Table 3.25 — The nearest works to conditions (d) and (e), as described in this section**
+
+| Work | What comes close | What is missing |
+|---|---|---|
+| CRISPR-AF (Muruganandham et al., 2026) | It evicts signatures | Evidence that an evicted signature is wrong: the reason is disuse. A neural partner |
+| MARTO (Manimekalai & Lavanya, 2025) | It switches rule retirement off on its own; the closest to (e) | An identified adapting neural partner |
+| Krishna and Reddy (2026) | It has an adapting neural partner | A test of removal, a record of it, and a way back |
+| Utsha et al. (2025) | Pruning is an optional step | An adapting neural partner: the encoder is fixed. A reported effect of pruning on detection |
+
 ### 3.9.3 Residual uncertainty about the gap
 
-**Table 3.17 — Unread items that could narrow one research question**
+**Table 3.26 — Unread items that could narrow one research question**
 
 | Item | Why unread | Could affect |
 |---|---|---|
@@ -728,7 +1013,7 @@ The search is re-run between mid-January and mid-February 2027, and again before
 
 ## 3.10 Summary
 
-**Table 3.18 — The problem at a glance**
+**Table 3.27 — The problem at a glance**
 
 | Element | Statement |
 |---|---|
@@ -738,4 +1023,4 @@ The search is re-run between mid-January and mid-February 2027, and again before
 | Gap | No controlled empirical evidence on five questions (RQ1–RQ5) on a shared adaptive trajectory against neural-only, frozen-rule and budget-matched periodic comparators, plus operator knockouts |
 | Not claimed | Any novelty of mechanism; anything about human comprehension; robustness to attack |
 | Answer form | Paired, seed-level estimands with tests, margins, multiplicity control and an outcome-to-claim map, all fixed in the frozen protocol before any outcome |
-| Boundaries | Assumptions A1–A7; kill conditions (a)–(e); unread items in Table 3.17 |
+| Boundaries | Assumptions A1–A7; kill conditions (a)–(e); unread items in Table 3.26 |

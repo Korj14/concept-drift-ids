@@ -515,3 +515,81 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **What the visuals are not:** results. Each shows the design, a calculation, an invented example, a count of raw rows, or values published by others, and says which.
 - **Unchanged:** the gap, the questions, the kill conditions, the design and the study protocol. No detector has been trained and no outcome computed.
 - **Numbering:** almost all table and figure numbers in Chapters 1 to 4 changed. Numbers in earlier entries of this log refer to the numbering before this entry.
+
+## 24 December 2026 — Stage 3: the choices that the protocol leaves open
+
+- **Decided by:** Claude, on the owner's delegation (handoff to Stage 3). Made before any run on real data, and before the second detector was timed.
+- **What this is:** settings and readings that the protocol does not fix. None contradicts it, so there is no amendment. No scenario was used to choose any of them.
+
+**Synthetic data and tests**
+
+| Question | Choice | Why |
+|---|---|---|
+| Which synthetic streams? | Three kinds. (1) Tiny cases worked out by hand. (2) Generated traffic with several benign services and attack families, at full size (200,000 rows, 68 features) and at a tenth of it, with no change or with one designed change: a new benign service at once or on a ramp, a changed attack family, a new attack family. (3) Tables of made-up seed results for the analysis | Each tests something else: the rules of the operator, the whole system, the statistics |
+| Size of the planted effect | A mean difference of 0.06, seed-to-seed SD 0.04, 40 seeds | Twice the margin, with an SD that the design is meant to handle |
+| When does a repeated simulation agree with the protocol's figure? | If the two differ by at most three combined simulation standard errors | Allows for chance only |
+
+**Randomness**
+
+| Question | Choice | Why |
+|---|---|---|
+| Names of the random streams | The list in `rulelayer/seeds.py`. A name used at an update or an opportunity contains its clock, never the arm | Two arms that open at one clock see the same evidence |
+| Libraries that accept 32-bit seeds only | They get the first 32 of the 64 bits | Fixed rule |
+| Explained and background rows (§5.1) | Disjoint. The explained rows are drawn first, half from each decision; a shortage in one class is filled from the other | "As far as available" needs a rule |
+| Samples per explained row (GradientExplainer) | 200, the library default. The library computes row by row and takes about 30 seconds per call; the code draws the same random numbers and computes in batches. A test compares the two | Nothing is tuned; the result is the same |
+| Mutual information (P2) | `mutual_info_classif` of scikit-learn with its defaults | The common estimator |
+
+**Detectors, monitors, forest**
+
+| Question | Choice | Why |
+|---|---|---|
+| Drift detector after a detection | The `ADWIN` class of river 0.27.0 empties its window after every detection, also after a fall that is ignored (§5.2). It is used as it is | The protocol names the class |
+| Rise or fall? | Mean of the rows kept against mean of the rows dropped, from the window sums that the class reports | Equal to the wording of §5.2 |
+| Follow-up after 10,000 rows | Not moved by the evidence-horizon factor | The factor varies the evidence of the rules, not the detector |
+| Optimiser of the fallback for B2 | As B1: rates 0.001 and 0.0003, weight decay 0.0001 | It is a tabular MLP like B1 |
+| When is B2 infeasible? | If it does not fit into 4 GB of graphics memory at batch size 512, or if its 70 runs need more than 168 hours of continuous computing on the owner's computer. In the second case the owner is asked first whether to rent a machine | Fixed before any timing |
+| B2, details not in the protocol | As published: no normalisation before the first attention; no weight decay on tokens, normalisation and biases | "The published default" (§6) |
+| Forest: a class it has not seen | Probability 0. It learns the training rows before it scores anything | It has then seen both classes |
+
+**Rules and fusion**
+
+| Question | Choice | Why |
+|---|---|---|
+| Two covering rules of equal confidence | The rule that comes first by its text is named as the deciding one. The decision is the same | Only the bookkeeping depends on it |
+| Several matching rules with the same overlap | The first in the order of step 1 of §5.6 | The protocol's own order |
+| A fused score exactly at τ | The code compares λ(p − τ) + (1 − λ)(s − τ) with 0 | The rounding of a sum cannot overturn an agreement |
+| Threshold re-selected for each λ (sensitivity) | The symbolic score stays tied to the original τ. Only the cut on the hybrid score moves. It is chosen on development data with the initial rules | Otherwise the score and the threshold would chase each other |
+| Step 2 of §5.6 | Pairs in the order of step 1, each looked at once, by the state that the previous action left | "Updated after each action" |
+
+**Outcomes**
+
+| Question | Choice | Why |
+|---|---|---|
+| From which row does "first invalid window" count? | From the row at which the last label of that window has matured (§7). A date after the end of the stream counts as censored | The same dating as for validity |
+| Rules that return | Every active period of a rule is counted by itself, from its first active row to the publication that ends it | A rule withdrawn twice has two lags |
+| Withdrawal lag | Keeps its sign. A negative lag means that the rule was withdrawn before its first invalid window was known | Hiding it would flatter the maintained arms |
+| False withdrawal: "the window before" | The last window that had ended when the rule was withdrawn | |
+| Reasons for withdrawal | Quality failure; atomic replacement (step 1); merge; demotion against a rule of the other class (step 2); rebuild | The fifth reason is not in §7 and is shown by itself |
+| Windows with one class only | MCC, PR-AUC, precision, recall, F1, FPR and MCSC are "not available" and counted. With both classes but no predicted attack, precision and F1 are 0 | One rule for all scores |
+| Temporal consistency across the boundary | Belongs to the region of the later window | |
+| RQ5 moderator | Post region only. The window before may be the last one before the boundary. A rule that was not active then falls under "every other state" | |
+
+**Analysis**
+
+| Question | Choice | Why |
+|---|---|---|
+| Shapley interactions | The pairwise Shapley interaction index | The standard companion of the Shapley value |
+| Test on 20%-trimmed means | Yuen's standard error (winsorised variance), t with h − 1 degrees of freedom, at the Holm level that the hypothesis was tested at | The usual one-sample version |
+| Sign-flip test | p = (1 + count) / (1 + 100,000). For equivalence, the differences are shifted by the margin, once to each side | Never exactly 0 |
+| Joint region of RQ4 | An ellipse from 10,000 draws of seeds: centre and covariance of the draws, scaled so that it holds 95% of them | Simple and reproducible |
+
+**Data and sealing**
+
+| Question | Choice | Why |
+|---|---|---|
+| Corrected CIC-IDS2017: order of the files, columns of the selection hash | Monday to Friday. The 76 matching columns. Pool names, scenario names and seeds as in the original | "By the same recipe" |
+| Where are sealed results? | In `outputs/`, which Git ignores. Programs print only the status of a run. One program opens results. It asks for the record of Stage 6; after a no-go it opens the values of the early check only | Reading a result by accident must not be possible |
+| What goes into Git? | The hashes of all sealed files | A later change would show |
+
+- **A pointer that is off:** protocol §6 refers to §11.3 for the time units of SC5. They are in §11.5. The meaning is clear, so the text is left as it is.
+- **Unchanged:** the gap, the questions, the design and the study protocol. No detector has been trained on real data and no outcome computed.

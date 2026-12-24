@@ -14,6 +14,15 @@ A study of a network intrusion detector in which a validated rule layer shares d
 | [`docs/design-review.md`](docs/design-review.md) | Record of the checks made on the design by Claude agents, and of the datasets screened |
 | [`docs/decision-log.md`](docs/decision-log.md) | Decisions in force, with dates and reasons |
 | [`docs/loose-ends.md`](docs/loose-ends.md) | What Stages 1 and 2 left open, who has to act, and by when |
+| [`rulelayer/`](rulelayer/), [`tests/`](tests/) | The code of the study and its tests |
+
+**To run the tests** (Python 3.12.10; they need no dataset):
+
+```
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt
+.venv/Scripts/python -m pytest
+```
 
 **Not in the repository:**
 - `private/`: literature notes and papers, kept in a separate private repository;

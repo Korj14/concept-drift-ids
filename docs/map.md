@@ -13,7 +13,7 @@
 - **Main outcome:** MCC after the change. 40 to 120 seeds per scenario. What may be claimed for each pattern of results is fixed in advance (protocol §8.7).
 - **Known and conceded:** drift-triggered updates, evolving rules, versioned rules, and trigger against schedule for *models*. None of these is claimed as new.
 - **Expected:** stale rules cost something; trigger and schedule come out about equal. A null result is reported as such.
-- **Nothing has been coded, trained or run for this study.**
+- **No detector has been trained on real data, and there is no result.** The code is being written and tested on made-up traffic (Stage 3).
 
 ## 2. What to read for which task
 
@@ -34,6 +34,8 @@
 | The specification, frozen; it changes only by a dated amendment | [`study-protocol.md`](study-protocol.md), Git tag `design-v1.3` |
 | The governing gap, questions and kill conditions, with Amendments 1–9 | [`research-gap.md`](research-gap.md) |
 | The thesis: introduction, review, problem, solution. Chapters 5–8 are written with Stages 3–7 | [`thesis/`](../thesis/00-front-matter.md) |
+| The code, its tests and the pinned versions | [`rulelayer/`](../rulelayer/), [`tests/`](../tests/), [`requirements.txt`](../requirements.txt) |
+| Counts and hashes of the scenario streams | [`rulelayer/manifest.json`](../rulelayer/manifest.json); the streams themselves are in `data/streams/` |
 | Charts of the thesis, and the one script that draws them all | [`thesis/figures/`](../thesis/figures/make_figures.py) |
 | Notes of every search round, and 34 papers as PDF | `private/literature-review/` (a separate private repository) |
 | Small check scripts, including independent recounts of the datasets | `private/tools/` |
@@ -73,22 +75,7 @@
 
 **Saves much computing:** all 14 knockouts, and M-reb, share M-drift's clocks and evidence, so candidates are generated and validated once per opportunity and reused. Only what each arm publishes differs.
 
-**Choices the protocol leaves open.** They were found by a cold reading on 23 December 2026. Settle each in the decision log before the part that uses it is frozen, and before any run on real data. If a choice would contradict the protocol instead of filling a gap, it needs an amendment.
-
-| Open choice | Protocol |
-|---|---|
-| Synthetic streams: the generator, the size of the planted effect, and how close repeated simulation figures must come | §9, §10 |
-| Names of the random streams. Seeds for candidate generation must depend on the opportunity, never on the arm, or the evidence differs between knockouts | §3, §5.2 |
-| Mutual-information estimator for P2; number of samples for the SHAP explainer; whether its background rows may overlap the explained ones | §5.1, §6 |
-| When B2 counts as infeasible; optimiser settings and adaptation rate of its fallback | §6 |
-| Whether the symbolic score also uses the threshold re-selected for each λ | §5.1, §5.6, §8.3 |
-| From which row "first invalid window" is measured, for withdrawal lag and time to first invalid state | §7 |
-| PR-AUC, precision, recall and F1 in windows with one class (possible in SC5) | §7 |
-| The Shapley interaction index; the standard error of the test on trimmed means; how the joint bootstrap region is built | §8.1–8.3 |
-| Corrected data: order of the five files; which columns enter the selection hash | §11.5 |
-| The tie-break when two rules of equal confidence cover a row; rounding when a fused score falls exactly on τ | §5.6, §8.1 |
-| How the forest's probabilities are read when a class has not been seen; handling of its first rows | §4.1 |
-| Where sealed outcomes are stored, and who or what can open them | §9 |
+**Choices the protocol leaves open.** They were found by a cold reading on 23 December 2026. All were settled on 24 December 2026, with others found on the way: decision log, "Stage 3: the choices that the protocol leaves open".
 
 ## 5. Traps
 

@@ -8,7 +8,7 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stages 1 and 2 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.3: version 1.0 with three dated amendments), without review by an independent person: the owner decided that the study does without one. The datasets are chosen: seven scenarios from CIC-IDS2017, CSE-CIC-IDS2018 and APPRAISE. Two comparisons and an early check were added on the owner's decision. No design question is open; small implementation choices are listed in the [map](map.md), §4. Stage 3 (Implementation) is next. Nothing has been implemented or run.**
+**Stages 1 and 2 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.3: version 1.0 with three dated amendments), without review by an independent person: the owner decided that the study does without one. The datasets are chosen: seven scenarios from CIC-IDS2017, CSE-CIC-IDS2018 and APPRAISE. Two comparisons and an early check were added on the owner's decision. No design question is open. Stage 3 (Implementation) is in progress: see its table below. The code runs on made-up traffic only. No detector has been trained on real data, and there is no result.**
 
 The thesis is written alongside the work: when a stage finishes, its part of [`thesis/`](../thesis/00-front-matter.md) is written before the next stage goes on.
 
@@ -16,7 +16,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 |---|---|---|
 | 1. Research definition | Title, literature review, research gap and questions, scope | **Complete** (with the open literature items below) |
 | 2. Design | A complete, frozen study protocol and scenario specifications | **Complete**, frozen 22 December 2026; amended the same day and on 24 December |
-| 3. Implementation | Code, tested on synthetic data | Not started |
+| 3. Implementation | Code, tested on synthetic data | **In progress**, since 24 December 2026 |
 | 4. Compute planning and early check | A compute budget from synthetic timing; then a go or no-go from the early check (protocol §10.1) | Not started |
 | 5. Experiments | All runs recorded | Not started |
 | 6. Verification | Integrity and completeness checked before outcomes are read | Not started |
@@ -59,9 +59,25 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 2.5 Design frozen, with a recorded hash | **Done**, 22 December 2026 | Decision log, entries "Design frozen" and "Changes after Round 7"; Git tags `design-v1.0`, `design-v1.1`, `design-v1.2` and `design-v1.3` |
 | 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026; read and accepted by the owner, 23 December 2026. Expanded on 24 December 2026 to show the whole design of protocol 1.3, with two new sections (§§4.3.5 and 4.13.2); the owner has not read this part. The thesis now has 387 tables and 355 figures | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
 
-## Stages 3–7 — not started
+## Stage 3: Implementation — in progress
 
-Nothing has been coded, run or measured for this study.
+The code is in [`rulelayer/`](../rulelayer/), its tests in [`tests/`](../tests/). Real rows are used only to build, count and hash the scenario streams. Everything else runs on synthetic (made-up) traffic.
+
+| Step | State | Proof |
+|---|---|---|
+| 3.1 Environment: pinned versions, test runner, layout | **Done**, 24 December 2026 | [`requirements.txt`](../requirements.txt), [`pytest.ini`](../pytest.ini) |
+| 3.2 Choices that the protocol leaves open | **Done**, 24 December 2026 | Decision log, "Stage 3: the choices that the protocol leaves open" |
+| 3.3 Scenario streams SC1–SC7, EC1, EC2, and SC1–SC4 on the corrected data | **Done**, 24 December 2026. All row counts equal the protocol. Every stream was built twice with the same hashes. The ten streams from CIC-IDS2017 were also rebuilt by separately written code: every value, label and position is equal. For SC5 the counts, and for SC6 and SC7 the size of each pool, were confirmed by separate code | [`rulelayer/manifest.json`](../rulelayer/manifest.json); `private/tools/rebuild_2017.py`, `recount_appraise.py`, `pass18.py` |
+| 3.4 Synthetic streams | In progress | |
+| 3.5 Detector and its recording (Phase A) | In progress | |
+| 3.6 Rules, gate, lifecycle operator, fusion | In progress | |
+| 3.7 All 21 arms on one recording (Phase B) | In progress | |
+| 3.8 Factor modules, second detector and its fallback, adaptive random forest | In progress | |
+| 3.9 Outcomes, analysis, claim map | In progress | |
+| 3.10 Records, restart after an interruption, sealing, seed-number rule, verdict of the early check | Not started | |
+| 3.11 Full run on synthetic data; code frozen; Chapter 5 of the thesis | Not started | |
+
+## Stages 4–7 — not started
 
 ## Earlier work (archived)
 

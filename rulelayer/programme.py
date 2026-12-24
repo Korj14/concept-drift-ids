@@ -59,14 +59,24 @@ def _sum(statuses) -> str:
     return hashlib.sha256("".join(lines).encode()).hexdigest()
 
 
+def _before_amendment(store, statuses) -> list:
+    """The runs of the early check, if the owner amended the scenarios after its no-go (10.1). They keep the
+    version of the program that made them, which the note of the check records."""
+    early = store and store.note("early-check")
+    if not early or early["verdict"] != "no-go" or not early.get("owner_decision") or early["run_sha256"] == run_hash():
+        return []
+    return [s for s in statuses if s["job"] == "check" and s["run_sha256"] == early["run_sha256"]]
+
+
 def _sound(store, statuses) -> list:
     """Integrity and isolation of a set of runs. Returns what is wrong."""
     wrong = []
     # An error found later in the part that only reads the runs can be corrected in the open: the program is
     # frozen again, and the runs stand, because the part that made them is the same (9).
-    if len({s["run_sha256"] for s in statuses}) > 1:
+    apart = _before_amendment(store, statuses)
+    if len({s["run_sha256"] for s in statuses if s not in apart}) > 1:
         wrong.append("the runs were made by more than one version of the code")
-    if any(s["run_sha256"] != run_hash() for s in statuses):
+    if any(s["run_sha256"] != run_hash() for s in statuses if s not in apart):
         wrong.append("the part of this program that makes the runs is not the one that made them")
     if any(s["scenario"] in SCENARIOS for s in statuses) and frozen_code() != code_hash():
         wrong.append("this program is not the frozen one")
@@ -82,6 +92,11 @@ def _sound(store, statuses) -> list:
             twin = seen.setdefault((s["scenario"], s["job"], made), s["seed"])
             if twin != s["seed"]:
                 wrong.append(f"{name}: the same recording as seed {twin}")
+            # the outcomes hold the times of the run, so no two are alike
+            result = s["files"].get("outcomes.json.gz")
+            twin = seen.setdefault((s["scenario"], s["job"], "outcomes", result), s["seed"])
+            if result and twin != s["seed"]:
+                wrong.append(f"{name}: the same outcomes as seed {twin}")
             if s["job"] != "forest" and s["phase_a_sha256"] != s["phase_a_sha256_after"]:
                 wrong.append(f"{name}: the recording of the detector was changed by an arm")
     return wrong
@@ -115,7 +130,7 @@ def early_check(store) -> dict:
     wrong = _sound(store, everything)
     if wrong:
         raise SystemExit("no verdict: " + "; ".join(wrong[:5]))
-    note = {"verdict": _verdict(store, everything), "sealed_sha256": _sum(everything), "code_sha256": code_hash(), "given": _now()}
+    note = {"verdict": _verdict(store, everything), "sealed_sha256": _sum(everything), "code_sha256": code_hash(), "run_sha256": run_hash(), "given": _now()}
     write_json(store.root / "early-check.json", note)
     return note
 
@@ -155,12 +170,14 @@ def early_values(store, reason="early check, after a no-go") -> dict:
 
 # ------------------------------------------------------------------ the number of seeds (8.5)
 def seed_numbers(store, n_max=MAX_SEEDS) -> dict:
-    """Fixes n_final for every scenario whose first 40 seeds have ended. A number is never changed."""
+    """Fixes n_final for every scenario whose first 40 seeds have ended. A number is never lowered. It is changed
+    only if the program was corrected after the freeze and the corrected rule asks for more seeds (9)."""
     note = store.note("seed-numbers") or {}
     if any(x["n_max"] != n_max for x in note.values()):
         raise SystemExit(f"other scenarios have their number with another upper limit than {n_max} (--n-max)")
     for r, scenario in names(store).items():
-        if r in CHECK or scenario in note:
+        old = note.get(scenario)
+        if r in CHECK or old and old["code_sha256"] == code_hash():
             continue
         runs, missing = _complete(store, scenario, "primary", _seeds(scenario, FIRST_SEEDS))
         if missing:
@@ -168,9 +185,19 @@ def seed_numbers(store, n_max=MAX_SEEDS) -> dict:
         wrong = _sound(store, runs)
         if wrong:
             raise SystemExit(f"{scenario}: no number: " + "; ".join(wrong[:5]))
-        note[scenario] = _number(store, runs, n_max) | {"n_max": n_max, "given": _now()}
+        new = _number(store, runs, n_max) | {"n_max": n_max, "given": _now(), "code_sha256": code_hash()}
+        if old and new["n_final"] < old["n_final"]:  # the runs stand
+            new |= {"by the corrected rule": new["n_final"], "n_final": old["n_final"]}
+        note[scenario] = new | ({"earlier": old} if old else {})
     write_json(store.root / "seed-numbers.json", note)
     return note
+
+
+def _follows(store, scenario, note) -> bool:
+    """Is a number of seeds the one that the rule of this program gives?"""
+    now = _number(store, _complete(store, scenario, "primary", _seeds(scenario, FIRST_SEEDS))[0], note["n_max"])
+    kept = "earlier" in note and note["n_final"] == note["earlier"]["n_final"] > now["n_final"]
+    return note == note | now or kept and note == note | now | {"n_final": note["n_final"], "by the corrected rule": now["n_final"]}
 
 
 def _number(store, runs, n_max) -> dict:
@@ -194,7 +221,7 @@ def run_everything(store, workers, n_max=MAX_SEEDS, part="all"):
     """The first 40 seeds, the runs of 10 seeds, the seed rule, the remaining seeds. It can be stopped
     at any time and started again. The second detector uses the graphics card, one run at a time: this
     part may run beside the others ("graphics" and "processor")."""
-    for again in range(1 if part == "graphics" else 2):  # the second time with the numbers of seeds known
+    for again in range(2):  # the second time with the numbers of seeds known, and with what was interrupted
         for (scenario, job), seeds in planned(store).items():
             graphics = job == "detector-B2"
             if job != "check" and part in ("all", "graphics" if graphics else "processor"):
@@ -295,12 +322,13 @@ def _streams(store, scenario, jobs) -> list:
     for job in jobs:
         for s in store.runs(scenario, job):
             if s["state"] == "done":
-                seen[version_of(job)].add(s["stream_sha256"])
+                seen[version_of(job)].add((s["stream_sha256"], s["boundary"]))
     out = [f"{scenario}: runs read different data" for v in seen.values() if len(v) > 1]
     if scenario in SCENARIOS:
-        from .scenarios import recorded_hash
+        from .scenarios import recorded
 
-        out += [f"{scenario}: the data are not those of the manifest" for x, v in seen.items() if v and v != {recorded_hash(scenario, x)}]
+        want = {x: (recorded(scenario, x)["stream_sha256"], recorded(scenario, x)["boundary"]) for x in seen}
+        out += [f"{scenario}: the data are not those of the manifest" for x, v in seen.items() if v and v != {want[x]}]
     return out
 
 
@@ -325,13 +353,14 @@ def verify(store) -> dict:
     # an update of the operating system in the course of the runs is reported, and is no fault
     libraries = {json.dumps({k: v for k, v in s["versions"].items() if k != "system"}, sort_keys=True) for s in everything}
     checks["one set of library versions"] = [] if len(libraries) <= 1 else ["several"]
+    devices = {(s["job"] == "detector-B2", s["device"]) for s in everything if s["state"] == "done" and s["job"] != "forest"}
+    checks["each detector ran on one kind of processor"] = [] if len(devices) == len({b for b, _ in devices}) else ["several"]
     checks["the data are those of the manifest"] = [x for sc in dict.fromkeys(s for s, _ in plan) for x in _streams(store, sc, sorted({j for s, j in plan if s == sc}))]
     numbers = store.note("seed-numbers") or {}
     checks["one upper limit for the numbers of seeds"] = ["several"] if len({x["n_max"] for x in numbers.values()}) > 1 else []
     checks["the numbers of seeds follow the rule"] = closed or [
-        sc for r, sc in names(store).items() if r not in CHECK and (
-            sc not in numbers or numbers[sc] != numbers[sc] | _number(store, _complete(store, sc, "primary", _seeds(sc, FIRST_SEEDS))[0], numbers[sc]["n_max"]))
-    ]  # fmt: skip
+        sc for r, sc in names(store).items() if r not in CHECK and (sc not in numbers or not _follows(store, sc, numbers[sc]))
+    ]
     early = store.note("early-check")
     order = [s for s in everything if s["job"] != "check" and early and s["finished"] and s["finished"] < early["given"]]
     checks["the early check came first"] = ["no verdict"] if not early else [f"{len(order)} runs are older"] if order else []
@@ -340,7 +369,10 @@ def verify(store) -> dict:
         checks["the early check came first"].append("its sealed files are not those of the verdict")
     if early and early["verdict"] != "go" and not early.get("owner_decision"):
         checks["the early check came first"].append(f"{early['verdict']}, and no decision of the owner on record")
-    checks["the verdict of the early check follows from its runs"] = closed or ([] if early and _verdict(store, of_check) == early["verdict"] else ["another verdict"])
+    verdict = None if unsound or not early else _verdict(store, of_check)
+    # if the program was corrected since, and says something else now, the owner decides in the open (9)
+    settled = early and (verdict == early["verdict"] or early["code_sha256"] != code_hash() and early.get("owner_decision"))
+    checks["the verdict of the early check follows from its runs"] = closed or ([] if settled else ["another verdict"])
     inside = []
     if not unsound:
         for s in everything:
@@ -355,7 +387,8 @@ def verify(store) -> dict:
         "failed": [{k: s[k] for k in ("scenario", "job", "seed", "error")} for s in everything if s["state"] == "failed"],
         "arms_failed": [{"scenario": s["scenario"], "job": s["job"], "seed": s["seed"], "arms": s["arms_failed"]} for s in everything if s.get("arms_failed")],
         "set_aside": [{k: s[k] for k in ("scenario", "job", "seed", "state", "error")} for s in store.attempts()],
-        "programs": sorted({s["code_sha256"] for s in everything}), "systems": sorted({s["versions"].get("system", "") for s in everything}),
+        "programs": sorted({s["code_sha256"] for s in everything if s["job"] != "check"}), "programs_of_check": sorted({s["code_sha256"] for s in of_check}),
+        "amended_after_no_go": bool(_before_amendment(store, everything)), "early_check_now": verdict, "systems": sorted({s["versions"].get("system", "") for s in everything}),
         "n_max": sorted({x["n_max"] for x in numbers.values()}), "early_check": early and early["verdict"],
         "sealed_sha256": _sum(everything), "records_sha256": before, "files": files,
     }  # fmt: skip
@@ -503,8 +536,16 @@ def _history(store, record) -> list:
             if (store.root / name).exists():
                 (store.root / name).replace(store.root / f"earlier-{before[:8]}-{name}")
     out = [f"This report was written by the program {now[:8]}."]
-    if record["programs"] != [now]:
-        out.append(f"The runs were made by {', '.join(p[:8] for p in record['programs'])}. The part of the program that makes the runs is the same; the rest was changed later, for the reason in the decision log.")
+    made = sorted(set(record["programs"]) | (set() if record["amended_after_no_go"] else set(record["programs_of_check"])))
+    if made != [now]:
+        out.append(f"The runs were made by {', '.join(p[:8] for p in made)}. The part of the program that makes the runs is the same; the rest was changed later, for the reason in the decision log.")
+    if record["amended_after_no_go"]:
+        out.append(f"The early check was run by {', '.join(p[:8] for p in record['programs_of_check'])}. After its verdict the scenarios were amended, with knowledge of its values. The decision is in the decision log.")
+    if record["early_check_now"] != record["early_check"]:
+        out.append(f"The corrected program gives the early check the verdict {record['early_check_now']} in the place of {record['early_check']}. The decision of the owner is in the decision log.")
+    for s, x in sorted((store.note("seed-numbers") or {}).items()):
+        if "earlier" in x and ("by the corrected rule" in x or x["n_final"] != x["earlier"]["n_final"]):
+            out.append(f"{s}: the corrected rule asks for {x.get('by the corrected rule', x['n_final'])} seeds, the earlier one for {x['earlier']['n_final']}; {x['n_final']} were run.")
     out += [f"An earlier report by another version of the program is kept: {p.name}." for p in sorted(store.root.glob("earlier-*-claims.md"))]
     if len(record["systems"]) > 1:
         out.append(f"The operating system changed in the course of the runs: {'; '.join(record['systems'])}.")

@@ -672,3 +672,21 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Unchanged:** the gap wording, the questions, the kill conditions, the scenarios, arms, estimands, hypotheses, margins, primary tests, the seed rule and the early check.
 - **SHA-256** of `docs/study-protocol.md` as stored in Git: `a53358e41b4a06d4a6548b331c5ce42dc6113acaf0bf02a53cca37d3a5331b43`. Git tag `design-v1.4`.
 - **Replaces:** the hash of the protocol in the entry "Two comparisons and an early check added; protocol 1.3", and the extent of the corrected-data runs in the entry "Changes after Round 7".
+
+## 25 December 2026 — Stage 3: what an eighth reading of the code settled
+
+- **Decided by:** Claude, on the owner's delegation. A Claude agent without knowledge of the drafting read the newest parts of the program after protocol 1.4 had been fixed. It recomputed the numbers and found none wrong. It found three ways in which the results could have been lost or blocked, five gaps in what the verification notices, and seven sentences that said too much or too little. All are corrected, each with a test.
+- **No change of the protocol.** Every point below is a gap that the protocol leaves open.
+
+| Question | Settled | Why |
+|---|---|---|
+| A claim on the "largest share" in the wider wording (§8.7). The further streams have to confirm only the recovery and the order of withdrawal and addition | The condition stays. The sentence says that they confirm just this. The four shares on the further streams stand beside it, with a remark if another group leads there | "Confirmed" must not cover what was not asked |
+| After a no-go the owner may amend the scenarios (§10.1). That changes the program that made the check | The runs of the check keep their version, on record. The report says that the scenarios were amended, and that the values of the check were known | Otherwise the verification would have refused all later runs |
+| An error found after the freeze in the part that makes the runs, when the early check has already given its verdict (§9, §10.1) | "All runs" includes the check. It is run again with the corrected program, and its new verdict counts. Both verdicts are reported | §10.1 forbids a second try with the same program, not the repair of an error |
+| An error found after the freeze in the seed rule (§8.5, §9) | The number of seeds is computed again. If it is larger, the missing seeds are run. If it is smaller, all runs stay | No run is ever dropped |
+| An error found after the freeze in the verdict of the early check | If the corrected verdict differs, the owner decides, and the report gives both | §10.1 leaves what follows from a verdict to the owner |
+| What counts as stopped by the computer (§8.6) | Also: a library that Windows cannot load, and a graphics card that no longer answers. An assertion on the card is an error of the code, and stays a failure | Windows reports a lack of memory in this form, too |
+| What the fingerprint of the program covers | Also the list of streams with their hashes | Otherwise other streams could pass as the frozen ones |
+| What every run checks before it computes | The hash of the stream, the boundary and the labels of the evaluator, against that list | The hash of the stream does not cover the file with the boundary |
+| What the verification notices in addition | Two seeds with the same outcomes; one detector on two kinds of processor; a program that was changed on the disk while a run was under way | Each could have passed |
+| Second detector without a graphics card | The run is refused, not carried out on the processor | The numbers differ slightly between the two |

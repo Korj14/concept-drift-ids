@@ -274,6 +274,13 @@ def further(tables: dict) -> dict:
             r["sd between seeds"] = float(np.sqrt(np.mean(inner)))
             r["sd between streams"] = float(np.sqrt(max(0.0, np.var(list(means.values()), ddof=1) - noise)))
         out["hypotheses"][h] = r
+    # the division among the operator groups there; the streams confirm HR and H2, not the rule of dominance (8.7)
+    phi = {s: shapley_values(t)[0] for s, t in full.items()}
+    over = lambda f: estimate([float(np.mean(f(s, t["M-drift"]["mcc post"] - t["F"]["mcc post"]))) for s, t in full.items()])
+    out["attribution"] = {
+        "shapley": {g: over(lambda s, _, g=g: phi[s][g]) for g in GROUPS},
+        "above_half": {g: over(lambda s, gain, g=g: phi[s][g] - gain / 2) for g in ("wd", "add")},
+    }
     for a in ("M-drift", "M-per"):
         gain = lambda t, m, a=a: float(np.mean(_exact(t[a][f"{m} post"] - t["F"][f"{m} post"])))
         out["gains"][a] = {m: estimate([gain(t, m) for t in full.values()]) for m in ("mcc", "mcsc")}

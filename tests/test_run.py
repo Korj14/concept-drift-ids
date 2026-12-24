@@ -66,7 +66,7 @@ def test_the_same_seed_gives_the_same_run(real):
 
 def test_the_open_record_holds_no_result(real):
     _, status = real[0]
-    assert set(status) == {"scenario", "job", "seed", "code_sha256", "run_sha256", "versions", "state", "error", "files", "stream_sha256",
+    assert set(status) == {"scenario", "job", "seed", "code_sha256", "run_sha256", "versions", "state", "error", "files", "stream_sha256", "boundary", "device",
                            "phase_a_sha256", "phase_a_sha256_after", "arms_failed", "finished"}  # fmt: skip
 
 
@@ -120,7 +120,10 @@ def test_a_failure_is_kept_and_not_repeated(tmp_path, monkeypatch, capsys):
     assert s["state"] == "failed" and "a fault" in s["error"] and "kept as failed" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("error", [MemoryError("x"), OSError(28, "No space left"), RuntimeError("CUDA out of memory")])
+@pytest.mark.parametrize("error", [
+    MemoryError("x"), OSError(28, "No space left"), RuntimeError("CUDA out of memory"), RuntimeError("CUDA error: unknown error"),
+    RuntimeError("cuDNN error: CUDNN_STATUS_INTERNAL_ERROR"), ImportError("DLL load failed while importing _ufuncs: The paging file is too small for this operation to complete."),
+])  # fmt: skip
 def test_an_interruption_from_outside_runs_again(tmp_path, monkeypatch, error):
     store = fresh(tmp_path)
 
@@ -133,6 +136,81 @@ def test_an_interruption_from_outside_runs_again(tmp_path, monkeypatch, error):
     assert run.many("latency-0", SCENARIO, [1000], store.root)["done"] == 1
     kept = store.status_path(SCENARIO, "latency-0", 1000).with_name("attempt-1-1000.json")
     assert json.loads(kept.read_text())["state"] == "interrupted" and len(store.runs()) == 1
+
+
+def test_an_assertion_on_the_graphics_card_is_an_error_of_the_code():
+    assert not run.from_outside(RuntimeError("CUDA error: device-side assert triggered")) and not run.from_outside(ValueError("cuda"))
+
+
+def test_the_second_detector_has_a_process_for_every_run(tmp_path, monkeypatch):
+    """A card that stopped answering stays lost to the process that used it, and to no other."""
+    made = []
+
+    class Pool:
+        def __init__(self, workers, **more):
+            made.append((workers, more))
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+
+        def submit(self, f, *a):
+            from concurrent.futures import Future
+
+            out = Future()
+            out.set_result(f(*a))
+            return out
+
+    store = fresh(tmp_path)
+    monkeypatch.setattr(run, "ProcessPoolExecutor", Pool), monkeypatch.setattr(run, "compute", fake({"core": {}}))
+    assert run.many("detector-B2", SCENARIO, [1000, 1001], store.root)["done"] == 2 and made == [(1, {"max_tasks_per_child": 1})]
+    run.many("latency-0", SCENARIO, [1000, 1001], store.root, 2)
+    assert made[1:] == [(2, {})]
+
+
+def test_a_program_that_changes_under_a_run_leaves_no_result(tmp_path, monkeypatch):
+    store = fresh(tmp_path)
+    monkeypatch.setattr(run, "compute", fake({"core": {}})), monkeypatch.setattr(run, "unchanged", lambda: False)
+    assert run.many("latency-0", SCENARIO, [1000], store.root)["interrupted"] == 1
+    assert "was changed while the run was under way" in store.status(SCENARIO, "latency-0", 1000)["error"] and not store.sealed_path(SCENARIO, "latency-0", 1000).exists()
+    # a worker that starts after the frozen program was changed does not begin a real run
+    study = fresh(tmp_path, "study")
+    monkeypatch.setattr(run, "frozen_code", lambda: "the frozen one")
+    with pytest.raises(SystemExit, match="changed after the freeze"):
+        run.one("primary", "SC1", 1000, study.root)
+    assert study.runs() == []
+
+
+def test_changed_data_are_noticed_before_anything_is_computed(monkeypatch):
+    """The boundary and the labels of the evaluator are in a file of their own, which the hash of the stream does not cover."""
+    from rulelayer import scenarios
+
+    want = scenarios.recorded("SC5")
+    facts = {"stream_sha256": want["stream_sha256"], "boundary": 90000}
+    assert want["boundary"] == 90000 and run.same_data("SC5", "", facts, True) is None
+    for changed, labels in (({"boundary": 90001}, True), ({"stream_sha256": "x"}, True), ({}, False)):
+        with pytest.raises(OSError, match="not those of the manifest"):
+            run.same_data("SC5", "", facts | changed, labels)
+    with pytest.raises(OSError):
+        run.same_data(SCENARIO, "", facts, False)
+
+
+def test_the_list_of_streams_belongs_to_the_frozen_program(tmp_path, monkeypatch):
+    from rulelayer import store
+
+    here = tmp_path / "rulelayer"
+    here.mkdir()
+    for name, text in (("run.py", "a"), ("claims.py", "b"), ("manifest.json", "{}")):
+        (here / name).write_text(text)
+    (tmp_path / "requirements.txt").write_text("c")
+    monkeypatch.setattr(store, "__file__", str(here / "store.py"))
+    whole, runs = store.code_hash(), store.run_hash()
+    (here / "claims.py").write_text("corrected")
+    assert store.code_hash() != whole and store.run_hash() == runs and not store.unchanged()
+    (here / "manifest.json").write_text("{ }")
+    assert store.run_hash() != runs
 
 
 def test_a_killed_worker_does_not_stop_the_programme(tmp_path, monkeypatch, capsys):
@@ -242,6 +320,10 @@ def test_what_is_refused(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "frozen_code", lambda: None)
     no("primary", "SC1", [1000], study)
     monkeypatch.setattr(run, "frozen_code", lambda: code_hash())
+    monkeypatch.setattr(run, "has_card", lambda: False)
+    no("detector-B2", "SC1", [1000], study)
+    monkeypatch.setattr(run, "has_card", lambda: True)
+    run.permitted("detector-B2", "SC1", [1000], study)
     run.permitted("primary", "SC1", [1000], study), no("primary", SCENARIO, [1000], study)
 
 
@@ -281,7 +363,7 @@ def put(store, scenario, job, seed, core, **more):
     write_json(store.status_path(scenario, job, seed), {
         "scenario": scenario, "job": job, "seed": seed, "state": "done", "error": None, "arms_failed": {}, "code_sha256": code_hash(), "run_sha256": run_hash(),
         "files": {p.name: sha256_file(p) for p in folder.iterdir()}, "phase_a_sha256": f"a{seed}", "phase_a_sha256_after": f"a{seed}",
-        "stream_sha256": "s", "versions": {}, "finished": "2026-01-01T00:00:00+00:00"} | more)  # fmt: skip
+        "stream_sha256": "s", "boundary": 1, "device": "cpu", "versions": {}, "finished": "2026-01-01T00:00:00+00:00"} | more)  # fmt: skip
 
 
 def checked(path, effect, sd=0.02, **more):
@@ -298,7 +380,7 @@ def test_early_check(tmp_path, capsys, monkeypatch):
     store = checked(tmp_path / "outputs", 0.0)
     programme.main(["check", "--programme", "synthetic-check"])
     assert capsys.readouterr().out == "early check: no-go\n"  # one word, nothing else
-    assert set(store.note("early-check")) == {"verdict", "sealed_sha256", "code_sha256", "given"}
+    assert set(store.note("early-check")) == {"verdict", "sealed_sha256", "code_sha256", "run_sha256", "given"}
     with pytest.raises(SystemExit, match="not repeated"):
         programme.early_check(store)
     assert abs(programme.early_values(store)["EC1"]["H1"]["mean"]) < 0.02
@@ -340,7 +422,7 @@ def test_seed_numbers(tmp_path, capsys, monkeypatch):
     said = capsys.readouterr().out.splitlines()
     note = store.note("seed-numbers")
     assert said[0] == "SYN-SC1: 40 seeds" and len(said) == 2 and "SYN-SC3" not in note
-    assert set(note["SYN-SC2"]) == {"n_final", "underpowered", "n_max", "given"} and note["SYN-SC2"]["n_final"] > 40
+    assert set(note["SYN-SC2"]) == {"n_final", "underpowered", "n_max", "given", "code_sha256"} and note["SYN-SC2"]["n_final"] > 40
     for scenario in note:
         assert note[scenario] == note[scenario] | blinded.seeds_needed(drawn[scenario])
     put(store, "SYN-SC1", "primary", 1000, {a: outcome(0.1) for a in CONFIRMATORY_ARMS} | {"M-drift": outcome(0.9)})

@@ -38,7 +38,7 @@ from pathlib import Path
 import numpy as np
 
 from .settings import CONFIRMATORY_ARMS, CORE_ARMS, FIRST_SEEDS, MODULES, NEW_ATTACKS, REFERENCE_SEEDS, SCENARIOS, design_for
-from .store import Results, code_hash, run_hash, sha256_file, write_arrays, write_json, write_sealed
+from .store import Results, code_hash, run_hash, sha256_file, unchanged, write_arrays, write_json, write_sealed
 
 ROOT = Path(__file__).resolve().parent.parent
 FROZEN = Path(__file__).with_name("frozen.json")
@@ -91,6 +91,8 @@ def permitted(job, scenario, seeds, store):
         raise SystemExit(f"{name} has no version with this attack")
     if real and frozen_code() != code_hash():
         raise SystemExit("the code is not frozen, or it differs from the frozen code: no run on a real scenario")
+    if real and job == "detector-B2" and not has_card():
+        raise SystemExit("the second detector runs on the graphics card, and there is none at the moment")
     limit, why = REFERENCE_SEEDS, f"{job} uses the first {REFERENCE_SEEDS} seeds"
     if job == "check":
         limit, why = SCENARIOS[name].seeds, "the early check has 40 seeds"
@@ -113,6 +115,12 @@ def permitted(job, scenario, seeds, store):
         raise SystemExit(f"{job} of {scenario} has the seeds {first} to {first + limit - 1}: {why}")
 
 
+def has_card() -> bool:
+    import torch
+
+    return torch.cuda.is_available()
+
+
 # ------------------------------------------------------------------ data
 def load(scenario, version=""):
     if scenario.startswith("SYN-"):
@@ -123,6 +131,16 @@ def load(scenario, version=""):
     from . import scenarios
 
     return scenarios.load(scenario, version), scenarios.load_truth(scenario, version)
+
+
+def same_data(scenario, version, facts, labels_agree):
+    """Stream, boundary and labels must be those of the manifest. If a file was changed, the run counts as
+    interrupted: it has not failed, and it can run when the file is right again."""
+    from .scenarios import recorded
+
+    wanted = recorded(scenario, version) if scenario in SCENARIOS else facts
+    if not labels_agree or any(facts[k] != wanted[k] for k in ("stream_sha256", "boundary")):
+        raise OSError(f"the files of {scenario} are not those of the manifest")
 
 
 def design_of(scenario, module="core"):
@@ -161,7 +179,8 @@ def _plain(record) -> dict:
 def compute(job, scenario, seed) -> tuple:
     """Returns the sealed content of a run and the hashes that show its isolation."""
     stream, truth = load(scenario, version_of(job))
-    facts = {"stream_sha256": stream.fingerprint()}
+    facts = {"stream_sha256": stream.fingerprint(), "boundary": int(truth.boundary)}
+    same_data(scenario, version_of(job), facts, np.array_equal(truth.y, stream.y))
     if job == "forest":
         from .forest import run_forest
         from .outcomes import scores
@@ -212,16 +231,19 @@ def compute(job, scenario, seed) -> tuple:
             for m in SHARED:
                 go(m, Replay(stream, a, design_of(scenario, m), leaves), MODULES[m].arms)
     results["detector"] = outcomes.detector_log(core, truth)
-    facts |= {"phase_a_sha256": before, "phase_a_sha256_after": a.digest(), "arms_failed": failed}
+    facts |= {"device": a.detectors[0].device, "phase_a_sha256": before, "phase_a_sha256_after": a.digest(), "arms_failed": failed}
     if facts["phase_a_sha256_after"] != before:
         raise RuntimeError("integrity: an arm changed the recording of the detector")
     return {"outcomes": results, "arms": kept, "arrays": a.arrays(), "log": a.log}, facts
 
 
 def from_outside(e) -> bool:
-    """The computer stopped the run, not the code or the data."""
+    """The computer stopped the run, not the code or the data: no memory, no disk, a library that Windows could
+    not load (it says so with an ImportError), or a graphics card that no longer answers. An assertion on the
+    card is an error of the code."""
     text = str(e).lower()
-    return isinstance(e, (MemoryError, OSError)) or (isinstance(e, RuntimeError) and "memory" in text)
+    card = any(x in text for x in ("cuda", "cudnn", "cublas")) and "assert" not in text
+    return isinstance(e, (MemoryError, OSError, ImportError)) or (isinstance(e, RuntimeError) and ("memory" in text or card))
 
 
 def _message(e) -> str:
@@ -240,11 +262,15 @@ def one(job, scenario, seed, root) -> dict:
     """A run from beginning to end. Until it ends it stands on record as interrupted, so that a run
     that is cut off leaves a trace."""
     store, began = Results(root), time.perf_counter()
+    if scenario in SCENARIOS and frozen_code() != code_hash():  # also in a worker that starts later
+        raise SystemExit("the code was changed after the freeze: no run on a real scenario")
     status = {"scenario": scenario, "job": job, "seed": seed, "code_sha256": code_hash(), "run_sha256": run_hash(), "versions": versions()}
     begun = {"state": "interrupted", "error": "under way, or cut off without an end", "files": {}, "finished": None}
     write_json(store.status_path(scenario, job, seed), status | begun)
     try:
         content, facts = compute(job, scenario, seed)
+        if not unchanged():
+            raise OSError("the program on the disk was changed while the run was under way")
         folder = store.sealed_path(scenario, job, seed)
         content["outcomes"]["cost"] = {"wall_seconds": time.perf_counter() - began, "cpu_seconds": time.process_time()}
         arrays = content.pop("arrays")
@@ -282,9 +308,11 @@ def pending(job, scenario, seeds, store) -> list:
 
 def _in_parallel(job, scenario, seeds, store, workers):
     """Runs the seeds side by side. If the computer kills a worker, which happens when memory runs out,
-    the runs under way are cut off. They start again, with one worker fewer."""
+    the runs under way are cut off. They start again, with one worker fewer. On the graphics card every run
+    has a process of its own, so that a card that stopped answering is not lost to the next run."""
+    alone = {"max_tasks_per_child": 1} if job == "detector-B2" else {}
     while seeds:
-        with ProcessPoolExecutor(min(workers, len(seeds))) as pool:
+        with ProcessPoolExecutor(min(workers, len(seeds)), **alone) as pool:
             try:
                 for f in as_completed([pool.submit(one, job, scenario, s, store.root) for s in seeds]):
                     yield f.result()
@@ -309,7 +337,7 @@ def many(job, scenario, seeds, root, workers=1, again=False) -> dict:
     print(f"{scenario} {job}: {len(seeds)} seeds, {len(todo)} to run", flush=True)
     if not todo:
         return count
-    if workers == 1:
+    if workers == 1 and job != "detector-B2":
         results = (one(job, scenario, s, root) for s in todo)
     else:
         results = _in_parallel(job, scenario, todo, store, workers)

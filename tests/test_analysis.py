@@ -7,7 +7,7 @@ import pytest
 from rulelayer import analysis, blinded, claims
 from rulelayer.analysis import NEGATIVE, NOT_SHOWN, POSITIVE, POOLED
 from rulelayer.outcomes import DETECTION, EXPLANATION
-from rulelayer.settings import COALITIONS, CORE_ARMS, FURTHER, coalition_name
+from rulelayer.settings import COALITIONS, CORE_ARMS, FURTHER, GROUPS, coalition_name
 
 ARMS = list(CORE_ARMS)
 
@@ -193,9 +193,13 @@ def test_too_many_failures_void_the_tests():
 
 
 # ---------------------------------------------------------------- synthesis and claim rules
+def tables_of(name, first=1_000, **effects):
+    return [table(rng(first + 10 * int(name[2]) + k), n=5, **effects) for k in range(len(FURTHER[name]))]
+
+
 def repeated(name, first=1_000, streams=8, **effects):
     """Results of the further streams of a scenario: the same true effects, other draws."""
-    return analysis.further({x: table(rng(first + 10 * int(name[2]) + k), n=5, **effects) if k < streams else None for k, x in enumerate(FURTHER[name])})
+    return analysis.further({x: t if k < streams else None for k, (x, t) in enumerate(zip(FURTHER[name], tables_of(name, first, **effects)))})
 
 
 def studied(name, i, **effects):
@@ -401,7 +405,7 @@ def test_scope_names_the_first_dataset_only_if_its_streams_meet_the_rule():
     s = world(dict.fromkeys(POOLED, 0.06), sd=0.02)
     primary, before, _ = headline(s)
     both = claims.scope(["HR"], primary, before)
-    assert "also on constructed streams from CIC-IDS2017, one stream per scenario, and from CSE-CIC-IDS2018, there confirmed on further streams" in both and claims.ONLY_WITH not in both
+    assert "also on constructed streams from CIC-IDS2017, and from CSE-CIC-IDS2018, there confirmed on further streams;" in both and "; each scenario on CIC-IDS2017 is one stream" in both and claims.ONLY_WITH not in both
     before["directions"]["HR"]["meets"] = None
     one = claims.scope(["HR"], primary, before)
     assert "also on constructed streams from CSE-CIC-IDS2018, there confirmed on further streams;" in one and one.endswith(claims.ONLY_WITH)
@@ -544,7 +548,13 @@ def test_the_synthesis_is_repeated_with_the_corrected_data():
     again = analysis.synthesise(s | other)
     assert primary["dominance"]["most"] and not again["dominance"]["dominance"]
     text = claims.with_corrected(primary, again, list(other))[0]
-    assert "The attribution gives no group the largest share, instead of: gives most of the improvement to withdrawal" in text
+    assert "The attribution allows no claim about the largest share (not met: enough scenarios agree), instead of: gives most of the improvement to withdrawal" in text
+    # the reason is named: withdrawal has the largest share, but there is no recovery to divide
+    other = {x: studied(x, 40 + i, stale=0.10, groups={"wd": 0.04, "add": -0.04}, sd=0.02) for i, x in enumerate(("SC2", "SC3", "SC4"))}
+    again = analysis.synthesise(s | other)
+    assert again["directions"]["HR"]["meets"] is None and again["directions"]["H2"]["meets"] == POSITIVE and again["dominance"]["conditions"]["largest"]
+    text = claims.with_corrected(primary, again, list(other))[0]
+    assert "The attribution allows no claim about the largest share (not met: HR is positive" in text and "the group has the largest share" not in text
     # a void version and one without any run are named
     void = analysis.analyse(table(rng(5), n=30, stale=0.08, groups={"wd": 0.06}, sd=0.02), 40)
     text = claims.with_corrected(primary, analysis.synthesise(s | {"SC3": void}), ["SC2", "SC3"], ["SC4"])
@@ -621,6 +631,62 @@ def test_no_wider_claim_without_the_further_streams():
     assert "They point the other way, with an interval that leaves out 0." in " ".join(claims.scenario("SC6", s["SC6"]))
     s["SC6"].pop("further")
     assert not analysis.synthesise_direction(s, "HR")["wider"]["second dataset"]
+
+
+def test_a_claim_of_dominance_says_what_the_further_streams_confirm():
+    """They have to confirm the recovery and the order of withdrawal and addition (8.7). Whether withdrawal has the
+    largest share there as well is another matter, and is said."""
+    s = world(dict.fromkeys(POOLED, 0.08), sd=0.01)
+    primary, _, text = headline(s)
+    said = next(x for x in text if x.startswith("Most of"))
+    assert "there confirmed on further streams, as far as the recovery and the order of withdrawal and addition go" in said
+    there = [x for x in text if x.startswith("Division among the operator groups on the further streams of")]
+    assert len(there) == 3 and all(x.endswith("There, too, withdrawal has the largest share, and measurably more than half.") for x in there)
+    s["SC6"]["further"] = repeated("SC6", stale=0.12, groups={"wd": 0.03, "add": -0.01, "cr": 0.08}, sd=0.01)
+    primary, _, text = headline(s)
+    assert primary["dominance"]["most"] and primary["dominance"]["wider"]["second dataset"]  # the rule of the protocol is met
+    there = next(x for x in text if x.startswith("Division among the operator groups on the further streams of SC6"))
+    assert there.endswith("There the largest share is that of confidence refresh, not of withdrawal.")
+    phi = {g: np.mean([np.mean(analysis.shapley_values(t)[0][g]) for t in tables_of("SC6", stale=0.12, groups={"wd": 0.03, "add": -0.01, "cr": 0.08}, sd=0.01)]) for g in GROUPS}
+    got = s["SC6"]["further"]["attribution"]["shapley"]
+    assert {g: r["mean"] for g, r in got.items()} == pytest.approx(phi) and all(r["n"] == 8 for r in got.values())
+    assert "Division among the operator groups on the further streams (Shapley" in " ".join(claims.scenario("SC6", s["SC6"]))
+    s["SC6"]["further"] = repeated("SC6", stale=0.12, groups={"wd": 0.04, "re": 0.03, "cr": 0.03}, sd=0.01)
+    there = next(x for x in headline(s)[2] if x.startswith("Division among the operator groups on the further streams of SC6"))
+    assert there.endswith("There, too, withdrawal has the largest share, but not measurably more than half.")
+
+
+def test_streams_that_speak_against_a_result_are_not_called_too_few():
+    a = studied("SC6", 12, stale=0.08, groups={"wd": 0.06}, sd=0.02)
+    assert a["hypotheses"]["H3"]["outcome"] == "equivalent"
+    apart = analysis.further({x: table(rng(400 + k), n=5, stale=0.08, groups={"wd": 0.06}, per=0.14, sd=0.02) for k, x in enumerate(FURTHER["SC6"])})
+    assert apart["hypotheses"]["H3"]["ci90"][1] < -0.03
+    text = claims.further("SC6", a | {"further": apart})
+    assert next(x for x in text if x.startswith("H3, equivalent")).endswith("Their 90% interval lies wholly outside the margin.")
+    assert not any("not refuted" in x and "H3," in x for x in text)
+    # one result contradicted, another one only not confirmed: the remark names the second
+    mixed = claims.further("SC6", a | {"further": repeated("SC6", stale=0.0, groups={"wd": -0.06}, sd=0.02)})
+    assert any(x.startswith("HR, positive, was shown") and "They point the other way" in x for x in mixed)
+    remark = next(x for x in mixed if "Not confirmed is not refuted" in x)
+    assert "HR" not in remark.split(":")[0] and "H3" in remark.split(":")[0]
+    # no usable further run at all: said for every result that needed them (8.4)
+    nothing = claims.further("SC6", a | {"further": analysis.further(dict.fromkeys(FURTHER["SC6"]))})
+    assert "HR, positive, was shown on the one stream of SC6. The further streams did not confirm it (no usable run)." in nothing
+
+
+def test_what_is_constant_over_streams_is_not_said_of_seeds():
+    r = {"mean": 0.05, "ci95": [0.04, 0.06], "constant": {"SC6": 0.0, "SC2": 0.0}}
+    assert claims._pooled(r, ["SC6"]).endswith("(without SC6 with 0 in every further stream, SC2 with 0 in every seed)")
+
+
+def test_one_stream_per_scenario_is_said_with_every_wider_claim():
+    s = world(dict.fromkeys(POOLED, 0.06), sd=0.02)
+    primary, before, _ = headline(s)
+    primary["directions"]["HR"]["wider"]["second dataset"] = False  # only the natural traffic supports it
+    text = claims.scope(["HR"], primary, before)
+    assert "natural traffic" in text and "constructed streams from" not in text and "each scenario on CIC-IDS2017 is one stream" in text
+    primary["directions"]["HR"]["wider"]["natural"] = False
+    assert "is one stream" not in claims.scope(["HR"], primary, before)
 
 
 def test_too_few_or_idle_further_streams_confirm_nothing():
@@ -754,7 +820,7 @@ def test_the_synthesis_over_streams_says_who_is_missing_and_why():
     s["SC6"] = void | {"further": s["SC6"]["further"]}
     text = claims.over_streams(analysis.synthesise_over_streams(s))
     assert any(x.startswith("With their own stream only, because the hypothesis is not evaluable on their further streams: HR: SC5") for x in text)
-    assert not any("too few further streams" in x for x in text) and "H1: SC6; HR: SC6" in next(x for x in text if x.startswith("Left out, because"))
+    assert not any("too few further streams" in x for x in text) and "H1: SC6; HR: SC6" in next(x for x in text if x.startswith("Left out here as in the primary synthesis"))
     # without a synthesis no rule is reported as met or missed
     few = analysis.synthesise_over_streams({x: s[x] for x in ("SC5", "SC7")})
     text = " ".join(claims.over_streams(few))

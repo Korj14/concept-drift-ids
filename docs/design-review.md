@@ -87,7 +87,7 @@ It checked the counts of leftover rows, the seed blocks, the clocks of the rebui
 
 ### Version 1.4 (24 and 25 December 2026)
 
-Three agents who had not seen the drafting attacked version 1.4 before it was frozen: one its text, then two, one after the other, its code. It is not an independent review. None found a place where version 1.4 makes a claim easier. All findings were accepted, with one difference noted below.
+Four agents who had not seen the drafting attacked version 1.4: one its text, then three, one after the other, its code. It is not an independent review. None found a place where version 1.4 makes a claim easier. All findings were accepted, with one difference noted below.
 
 **The text:** 4 serious, 9 medium and 6 minor findings.
 
@@ -116,6 +116,10 @@ Three agents who had not seen the drafting attacked version 1.4 before it was fr
 - *Two more dead ends,* found while looking for others of this kind: an update of Windows in the course of the runs, and any correction of the program after the freeze. The first is now reported and is no fault. For the second the protocol had no rule; it has one now (§9).
 - *The sentences:* further streams could "confirm" a gain over frozen rules although they had hardly any initial rules (§8.4); "no measurable gain" was said where one stream gives no interval; failed runs were called a matter of the number of seeds; a synthesis that could not be made was reported as a rule that was missed; streams without maintenance were said to stand against a claim on the maintained hybrid; scenarios without a synthesis were given a wrong reason or no name.
 - *A comparison that was not fair:* on the rows unlike any training row, MCC was compared at another share of attacks. Each class is now weighted to its share among all rows (§8.3).
+
+**The code, third reading, after version 1.4 had been fixed and before the freeze of the code:** no wrong number; three ways in which results could have been lost or blocked, five gaps in what the verification notices, seven misleading or missing sentences. All were accepted. How each was settled stands in the [decision log](decision-log.md), entry "Stage 3: what an eighth reading of the code settled". The two that matter most:
+- *"Confirmed" said too much.* A claim that withdrawal has the largest share could read "confirmed on further streams", although those streams are asked only for the recovery and for the order of withdrawal and addition. The sentence now says so, and the shares on the further streams stand beside it.
+- *An amendment after a no-go of the early check,* which §10.1 allows, would have made the verification refuse everything that came after it.
 
 *The one difference.* The first agent proposed an interval for the spread between streams. The protocol gives instead the range that estimates from eight streams have for a known true value, because no simple interval is reliable after the seeds' share has been subtracted.
 

@@ -1,5 +1,5 @@
 """From results to sentences (protocol 8.7). Every wording here was fixed before any result."""
-from .analysis import EQUIVALENCE, NATURAL, NEGATIVE, NO_MAINTENANCE, NO_RULES, NOT_EVALUABLE, NOT_SHOWN, OLD, POSITIVE, SECOND, TESTED, TOO_FEW, confirmed, other_question, reversed_by_further
+from .analysis import EQUIVALENCE, NATURAL, NEGATIVE, NO_MAINTENANCE, NO_RULES, NOT_EVALUABLE, NOT_SHOWN, OLD, POSITIVE, SECOND, TESTED, TOO_FEW, confirmed, leads, other_question, reversed_by_further
 from .settings import FURTHER_SEEDS, MARGIN_MCC, MARGIN_MCSC
 
 DATASET = {**{s: "CIC-IDS2017" for s in ("SC1", "SC2", "SC3", "SC4")}, "SC5": "APPRAISE", "SC6": "CSE-CIC-IDS2018", "SC7": "CSE-CIC-IDS2018"}
@@ -38,6 +38,12 @@ LARGEST = {
 }
 
 
+UNMET = {  # the conditions of a dominance claim (8.1)
+    "recovery": "HR is positive", "credit": "H2 has a direction", "single_group": "the contrast of the single groups agrees",
+    "largest": "the group has the largest share", "scenarios": "enough scenarios agree",
+}  # fmt: skip
+
+
 def _show(v) -> str:
     """Three decimals. A value that would be shown as 0 without being 0 keeps its sign and size."""
     text = f"{v:+.3f}"
@@ -64,9 +70,10 @@ def _tested(r) -> str:
     return _value(r) + (f"; the interval that matches the test, {100 * t['level']:.3g}%, is {_ends(t['ends'])}" if t and round(t["level"], 6) != 0.95 else "")
 
 
-def _pooled(r) -> str:
-    """A pooled value; scenarios in which every seed gives the same value could not be pooled (8.2)."""
-    apart = [f"{s} with {_show(v)} in every seed" for s, v in r.get("constant", {}).items()]
+def _pooled(r, over=()) -> str:
+    """A pooled value; scenarios in which every seed gives the same value could not be pooled (8.2).
+    `over`: scenarios that entered with their further streams."""
+    apart = [f"{s} with {_show(v)} in every {'further stream' if s in over else 'seed'}" for s, v in r.get("constant", {}).items()]
     return _value(r) + (f" (without {', '.join(apart)})" if apart else "")
 
 
@@ -275,11 +282,18 @@ def with_corrected(primary, again, names, missing=()) -> list:
         out = {h: said.get(r["meets"], f"meets its rule ({r['meets']})") if r["pooled"] else none for h, r in (syn["directions"] | syn["equivalence"]).items()}
         d = syn["dominance"]
         share = "most of the improvement" if d["most"] else "the largest share of the improvement"
-        attribution = f"gives {share} to {ALL_FOUR[d['leader']]}" if d["dominance"] else "gives no group the largest share"
+        attribution = f"gives {share} to {ALL_FOUR[d['leader']]}" if d["dominance"] else "allows no claim about the largest share"
         return out | {"The attribution": attribution if syn["directions"]["H2"]["pooled"] else none}
 
+    def why(h, syn):
+        d = syn["dominance"]
+        if h != "The attribution" or d["dominance"] or not syn["directions"]["H2"]["pooled"]:
+            return ""
+        unmet = [UNMET[c] for c, met in d["conditions"].items() if not met] if d["leader"] else [UNMET["credit"]]
+        return f" (not met: {'; '.join(unmet)})"
+
     one, two = find(primary), find(again)
-    apart = [f"{h} {two[h]}, instead of: {one[h]}" for h in one if one[h] != two[h]]
+    apart = [f"{h} {two[h]}{why(h, again)}, instead of: {one[h]}{why(h, primary)}" for h in one if one[h] != two[h]]
     never = [h for h in one if one[h] == two[h] == none]
     text = f"The synthesis with {', '.join(names)} on the corrected data: pattern {again['pattern'] or 'none'} (original: {primary['pattern'] or 'none'}). "
     if len(never) == len(one):
@@ -300,7 +314,7 @@ def over_streams(found: dict) -> list:
     if not any(r["over streams"] for r in found.values()):
         return []
     names = sorted({s for r in found.values() for s in r["over streams"]})
-    parts = [f"{h} {_pooled(r['pooled'])}{_spread(r['pooled'], h)}" if r["pooled"] else f"{h}: no synthesis" for h, r in found.items()]
+    parts = [f"{h} {_pooled(r['pooled'], r['over streams'])}{_spread(r['pooled'], h)}" if r["pooled"] else f"{h}: no synthesis" for h, r in found.items()]
     said = {POSITIVE: "a positive direction", NEGATIVE: "a negative direction", None: "no direction"}
     pooled = {h: r for h, r in found.items() if r["pooled"]}
     rules = [f"{h} {said[r['meets']]}" for h, r in pooled.items() if h not in EQUIVALENCE]
@@ -313,7 +327,7 @@ def over_streams(found: dict) -> list:
         if alone:
             out.append(f"With their own stream only, because {why}: {'; '.join(alone)}.")
     gone = [f"{h}: {', '.join(r['left_out'])}" for h, r in found.items() if r["left_out"]]
-    return out + ([f"Left out, because their own stream has no test (the reasons stand with the primary synthesis): {'; '.join(gone)}."] if gone else [])
+    return out + ([f"Left out here as in the primary synthesis, where the reasons stand: {'; '.join(gone)}."] if gone else [])
 
 
 def new_rows(found: dict) -> list:
@@ -351,8 +365,9 @@ def further(name: str, a: dict) -> list:
     out = f"Further streams: {len(r['streams'])} of {r['planned']} {what}; {sum(r['seeds'].values())} of the {r['planned'] * FURTHER_SEEDS} planned runs are usable."
     if r["without a usable run"]:
         out += f" Without any: {', '.join(r['without a usable run'])}."
+    claimed = {} if a["void"] else {h: x["outcome"] for h, x in a["hypotheses"].items() if x["outcome"] in (POSITIVE, NEGATIVE, "equivalent", "superior", "inferior")}
     if not r["hypotheses"]:
-        return [out]
+        return [out] + [f"{h}, {o}, was shown on the one stream of {name}. The further streams did not confirm it (no usable run)." for h, o in claimed.items()]
     full = lambda h, x: _value(x, "stream") + (f", 90% interval {_ends(x['ci90'])}" if h in EQUIVALENCE and x["se"] else "")
     known = {h: x for h, x in r["hypotheses"].items() if x["status"] == TESTED}
     out = [out + " Mean over the streams, with an interval that covers the draw of the traffic and the seeds: " + "; ".join(f"{h} {full(h, x)}" for h, x in known.items()) + "."] if known else [out]
@@ -361,7 +376,8 @@ def further(name: str, a: dict) -> list:
         out.append(f"On the further streams, the comparison with frozen rules is one with {NO_INITIAL}.")
     if "H5" in known and NO_MAINTENANCE in r["blocked"].values():
         out.append(f"On the further streams, {NO_MAINTENANCE}. H5 describes rules there that were mostly not maintained, and confirms nothing.")
-    claimed = {} if a["void"] else {h: x["outcome"] for h, x in a["hypotheses"].items() if x["outcome"] in (POSITIVE, NEGATIVE, "equivalent", "superior", "inferior")}
+    if "H2" in known:
+        out.append(shares_there(r))
     yes, no = [h for h, o in claimed.items() if confirmed(a, h, o)], [h for h, o in claimed.items() if not confirmed(a, h, o)]
     if yes:
         out.append(f"The further streams confirm the outcome of {', '.join(yes)}.")
@@ -374,13 +390,47 @@ def further(name: str, a: dict) -> list:
             text += " They point the other way, with an interval that leaves out 0."
         elif claimed[h] == "equivalent" and x["status"] == TESTED and not any((e := g[m]["ci95"]) and e[0] > 0 for g in r["gains"].values() for m in ("mcc" if h == "H3" else "mcsc",)):
             text += " Maintenance showed no measurable gain there, so equivalence would be trivial."
+        if against(a, h, claimed[h]) and claimed[h] == "equivalent":
+            text += " Their 90% interval lies wholly outside the margin."
         out.append(text)
-    if no:
-        out.append("Not confirmed is not refuted: few streams often miss a small effect.")
+    open_ = [h for h in no if not against(a, h, claimed[h])]
+    if open_:
+        out.append(f"{'' if len(open_) == len(no) else ', '.join(open_) + ': '}Not confirmed is not refuted: few streams often miss a small effect.")
     spread = [f"{h} {x['sd between streams']:.3f} and {x['sd between seeds']:.3f}" for h, x in known.items() if "sd between seeds" in x]
     if spread:
         out.append(f"Standard deviation between streams, and between the seeds of one stream: {'; '.join(spread)}. The first is a rough value, from {len(r['streams'])} streams.")
     return out
+
+
+def against(a: dict, h: str, outcome) -> bool:
+    """Do the further streams speak against an outcome, and not only fail to confirm it?"""
+    r = a["further"]["hypotheses"].get(h)
+    if outcome != "equivalent":
+        return reversed_by_further(a, h, outcome)
+    margin = EQUIVALENCE[h][0]
+    return bool(r and r["status"] == TESTED and r["ci90"] and (r["ci90"][0] >= margin or r["ci90"][1] <= -margin))
+
+
+def shares_there(r, of="") -> str:
+    """The division among the operator groups on the further streams. They confirm the recovery and the order of
+    withdrawal and addition, not the rule of dominance (8.7); so the four shares are shown."""
+    phi = r["attribution"]["shapley"]
+    said = "; ".join(f"{name} {_value(phi[g], 'stream')}" for g, name in ALL_FOUR.items())
+    return f"Division among the operator groups on the further streams{of} (Shapley values, MCC, mean over the streams): {said}."
+
+
+def dominance_there(dom, name, r) -> str:
+    """What the further streams of a scenario say about a claim of dominance, beyond what they have to confirm."""
+    phi, lead = r["attribution"]["shapley"], dom["leader"]
+    points = {g: x["mean"] for g, x in phi.items()}
+    group, top = ALL_FOUR[lead], max(points, key=points.get)
+    text = shares_there(r, f" of {name}")
+    if not leads(points, lead):
+        return text + (f" There the largest share is that of {ALL_FOUR[top]}, not of {group}." if top != lead else f" There {group} shares the largest value with another group.")
+    ends = r["attribution"]["above_half"][lead]["ci95"]
+    if dom["most"] and not (ends and ends[0] > 0):
+        return text + f" There, too, {group} has the largest share, but not measurably more than half."
+    return text + f" There, too, {group} has the largest share{', and measurably more than half' if dom['most'] else ''}."
 
 
 def early_check(verdict, values: dict) -> list:
@@ -529,11 +579,14 @@ def scope(claims, primary, before) -> str:
         if h == "dominance" else find(before, h)["meets"] == find(primary, h)["meets"]
     )  # fmt: skip
     alike = all(agrees(h) for h in claims)
+    order = ", as far as the recovery and the order of withdrawal and addition go" if "dominance" in claims else ""  # (8.7)
     if wide:  # the first dataset is named only if SC2 to SC5 meet the rule as well (8.7)
-        text += f"; also on constructed streams from {OLD}, one stream per scenario, and from" if alike else "; also on constructed streams from"
-        text += f" {DATASET[SECOND[0]]}, there confirmed on further streams"
+        text += f"; also on constructed streams from {OLD}, and from" if alike else "; also on constructed streams from"
+        text += f" {DATASET[SECOND[0]]}, there confirmed on further streams{order}"
     if natural:
-        text += f"; also in the natural traffic of {DATASET[NATURAL]}, there confirmed on other samples of the same weeks"
+        text += f"; also in the natural traffic of {DATASET[NATURAL]}, there confirmed on other samples of the same weeks{order}"
+    if wide or natural:
+        text += f"; each scenario on {OLD} is one stream"
     if not alike:
         text += f"; {ONLY_WITH}"
     return text
@@ -606,6 +659,10 @@ def headline(primary, before, scenarios) -> list:
         dom = primary["dominance"]
         claims = ["HR", "H2", "dominance"] if dom["dominance"] else ["H2"]
         out.append(f"{attribution(dom)} This holds {scope(claims, primary, before)}.")
+        if dom["dominance"]:
+            goes = lambda key: all(x["wider"].get(key) for x in (d["HR"], d["H2"], dom))
+            named = (SECOND if goes("second dataset") else ()) + ((NATURAL,) if goes("natural") else ())
+            out += [dominance_there(dom, s, scenarios[s]["further"]) for s in named]
     else:
         out.append(f"Withdrawal against addition, in Shapley credit for MCC, is heterogeneous or inconclusive ({pooled('H2')}). The attribution to operator groups is reported as estimated.")
     out.append(four_shares(primary["dominance"]))

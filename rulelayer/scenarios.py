@@ -627,13 +627,13 @@ def load(name: str, version: str = ""):
         )  # fmt: skip
 
 
-def recorded_hash(name: str, version: str = "") -> str:
-    """What `Stream.fingerprint` must give, by the manifest."""
+def recorded(name: str, version: str = "") -> dict:
+    """What the manifest says of a stream; `stream_sha256` is what `Stream.fingerprint` must give."""
     corrected = version == "corrected"
     name = name if corrected else path_of(name, version).name
     for source, entry in json.loads(MANIFEST.read_text("utf-8")).items():
         if (source == "cicids2017-corrected") == corrected and name in entry["scenarios"]:
-            return entry["scenarios"][name]["stream_sha256"]
+            return entry["scenarios"][name]
     raise KeyError(name)
 
 

@@ -306,7 +306,73 @@ def test_a_seed_that_is_a_copy_of_another_is_found(copy):
     old, new = (copy.sealed_path(SC, "primary", s) for s in (4000, 4001))
     shutil.rmtree(new), shutil.copytree(old, new)
     write_json(copy.status_path(SC, "primary", 4001), copy.status(SC, "primary", 4000) | {"seed": 4001})
-    assert faults(copy)[SOUND] == [f"{SC} primary 4001: the same recording as seed 4000"]
+    assert faults(copy)[SOUND] == [f"{SC} primary 4001: the same recording as seed 4000", f"{SC} primary 4001: the same outcomes as seed 4000"]
+
+
+def test_copied_outcomes_are_found_beside_an_own_recording(copy):
+    old, new = (copy.sealed_path(SC, "primary", s) / "outcomes.json.gz" for s in (4000, 4001))
+    shutil.copyfile(old, new)
+    s = copy.status(SC, "primary", 4001)
+    write_json(copy.status_path(SC, "primary", 4001), s | {"files": s["files"] | {new.name: sha256_file(new)}})
+    assert f"{SC} primary 4001: the same outcomes as seed 4000" in faults(copy)[SOUND]
+
+
+def test_runs_of_one_detector_on_two_kinds_of_processor_are_found(copy):
+    s = copy.status(SC, "primary", 4001)
+    assert s["device"] == "cpu" and s["boundary"] == 4000
+    write_json(copy.status_path(SC, "primary", 4001), s | {"device": "cuda"})
+    assert faults(copy) == {"each detector ran on one kind of processor": ["several"]}
+
+
+def test_scenarios_may_be_amended_after_a_no_go(copy, monkeypatch):
+    """The amendment changes the part that makes the runs (10.1). The runs of the check keep their version."""
+    early = copy.note("early-check")
+    for s in copy.runs():
+        if s["job"] == "check":
+            write_json(copy.status_path(s["scenario"], "check", s["seed"]), s | {"run_sha256": "before", "code_sha256": "before the amendment"})
+    checked = [s for s in copy.runs() if s["job"] == "check"]
+    monkeypatch.setattr(programme, "_verdict", lambda *a: "no-go")
+    amended = early | {"verdict": "no-go", "run_sha256": "before", "code_sha256": "before the amendment", "sealed_sha256": programme._sum(sorted(checked, key=lambda s: s["seed"]))}
+    write_json(copy.root / "early-check.json", amended)
+    assert faults(copy) == {}
+    programme.analyse_all(copy)
+    text = (copy.root / "claims.md").read_text("utf-8")
+    assert "After its verdict the scenarios were amended, with knowledge of its values." in text and "The runs were made by" not in text
+    # not without the decision, not after a "go", and not if the note names another version
+    for change in ({"owner_decision": None}, {"verdict": "go"}, {"run_sha256": "another"}):
+        write_json(copy.root / "early-check.json", amended | change)
+        assert "the runs were made by more than one version of the code" in faults(copy)[SOUND]
+
+
+def test_a_corrected_seed_rule_never_loses_a_run(copy, monkeypatch):
+    """After a correction of the rule the runs stand (9). A smaller number changes nothing, a larger one asks for more."""
+    note = copy.note("seed-numbers")
+    assert faults(copy) == {} and note[SC]["code_sha256"] == programme.code_hash()
+    monkeypatch.setattr(programme, "code_hash", lambda: "corrected-later")
+    monkeypatch.setattr(programme, "_number", lambda *a: {"n_final": 2, "underpowered": False})
+    assert faults(copy) == {"the numbers of seeds follow the rule": [SC]}  # the rule has to be applied again, in the open
+    kept = programme.seed_numbers(copy, 3)[SC]
+    assert (kept["n_final"], kept["by the corrected rule"], kept["earlier"]) == (3, 2, note[SC]) and faults(copy) == {}
+    programme.analyse_all(copy)
+    assert f"{SC}: the corrected rule asks for 2 seeds, the earlier one for 3; 3 were run." in (copy.root / "claims.md").read_text("utf-8")
+    write_json(copy.root / "seed-numbers.json", {SC: kept | {"n_final": 4}})
+    assert "the numbers of seeds follow the rule" in faults(copy)  # nobody may add seeds in this way
+    write_json(copy.root / "seed-numbers.json", note)
+    monkeypatch.setattr(programme, "_number", lambda *a: {"n_final": 4, "underpowered": False})
+    assert programme.seed_numbers(copy, 3)[SC]["n_final"] == 4
+    assert faults(copy) == {"every planned run has a record": [f"{SC} primary: 1 of 4 missing"]}
+
+
+def test_a_corrected_verdict_needs_the_decision_of_the_owner(copy, monkeypatch):
+    early = copy.note("early-check")
+    monkeypatch.setattr(programme, "_verdict", lambda *a: "go")
+    assert faults(copy) == {"the verdict of the early check follows from its runs": ["another verdict"]}  # the same program cannot say two things
+    monkeypatch.setattr(programme, "code_hash", lambda: "corrected-later")
+    assert faults(copy) == {}
+    programme.analyse_all(copy)
+    assert "The corrected program gives the early check the verdict go in the place of no verdict." in (copy.root / "claims.md").read_text("utf-8")
+    write_json(copy.root / "early-check.json", {k: v for k, v in early.items() if k != "owner_decision"})
+    assert "the verdict of the early check follows from its runs" in faults(copy)
 
 
 def test_a_failed_run_that_was_replaced_is_found(copy):

@@ -69,9 +69,9 @@ READING = ("analysis.py", "blinded.py", "claims.py", "programme.py", "simulation
 
 
 def code_hash(without=()) -> str:
-    """One hash over the programs and the pinned versions."""
+    """One hash over the programs, the list of streams with their hashes, and the pinned versions."""
     here = Path(__file__).resolve().parent
-    files = [f for f in sorted(here.glob("*.py")) if f.name not in without] + [here.parent / "requirements.txt"]
+    files = [f for f in sorted(here.glob("*.py")) if f.name not in without] + [here / "manifest.json", here.parent / "requirements.txt"]
     h = hashlib.sha256()
     for f in files:  # line ends do not count: Git may change them
         h.update(f"{f.name}\n".encode() + f.read_bytes().replace(b"\r\n", b"\n"))
@@ -82,6 +82,14 @@ def run_hash() -> str:
     """The same without the files that only read finished runs. If an error is corrected in one of those,
     this hash shows that the part of the program that made the runs is still the same (9)."""
     return code_hash(READING)
+
+
+AT_START = run_hash()
+
+
+def unchanged() -> bool:
+    """Is the program on the disk still the one that this process has loaded?"""
+    return run_hash() == AT_START
 
 
 # ------------------------------------------------------------------ sealed results (protocol 9)

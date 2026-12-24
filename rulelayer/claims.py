@@ -14,6 +14,7 @@ RATES = (
 NO_INITIAL = "a detector with almost no initial rules"
 ONLY_WITH = "the rule is met with SC6 and SC7 but not without them"
 UNMAINTAINED = "H5 then describes rules that were not maintained after the boundary."
+PRIOR = " This agrees with most prior ablations; the evidence is mixed."
 SINGLE = (
     "The tests of a single scenario are not adjusted across scenarios: over six confirmatory scenarios the chance of at "
     "least one false claim could reach 0.81."
@@ -81,7 +82,7 @@ def attribution(a, base="frozen rules") -> str:
     if lead is None:
         return "The attribution to operator groups is reported as estimated."
     if a["dominance"]:
-        return (MOST if a["most"] else LARGEST)[lead].format(base=base)
+        return (MOST if a["most"] else LARGEST)[lead].format(base=base) + (PRIOR if lead == "add" else "")
     return f"{GROUP[lead]} receives more Shapley credit than {GROUP['add' if lead == 'wd' else 'wd'].lower()}, but not robustly."
 
 
@@ -138,7 +139,7 @@ def rebuild(consistent, extra: dict, before=None) -> str:
     tail = "; ".join(f"{k}: {v}" for k, v in extra.items())
     note = " (an estimate, not adjusted, and outside the stated error rates)"
     advice = " Maintenance rule by rule is not recommended for its detection."
-    ends = f", 95% interval {_ends(pooled['ci95'])}" if pooled else ", with fewer than three evaluable scenarios"
+    ends = f", {streams(consistent['scenarios'])}, 95% interval {_ends(pooled['ci95'])}" if pooled else ", with fewer than three evaluable scenarios"
     if meets and before is not None and before["meets"] != meets:
         ends += f"; {ONLY_WITH}"
     if meets == POSITIVE:
@@ -179,7 +180,9 @@ def early_check(verdict, values: dict) -> list:
     """The early check beside the main results, whatever it said (10.1)."""
     out = [f"The early check gave the verdict: {verdict}."]
     for name, r in values.items():
-        out.append(f"{name}: extra loss after the change {_value(r['H1'])}, over {r['H1']['n']} seeds.")
+        text = f"{name}: extra loss after the change {_value(r['H1'])}, over {r['H1']['n']} seeds"
+        share = r["F, coverage pre"]["mean"]  # below 1% the rules were never put to the test (8.2)
+        out.append(text + (f"; before it, the frozen rules decided {100 * share:.1f}% of the rows." if share is not None else "."))
     return out
 
 
@@ -257,50 +260,64 @@ def scenario(name: str, a: dict) -> list:
 
 
 # ------------------------------------------------------------------ the synthesis
+def streams(names) -> str:
+    """The least that a claim of the synthesis has to say about its data (8.7)."""
+    by_data = {}
+    for s in names:
+        by_data.setdefault(DATASET[s], []).append(s)
+    return "on average across the pooled streams (" + "; ".join(f"{d}: {', '.join(v)}" for d, v in by_data.items()) + ")"
+
+
 def scope(claims, primary, before) -> str:
     """The narrowest scope that every claim of a sentence supports. `claims`: hypotheses."""
     find = lambda syn, h: (syn["equivalence"] if h in EQUIVALENCE else syn["directions"] if h in syn["directions"] else {"dominance": syn["dominance"]})[h]
     pools = [find(primary, "H2" if h == "dominance" else h)["scenarios"] for h in claims]
     names = [s for s in pools[0] if all(s in p for p in pools)]  # what every claim of the sentence rests on
-    by_data = {}
-    for s in names:
-        by_data.setdefault(DATASET[s], []).append(s)
-    text = "on average across the pooled streams (" + "; ".join(f"{d}: {', '.join(v)}" for d, v in by_data.items()) + ")"
+    text = streams(names)
     wide = all(find(primary, h)["wider"].get("second dataset") for h in claims)
     natural = all(find(primary, h)["wider"].get("natural") for h in claims)
-    agrees = lambda h: (
-        all(before["dominance"][k] == primary["dominance"][k] for k in ("dominance", "leader", "most"))
+    first, now = before["dominance"], primary["dominance"]
+    agrees = lambda h: (  # SC2 to SC5 meet the same rule; "most" only counts where the sentence says it
+        first["dominance"] and first["leader"] == now["leader"] and (first["most"] or not now["most"])
         if h == "dominance" else find(before, h)["meets"] == find(primary, h)["meets"]
     )  # fmt: skip
-    if wide:
-        text += f"; also on constructed streams from {OLD} and {DATASET[SECOND[0]]}"
+    alike = all(agrees(h) for h in claims)
+    if wide:  # the first dataset is named only if SC2 to SC5 meet the rule as well (8.7)
+        text += "; also on constructed streams from " + (f"{OLD} and " if alike else "") + DATASET[SECOND[0]]
     if natural:
         text += f"; also in natural traffic from {DATASET[NATURAL]}"
-    if not all(agrees(h) for h in claims):
+    if not alike:
         text += f"; {ONLY_WITH}"
     return text
 
 
-def alone(before) -> str:
-    """The synthesis of SC2 to SC5, which is always shown beside the primary one (8.4)."""
+def pooled_values(syn, title) -> str:
+    """Every estimand of a synthesis with its interval, whether or not it meets its rule (8.2)."""
     parts = []
-    for h, r in (before["directions"] | before["equivalence"]).items():
+    for h, r in (syn["directions"] | syn["equivalence"]).items():
         said = {True: "meets its rule", False: "misses its rule", None: "misses its rule"}.get(r["meets"], f"meets its rule ({r['meets']})")
         parts.append(f"{h} {said}, {_value(r['pooled'])}" if r["pooled"] else f"{h}: no synthesis")
-    return f"SC2 to SC5 alone: pattern {before['pattern'] or 'none'}; " + "; ".join(parts) + "."
+    return f"{title}: pattern {syn['pattern'] or 'none'}; " + "; ".join(parts) + "."
 
 
 def headline(primary, before, scenarios) -> list:
-    out = ["Core patterns by scenario: " + ", ".join(f"{s} {a['pattern'] or 'none'}" for s, a in scenarios.items()) + "."]
+    letters = [f"{s}{' (exploratory)' if s == 'SC1' else ''} {a['pattern'] or 'none'}" for s, a in scenarios.items()]
+    out = ["Core patterns by scenario: " + ", ".join(letters) + "."]
     d = primary["directions"]
     meets = {h: d[h]["meets"] for h in d}
     pooled = lambda h: _value(d[h]["pooled"]) if d[h]["pooled"] else "no synthesis: fewer than three evaluable scenarios"
     if primary["pattern"] is None:
         failed = [h for h in ("H1", "HR") if meets[h] is None]
+        missed = lambda h: f"{h} misses its rule ({pooled(h)})" if d[h]["pooled"] else f"{h} has {pooled(h)}"
         out.append(
-            "Heterogeneous or inconclusive: " + "; ".join(f"{h} misses its rule ({pooled(h)})" for h in failed)
+            "Heterogeneous or inconclusive: " + "; ".join(missed(h) for h in failed)
             + ". There is no general headline. The results of each scenario are the result. This is not evidence of no effect."
         )  # fmt: skip
+        for h in ("H1", "HR"):  # what does meet its rule is said as well, also when it is unfavourable (9)
+            if meets[h]:
+                out.append(f"{h} by itself: {meets[h]} ({pooled(h)}), {scope([h], primary, before)}.")
+        if meets["H5"]:
+            out.append(f"{hybrid_against_detector(meets['H5'], pooled('H5'))} This holds {scope(['H5'], primary, before)}.")
     else:
         claims = ["H1", "HR"] + (["H5"] if meets["H5"] and primary["pattern"] in "AB" else [])
         text = core(primary["pattern"], meets["H1"], meets["HR"], meets["H5"], pooled("H5"), whole=True)
@@ -310,6 +327,9 @@ def headline(primary, before, scenarios) -> list:
                 out.append(f"{hybrid_against_detector(meets['H5'], pooled('H5'))} This holds {scope(['H5'], primary, before)}.")
             else:
                 out.append(f"Whether the hybrid beats the detector alone is heterogeneous or inconclusive ({pooled('H5')}).")
+    idle = [s for s in d["H5"]["scenarios"] if NO_MAINTENANCE in scenarios[s]["blocked"].values()]
+    if idle:
+        out.append(f"In {', '.join(idle)}, no maintenance was carried out after the change. Its H5 is in the pooled value, but describes rules that were not maintained after the boundary.")
     without = [s for s in primary["scenarios"] if NO_RULES in scenarios[s]["blocked"].values()]
     if without:
         out.append(f"In {', '.join(without)}, the comparison with frozen rules is one with {NO_INITIAL}.")
@@ -323,23 +343,35 @@ def headline(primary, before, scenarios) -> list:
         out.append(f"{coverage_attribution(meets['H2m'])} This holds {scope(['H2m'], primary, before)}.")
     else:
         out.append(f"In terms of class-balanced correct rule coverage, withdrawal against addition is heterogeneous or inconclusive ({pooled('H2m')}).")
+    said = {}  # for H3 and H3m: the sentence, and what is added to it
     for h in EQUIVALENCE:
-        e = primary["equivalence"][h]
+        e, more = primary["equivalence"][h], ""
         margin = f"±{EQUIVALENCE[h][0]:.2f} {'MCC' if h == 'H3' else 'in class-balanced correct rule coverage'}"
         if e["meets"]:
             text = timing(h, {"outcome": "equivalent"} | {k: e[k] for k in ("no_gain_anywhere", "unseen_share")}, where=scope([h], primary, before))
             for key, words in (("not_equivalent_alone", "Not equivalent on their own"), ("trivial", "Trivial, because maintenance showed no measurable gain there"),
                                ("seed_dependent", "Equivalent on average, but seed-dependent")):  # fmt: skip
                 if e[key]:
-                    text += f" {words}: {', '.join(e[key])}."
+                    more += f" {words}: {', '.join(e[key])}."
+        elif e["pooled"]:
+            text = f"Whether signal-timed and scheduled maintenance are equivalent within {margin} is heterogeneous or inconclusive ({_value(e['pooled'])})."
         else:
-            text = f"Whether signal-timed and scheduled maintenance are equivalent within {margin} is heterogeneous or inconclusive."
-        out.append(text)
+            text = f"Whether signal-timed and scheduled maintenance are equivalent within {margin} has no synthesis: fewer than three evaluable scenarios."
+        said[h] = (text, more)
+    (one, more_one), (two, more_two) = said["H3"], said["H3m"]
+    if primary["equivalence"]["H3"]["meets"] != primary["equivalence"]["H3m"]["meets"]:  # one sentence (8.7)
+        out.append(f"{one.rstrip('.')}; but in the other measure: {two[0].lower()}{two[1:]}" + "".join(
+            f" For {h}:{x}" for h, x in (("H3", more_one), ("H3m", more_two)) if x))  # fmt: skip
+    else:
+        out += [one + more_one, two + more_two]
     for h in d:
         for s in d[h]["wider"].get("same sign only", []):
             out.append(f"{h}: {s} pointed the same way but did not establish it.")
     for h, r in (d | primary["equivalence"]).items():
         out += left_out(h, r["left_out"])
-    out.append(alone(before))
+    out.append(pooled_values(primary, "All pooled scenarios"))
+    out.append(pooled_values(before, "SC2 to SC5 alone"))
     out.append("The intervals of the synthesis are not adjusted across estimands.")
+    if any("; also " in x for x in out):
+        out.append("Wider wording rests on the tests of single scenarios. " + SINGLE)
     return out + [SCOPE]

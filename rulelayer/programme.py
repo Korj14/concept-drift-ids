@@ -10,6 +10,9 @@ the sealed results.
 
 `check` and `seeds` read sealed results and give out the verdict and the numbers of seeds, nothing
 else. `analyse` refuses to work until `verify` has passed.
+
+`run --part graphics` takes only the runs of the second detector, which need the graphics processor,
+and `run --part processor` takes all others, so that both can go on side by side.
 """
 import argparse
 import gzip
@@ -112,6 +115,9 @@ def early_values(store, reason="early check, after a no-go") -> dict:
     name, out = names(store), {}
     for r in CHECK:
         good = [s for s in store.runs(name[r], "check") if s["state"] == "done" and not s["arms_failed"]]
+        if not good:
+            out[r] = {"H1": analysis.estimate([]), "F, coverage pre": analysis.estimate([])}
+            continue
         table = _table([store.outcomes(s, reason) for s in good])
         out[r] = {"H1": analysis.estimate(_early_values(table)[0])} | {
             f"{a}, {k}": analysis.estimate(table[a][k]) for a in ("N", "F") for k in ("mcc pre", "mcc post", "coverage pre", "coverage post")

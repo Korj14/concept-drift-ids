@@ -287,7 +287,11 @@ def synthesise_direction(scenarios, h, names=POOLED) -> dict:
     out = consistent_direction(used) | {"left_out": left, "wider": {}}
     if out["meets"]:
         own = lambda s: s in scenarios and scenarios[s]["hypotheses"][h].get("outcome") == out["meets"]
-        out["wider"] = {"second dataset": all(own(s) for s in SECOND), "natural": own(NATURAL)}
+        # H5 of a scenario without maintenance is about rules that were not maintained (8.2). It is
+        # pooled, but it cannot carry a claim about the maintained hybrid to that scenario's data.
+        idle = lambda s: h == "H5" and s in scenarios and NO_MAINTENANCE in scenarios[s]["blocked"].values()
+        out["unmaintained"] = [s for s in used if idle(s)]
+        out["wider"] = {"second dataset": all(own(s) and not idle(s) for s in SECOND), "natural": own(NATURAL) and not idle(NATURAL)}
         out["wider"]["same sign only"] = [
             s for s in (*SECOND, NATURAL) if s in used and not own(s) and _direction(used[s]["mean"]) == out["meets"]
         ]
@@ -349,7 +353,10 @@ def synthesise_dominance(scenarios, directions, names=POOLED) -> dict:
         "does_not_fit": [s for s in alone if not fits(s)],
     }  # fmt: skip
     out["most"] = bool(out["dominance"] and half and half["ci95"][0] > 0)
-    out["wider"] = {"second dataset": all(fits(s) for s in SECOND), "natural": fits(NATURAL)}
+    # "most" needs its interval above 0 (8.1) in the scenarios that a wider claim speaks about, too (8.4, 4)
+    ends = lambda s: scenarios[s]["attribution"]["above_half"][lead]["ci95"]
+    carries = lambda s: fits(s) and (not out["most"] or bool(ends(s)) and ends(s)[0] > 0)
+    out["wider"] = {"second dataset": all(carries(s) for s in SECOND), "natural": carries(NATURAL)}
     return out
 
 
@@ -480,7 +487,9 @@ def corrected(level: dict, base: dict) -> dict:
     }
     out = {}
     for h, f in parts.items():
-        a, b = estimate(f(level)), estimate(f(base))
+        on_corrected, on_original = f(level), f(base)
+        both = ~(np.isnan(on_corrected) | np.isnan(on_original))  # a seed that lacks one of the two leaves both
+        a, b = (estimate(np.where(both, d, np.nan)) for d in (on_corrected, on_original))
         out[h] = {"corrected": a, "original": b, "sign_differs": None not in (a["mean"], b["mean"]) and a["mean"] * b["mean"] < 0}
     return out
 

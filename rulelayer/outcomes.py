@@ -110,7 +110,8 @@ def _reason(uid: str, transaction: dict) -> str:
     kind, other = next((e.kind, e.other) for e in effects if e.uid == uid and e.kind in (
         "quality_failed", "refined_predecessor", "merged", "cross_class_demotion"))  # fmt: skip
     if kind == "cross_class_demotion":
-        paired = any(e.kind == "cross_class_addition" and e.uid == other for e in effects)
+        # the candidate took the place of this very rule (step 1), not of another one it also beat (step 2)
+        paired = any(e.kind == "cross_class_addition" and e.uid == other and e.other == uid for e in effects)
         return "atomic replacement" if paired else "cross-class demotion"
     return {"quality_failed": "quality failure", "refined_predecessor": "atomic replacement", "merged": "merge"}[kind]
 
@@ -185,7 +186,8 @@ def staleness(r: Replay, record: ArmRecord, truth: Truth, windows, decision) -> 
         s["state_before_withdrawal"] = None if before < 0 else state_name(axes) if axes else ABSENT
         s["valid_before_withdrawal"] = bool(axes and axes[0] == "valid")
     return {
-        "occupancy": occupancy,
+        "occupancy": occupancy,  # counts of rules times windows; below, the shares (none without active rules)
+        "occupancy_share": {g: {s: _share(k, sum(c.values())) for s, k in c.items()} for g, c in occupancy.items()},
         "validity": validity,
         "evidence": kept,  # per window and rule: class, rows covered, correct, agreeing (V and F follow from these)
         "invalid_share": {g: _share(invalid_rows[g], ruled_rows[g]) for g in ruled_rows},

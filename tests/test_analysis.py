@@ -1,4 +1,6 @@
 """The analysis on made-up tables of seed results (protocol 8, 9)."""
+from copy import deepcopy
+
 import numpy as np
 import pytest
 
@@ -282,6 +284,84 @@ def test_sensitivity_syntheses():
     assert len(p["with SC1"]["directions"]["H1"]["scenarios"]) == 7 and "SC1" not in p["primary"]["scenarios"]
 
 
+# ---------------------------------------------------------------- sentences no stronger than the rule behind them
+def headline(s):
+    p = analysis.programme(s)
+    return p["primary"], p["without the second dataset"], claims.headline(p["primary"], p["without the second dataset"], s)
+
+
+def test_h5_without_maintenance_is_named_and_does_not_reach_natural_traffic():
+    t = lambda i: table(rng(i), stale=0.06, groups={"wd": -0.02}, sd=0.02)
+    s = {k: analysis.analyse(t(i + 50)) for i, k in enumerate(POOLED)}
+    assert headline(s)[0]["directions"]["H5"]["wider"]["natural"]
+    idle = t(60)
+    idle["M-drift"]["maintained"][:] = 0
+    primary, _, text = headline(s | {"SC5": analysis.analyse(idle)})
+    h5 = primary["directions"]["H5"]
+    assert h5["meets"] == NEGATIVE and "SC5" in h5["scenarios"] and h5["unmaintained"] == ["SC5"]
+    assert not h5["wider"]["natural"] and h5["wider"]["second dataset"] and h5["wider"]["same sign only"] == []
+    said = next(x for x in text if "The maintained hybrid was worse" in x)
+    assert "natural traffic" not in said and any(x.startswith("In SC5, no maintenance was carried out after the change.") for x in text)
+
+
+def test_most_reaches_only_scenarios_that_support_most():
+    s = world(dict.fromkeys(POOLED, 0.08), sd=0.01)
+    primary, _, text = headline(s)
+    assert primary["dominance"]["most"] and any(x.startswith("Most of") and "natural traffic" in x for x in text)
+    s["SC5"] = analysis.analyse(table(rng(70), sd=0.01, stale=0.10, groups={"wd": 0.035, "add": 0.015, "re": 0.015, "cr": 0.015}))
+    primary, _, text = headline(s)
+    assert s["SC5"]["attribution"]["dominance"] and not s["SC5"]["attribution"]["most"]
+    assert primary["dominance"]["most"] and primary["dominance"]["wider"] == {"second dataset": True, "natural": False}
+    assert "natural traffic" not in next(x for x in text if x.startswith("Most of"))
+
+
+def test_scope_names_the_first_dataset_only_if_its_streams_meet_the_rule():
+    s = world(dict.fromkeys(POOLED, 0.06), sd=0.02)
+    primary, before, _ = headline(s)
+    both = claims.scope(["HR"], primary, before)
+    assert "also on constructed streams from CIC-IDS2017 and CSE-CIC-IDS2018" in both and claims.ONLY_WITH not in both
+    before["directions"]["HR"]["meets"] = None
+    one = claims.scope(["HR"], primary, before)
+    assert "also on constructed streams from CSE-CIC-IDS2018;" in one and one.endswith(claims.ONLY_WITH)
+
+
+def test_only_with_the_second_dataset_is_said_only_when_true():
+    primary, before, _ = headline(world(dict.fromkeys(POOLED, 0.06), sd=0.02))
+    says = lambda a, b: claims.ONLY_WITH in claims.scope(["HR", "H2", "dominance"], a, b)
+    assert primary["dominance"]["most"] and before["dominance"]["most"] and not says(primary, before)
+    weaker = lambda x, **k: deepcopy(x) | {"dominance": x["dominance"] | k}
+    assert not says(weaker(primary, most=False), before)  # SC2 to SC5 meet even more than what is said
+    assert says(primary, weaker(before, most=False)) and says(primary, weaker(before, dominance=False, most=False))
+    assert says(primary, weaker(before, leader="add"))
+
+
+def test_both_measures_of_timing_stand_in_one_sentence_when_they_differ():
+    differ = headline({k: analysis.analyse(table(rng(i + 80), stale=0.08, groups={"wd": 0.06}, per_mcsc=0.09, sd=0.02)) for i, k in enumerate(POOLED)})
+    assert differ[0]["equivalence"]["H3"]["meets"] and not differ[0]["equivalence"]["H3m"]["meets"]
+    said = [x for x in differ[2] if "0.03 MCC over a fixed schedule" in x]
+    assert len(said) == 1 and "; but in the other measure: whether signal-timed" in said[0]
+    same = headline(world(dict.fromkeys(POOLED, 0.06), sd=0.02))[2]
+    assert not any("in the other measure" in x for x in same) and sum(x.startswith("Timing rule maintenance") for x in same) == 2
+
+
+def test_every_pooled_value_is_given_and_what_meets_its_rule_is_said():
+    """H1 differs between the scenarios, so there is no headline; HR and H5 are negative everywhere."""
+    s = {k: analysis.analyse(table(rng(i + 90), stale=0.05 * (-1) ** i, groups={"wd": -0.10}, sd=0.02)) for i, k in enumerate(POOLED)}
+    primary, _, text = headline(s)
+    assert primary["pattern"] is None and primary["directions"]["HR"]["meets"] == primary["directions"]["H5"]["meets"] == NEGATIVE
+    assert any(x.startswith("HR by itself: negative (-0.1") for x in text) and any("worse than the detector alone" in x for x in text)
+    values = next(x for x in text if x.startswith("All pooled scenarios: pattern none"))
+    assert all(f"{h} m" in values for h in ("H1", "HR", "H2", "H5", "H2m", "H3", "H3m")) and values.count("95% interval") == 7
+    assert "0.81" in next(x for x in text if x.startswith("Wider wording rests on"))
+
+
+def test_fewer_than_three_scenarios_are_no_synthesis():
+    s = world(dict.fromkeys(("SC2", "SC6"), 0.06))
+    text = " ".join(headline(s)[2])
+    assert "H1 has no synthesis: fewer than three evaluable scenarios" in text and "misses its rule (" not in text
+    assert text.count("has no synthesis: fewer than three evaluable scenarios.") >= 2
+
+
 # ---------------------------------------------------------------- the claim map
 @pytest.mark.parametrize("h1,hr,h5,letter,words", [
     (POSITIVE, POSITIVE, POSITIVE, "A", "also detects better than the detector alone"),
@@ -311,13 +391,15 @@ def test_dominance_needs_all_four_conditions():
     assert harm["leader"] == "wd" and not harm["conditions"]["recovery"] and not harm["dominance"]
     other = leads(groups={"wd": 0.03, "add": 0.06})
     assert other["leader"] == "add" and other["dominance"] and "adding and refining" in claims.attribution(other)
+    assert claims.attribution(other).endswith("the evidence is mixed.") and "prior ablations" not in claims.attribution(good)
 
 
 def test_forest_and_rebuild_sentences():
     r = lambda lo, hi: {"mean": (lo + hi) / 2, "ci95": [lo, hi]}
     assert "better than" in claims.forest("N", r(0.01, 0.03)) and "worse than" in claims.forest("M-drift", r(-0.03, -0.01))
     assert "no difference was established" in claims.forest("N", r(-0.01, 0.01))
-    c = lambda m: {"pooled": {"ci95": [0.01, 0.02]}, "meets": m}
+    c = lambda m: {"pooled": {"ci95": [0.01, 0.02]}, "meets": m, "scenarios": ["SC2", "SC5", "SC6"]}
+    assert "on average across the pooled streams (CIC-IDS2017: SC2; APPRAISE: SC5; CSE-CIC-IDS2018: SC6)" in claims.rebuild(c(POSITIVE), {})
     assert "better than rebuilding" in claims.rebuild(c(POSITIVE), {}) and "not recommended" not in claims.rebuild(c(POSITIVE), {})
     assert "Rebuilding the whole" in claims.rebuild(c(NEGATIVE), {}) and "not recommended" in claims.rebuild(c(NEGATIVE), {"churn": "x"})
     assert "did not distinguish" in claims.rebuild({"pooled": None, "meets": None}, {})
@@ -332,6 +414,10 @@ def test_corrected_data_stand_beside_the_same_seeds():
     assert r["HR"]["sign_differs"] and not r["H1"]["sign_differs"] and r["HR"]["original"]["mean"] > 0.05
     text = claims.corrected(r)
     assert text[1].endswith("The sign differs.") and "the same 10 seeds on the original data" in text[0]
+    same = deepcopy(t)
+    same["M-drift"]["mcc post"][9] = np.nan  # the arm failed once on the corrected data: that seed leaves both sides
+    r = analysis.corrected(four(same), four(t))["HR"]
+    assert r["corrected"]["mean"] == r["original"]["mean"] and r["corrected"]["n"] == r["original"]["n"] == 9 and not r["sign_differs"]
 
 
 def test_values_of_every_seed_are_kept():

@@ -1,5 +1,6 @@
 """Outcomes against hand-worked cases and a second, plain computation (protocol 7)."""
 from collections import Counter
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -141,6 +142,8 @@ def test_outcomes_equal_a_plain_second_computation(run, arm):
     s = out["staleness"]
     for g in occupancy:
         assert {k: v for k, v in s["occupancy"][g].items() if v} == dict(occupancy[g])
+        shares, every = s["occupancy_share"][g], sum(occupancy[g].values())
+        assert all(v == (occupancy[g][k] / every if every else None) for k, v in shares.items()) and set(shares) == set(s["occupancy"][g])
     # decisions made by invalid rules, and the net corrected decisions of RQ5
     net, bad, ruled = Counter(), 0, 0
     for w, (a, b, g) in enumerate(windows):
@@ -175,6 +178,13 @@ def test_outcomes_equal_a_plain_second_computation(run, arm):
             assert e["churn"] == 0 and e["compatibility"] == 1
         assert old.start < new.start
     assert out["windows"][-1]["stop"] == r.n and sum(w["rows"] for w in out["windows"]) == r.n
+
+
+def test_reason_of_a_demotion_follows_the_rule_that_was_replaced():
+    """One candidate replaces rule a in step 1 and beats rule b in step 2: only a was replaced."""
+    e = lambda kind, uid, other: SimpleNamespace(kind=kind, uid=uid, other=other)
+    t = {"effects": [e("cross_class_addition", "new", "a"), e("cross_class_demotion", "a", "new"), e("cross_class_demotion", "b", "new")]}
+    assert outcomes._reason("a", t) == "atomic replacement" and outcomes._reason("b", t) == "cross-class demotion"
 
 
 def test_reasons_and_renewed_rules(run):

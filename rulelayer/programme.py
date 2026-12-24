@@ -24,9 +24,10 @@ import numpy as np
 
 from . import analysis, blinded, claims, outcomes
 from .analysis import POOLED
+from .lifecycle import GROUP_OF, REBUILT
 from .run import CORE_ARMS, ROOT, SHARED, design_of, frozen_code, many, role
-from .settings import CONFIRMATORY_ARMS, FIRST_SEEDS, MAX_SEEDS, REFERENCE_SEEDS, SCENARIOS
-from .store import Results, code_hash, read_arrays, without_nan, write_json
+from .settings import COALITIONS, CONFIRMATORY_ARMS, FIRST_SEEDS, GROUPS, KNOCKOUTS, MAX_SEEDS, REFERENCE_SEEDS, SCENARIOS, coalition_name
+from .store import Results, Sealed, code_hash, read_arrays, without_nan, write_json
 
 STUDY = ("SC1",) + POOLED
 CHECK = ("EC1", "EC2")
@@ -57,16 +58,28 @@ def _sound(store, statuses) -> list:
         wrong.append("the runs were made by more than one version of the code")
     if any(s["code_sha256"] != frozen_code() for s in statuses if s["scenario"] in SCENARIOS):
         wrong.append("a run was not made by the frozen code")
+    if any(s["code_sha256"] != code_hash() for s in statuses):
+        wrong.append("this program is not the one that made the runs")
+    seen = {}
     for s in statuses:
         name = f"{s['scenario']} {s['job']} {s['seed']}"
         if s["state"] == "interrupted":
             wrong.append(f"{name}: interrupted, has to run again")
         elif s["state"] == "done":
-            if not store.intact(s):
+            if set(s["files"]) != _files_of(s["job"]) or not store.intact(s):
                 wrong.append(f"{name}: files missing or changed")
+            made = s["files"].get("recording.npz") if s["job"] == "forest" else s["phase_a_sha256"]
+            twin = seen.setdefault((s["scenario"], s["job"], made), s["seed"])
+            if twin != s["seed"]:
+                wrong.append(f"{name}: the same recording as seed {twin}")
             if s["job"] != "forest" and s["phase_a_sha256"] != s["phase_a_sha256_after"]:
                 wrong.append(f"{name}: the recording of the detector was changed by an arm")
     return wrong
+
+
+def _files_of(job) -> set:
+    """The sealed files that a finished run must have."""
+    return {"outcomes.json.gz", "recording.npz"} | (set() if job == "forest" else {"arms.json.gz", "log.json.gz"})
 
 
 def _complete(store, scenario, job, seeds) -> tuple:
@@ -83,7 +96,7 @@ def _seeds(scenario, n):
 def early_check(store) -> dict:
     if store.note("early-check"):
         raise SystemExit("the early check has given its verdict and is not repeated")
-    name, streams, everything = names(store), {}, []
+    name, everything = names(store), []
     for r in CHECK:
         runs, missing = _complete(store, name[r], "check", _seeds(name[r], FIRST_SEEDS))
         if missing:
@@ -92,13 +105,18 @@ def early_check(store) -> dict:
     wrong = _sound(store, everything)
     if wrong:
         raise SystemExit("no verdict: " + "; ".join(wrong[:5]))
-    for r in CHECK:
-        good = [s for s in everything if s["scenario"] == name[r] and s["state"] == "done" and not s["arms_failed"]]
-        table = _table([store.outcomes(s, "early check verdict") for s in good])
-        streams[r] = _early_values(table) if good else (np.array([]), np.array([]))
-    note = {"verdict": blinded.early_verdict(streams), "sealed_sha256": _sum(everything), "code_sha256": code_hash(), "given": _now()}
+    note = {"verdict": _verdict(store, everything), "sealed_sha256": _sum(everything), "code_sha256": code_hash(), "given": _now()}
     write_json(store.root / "early-check.json", note)
     return note
+
+
+def _verdict(store, runs) -> str:
+    streams = {}
+    for r in CHECK:
+        good = [s for s in runs if s["scenario"] == names(store)[r] and s["state"] == "done" and not s["arms_failed"]]
+        table = _table([store.outcomes(s, "early check verdict") for s in good])
+        streams[r] = _early_values(table) if good else (np.array([]), np.array([]))
+    return blinded.early_verdict(streams)
 
 
 def _table(opened):
@@ -129,6 +147,8 @@ def early_values(store, reason="early check, after a no-go") -> dict:
 def seed_numbers(store, n_max=MAX_SEEDS) -> dict:
     """Fixes n_final for every scenario whose first 40 seeds have ended. A number is never changed."""
     note = store.note("seed-numbers") or {}
+    if any(x["n_max"] != n_max for x in note.values()):
+        raise SystemExit(f"other scenarios have their number with another upper limit than {n_max} (--n-max)")
     for r, scenario in names(store).items():
         if r in CHECK or scenario in note:
             continue
@@ -203,6 +223,14 @@ def _expected_arms(status) -> dict:
     return out
 
 
+def _may_publish(arm, kind, group) -> bool:
+    """Whether this arm has the group of this effect switched on (3, 4)."""
+    if arm == "M-reb":
+        return kind == REBUILT
+    on = {coalition_name(c): c for c in COALITIONS}.get(arm, GROUPS)  # the other maintained arms have all four
+    return kind in GROUP_OF and GROUP_OF[kind] == group and group in on
+
+
 def _inside(store, status) -> list:
     """Checks of one run that need its sealed files. Returns names of what is wrong, never a value."""
     folder, wrong = store.sealed_path(status["scenario"], status["job"], status["seed"]), []
@@ -224,9 +252,18 @@ def _inside(store, status) -> list:
     for module, arms in kept.items():
         d = design_of(status["scenario"], status["job"] if module == "core" and status["job"] in ("latency-0", "latency-10000", "detector-B2") else module)
         n = len(arrays["logit"])
+        times = {arm: [(t["clock"], t["completes"], t["completed"]) for t in r["transactions"]] for arm, r in arms.items()}
+        same = [a for a in ("M-reb",) + KNOCKOUTS if a in times and times[a] != times.get("M-drift", times[a])]
+        if same:
+            wrong.append(f"{module}: {', '.join(same)}: not the opportunities of M-drift")
         for arm, record in arms.items():
+            for t in record["transactions"]:
+                if any(not _may_publish(arm, kind, group) for kind, group, _, _ in t["effects"]):
+                    wrong.append(f"{module}/{arm}: an effect of a group that is switched off")
+            if arm in ("N", "F") and (record["transactions"] or len(record["versions"]) > 1):
+                wrong.append(f"{module}/{arm}: maintained, although it never is")
             starts = [v["start"] for v in record["versions"]]
-            if starts != sorted(set(starts)):
+            if starts != sorted(set(starts)) or starts[0] != 0:
                 wrong.append(f"{module}/{arm}: versions out of order")
             for v in record["versions"][1:]:
                 if v["start"] != record["transactions"][v["transaction"]]["completes"] + 1:
@@ -257,6 +294,8 @@ def _streams(store, scenario, jobs) -> list:
 
 def verify(store) -> dict:
     """The verification record. It holds counts and names of faults, never a result."""
+    write_json(store.root / "verification.json", {"passed": False, "checks": {"the verification came to its end": ["no"]}, "files": {}})
+    before = store.fingerprint()
     plan, checks, files, everything = planned(store), {}, {}, []
     missing = []
     for (scenario, job), seeds in plan.items():
@@ -266,32 +305,44 @@ def verify(store) -> dict:
     extra = {(s["scenario"], s["job"], s["seed"]) for s in store.runs()} - {(*k, x) for k, v in plan.items() for x in v}
     checks["every planned run has a record"] = missing
     checks["no run outside the plan"] = sorted(f"{a} {b} {c}" for a, b, c in extra)
-    checks["one frozen code, files unchanged, recordings untouched"] = _sound(store, everything)
+    checks["one frozen code, files unchanged, recordings untouched, no two runs alike"] = unsound = _sound(store, everything)
+    closed = ["not checked, because the files are not sound"] if unsound else None  # nothing is opened then
+    checks["nothing but interrupted runs was set aside"] = [
+        f"{s['scenario']} {s['job']} {s['seed']}: {s['state']}" for s in store.attempts() if s["state"] != "interrupted" and s["job"] != "check"
+    ]
     checks["one set of library versions"] = [] if len({json.dumps(s["versions"], sort_keys=True) for s in everything}) <= 1 else ["several"]
     checks["the data are those of the manifest"] = [x for sc in names(store).values() for x in _streams(store, sc, sorted({j for s, j in plan if s == sc}))]
     numbers = store.note("seed-numbers") or {}
-    checks["the numbers of seeds follow the rule"] = [
+    checks["one upper limit for the numbers of seeds"] = ["several"] if len({x["n_max"] for x in numbers.values()}) > 1 else []
+    checks["the numbers of seeds follow the rule"] = closed or [
         sc for r, sc in names(store).items() if r not in CHECK and (
             sc not in numbers or numbers[sc] != numbers[sc] | _number(store, _complete(store, sc, "primary", _seeds(sc, FIRST_SEEDS))[0], numbers[sc]["n_max"]))
     ]  # fmt: skip
     early = store.note("early-check")
     order = [s for s in everything if s["job"] != "check" and early and s["finished"] and s["finished"] < early["given"]]
     checks["the early check came first"] = ["no verdict"] if not early else [f"{len(order)} runs are older"] if order else []
-    if early and _sum([s for s in everything if s["job"] == "check"]) != early["sealed_sha256"]:
+    of_check = [s for s in everything if s["job"] == "check"]
+    if early and _sum(of_check) != early["sealed_sha256"]:
         checks["the early check came first"].append("its sealed files are not those of the verdict")
+    if early and early["verdict"] != "go" and not early.get("owner_decision"):
+        checks["the early check came first"].append(f"{early['verdict']}, and no decision of the owner on record")
+    checks["the verdict of the early check follows from its runs"] = closed or ([] if early and _verdict(store, of_check) == early["verdict"] else ["another verdict"])
     inside = []
-    if not checks["one frozen code, files unchanged, recordings untouched"]:
+    if not unsound:
         for s in everything:
             if s["state"] == "done":
                 inside += [f"{s['scenario']} {s['job']} {s['seed']}: {x}" for x in _inside(store, s)]
                 files[f"{s['scenario']}/{s['job']}/{s['seed']}"] = s["files"]
-    checks["inside every run: all arms, all times, the recording"] = inside
+    checks["inside every run: all arms, their groups, all times, the recording"] = closed or inside
+    checks["no record changed meanwhile"] = [] if store.fingerprint() == before else ["changed"]
     record = {
         "passed": not any(checks.values()), "checks": checks, "made": _now(), "code_sha256": code_hash(),
         "runs": {k: sum(s["state"] == k for s in everything) for k in ("done", "failed", "interrupted")},
         "failed": [{k: s[k] for k in ("scenario", "job", "seed", "error")} for s in everything if s["state"] == "failed"],
         "arms_failed": [{"scenario": s["scenario"], "job": s["job"], "seed": s["seed"], "arms": s["arms_failed"]} for s in everything if s.get("arms_failed")],
-        "sealed_sha256": _sum(everything), "files": files,
+        "set_aside": [{k: s[k] for k in ("scenario", "job", "seed", "state", "error")} for s in store.attempts()],
+        "n_max": sorted({x["n_max"] for x in numbers.values()}), "early_check": early and early["verdict"],
+        "sealed_sha256": _sum(everything), "records_sha256": before, "files": files,
     }  # fmt: skip
     write_json(store.root / "verification.json", record)
     return record
@@ -408,7 +459,15 @@ def one_scenario(store, scenario) -> dict:
 
 
 def analyse_all(store) -> dict:
-    """The whole of protocol 8. Fails with Sealed unless Stage 6 has passed."""
+    """The whole of protocol 8. Fails with Sealed unless Stage 6 has passed, with this very program and
+    these very records."""
+    record = store.note("verification")
+    if not record or not record["passed"]:
+        raise Sealed("the verification of Stage 6 has not passed")
+    if record["code_sha256"] != code_hash():
+        raise Sealed("the program is not the one that was verified")
+    if record["records_sha256"] != store.fingerprint():
+        raise Sealed("a record or note has changed since the verification")
     name = names(store)
     each = {r: one_scenario(store, name[r]) for r in STUDY}
     tests = {r: e["tests"] for r, e in each.items()}
@@ -420,14 +479,14 @@ def analyse_all(store) -> dict:
     lines = ["# What the results say", "", "Written by the program, with the wordings of protocol 8.7.", ""]
     if store.root.name.startswith("synthetic"):
         lines += ["**Rehearsal on made-up streams. The names stand for made-up counterparts; nothing here is about a dataset.**", ""]
+    for r, e in each.items():  # per-scenario results always come first (8.4)
+        lines += [f"## {r}", ""] + [f"- {x}" for x in claims.scenario(r, e["tests"])] + [f"- {x}" for x in claims.beside(e)] + [""]
     lines += ["## Synthesis", ""]
     lines += [f"- {x}" for x in claims.headline(pooled["primary"], pooled["without the second dataset"], tests)]
     lines += [f"- {claims.rebuild(rebuilt['mcc'], claims.rebuild_extra(rebuilt), rebuilt_before['mcc'])}"]
     lines += [f"- {x}" for x in claims.left_out("M-drift against M-reb", rebuilt["mcc"]["left_out"])]
-    ruled = [100 * each[s]["arms"]["M-drift"]["numbers"]["regions/post/coverage"]["mean"] for s in analysis.POOLED]
+    ruled = [100 * each[s]["arms"]["M-drift"]["numbers"]["regions/post/coverage"]["mean"] for s in POOLED if s in each]
     lines += [f"- Share of rows decided by rules after the change, with signal-timed maintenance: {min(ruled):.1f}% to {max(ruled):.1f}% by scenario."]
-    for r, e in each.items():
-        lines += ["", f"## {r}", ""] + [f"- {x}" for x in claims.scenario(r, e["tests"])] + [f"- {x}" for x in claims.beside(e)]
     lines += ["", "## Early check", ""] + [f"- {x}" for x in claims.early_check(early["verdict"], early["values"])]
     out, gaps = without_nan(out)
     write_json(store.root / "results.json", out | {"values that could not be computed": gaps})

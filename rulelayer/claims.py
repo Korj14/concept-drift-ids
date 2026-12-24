@@ -14,6 +14,7 @@ RATES = (
 NO_INITIAL = "a detector with almost no initial rules"
 ONLY_WITH = "the rule is met with SC6 and SC7 but not without them"
 UNMAINTAINED = "H5 then describes rules that were not maintained after the boundary."
+DIVIDES = "The attribution then shows how the harm divides among the operator groups."
 PRIOR = " This agrees with most prior ablations; the evidence is mixed."
 SINGLE = (
     "The tests of a single scenario are not adjusted across scenarios: over six confirmatory scenarios the chance of at "
@@ -99,37 +100,47 @@ def hybrid_against_detector(outcome, value) -> str:
     return f"The maintained hybrid was {text[outcome]} the detector alone ({value})."
 
 
-def timing(h, r, gains=None, where="") -> str:
-    """RQ3: the four outcomes, for MCC (H3) or MCSC (H3m). `where` is the scope of a synthesis claim,
-    which has no single small difference and no single bound on unseen seeds."""
+def timing(h, r, gains=None, where="") -> tuple:
+    """RQ3: the four outcomes, for MCC (H3) or MCSC (H3m): the sentence, and what has to be added.
+    `where` is the scope of a synthesis claim, which has no single small difference and no single
+    bound on unseen seeds."""
     what = "" if h == "H3" else " in class-balanced correct rule coverage"
     margin = f"{MARGIN_MCC:.2f} MCC" if h == "H3" else f"{MARGIN_MCSC:.2f} in class-balanced correct rule coverage"
     if r["outcome"] == "superior":
-        return f"Maintenance timed with detector updates by the supervised signal outperformed a fixed schedule{what}."
+        return f"Maintenance timed with detector updates by the supervised signal outperformed a fixed schedule{what}.", ""
     if r["outcome"] == "inferior":
-        return f"A fixed schedule outperformed signal-timed maintenance{what}."
+        return f"A fixed schedule outperformed signal-timed maintenance{what}.", ""
     if r["outcome"] == "inconclusive":
-        return f"The study could not distinguish the two within ±{margin}."
+        return f"The study could not distinguish the two within ±{margin}.", ""
     text = f"Timing rule maintenance by the supervised drift signal gave no benefit as large as {margin} over a fixed schedule"
     if h == "H3":
         text += ", in line with much of the model-retraining literature"
     if r.get("no_gain_anywhere") or gains and all(g["ci95"] is None and g["mean"] <= 0 or g["ci95"] is not None and g["ci95"][0] <= 0 for g in gains):
         text += ", in streams where maintenance itself showed no measurable effect"
+    more = ""
     if where:
         text += f", {where}."
         if r.get("unseen_share"):
-            text += f" In a pooled scenario without an outlying seed, up to {100 * r['unseen_share']:.1f}% of all seeds could behave differently without one having been seen."
-        return text
+            more += f" In a pooled scenario without an outlying seed, up to {100 * r['unseen_share']:.1f}% of all seeds could behave differently without one having been seen."
+        return text, more
     text += "."
     if r["small_difference"]:
         arm = "signal-timed maintenance" if r["mean"] > 0 else "the fixed schedule"
-        text += f" A small difference in favour of {arm} was detected, below the margin."
+        more += f" A small difference in favour of {arm} was detected, below the margin."
     if r["seed_dependent"]["label"]:
-        text += f" The two are equivalent on average, but seed-dependent ({r['seed_dependent']['outliers']} outlying seeds"
-        text += "; the test on trimmed means does not reject)." if r["seed_dependent"]["trimmed_test_fails"] else ")."
+        more += f" The two are equivalent on average, but seed-dependent ({r['seed_dependent']['outliers']} outlying seeds"
+        more += "; the test on trimmed means does not reject)." if r["seed_dependent"]["trimmed_test_fails"] else ")."
     if not r["seed_dependent"]["outliers"]:
-        text += f" Up to {100 * r['unseen_share']:.1f}% of all seeds could behave differently without one having been seen."
-    return text
+        more += f" Up to {100 * r['unseen_share']:.1f}% of all seeds could behave differently without one having been seen."
+    return text, more
+
+
+def both_timings(said: dict, differ: bool) -> list:
+    """H3 and H3m. If they differ, both stand in one sentence (8.7), and what is added follows it."""
+    if not differ or len(said) < 2:
+        return [text + more for text, more in said.values()]
+    (one, _), (two, _) = said["H3"], said["H3m"]
+    return [f"{one.rstrip('.')}; but in the other measure: {two[0].lower()}{two[1:]}" + "".join(f" For {h}:{more}" for h, (_, more) in said.items() if more)]
 
 
 def rebuild(consistent, extra: dict, before=None) -> str:
@@ -139,7 +150,7 @@ def rebuild(consistent, extra: dict, before=None) -> str:
     tail = "; ".join(f"{k}: {v}" for k, v in extra.items())
     note = " (an estimate, not adjusted, and outside the stated error rates)"
     advice = " Maintenance rule by rule is not recommended for its detection."
-    ends = f", {streams(consistent['scenarios'])}, 95% interval {_ends(pooled['ci95'])}" if pooled else ", with fewer than three evaluable scenarios"
+    ends = f", {streams({'': consistent['scenarios']})}, 95% interval {_ends(pooled['ci95'])}" if pooled else ", with fewer than three evaluable scenarios"
     if meets and before is not None and before["meets"] != meets:
         ends += f"; {ONLY_WITH}"
     if meets == POSITIVE:
@@ -190,6 +201,13 @@ def beside(e) -> list:
     """What stands beside the sentences of one scenario: coverage, rebuild, forest, power."""
     share = e["arms"]["M-drift"]["numbers"]["regions/post/coverage"]
     out = [f"With signal-timed maintenance, rules decided {100 * share['mean']:.1f}% of the rows after the change."]
+    out.append(
+        f"Cost of rule authority after the change, the detector alone minus frozen rules, MCC: {_value(e['secondary']['N - F']['mcc'])}. "
+        "Only the difference between after and before (H1) is the cost of staleness."
+    )
+    gains = [f"{who} {_value(e['tests']['gains'][a]['mcc'])}" for a, who in (("M-drift", "timed by the signal"), ("M-per", "on a schedule"))]
+    out.append(f"Gain of maintenance over frozen rules, MCC: {'; '.join(gains)}.")
+    out.append(f"Withdrawal as the only group minus addition as the only group, MCC: {_value(e['tests']['attribution']['wd_minus_add_alone'])}.")
     r = e["secondary"]["M-drift - M-reb"]["mcc"]
     if NO_MAINTENANCE in e["tests"]["blocked"].values():
         out.append(f"Single rules maintained against the whole layer rebuilt: not evaluable, {NO_MAINTENANCE}.")
@@ -232,7 +250,7 @@ def scenario(name: str, a: dict) -> list:
         if a["pattern"] in "CDE" and h["H5"]["outcome"]:
             out.append(hybrid_against_detector(h["H5"]["outcome"], _value(h["H5"])))
         if a["pattern"] == "E":
-            out.append("The attribution then shows how the harm divides among the operator groups.")
+            out.append(DIVIDES)
     no_rules = NO_RULES in a["blocked"].values()
     base = NO_INITIAL if no_rules else "frozen rules"
     if not a["pattern"]:
@@ -250,30 +268,35 @@ def scenario(name: str, a: dict) -> list:
         tail = f", over {base}" if no_rules else ""
         out.append(attribution(a["attribution"], base) + (f" (The comparison is{tail.replace(',', '')}.)" if no_rules and not a["attribution"]["dominance"] else ""))
         out.append(coverage_attribution(h["H2m"]["outcome"], tail))
-    said = [timing(k, h[k], [a["gains"][x][m] for x in ("M-drift", "M-per")]) for k, m in (("H3", "mcc"), ("H3m", "mcsc")) if h[k]["outcome"]]
-    if len(said) == 2 and h["H3"]["outcome"] != h["H3m"]["outcome"]:
-        said = [f"{said[0].rstrip('.')}; but in the other measure: {said[1][0].lower()}{said[1][1:]}"]  # one sentence (8.7)
-    out += said
+    said = {k: timing(k, h[k], [a["gains"][x][m] for x in ("M-drift", "M-per")]) for k, m in (("H3", "mcc"), ("H3m", "mcsc")) if h[k]["outcome"]}
+    out += both_timings(said, h["H3"]["outcome"] != h["H3m"]["outcome"])
     if NO_MAINTENANCE in a["blocked"].values() and h["H5"]["outcome"]:
         out.append(UNMAINTAINED)
     return out + [RATES, SINGLE, SCOPE]
 
 
 # ------------------------------------------------------------------ the synthesis
-def streams(names) -> str:
-    """The least that a claim of the synthesis has to say about its data (8.7)."""
-    by_data = {}
-    for s in names:
-        by_data.setdefault(DATASET[s], []).append(s)
-    return "on average across the pooled streams (" + "; ".join(f"{d}: {', '.join(v)}" for d, v in by_data.items()) + ")"
+def streams(pools: dict) -> str:
+    """The least that a claim of the synthesis has to say about its data (8.7). `pools`: {claim: the
+    scenarios it was tested on}. Claims that rest on different streams are listed apart."""
+    alike = {}
+    for claim, names in pools.items():
+        alike.setdefault(tuple(names), []).append(claim)
+
+    def listed(names):
+        by_data = {}
+        for s in names:
+            by_data.setdefault(DATASET[s], []).append(s)
+        return "; ".join(f"{d}: {', '.join(v)}" for d, v in by_data.items())
+
+    parts = [listed(n) if len(alike) == 1 else f"for {' and '.join(c)}, {listed(n)}" for n, c in alike.items()]
+    return "on average across the pooled streams (" + " | ".join(parts) + ")"
 
 
 def scope(claims, primary, before) -> str:
     """The narrowest scope that every claim of a sentence supports. `claims`: hypotheses."""
     find = lambda syn, h: (syn["equivalence"] if h in EQUIVALENCE else syn["directions"] if h in syn["directions"] else {"dominance": syn["dominance"]})[h]
-    pools = [find(primary, "H2" if h == "dominance" else h)["scenarios"] for h in claims]
-    names = [s for s in pools[0] if all(s in p for p in pools)]  # what every claim of the sentence rests on
-    text = streams(names)
+    text = streams({h: find(primary, h)["scenarios"] for h in claims if h != "dominance"})  # dominance rests on H2
     wide = all(find(primary, h)["wider"].get("second dataset") for h in claims)
     natural = all(find(primary, h)["wider"].get("natural") for h in claims)
     first, now = before["dominance"], primary["dominance"]
@@ -327,10 +350,12 @@ def headline(primary, before, scenarios) -> list:
                 out.append(f"{hybrid_against_detector(meets['H5'], pooled('H5'))} This holds {scope(['H5'], primary, before)}.")
             else:
                 out.append(f"Whether the hybrid beats the detector alone is heterogeneous or inconclusive ({pooled('H5')}).")
+        if primary["pattern"] == "E":
+            out.append(DIVIDES)
     idle = [s for s in d["H5"]["scenarios"] if NO_MAINTENANCE in scenarios[s]["blocked"].values()]
     if idle:
         out.append(f"In {', '.join(idle)}, no maintenance was carried out after the change. Its H5 is in the pooled value, but describes rules that were not maintained after the boundary.")
-    without = [s for s in primary["scenarios"] if NO_RULES in scenarios[s]["blocked"].values()]
+    without = [s for s in d["HR"]["scenarios"] if NO_RULES in scenarios[s]["blocked"].values()]
     if without:
         out.append(f"In {', '.join(without)}, the comparison with frozen rules is one with {NO_INITIAL}.")
     if meets["H2"]:
@@ -343,12 +368,12 @@ def headline(primary, before, scenarios) -> list:
         out.append(f"{coverage_attribution(meets['H2m'])} This holds {scope(['H2m'], primary, before)}.")
     else:
         out.append(f"In terms of class-balanced correct rule coverage, withdrawal against addition is heterogeneous or inconclusive ({pooled('H2m')}).")
-    said = {}  # for H3 and H3m: the sentence, and what is added to it
+    said = {}
     for h in EQUIVALENCE:
         e, more = primary["equivalence"][h], ""
         margin = f"±{EQUIVALENCE[h][0]:.2f} {'MCC' if h == 'H3' else 'in class-balanced correct rule coverage'}"
         if e["meets"]:
-            text = timing(h, {"outcome": "equivalent"} | {k: e[k] for k in ("no_gain_anywhere", "unseen_share")}, where=scope([h], primary, before))
+            text, more = timing(h, {"outcome": "equivalent"} | {k: e[k] for k in ("no_gain_anywhere", "unseen_share")}, where=scope([h], primary, before))
             for key, words in (("not_equivalent_alone", "Not equivalent on their own"), ("trivial", "Trivial, because maintenance showed no measurable gain there"),
                                ("seed_dependent", "Equivalent on average, but seed-dependent")):  # fmt: skip
                 if e[key]:
@@ -358,12 +383,7 @@ def headline(primary, before, scenarios) -> list:
         else:
             text = f"Whether signal-timed and scheduled maintenance are equivalent within {margin} has no synthesis: fewer than three evaluable scenarios."
         said[h] = (text, more)
-    (one, more_one), (two, more_two) = said["H3"], said["H3m"]
-    if primary["equivalence"]["H3"]["meets"] != primary["equivalence"]["H3m"]["meets"]:  # one sentence (8.7)
-        out.append(f"{one.rstrip('.')}; but in the other measure: {two[0].lower()}{two[1:]}" + "".join(
-            f" For {h}:{x}" for h, x in (("H3", more_one), ("H3m", more_two)) if x))  # fmt: skip
-    else:
-        out += [one + more_one, two + more_two]
+    out += both_timings(said, primary["equivalence"]["H3"]["meets"] != primary["equivalence"]["H3m"]["meets"])
     for h in d:
         for s in d[h]["wider"].get("same sign only", []):
             out.append(f"{h}: {s} pointed the same way but did not establish it.")

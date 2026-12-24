@@ -118,13 +118,13 @@ def test_seed_dependent_label():
     d = spread(0.0, 0.01, 119)
     r = verdict(np.r_[d, 0.3])
     assert r["outcome"] == "equivalent" and r["seed_dependent"] == {"label": True, "outliers": 1, "trimmed_test_fails": False}
-    assert "seed-dependent (1 outlying" in claims.timing("H3", r) and "without one having been seen" not in claims.timing("H3", r)
+    assert "seed-dependent (1 outlying" in " ".join(claims.timing("H3", r)) and "without one having been seen" not in " ".join(claims.timing("H3", r))
 
 
 def test_bound_on_unseen_seeds_stands_wherever_no_seed_is_an_outlier():
     r = verdict(spread(0.0, 0.03))
     r["seed_dependent"] = {"label": True, "outliers": 0, "trimmed_test_fails": True}
-    text = claims.timing("H3", r)
+    text = " ".join(claims.timing("H3", r))
     assert "0 outlying seeds; the test on trimmed means does not reject" in text and "Up to 7.2% of all seeds" in text
 
 
@@ -264,7 +264,7 @@ def test_h5_stands_beside_patterns_c_and_e():
     p = analysis.programme(s)
     assert p["primary"]["pattern"] == "E" and p["primary"]["directions"]["H5"]["meets"] == NEGATIVE
     text = " ".join(claims.headline(p["primary"], p["without the second dataset"], s))
-    assert "The maintained hybrid was worse than the detector alone" in text
+    assert "The maintained hybrid was worse than the detector alone" in text and claims.DIVIDES in text
 
 
 def test_equivalence_across_scenarios():
@@ -282,6 +282,45 @@ def test_sensitivity_syntheses():
     p = analysis.programme(world(dict.fromkeys(("SC1",) + POOLED, 0.06)))
     assert set(p) == {"primary", "without the second dataset", "with SC1"} | {f"without {s}" for s in POOLED}
     assert len(p["with SC1"]["directions"]["H1"]["scenarios"]) == 7 and "SC1" not in p["primary"]["scenarios"]
+
+
+# ---------------------------------------------------------------- ties and rounding noise
+def twins(seed, one="wd", two="cr"):
+    """Either of two groups alone brings the whole gain, as if they did the same thing."""
+    t, r = table(rng(seed), stale=0.10, sd=0.02), rng(seed + 1000)
+    base, gain = t["F"]["mcc post"].copy(), r.normal(0.05, 0.02, 40)
+    for c in COALITIONS:
+        t[coalition_name(c)]["mcc post"] = base + (gain if {one, two} & c else 0)
+    return t
+
+
+def test_a_tie_is_not_the_largest_share():
+    s = {k: analysis.analyse(twins(i)) for i, k in enumerate(POOLED)}
+    a = s["SC2"]["attribution"]
+    assert a["leader"] == "wd" and a["shapley"]["wd"]["mean"] == a["shapley"]["cr"]["mean"]
+    assert not a["conditions"]["largest"] and not a["dominance"] and not a["most"] and "but not robustly" in claims.attribution(a)
+    dom = analysis.synthesise(s)["dominance"]
+    assert dom["leader"] == "wd" and not dom["conditions"]["largest"] and not dom["dominance"]
+
+
+def test_rounding_noise_is_neither_an_effect_nor_variation():
+    t, r = twins(5, "wd", "add"), rng(6)
+    for c in COALITIONS:
+        t[coalition_name(c)]["mcc post"] = t[coalition_name(c)]["mcc post"] + r.choice([-1e-16, 0, 1e-16, 2e-16], 40)
+    a = analysis.analyse(t)
+    assert a["hypotheses"]["H2"]["status"] == "degenerate" and a["hypotheses"]["H2"]["outcome"] == NOT_SHOWN and a["attribution"]["leader"] is None
+    assert analysis.estimate(np.full(7, 0.1) + r.choice([0, 1e-17], 7))["se"] == 0
+
+
+def test_groups_are_compared_over_the_same_scenarios():
+    """Refresh does nothing in three scenarios. Pooled over the other three it would seem the largest."""
+    s = world(dict.fromkeys(POOLED, 0.03), sd=0.01)
+    zero = {"n": 40, "missing": 0, "mean": 0.0, "sd": 0.0, "se": 0.0, "ci95": [0.0, 0.0]}
+    for k in POOLED:
+        s[k]["attribution"]["shapley"]["cr"] = zero if k in POOLED[:3] else zero | {"mean": 0.035, "sd": 0.01, "se": 0.0016}
+    dom = analysis.synthesise(s)["dominance"]
+    assert dom["compared"]["cr"] == pytest.approx(0.0175) and dom["conditions"]["largest"]
+    assert dom["does_not_fit"] == list(POOLED[3:]) and not dom["dominance"]
 
 
 # ---------------------------------------------------------------- sentences no stronger than the rule behind them
@@ -302,6 +341,23 @@ def test_h5_without_maintenance_is_named_and_does_not_reach_natural_traffic():
     assert not h5["wider"]["natural"] and h5["wider"]["second dataset"] and h5["wider"]["same sign only"] == []
     said = next(x for x in text if "The maintained hybrid was worse" in x)
     assert "natural traffic" not in said and any(x.startswith("In SC5, no maintenance was carried out after the change.") for x in text)
+
+
+def test_claims_that_rest_on_different_streams_list_them_apart():
+    s = world(dict.fromkeys(POOLED, 0.06), sd=0.02)
+    idle = table(rng(61), stale=0.08, sd=0.02)
+    idle["M-drift"]["maintained"][:] = 0
+    text = headline(s | {"SC5": analysis.analyse(idle)})[2]
+    said = next(x for x in text if x.startswith("Pattern "))
+    assert "for H1" in said and "APPRAISE: SC5; CSE-CIC-IDS2018: SC6, SC7 | for HR, CIC-IDS2017: SC2, SC3, SC4; CSE-CIC-IDS2018: SC6, SC7)" in said
+    assert claims.streams({"H1": ["SC2"], "HR": ["SC2"]}) == "on average across the pooled streams (CIC-IDS2017: SC2)"
+
+
+def test_only_pooled_scenarios_are_said_to_lack_rules():
+    s, bare = world(dict.fromkeys(POOLED, 0.06), sd=0.02), table(rng(62), n=30, stale=0.08, sd=0.02)
+    bare["F"]["coverage pre"][:] = 0
+    s["SC4"] = analysis.analyse(bare, planned=40)  # void as well
+    assert s["SC4"]["void"] and not any("In SC4, the comparison with frozen rules" in x for x in headline(s)[2])
 
 
 def test_most_reaches_only_scenarios_that_support_most():
@@ -340,6 +396,9 @@ def test_both_measures_of_timing_stand_in_one_sentence_when_they_differ():
     assert differ[0]["equivalence"]["H3"]["meets"] and not differ[0]["equivalence"]["H3m"]["meets"]
     said = [x for x in differ[2] if "0.03 MCC over a fixed schedule" in x]
     assert len(said) == 1 and "; but in the other measure: whether signal-timed" in said[0]
+    one = " ".join(claims.scenario("SC2", analysis.analyse(table(rng(80), stale=0.08, groups={"wd": 0.06}, per_mcsc=-0.09, sd=0.02))))
+    assert "literature; but in the other measure: maintenance timed with detector updates by the supervised signal outperformed" in one
+    assert "coverage. For H3: Up to 7.2% of all seeds" in one  # the bound belongs to H3 and follows the sentence
     same = headline(world(dict.fromkeys(POOLED, 0.06), sd=0.02))[2]
     assert not any("in the other measure" in x for x in same) and sum(x.startswith("Timing rule maintenance") for x in same) == 2
 

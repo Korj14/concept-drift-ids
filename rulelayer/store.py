@@ -116,6 +116,18 @@ class Results:
         out = [json.loads(p.read_text("utf-8")) for p in self.root.glob(f"status/{scenario or '*'}/{job or '*'}/[0-9]*.json")]
         return sorted(out, key=lambda s: (s["scenario"], s["job"], s["seed"]))
 
+    def attempts(self) -> list:
+        """Records of runs that were set aside."""
+        return [json.loads(p.read_text("utf-8")) for p in sorted(self.root.glob("status/*/*/attempt-*.json"))]
+
+    def fingerprint(self) -> str:
+        """One hash over every record and note that the analysis relies on, except the verification."""
+        files = sorted(self.root.glob("status/*/*/*.json")) + [self.root / f"{n}.json" for n in ("early-check", "seed-numbers")]
+        h = hashlib.sha256()
+        for p in files:
+            h.update(f"{p.relative_to(self.root).as_posix()} {sha256_file(p) if p.exists() else 'absent'}\n".encode())
+        return h.hexdigest()
+
     def intact(self, status) -> bool:
         """Every file of a finished run is there and unchanged."""
         folder = self.sealed_path(status["scenario"], status["job"], status["seed"])

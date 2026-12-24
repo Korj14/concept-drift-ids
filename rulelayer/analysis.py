@@ -50,14 +50,26 @@ def outcomes_table_of_forest(runs: list) -> dict:
 
 
 # ------------------------------------------------------------------ the estimands (8.1)
+def _exact(d):
+    """Equal results differ by about 1e-17 after a few sums. Such noise must neither break a tie nor
+    look like variation, so the value of every seed is rounded far below any real difference."""
+    return np.round(np.asarray(d, np.float64), 12) + 0.0
+
+
 def shapley_values(table, name="mcc post"):
-    return stats.shapley({c: table[coalition_name(c)][name] for c in COALITIONS})
+    phi, pairs = stats.shapley({c: table[coalition_name(c)][name] for c in COALITIONS})
+    return {g: _exact(v) for g, v in phi.items()}, {k: _exact(v) for k, v in pairs.items()}
+
+
+def leads(points: dict, group) -> bool:
+    """Has this group the largest value? With a tie nobody has (8.1, condition 4)."""
+    return all(points[group] > v + 1e-12 for g, v in points.items() if g != group)
 
 
 def estimands(table) -> dict:
     m = lambda arm, name="mcc post": table[arm][name]
     phi, phi_m = shapley_values(table)[0], shapley_values(table, "mcsc post")[0]
-    return {
+    out = {
         "H1": (m("N") - m("F")) - (m("N", "mcc pre") - m("F", "mcc pre")),
         "HR": m("M-drift") - m("F"),
         "H2": phi["wd"] - phi["add"],
@@ -66,16 +78,20 @@ def estimands(table) -> dict:
         "H2m": phi_m["wd"] - phi_m["add"],
         "H3m": m("M-drift", "mcsc post") - m("M-per", "mcsc post"),
     }
+    return {h: _exact(d) for h, d in out.items()}
 
 
 def estimate(d, level=0.95) -> dict:
     """Mean and t-interval, without a test. Seeds without a value are left out and counted."""
-    d = np.asarray(d, np.float64)
+    d = _exact(d)
     known = d[~np.isnan(d)]
     out = {"n": len(known), "missing": len(d) - len(known), "mean": None, "sd": None, "se": None, "ci95": None}
     if len(known):
         out["mean"] = float(known.mean())
-    if len(known) > 1:
+    if len(known) > 1 and stats.is_constant(known):  # the mean of equal numbers can miss them by 1e-17
+        c = float(known[0])
+        out |= {"mean": c, "sd": 0.0, "se": 0.0, "ci95": [c, c]}
+    elif len(known) > 1:
         mean, se, df = stats.summary(known)
         out |= {"sd": float(known.std(ddof=1)), "se": float(se), "ci95": _pair(stats.interval(mean, se, df, level))}
     return out
@@ -204,7 +220,7 @@ def _attribution(table, results, phi, void) -> dict:
     if void or results["H2"]["outcome"] in (None, NOT_SHOWN):
         return out
     lead, sign = ("wd", 1) if results["H2"]["outcome"] == POSITIVE else ("add", -1)
-    largest = max(GROUPS, key=lambda g: out["shapley"][g]["mean"]) == lead
+    largest = leads({g: out["shapley"][g]["mean"] for g in GROUPS}, lead)
     contrast = sign * out["wd_minus_add_alone"]["mean"] > 0
     recovered = results["HR"]["outcome"] == POSITIVE
     out["leader"] = lead
@@ -338,10 +354,14 @@ def synthesise_dominance(scenarios, directions, names=POOLED) -> dict:
     pick = lambda f: _pool(scenarios, names, "H2", f)[0]
     alone = pick(lambda s: s["attribution"]["wd_minus_add_alone"])
     phi = {g: pick(lambda s, g=g: s["attribution"]["shapley"][g]) for g in GROUPS}
-    leads = lambda s: max(GROUPS, key=lambda g: phi[g][s]["mean"]) == lead
-    fits = lambda s: s in alone and alone[s]["mean"] * sign > 0 and leads(s)  # conditions 3 and 4 in one scenario
+    # conditions 3 and 4 in one scenario
+    fits = lambda s: s in alone and alone[s]["mean"] * sign > 0 and leads({g: phi[g][s]["mean"] for g in GROUPS}, lead)
     single = _point(alone) * sign > 0
-    largest = max(GROUPS, key=lambda g: _point(phi[g])) == lead
+    # The four groups are compared over the same scenarios. If a group is constant in one of them, the
+    # model cannot pool it there; all four are then compared by their plain means.
+    even = all(r["se"] for p in phi.values() for r in p.values())
+    points = {g: _combine(p)["mean"] if even else float(np.mean([r["mean"] for r in p.values()])) for g, p in phi.items()}
+    largest = leads(points, lead)
     agree = _most_agree([1 if fits(s) else -1 for s in alone], 1)
     recovered = directions["HR"]["meets"] == POSITIVE
     half = _combine(pick(lambda s: s["attribution"]["above_half"][lead]))
@@ -349,7 +369,7 @@ def synthesise_dominance(scenarios, directions, names=POOLED) -> dict:
         "leader": lead,
         "conditions": {"recovery": recovered, "credit": True, "single_group": bool(single), "largest": bool(largest), "scenarios": bool(agree)},
         "dominance": bool(recovered and single and largest and agree),
-        "shapley": {g: _combine(phi[g]) for g in GROUPS}, "wd_minus_add_alone": _combine(alone), "above_half": half,
+        "shapley": {g: _combine(phi[g]) for g in GROUPS}, "compared": points, "wd_minus_add_alone": _combine(alone), "above_half": half,
         "does_not_fit": [s for s in alone if not fits(s)],
     }  # fmt: skip
     out["most"] = bool(out["dominance"] and half and half["ci95"][0] > 0)

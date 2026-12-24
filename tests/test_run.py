@@ -252,11 +252,13 @@ def outcome(post, coverage=0.8, pre=0.9):
 def put(store, scenario, job, seed, core, **more):
     folder = store.sealed_path(scenario, job, seed)
     write_sealed(folder / "outcomes.json.gz", {"core": core})
+    for name in ("arms.json.gz", "log.json.gz", "recording.npz"):
+        write_sealed(folder / name, name)
     from rulelayer.store import sha256_file
 
     write_json(store.status_path(scenario, job, seed), {
         "scenario": scenario, "job": job, "seed": seed, "state": "done", "error": None, "arms_failed": {}, "code_sha256": code_hash(),
-        "files": {"outcomes.json.gz": sha256_file(folder / "outcomes.json.gz")}, "phase_a_sha256": "a", "phase_a_sha256_after": "a",
+        "files": {p.name: sha256_file(p) for p in folder.iterdir()}, "phase_a_sha256": f"a{seed}", "phase_a_sha256_after": f"a{seed}",
         "stream_sha256": "s", "versions": {}, "finished": "2026-01-01T00:00:00+00:00"} | more)  # fmt: skip
 
 

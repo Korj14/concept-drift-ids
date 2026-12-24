@@ -204,6 +204,7 @@ def test_consistent_direction_and_its_wider_claims():
     d = p["primary"]["directions"]["HR"]
     assert d["meets"] == POSITIVE and d["wider"] == {"second dataset": True, "natural": True, "same sign only": []}
     assert p["primary"]["pattern"] in "AB" and p["primary"]["dominance"]["dominance"] and p["primary"]["dominance"]["leader"] == "wd"
+    assert "plain means" not in claims.attribution(p["primary"]["dominance"]) or p["primary"]["dominance"]["plain_means"]
     text = claims.headline(p["primary"], p["without the second dataset"], s)
     assert any("on average across the pooled streams (CIC-IDS2017: SC2, SC3, SC4; APPRAISE: SC5; CSE-CIC-IDS2018: SC6, SC7)" in x for x in text)
     assert any("in natural traffic from APPRAISE" in x for x in text)
@@ -241,6 +242,8 @@ def test_group_without_effect_does_not_block_dominance():
         x["attribution"]["shapley"]["re"] = zero
     got = analysis.synthesise(s)["dominance"]
     assert got["dominance"] and got["shapley"]["re"] is None
+    # two neighbouring sentences may give a plain mean and a pooled value of one group: both must say which
+    assert "(plain means over the same scenarios" in claims.attribution(got) and "pooled by the synthesis model" in claims.four_shares(got)
 
 
 def test_conditions_of_dominance_must_hold_in_the_same_scenarios():

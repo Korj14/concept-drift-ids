@@ -369,7 +369,7 @@ def synthesise_dominance(scenarios, directions, names=POOLED) -> dict:
         "leader": lead,
         "conditions": {"recovery": recovered, "credit": True, "single_group": bool(single), "largest": bool(largest), "scenarios": bool(agree)},
         "dominance": bool(recovered and single and largest and agree),
-        "shapley": {g: _combine(phi[g]) for g in GROUPS}, "compared": points, "wd_minus_add_alone": _combine(alone), "above_half": half,
+        "shapley": {g: _combine(phi[g]) for g in GROUPS}, "compared": points, "plain_means": not even, "wd_minus_add_alone": _combine(alone), "above_half": half,
         "does_not_fit": [s for s in alone if not fits(s)],
     }  # fmt: skip
     out["most"] = bool(out["dominance"] and half and half["ci95"][0] > 0)

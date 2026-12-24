@@ -94,14 +94,17 @@ def attribution(a, base="frozen rules") -> str:
         points = a.get("compared") or {g: r["mean"] for g, r in a["shapley"].items()}
         second = max((g for g in points if g != lead), key=points.get)
         text = (MOST if a["most"] else LARGEST)[lead].format(base=base) + (PRIOR if lead == "add" else "")
-        return f"{text} Its Shapley value is {_show(points[lead])} MCC; the next is {ALL_FOUR[second]} with {_show(points[second])}, a difference of {_show(points[lead] - points[second])}."
+        # Across scenarios the four may be compared by plain means (synthesise_dominance), which are not the pooled values.
+        how = " (plain means over the same scenarios, because a group is constant in one of them)" if a.get("plain_means") else ""
+        return f"{text} Its Shapley value is {_show(points[lead])} MCC; the next is {ALL_FOUR[second]} with {_show(points[second])}, a difference of {_show(points[lead] - points[second])}{how}."
     return f"{GROUP[lead]} receives more Shapley credit than {GROUP['add' if lead == 'wd' else 'wd'].lower()}, but not robustly."
 
 
 def four_shares(a) -> str:
     """The Shapley values of all four groups (8.1, 8.2), whatever the rule says."""
     said = [f"{name} {_value(a['shapley'][g]) if a['shapley'][g] else 'no synthesis'}" for g, name in ALL_FOUR.items()]
-    return f"Division of the gain over frozen rules among the operator groups (Shapley values, MCC): {'; '.join(said)}."
+    pooled = ", pooled by the synthesis model" if "compared" in a else ""
+    return f"Division of the gain over frozen rules among the operator groups (Shapley values, MCC{pooled}): {'; '.join(said)}."
 
 
 def coverage_attribution(outcome, tail="") -> str:

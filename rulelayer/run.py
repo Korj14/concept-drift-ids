@@ -8,7 +8,9 @@ Jobs:
                    modules that share the recording (P1o, P2, accept-all, evidence horizons)
     latency-0, latency-10000, detector-B2      a recording of their own, 4 arms, first 10 seeds
     forest         the adaptive random forest, first 10 seeds
-    corrected      SC1-SC4 on the corrected dataset, 4 arms, first 10 seeds
+    corrected      SC1-SC4 on the corrected dataset, 18 arms, first 40 seeds
+    further        SC6-wed14 and the other further streams of SC5, SC6 and SC7 (11.7), 18 arms, 5 seeds
+    new-...        SC4 and SC7 with another new attack (11.8), 18 arms, first 10 seeds
     check          the early check: EC1 and EC2, arms N and F
 
 It prints and records states and error messages only, never a result. A finished run is skipped, so
@@ -35,14 +37,27 @@ from pathlib import Path
 
 import numpy as np
 
-from .settings import CORE_ARMS, FIRST_SEEDS, MODULES, REFERENCE_SEEDS, SCENARIOS, design_for
-from .store import Results, code_hash, sha256_file, write_arrays, write_json, write_sealed
+from .settings import CONFIRMATORY_ARMS, CORE_ARMS, FIRST_SEEDS, MODULES, NEW_ATTACKS, REFERENCE_SEEDS, SCENARIOS, design_for
+from .store import Results, code_hash, run_hash, sha256_file, write_arrays, write_json, write_sealed
 
 ROOT = Path(__file__).resolve().parent.parent
 FROZEN = Path(__file__).with_name("frozen.json")
 FOUR = ("N", "F", "M-drift", "M-per")
-JOBS = ("primary", "latency-0", "latency-10000", "detector-B2", "forest", "corrected", "check")
+OTHERS = tuple(dict.fromkeys(f"new-{a}" for attacks in NEW_ATTACKS.values() for a in attacks))
+JOBS = ("primary", "latency-0", "latency-10000", "detector-B2", "forest", "corrected", "further", "check") + OTHERS
 SHARED = ("provenance-P1o", "provenance-P2", "accept-all", "horizon-5000", "horizon-15000")
+
+
+def version_of(job) -> str:
+    """The version of the stream that a job reads: "corrected", "new-<attack>" or nothing."""
+    return job if job == "corrected" or job in OTHERS else ""
+
+
+def arms_of(job) -> tuple:
+    """The arms of the primary configuration that a job runs."""
+    if version_of(job) or job == "further":
+        return CONFIRMATORY_ARMS  # every hypothesis can be estimated
+    return {"primary": CORE_ARMS, "check": ("N", "F"), "forest": ()}.get(job, FOUR)
 
 
 def frozen_code() -> str | None:
@@ -70,6 +85,10 @@ def permitted(job, scenario, seeds, store):
         raise SystemExit("EC1 and EC2 are for the early check only, and it uses nothing else")
     if job == "corrected" and name not in ("SC1", "SC2", "SC3", "SC4"):
         raise SystemExit("only SC1 to SC4 exist on the corrected dataset")
+    if bool(SCENARIOS[name].of) != (job == "further"):
+        raise SystemExit("a further stream has the job further and no other, and nothing else has it")
+    if job in OTHERS and job.removeprefix("new-") not in NEW_ATTACKS.get(name, ()):
+        raise SystemExit(f"{name} has no version with this attack")
     if real and frozen_code() != code_hash():
         raise SystemExit("the code is not frozen, or it differs from the frozen code: no run on a real scenario")
     limit, why = REFERENCE_SEEDS, f"{job} uses the first {REFERENCE_SEEDS} seeds"
@@ -77,6 +96,10 @@ def permitted(job, scenario, seeds, store):
         limit, why = SCENARIOS[name].seeds, "the early check has 40 seeds"
         if store.note("early-check"):
             raise SystemExit("the early check has given its verdict and is not repeated")
+    elif job == "further":
+        limit, why = SCENARIOS[name].seeds, f"a further stream has {SCENARIOS[name].seeds} seeds"
+    elif job == "corrected":
+        limit, why = FIRST_SEEDS, f"the corrected data have the first {FIRST_SEEDS} seeds"
     elif job == "primary":
         known = (store.note("seed-numbers") or {}).get(scenario)
         limit = known["n_final"] if known else FIRST_SEEDS
@@ -91,15 +114,15 @@ def permitted(job, scenario, seeds, store):
 
 
 # ------------------------------------------------------------------ data
-def load(scenario, corrected):
+def load(scenario, version=""):
     if scenario.startswith("SYN-"):
         from .synthetic import counterpart
 
-        stream, truth = counterpart(role(scenario), 10 if scenario.endswith("-small") else 1, corrected)
+        stream, truth = counterpart(role(scenario), 10 if scenario.endswith("-small") else 1, version)
         return replace(stream, scenario=scenario), truth
     from . import scenarios
 
-    return scenarios.load(scenario, corrected), scenarios.load_truth(scenario, corrected)
+    return scenarios.load(scenario, version), scenarios.load_truth(scenario, version)
 
 
 def design_of(scenario, module="core"):
@@ -137,7 +160,7 @@ def _plain(record) -> dict:
 
 def compute(job, scenario, seed) -> tuple:
     """Returns the sealed content of a run and the hashes that show its isolation."""
-    stream, truth = load(scenario, job == "corrected")
+    stream, truth = load(scenario, version_of(job))
     facts = {"stream_sha256": stream.fingerprint()}
     if job == "forest":
         from .forest import run_forest
@@ -153,13 +176,14 @@ def compute(job, scenario, seed) -> tuple:
     from .arms import Replay
     from .trajectory import record
 
+    truth = replace(truth, repeated=outcomes.repeated_rows(stream))
     module = job if job in MODULES else "core"
     d = design_of(scenario, module)
     a = record(stream, seed, d)
     before = a.digest()
     leaves, failed = {}, {}
     core = Replay(stream, a, d, leaves)
-    arms = {"primary": CORE_ARMS, "check": ("N", "F")}.get(job, FOUR)
+    arms = arms_of(job)
     kept, results = {}, {}
 
     def go(name, replay, wanted, lam=None, records=None):
@@ -182,6 +206,7 @@ def compute(job, scenario, seed) -> tuple:
         three = [x for x in ("F", "M-drift", "M-per") if x in done]
         for m in ("lambda-0.7", "lambda-0.9"):
             go(m, core, three, MODULES[m].changes["lam"], done)
+            failed |= {f"{m}/{x}": f"not scored: core/{x} failed" for x in ("F", "M-drift", "M-per") if x not in done}
         results["reselected"] = outcomes.reselected(core, {x: done[x] for x in three}, truth, a.pre(stream.dev_x), stream.dev_y)
         if seed - first_seed(scenario) < REFERENCE_SEEDS:
             for m in SHARED:
@@ -215,7 +240,7 @@ def one(job, scenario, seed, root) -> dict:
     """A run from beginning to end. Until it ends it stands on record as interrupted, so that a run
     that is cut off leaves a trace."""
     store, began = Results(root), time.perf_counter()
-    status = {"scenario": scenario, "job": job, "seed": seed, "code_sha256": code_hash(), "versions": versions()}
+    status = {"scenario": scenario, "job": job, "seed": seed, "code_sha256": code_hash(), "run_sha256": run_hash(), "versions": versions()}
     begun = {"state": "interrupted", "error": "under way, or cut off without an end", "files": {}, "finished": None}
     write_json(store.status_path(scenario, job, seed), status | begun)
     try:
@@ -241,8 +266,9 @@ def pending(job, scenario, seeds, store) -> list:
     out = []
     for seed in seeds:
         s = store.status(scenario, job, seed)
-        if s and s["code_sha256"] != code_hash():
-            raise SystemExit(f"{scenario} {job} {seed} was made by other code. Results of two versions are not mixed")
+        if s and s["run_sha256"] != run_hash():
+            raise SystemExit(f"{scenario} {job} {seed} was made by other code. Results of two versions are not mixed. "
+                             "After a correction all runs are repeated (protocol 9): keep this folder under another name and begin a new one")
         if s and s["state"] == "done" and not store.intact(s):
             raise SystemExit(f"{scenario} {job} {seed}: finished, but its files are missing or changed")
         if s and s["state"] == "failed":

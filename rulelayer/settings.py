@@ -1,6 +1,6 @@
 """Every number of the study protocol that the code needs, in one place.
 
-Section numbers refer to docs/study-protocol.md, version 1.3. Nothing here is tuned.
+Section numbers refer to docs/study-protocol.md, version 1.4. Nothing here is tuned.
 Choices the protocol leaves open are marked "Stage 3" and recorded in docs/decision-log.md.
 """
 from dataclasses import dataclass, replace
@@ -169,7 +169,23 @@ class Scenario:
     cap: int = 4
     pooled: bool = True  # in the primary synthesis (8.4)
     seeds: int = 120
+    of: str = ""  # a further stream (11.7): the scenario whose design it repeats
 
+
+# Further streams (11.7). SC6 and SC7: the eight recorded days that they do not use. SC5: eight more
+# samples of the same recorded hours. SC1 to SC4 have none: their dataset has too few rows.
+DAYS = {"wed14": "Wednesday-14-02-2018", "thu15": "Thursday-15-02-2018", "fri16": "Friday-16-02-2018", "tue20": "Tuesday-20-02-2018",
+        "wed21": "Wednesday-21-02-2018", "wed28": "Wednesday-28-02-2018", "thu01": "Thursday-01-03-2018", "fri02": "Friday-02-03-2018"}  # fmt: skip
+SAMPLES = tuple(f"s{k}" for k in range(1, 9))
+FURTHER = {"SC5": tuple(f"SC5-{s}" for s in SAMPLES), "SC6": tuple(f"SC6-{d}" for d in DAYS), "SC7": tuple(f"SC7-{d}" for d in DAYS)}
+FURTHER_SEEDS = 5
+FEWEST_STREAMS = 6  # of the eight; with fewer there is no interval over streams
+# Other attacks in the place of the new one (11.8): every family of the dataset that no scenario uses and
+# that has at least 2,000 clean rows
+NEW_ATTACKS = {
+    "SC4": ("ssh-patator", "slowloris", "slowhttptest"),
+    "SC7": ("goldeneye", "slowloris", "hoic", "loic-udp", "botnet", "portscan"),
+}
 
 SCENARIOS = {
     s.name: s
@@ -183,11 +199,15 @@ SCENARIOS = {
         Scenario("SC7", 7000),
         Scenario("EC1", 8000, pooled=False, seeds=40),
         Scenario("EC2", 9000, pooled=False, seeds=40),
+        *(
+            Scenario(name, 1000 * int(s[2]) + 200 + 10 * k, cap=12 if s == "SC5" else 4, pooled=False, seeds=FURTHER_SEEDS, of=s)
+            for s, names in FURTHER.items() for k, name in enumerate(names, 1)
+        ),
     )
 }
 FIRST_SEEDS = 40  # n0 (8.5)
 MAX_SEEDS = 120  # n_max (8.5); Stage 4 may lower it, never below 40
-REFERENCE_SEEDS = 10  # ARF, factor modules, corrected data
+REFERENCE_SEEDS = 10  # ARF, factor modules, other new attacks; the corrected data have FIRST_SEEDS
 
 
 def design_for(scenario: str, module: str = "core") -> Design:

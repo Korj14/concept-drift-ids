@@ -9,14 +9,14 @@ import numpy as np
 
 from . import stats
 from .outcomes import DETECTION, EXPLANATION
-from .settings import ALPHA, COALITIONS, CONFIRMATORY_ARMS, GROUPS, MARGIN_MCC, MARGIN_MCSC, coalition_name
+from .settings import ALPHA, COALITIONS, CONFIRMATORY_ARMS, FEWEST_STREAMS, GROUPS, MARGIN_MCC, MARGIN_MCSC, coalition_name
 
 FAMILY_A = ("H1", "HR", "H2", "H3", "H5")
 FAMILY_B = ("H2m", "H3m")
 EQUIVALENCE = {"H3": (MARGIN_MCC, 0.99), "H3m": (MARGIN_MCSC, 0.975)}  # margin, family interval (8.2)
 DIRECTIONAL = ("H1", "HR", "H2", "H5", "H2m")
 POSITIVE, NEGATIVE, NOT_SHOWN = "positive", "negative", "not shown"
-NOT_EVALUABLE, DEGENERATE, VOID, TESTED = "not evaluable", "degenerate", "void", "tested"
+NOT_EVALUABLE, DEGENERATE, VOID, TESTED, TOO_FEW = "not evaluable", "degenerate", "void", "tested", "too few streams"
 NO_RULES = "no effective initial rule layer"
 NO_MAINTENANCE = "the drift signal did not lead to maintenance"
 MAX_EXCLUDED = 0.10  # 8.6
@@ -27,9 +27,10 @@ OLD, SECOND, NATURAL = "CIC-IDS2017", ("SC6", "SC7"), "SC5"
 
 
 # ------------------------------------------------------------------ from runs to a table
-def outcomes_to_table(runs: list) -> dict:
+def outcomes_to_table(runs: list, arms=None) -> dict:
     """`runs`: one dict per seed, {arm: outcome of outcomes.evaluate}. An arm that failed in a run is
-    absent there. Missing values become NaN; `estimate` leaves them out and counts them."""
+    absent there. Missing values become NaN; `estimate` leaves them out and counts them. `arms`: arms
+    that the table must have, also without any run."""
     scores = {f"{m} {g}": (lambda o, m=m, g=g: o["regions"][g][m]) for g in ("pre", "post") for m in DETECTION + EXPLANATION}
     others = {
         "completed": lambda o: o["lifecycle"]["completed"],
@@ -38,8 +39,11 @@ def outcomes_to_table(runs: list) -> dict:
         "compatibility": lambda o: o["compatibility"]["mean"],
         "empty post": lambda o: o["empty_layer"]["post"],
     }
+    for g in ("pre", "post"):  # the rows that are unlike every training row (8.3)
+        others |= {f"new rows {g}, {m}": (lambda o, m=m, g=g: o["regions"][g].get("new rows", {}).get(m)) for m in ("mcc at the region's share", "mcsc", "rows", "attacks")}
+        others |= {f"{m} {g}": (lambda o, m=m, g=g: o["regions"][g].get(m)) for m in ("rows", "attacks")}
     value = lambda run, arm, f: np.nan if arm not in run or (v := f(run[arm])) is None else v
-    arms = list(dict.fromkeys(a for r in runs for a in r))
+    arms = list(dict.fromkeys([*(arms or ()), *(a for r in runs for a in r)]))
     return {a: {k: np.array([value(r, a, f) for r in runs], np.float64) for k, f in (scores | others).items()} for a in arms}
 
 
@@ -105,6 +109,8 @@ def _pair(x):
 def blocked(table) -> dict:
     """Hypotheses that cannot be evaluated, with the reason (8.2, degenerate results)."""
     out = {}
+    if not len(table["F"]["coverage pre"]):
+        return out
     if np.mean(table["F"]["coverage pre"] < 0.01) > 0.5:
         out |= dict.fromkeys(("H1", "H5"), NO_RULES)
     if np.mean(table["M-drift"]["maintained"] == 0) > 0.5:
@@ -146,6 +152,8 @@ def analyse(table, planned: int | None = None) -> dict:
 
 def _one(h, d, reason) -> dict:
     out = {"status": TESTED, "reason": reason, **estimate(d)}
+    if not len(d):  # no usable seed at all: the scenario is void (8.6)
+        return out | {"p": None, "trimmed": None, "sign_flip_p": None}
     margin = EQUIVALENCE[h][0] if h in EQUIVALENCE else None
     if stats.is_constant(d):
         c = float(d[0])
@@ -241,6 +249,88 @@ def pattern(results) -> str | None:
     return {POSITIVE: "B" if h5 == NEGATIVE else "A", NOT_SHOWN: "D", NEGATIVE: "E"}[hr]
 
 
+# ------------------------------------------------------------------ further streams (11.7), all scenarios (8.2)
+def further(tables: dict) -> dict:
+    """The further streams of one scenario. `tables`: {stream: table of its usable seeds, or nothing}.
+    The unit is the stream: every interval is a t-interval over the means of the streams, so it covers
+    the draw of the traffic and the seeds together. Estimation; no test."""
+    full = {s: t for s, t in tables.items() if t}
+    out = {"planned": len(tables), "streams": list(full), "without a usable run": [s for s in tables if s not in full], "blocked": {}, "hypotheses": {}, "gains": {}}
+    out["seeds"] = {s: len(t["F"]["mcc post"]) for s, t in full.items()}
+    if not full:
+        return out
+    every = {a: {k: np.concatenate([t[a][k] for t in full.values()]) for k in full[next(iter(full))][a]} for a in CONFIRMATORY_ARMS}
+    out["blocked"] = stop = blocked(every)
+    each = {s: estimands(t) for s, t in full.items()}
+    for h in FAMILY_A + FAMILY_B:
+        means = {s: float(np.mean(d[h])) for s, d in each.items()}
+        r = estimate(list(means.values()))
+        r["ci90"] = estimate(list(means.values()), 0.90)["ci95"]
+        r["status"] = NOT_EVALUABLE if h in stop else TOO_FEW if len(full) < FEWEST_STREAMS else TESTED
+        r["by_stream"] = means
+        inner = [float(np.var(d[h], ddof=1)) for d in each.values() if len(d[h]) > 1]
+        if inner and len(means) > 1:  # the spread of the means, less what the seeds alone put into it
+            noise = np.mean(inner) * np.mean([1 / len(d[h]) for d in each.values()])
+            r["sd between seeds"] = float(np.sqrt(np.mean(inner)))
+            r["sd between streams"] = float(np.sqrt(max(0.0, np.var(list(means.values()), ddof=1) - noise)))
+        out["hypotheses"][h] = r
+    for a in ("M-drift", "M-per"):
+        gain = lambda t, m, a=a: float(np.mean(_exact(t[a][f"{m} post"] - t["F"][f"{m} post"])))
+        out["gains"][a] = {m: estimate([gain(t, m) for t in full.values()]) for m in ("mcc", "mcsc")}
+    return out
+
+
+def gained(gains: dict, h: str) -> bool:
+    """Did maintenance gain something, in the measure of H3 or H3m (8.4, condition 4)?"""
+    metric = "mcc" if h == "H3" else "mcsc"
+    return any((ends := gains[a][metric]["ci95"]) and ends[0] > 0 for a in ("M-drift", "M-per"))
+
+
+def other_question(tests: dict, h: str) -> str | None:
+    """Why the further streams of a scenario cannot confirm this result, whatever their values: the comparison
+    is another one there than on the scenario's own stream, or none about maintained rules (8.2, 11.7)."""
+    own, there = (tuple(x.get("blocked", {}).values()) for x in (tests, tests.get("further", {})))
+    if h in ("HR", "H2", "H2m") and (NO_RULES in own) != (NO_RULES in there):
+        return f"{'there' if NO_RULES in there else 'on its own stream'} the comparison is not with frozen rules, but with a detector with almost no initial rules"
+    if h == "H5" and (NO_MAINTENANCE in own or NO_MAINTENANCE in there):
+        both = NO_MAINTENANCE in own and NO_MAINTENANCE in there
+        return f"{'on all of them' if both else 'there' if NO_MAINTENANCE in there else 'on its own stream'} the rules were mostly not maintained"
+    return None
+
+
+def confirmed(tests: dict, h: str, outcome) -> bool:
+    """Do the further streams of a scenario agree with an outcome of its own test (11.7)?"""
+    found = tests.get("further", {})
+    r = found.get("hypotheses", {}).get(h)
+    if not r or r["status"] != TESTED or other_question(tests, h):
+        return False
+    if outcome == "equivalent":  # not if nothing varies, and not if maintenance gained nothing there
+        margin = EQUIVALENCE[h][0]
+        return bool(r["se"]) and -margin < r["ci90"][0] and r["ci90"][1] < margin and gained(found["gains"], h)
+    return r["ci95"][0] > 0 if outcome in (POSITIVE, "superior") else r["ci95"][1] < 0
+
+
+def reversed_by_further(tests: dict, h: str, outcome) -> bool:
+    """Do the further streams point the other way, with an interval that leaves out 0 (11.7)?"""
+    r = tests.get("further", {}).get("hypotheses", {}).get(h)
+    if not r or r["status"] != TESTED or outcome not in (POSITIVE, NEGATIVE, "superior", "inferior"):
+        return False
+    return r["ci95"][1] < 0 if outcome in (POSITIVE, "superior") else r["ci95"][0] > 0
+
+
+def across(scenarios: dict, names=None) -> dict:
+    """Holm once more, over all confirmatory scenarios: the 30 tests of Family A and the 12 of Family B
+    (8.2). It says on which scenarios a result holds with the error rate of the whole study. The number
+    of tests is fixed: a hypothesis without a test counts with p = 1."""
+    out, names = {}, names or POOLED
+    for family in (FAMILY_A, FAMILY_B):
+        known = lambda s, h: s in scenarios and scenarios[s]["hypotheses"][h]["p"] is not None
+        p = {(s, h): scenarios[s]["hypotheses"][h]["p"] if known(s, h) else 1.0 for s in names for h in family}
+        for (s, h), r in stats.holm(p, ALPHA).items():
+            out.setdefault(s, {})[h] = {"rejected": r["rejected"], "p_adjusted": r["p_adjusted"]}
+    return out
+
+
 # ------------------------------------------------------------------ across scenarios (8.4)
 def _pool(scenarios: dict, names, h, value=None):
     """Scenarios that enter the synthesis of one hypothesis, and those left out with the reason."""
@@ -307,7 +397,10 @@ def synthesise_direction(scenarios, h, names=POOLED) -> dict:
         # pooled, but it cannot carry a claim about the maintained hybrid to that scenario's data.
         idle = lambda s: h == "H5" and s in scenarios and NO_MAINTENANCE in scenarios[s]["blocked"].values()
         out["unmaintained"] = [s for s in used if idle(s)]
-        out["wider"] = {"second dataset": all(own(s) and not idle(s) for s in SECOND), "natural": own(NATURAL) and not idle(NATURAL)}
+        holds = lambda s: own(s) and not idle(s) and confirmed(scenarios[s], h, out["meets"])
+        out["wider"] = {"second dataset": all(holds(s) for s in SECOND), "natural": holds(NATURAL)}
+        out["wider"]["not confirmed"] = [s for s in (*SECOND, NATURAL) if own(s) and not idle(s) and not holds(s)]
+        out["wider"]["reversed"] = [s for s in used if reversed_by_further(scenarios[s], h, out["meets"])]
         out["wider"]["same sign only"] = [
             s for s in (*SECOND, NATURAL) if s in used and not own(s) and _direction(used[s]["mean"]) == out["meets"]
         ]
@@ -323,37 +416,37 @@ def synthesise_equivalence(scenarios, h, names=POOLED) -> dict:
         return out
     inside = lambda ends, m: -m < ends[0] and ends[1] < m
     ninety = {s: stats.interval(r["mean"], r["se"], r["n"] - 1, 0.90) for s, r in used.items()}
-    out["conditions"] = [
-        inside(pooled["ci90"], margin),
-        all(abs(r["mean"]) < margin and inside(ninety[s], 2 * margin) for s, r in used.items()),
-        not any(r["outcome"] in ("superior", "inferior") for r in used.values()),
-    ]
+    out["outside"] = [s for s, r in used.items() if not (abs(r["mean"]) < margin and inside(ninety[s], 2 * margin))]
+    out["directional"] = [s for s, r in used.items() if r["outcome"] in ("superior", "inferior")]
+    out["conditions"] = [inside(pooled["ci90"], margin), not out["outside"], not out["directional"]]
     out["meets"] = all(out["conditions"])
     metric = "mcc" if h == "H3" else "mcsc"
-    gained = lambda s: any(scenarios[s]["gains"][a][metric]["ci95"][0] > 0 for a in ("M-drift", "M-per"))
+    gain = lambda s: gained(scenarios[s]["gains"], h)
     same = lambda s: s in used and used[s]["outcome"] == "equivalent"
     out["not_equivalent_alone"] = [s for s in used if not same(s)]
-    out["trivial"] = [s for s in used if same(s) and not gained(s)]
+    out["trivial"] = [s for s in used if same(s) and not gain(s)]
     out["seed_dependent"] = [s for s in used if same(s) and used[s]["seed_dependent"]["label"]]
-    out["no_gain_anywhere"] = not any(gained(s) for s in used)
+    out["no_gain_anywhere"] = not any(gain(s) for s in used)
+    out["losses"] = {a: [s for s in used if (g := scenarios[s]["gains"][a][metric]["ci95"]) and g[1] < 0] for a in ("M-drift", "M-per")}
     out["unseen_share"] = max((used[s]["unseen_share"] for s in used if same(s) and not used[s]["seed_dependent"]["outliers"]), default=None)
     if out["meets"]:
-        out["wider"] = {
-            "second dataset": all(same(s) and gained(s) for s in SECOND), "natural": same(NATURAL) and gained(NATURAL),
-        }  # fmt: skip
+        holds = lambda s: same(s) and gain(s) and confirmed(scenarios[s], h, "equivalent")
+        out["wider"] = {"second dataset": all(holds(s) for s in SECOND), "natural": holds(NATURAL)}
+        out["wider"]["not confirmed"] = [s for s in (*SECOND, NATURAL) if same(s) and gain(s) and not holds(s)]
     return out
 
 
 def synthesise_dominance(scenarios, directions, names=POOLED) -> dict:
-    """The dominance rule at the synthesis level (8.1)."""
+    """The dominance rule at the synthesis level (8.1). The four shares are given in any case."""
     credit = directions["H2"]["meets"]
-    out = {"leader": None, "dominance": False, "most": False}
-    if not credit:
-        return out
-    lead, sign = ("wd", 1) if credit == POSITIVE else ("add", -1)
     pick = lambda f: _pool(scenarios, names, "H2", f)[0]
     alone = pick(lambda s: s["attribution"]["wd_minus_add_alone"])
     phi = {g: pick(lambda s, g=g: s["attribution"]["shapley"][g]) for g in GROUPS}
+    out = {"leader": None, "dominance": False, "most": False, "shapley": {g: _combine(p) for g, p in phi.items()},
+           "values": {g: {s: r["mean"] for s, r in p.items()} for g, p in phi.items()}}  # fmt: skip
+    if not credit:
+        return out
+    lead, sign = ("wd", 1) if credit == POSITIVE else ("add", -1)
     # conditions 3 and 4 in one scenario
     fits = lambda s: s in alone and alone[s]["mean"] * sign > 0 and leads({g: phi[g][s]["mean"] for g in GROUPS}, lead)
     single = _point(alone) * sign > 0
@@ -369,7 +462,7 @@ def synthesise_dominance(scenarios, directions, names=POOLED) -> dict:
         "leader": lead,
         "conditions": {"recovery": recovered, "credit": True, "single_group": bool(single), "largest": bool(largest), "scenarios": bool(agree)},
         "dominance": bool(recovered and single and largest and agree),
-        "shapley": {g: _combine(phi[g]) for g in GROUPS}, "compared": points, "plain_means": not even, "wd_minus_add_alone": _combine(alone), "above_half": half,
+        "compared": points, "plain_means": not even, "wd_minus_add_alone": _combine(alone), "above_half": half,
         "does_not_fit": [s for s in alone if not fits(s)],
     }  # fmt: skip
     out["most"] = bool(out["dominance"] and half and half["ci95"][0] > 0)
@@ -408,6 +501,22 @@ def programme(scenarios: dict) -> dict:
     return out
 
 
+def synthesise_over_streams(scenarios: dict, names=POOLED) -> dict:
+    """A sensitivity synthesis (8.4): scenarios with further streams enter with the mean over these
+    streams and its standard error, which covers the draw of the traffic as well as the seeds."""
+    out = {}
+    for h in FAMILY_A + FAMILY_B:
+        used, left = _pool(scenarios, names, h)
+        there = lambda s: scenarios[s].get("further", {}).get("hypotheses", {}).get(h)
+        over = {s: r for s in used if (r := there(s)) and r["status"] == TESTED}
+        alone = {s: (there(s) or {"status": TOO_FEW})["status"] for s in used if "further" in scenarios[s] and s not in over}
+        out[h] = consistent_direction(used | over) | {"left_out": left, "over streams": list(over), "one stream only": alone}
+        if h in EQUIVALENCE and (pooled := out[h]["pooled"]):
+            margin = EQUIVALENCE[h][0]
+            out[h]["within the margin"] = -margin < pooled["ci90"][0] and pooled["ci90"][1] < margin
+    return out
+
+
 def synthesise_rebuild(each: dict, names=POOLED) -> dict:
     """M-drift against M-reb across scenarios (8.3, 8.7). `each`: results of programme.one_scenario."""
     out = {}
@@ -417,7 +526,7 @@ def synthesise_rebuild(each: dict, names=POOLED) -> dict:
             if s not in each:
                 left[s] = "not run"
                 continue
-            r = each[s]["secondary"]["M-drift - M-reb"][m]
+            r = each[s]["secondary"].get("M-drift - M-reb", {}).get(m) or estimate([])
             why = VOID if each[s]["tests"]["void"] else each[s]["tests"]["blocked"].get("HR")
             if why or not r["se"]:
                 left[s] = {"reason": NOT_EVALUABLE if why and why != VOID else why or DEGENERATE, "why": why, "value": r["mean"]}
@@ -444,8 +553,9 @@ def secondary(table) -> dict:
             out[f"{a} - {b}"] = {
                 m: estimate(table[a][f"{m} post"] - table[b][f"{m} post"]) for m in ("mcc", "ap", "mcsc", "coverage", "f1", "fpr", "precision", "recall")
             }  # fmt: skip
-    if "M-reb" in table:
+    if "M-drift - M-reb" in out:
         out["M-drift - M-reb"] |= {m: estimate(table["M-drift"][m] - table["M-reb"][m]) for m in ("churn", "compatibility")}
+    if "M-reb" in table:
         out["M-reb, share of post rows with an empty layer"] = estimate(table["M-reb"]["empty post"])
     if "M-drift" in table and "F" in table:
         gain = lambda g: table["M-drift"][f"mcc {g}"] - table["F"][f"mcc {g}"]
@@ -457,10 +567,29 @@ def secondary(table) -> dict:
             phi, pair = shapley_values(table, name)
             out[f"Shapley values, {name}"] = {g: estimate(v) for g, v in phi.items()}
             out[f"Shapley interactions, {name}"] = {"+".join(k): estimate(v) for k, v in pair.items()}
+        if "new rows post, rows" in table["F"]:
+            out["the estimands on rows unlike any training row"] = on_new_rows(table)
         same = table["M-drift"]["completed"] == table["M-per"]["completed"]
         d = estimands(table)
         out["H3 and H3m where both completed equally many"] = {h: estimate(d[h][same]) for h in ("H3", "H3m")}
     return out
+
+
+def on_new_rows(table) -> dict:
+    """The estimands without the rows that equal a training row, times left out (8.3). Such rows can be
+    recognised instead of judged; what remains shows whether a result rests on them. MCC is taken at the share
+    of attacks of the whole region, because it depends on that share."""
+    place = {f"{m} {g}": f"new rows {g}, {name}" for m, name in (("mcc", "mcc at the region's share"), ("mcsc", "mcsc")) for g in ("pre", "post")}
+    d = estimands({arm: c | {k: c[v] for k, v in place.items()} for arm, c in table.items()})
+    share, t = {}, table["F"]
+    for g in ("pre", "post"):
+        old, new = {k: t[f"{k} {g}"] for k in ("rows", "attacks")}, {k: t[f"new rows {g}, {k}"] for k in ("rows", "attacks")}
+        with np.errstate(invalid="ignore", divide="ignore"):
+            share[g] = {
+                "all": estimate(new["rows"] / old["rows"]), "attack": estimate(new["attacks"] / old["attacks"]),
+                "benign": estimate((new["rows"] - new["attacks"]) / (old["rows"] - old["attacks"])),
+            }  # fmt: skip
+    return {h: estimate(v) for h, v in d.items()} | {"share of rows": share}
 
 
 def _on(table, metric):
@@ -472,45 +601,43 @@ def _on(table, metric):
 def against_forest(table, forest) -> dict:
     """N, F and M-drift against the forest (4.1). Both hold the same seeds in the same order."""
     return {
-        f"{a} - ARF, {g}": estimate(table[a][f"mcc {g}"] - forest[f"mcc {g}"]) for a in ("N", "F", "M-drift") for g in ("pre", "post")
+        f"{a} - ARF, {g}": estimate(table[a][f"mcc {g}"] - forest[f"mcc {g}"]) for a in ("N", "F", "M-drift") if a in table for g in ("pre", "post")
     }  # fmt: skip
 
 
 def factor(level: dict, base: dict) -> dict:
-    """One factor level against its reference level (6). Both hold the same seeds in the same order."""
+    """One factor level against its reference level (6). Both hold the same seeds in the same order. An
+    arm that the factor cannot touch is the same table in both; only its contrasts are of interest."""
     contrasts = {"M-drift - F": ("M-drift", "F"), "M-drift - M-per": ("M-drift", "M-per"), "M-per - F": ("M-per", "F"),
                  "M-drift - N": ("M-drift", "N"), "N - F": ("N", "F")}  # fmt: skip
     out = {}
     for m in ("mcc", "mcsc", "coverage", "ap"):
         key = f"{m} post"
-        out[m] = {f"{a}, level": estimate(level[a][key]) for a in level}
-        out[m] |= {f"{a}, level minus reference": estimate(level[a][key] - base[a][key]) for a in level if a in base}
+        same = [a for a in level if level[a] is base.get(a)]
+        out[m] = {f"{a}, level": estimate(level[a][key]) for a in level if a not in same}
+        out[m] |= {f"{a}, level minus reference": estimate(level[a][key] - base[a][key]) for a in level if a in base and a not in same}
         for name, (a, b) in contrasts.items():
-            if a in level and b in level:
+            if a in level and b in level and not {a, b} <= set(same):
                 here = level[a][key] - level[b][key]
                 out[m][f"{name}, level"] = estimate(here)
-                out[m][f"{name}, level minus reference"] = estimate(here - (base[a][key] - base[b][key]))
-    if "N" in level and "F" in level:
+                if a in base and b in base:  # an arm may have failed in every run of the reference (8.6)
+                    out[m][f"{name}, level minus reference"] = estimate(here - (base[a][key] - base[b][key]))
+    if "N" in level and "F" in level and level["F"] is not base.get("F"):
         h1 = lambda t: (t["N"]["mcc post"] - t["F"]["mcc post"]) - (t["N"]["mcc pre"] - t["F"]["mcc pre"])
-        out["H1"] = {"level": estimate(h1(level)), "level minus reference": estimate(h1(level) - h1(base))}
+        out["H1"] = {"level": estimate(h1(level))}
+        if "N" in base and "F" in base:
+            out["H1"]["level minus reference"] = estimate(h1(level) - h1(base))
     return out
 
 
-def corrected(level: dict, base: dict) -> dict:
-    """The same seeds on the corrected and on the original data (end of 11.5): RQ1, HR, RQ3 and RQ5."""
-    m = lambda t, arm, region="post": t[arm][f"mcc {region}"]
-    parts = {
-        "H1": lambda t: (m(t, "N") - m(t, "F")) - (m(t, "N", "pre") - m(t, "F", "pre")),
-        "HR": lambda t: m(t, "M-drift") - m(t, "F"),
-        "H3": lambda t: m(t, "M-drift") - m(t, "M-per"),
-        "H5": lambda t: m(t, "M-drift") - m(t, "N"),
-    }
-    out = {}
-    for h, f in parts.items():
-        on_corrected, on_original = f(level), f(base)
-        both = ~(np.isnan(on_corrected) | np.isnan(on_original))  # a seed that lacks one of the two leaves both
-        a, b = (estimate(np.where(both, d, np.nan)) for d in (on_corrected, on_original))
-        out[h] = {"corrected": a, "original": b, "sign_differs": None not in (a["mean"], b["mean"]) and a["mean"] * b["mean"] < 0}
+def beside_original(level: dict, base: dict) -> dict:
+    """All estimands on another version of the stream (the corrected data, 11.5; another new attack, 11.8)
+    and, for the same seeds, on the scenario itself."""
+    out, there, here = {}, estimands(level), estimands(base)
+    for h in there:
+        both = ~(np.isnan(there[h]) | np.isnan(here[h]))  # a seed that lacks one of the two leaves both
+        a, b, c = (estimate(np.where(both, d, np.nan)) for d in (there[h], here[h], there[h] - here[h]))
+        out[h] = {"version": a, "original": b, "difference": c, "sign_differs": None not in (a["mean"], b["mean"]) and a["mean"] * b["mean"] < 0}
     return out
 
 

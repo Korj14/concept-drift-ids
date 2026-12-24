@@ -1,6 +1,6 @@
 # Chapter 3 — Problem statement
 
-> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. The problem, the gap wording, the research questions, the constructs and the claim rules in this chapter were **adopted** on 18 December 2026 (research gap v2, with Amendments 1 and 2). They are not provisional. Amendment 3 (22 December 2026) changed one of them: when validity is measured (§3.5.6). Amendments 4 to 9 (22 to 24 December 2026) changed none of these questions; Amendments 4 and 9 each added a concession to the gap wording (§3.3). The numerical design parameters quoted in §§3.5–3.6 are those of the frozen study protocol, version 1.3.
+> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. The problem, the gap wording, the research questions, the constructs and the claim rules in this chapter were **adopted** on 18 December 2026 (research gap v2, with Amendments 1 and 2). They are not provisional. Amendment 3 (22 December 2026) changed one of them: when validity is measured (§3.5.6). Amendments 4 to 10 (22 to 25 December 2026) changed none of these questions; Amendments 4 and 9 each added a concession to the gap wording (§3.3), and Amendment 10 settles the unit of analysis where a design is repeated on several streams (§3.5.7). The numerical design parameters quoted in §§3.5–3.6 are those of the frozen study protocol, version 1.4.
 
 ---
 
@@ -477,7 +477,7 @@ Table 3.10 puts the constructs of this section side by side.
 
 ### 3.5.7 The problem, formally
 
-For each scenario, with seeds as the inferential unit and every quantity a paired within-seed difference averaged over seeds, the thesis estimates the following:
+For each scenario, with seeds as the inferential unit and every quantity a paired within-seed difference averaged over seeds, the thesis estimates the quantities of Table 3.11. Where a scenario is repeated on further streams (§4.9.6), the stream is the unit there, because the seeds of one stream share all its rows (Amendment 10).
 
 **Table 3.11 — The formal estimands**
 
@@ -533,7 +533,7 @@ Some statements about the hybrid need no experiment, because they follow from th
 - **(i) Common threshold:** $`\tau_\lambda = \tau_N = \tau`$.
 - **(ii) Score on the rule's side:** a resolved attack rule gives $`p_R(x) \ge \tau`$, and a resolved benign rule gives $`p_R(x) < \tau`$.
 
-The design is built so that both conditions hold (protocol 1.3); consequence 3 and the note after it say why that was necessary.
+The design is built so that both conditions hold (protocol 1.4); consequence 3 and the note after it say why that was necessary.
 
 **Property 1 (agreement changes nothing).** Under (i) and (ii), if the class of the covering rules equals the neural decision, then the hybrid decision equals the neural decision. *Reason:* both scores lie on the same side of $`\tau`$, and so does any weighted average of them.
 
@@ -897,7 +897,7 @@ Several simpler designs suggest themselves. Each fails because of a specific con
 | Measure staleness only as firing rates | Rules that fire often can be wrong; rules that rarely fire can be right | Per-rule **validity** (matured labels) and **fidelity** (current detector) |
 | Remove one operator at a time | Interactions are ignored; no common baseline | All **16 coalitions**, with the empty set equal to frozen rules |
 | Evaluate post-drift MCC only | Mixes the cost of fusion with the cost of staleness | **Difference-in-differences** |
-| Use windows or rules as replicates | Not independent; inflates confidence | **Seed** as the inferential unit |
+| Use windows or rules as replicates | Not independent; inflates confidence | **Seed** as the inferential unit; the stream, where several streams repeat a design |
 | Report whichever framing the results favour | Interpretation after the fact | Pre-registered **outcome-to-claim map** |
 | Let the detector or scheduler see the drift boundary | Information leakage | The boundary is **evaluator-only** |
 

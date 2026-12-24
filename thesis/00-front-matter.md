@@ -31,7 +31,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 1. **Shared trajectory.** For each scenario and seed, one adaptive neural trajectory is computed and fixed. Rule-layer arms are then scored on it, so differences between rule-layer arms come from rule maintenance alone.
 2. **Arms.** The arms are a neural-only reference, a frozen-rule hybrid, drift-triggered and budget-matched periodic maintenance, and counterfactual knockouts of four lifecycle operator groups: addition and refinement, demotion and retirement, reactivation, and confidence refresh. An arm that rebuilds the whole rule layer and an adaptive random forest serve as further comparisons.
 3. **Outcomes.** Detection (Matthews correlation coefficient) and transparency (rule coverage, and class-balanced correct symbolic coverage) are measured per window, together with per-rule validity against matured labels and per-rule fidelity to the current detector.
-4. **Scenarios.** Four controlled drift scenarios on CIC-IDS2017, two of them repeated on CSE-CIC-IDS2018, and one stream in natural time order from an independent dataset, APPRAISE.
+4. **Scenarios.** Four controlled drift scenarios on CIC-IDS2017, two of them repeated on CSE-CIC-IDS2018, and one stream in natural time order from an independent dataset, APPRAISE. Further streams with other traffic and other attacks show how far each result depends on the choice of the data.
 5. **Analysis.** Hypotheses, equivalence margins, multiplicity control, a blinded sample-size re-estimation and the mapping from result patterns to headline claims are all fixed before any outcome is seen.
 
 **Results.** **[to be completed in Stage 7]**: the cost of stale rule authority (RQ1); the attribution of recovery to operator groups (RQ2); drift-triggered against scheduled maintenance (RQ3); the accuracy–transparency trajectories (RQ4); and the sign and moderators of rule authority's effect (RQ5).
@@ -50,7 +50,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | [Chapter 1 — Introduction](01-introduction.md) | Written (Stage 1) |
 | [Chapter 2 — Literature review](02-literature-review/README.md) | Written (Stage 1) |
 | [Chapter 3 — Problem statement](03-problem-statement.md) | Written (Stage 1) |
-| [Chapter 4 — Proposed solution and methodology](04-proposed-solution.md) | Written (Stage 2), from the frozen protocol 1.3; not independently reviewed |
+| [Chapter 4 — Proposed solution and methodology](04-proposed-solution.md) | Written (Stage 2), from the frozen protocol 1.4; not independently reviewed |
 | Chapter 5 — Implementation and verification | Not started (Stage 3) |
 | Chapter 6 — Results | Not started (Stages 5–7) |
 | Chapter 7 — Discussion | Not started (Stage 7) |

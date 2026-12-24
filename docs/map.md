@@ -9,7 +9,7 @@
 - **Phase A:** for each scenario and seed, the detector runs once over the stream and is recorded. **Phase B:** every rule-layer arm is replayed on that same recording, so arms differ only in their rules.
 - **Arms:** N (no rules), F (frozen rules), M-drift (maintained at drift signals), M-per (maintained on a schedule), M-lag, M-lf, M-reb (the whole layer rebuilt), and 14 knockouts of four operator groups: add, withdraw, reactivate, refresh confidence. An adaptive random forest runs beside them as an outside reference.
 - **Questions:** RQ1 the cost of stale rules; RQ2 which operation recovers it; RQ3 signal against schedule; RQ4 detection against explanation; RQ5 whether maintained rules help at all.
-- **Scenarios:** SC1–SC4 are streams built from CIC-IDS2017. SC6 and SC7 repeat two of them on CSE-CIC-IDS2018. SC5 is APPRAISE, in natural time order.
+- **Scenarios:** SC1–SC4 are streams built from CIC-IDS2017. SC6 and SC7 repeat two of them on CSE-CIC-IDS2018. SC5 is APPRAISE, in natural time order. SC5, SC6 and SC7 are repeated on eight further streams each: a claim beyond one stream needs their confirmation.
 - **Main outcome:** MCC after the change. 40 to 120 seeds per scenario. What may be claimed for each pattern of results is fixed in advance (protocol §8.7).
 - **Known and conceded:** drift-triggered updates, evolving rules, versioned rules, and trigger against schedule for *models*. None of these is claimed as new.
 - **Expected:** stale rules cost something; trigger and schedule come out about equal. A null result is reported as such.
@@ -31,8 +31,8 @@
 
 | What | Where |
 |---|---|
-| The specification, frozen; it changes only by a dated amendment | [`study-protocol.md`](study-protocol.md), Git tag `design-v1.3` |
-| The governing gap, questions and kill conditions, with Amendments 1–9 | [`research-gap.md`](research-gap.md) |
+| The specification, frozen; it changes only by a dated amendment | [`study-protocol.md`](study-protocol.md), Git tag `design-v1.4` |
+| The governing gap, questions and kill conditions, with Amendments 1–10 | [`research-gap.md`](research-gap.md) |
 | The thesis: introduction, review, problem, solution. Chapters 5–8 are written with Stages 3–7 | [`thesis/`](../thesis/00-front-matter.md) |
 | The code, its tests and the pinned versions | [`rulelayer/`](../rulelayer/), [`tests/`](../tests/), [`requirements.txt`](../requirements.txt) |
 | Counts and hashes of the scenario streams | [`rulelayer/manifest.json`](../rulelayer/manifest.json); the streams themselves are in `data/streams/` |
@@ -79,7 +79,7 @@
 
 ## 5. Traps
 
-**In the data:** SC5 hardly changes over time, so it is unlikely to show a benefit of maintenance ([`design-review.md`](design-review.md), Part 3). In CIC-IDS2017 and CSE-CIC-IDS2018 the attacks are scripted and nearly uniform, so scores close to perfect before the change are to be expected and are no sign of a bug by themselves. The 23 February 2018 file holds 2,609 flows dated 21 or 22 February, so a day is always taken from the file name. All raw files and streams were audited on 24 December 2026: [`design-review.md`](design-review.md), Part 4.
+**In the data:** SC7 with LOIC-UDP as the new attack has a flawed feature: the counter of header bytes ran over in 960 of 2,000 attack rows ([`design-review.md`](design-review.md), Part 4). SC5 hardly changes over time, so it is unlikely to show a benefit of maintenance ([`design-review.md`](design-review.md), Part 3). In CIC-IDS2017 and CSE-CIC-IDS2018 the attacks are scripted and nearly uniform, so scores close to perfect before the change are to be expected and are no sign of a bug by themselves. The 23 February 2018 file holds 2,609 flows dated 21 or 22 February, so a day is always taken from the file name. All raw files and streams were audited on 24 December 2026: [`design-review.md`](design-review.md), Part 4.
 
 **In the code**
 - **The rule layer can be nearly all-powerful, or powerless.** With weight λ on the detector, a benign rule is outvoted only if the detector's score p is at least τ·(1 + u·(1 − λ)/λ), where u = (c − 0.5)/0.5. At λ = 0.5, τ = 0.5 and c = 0.98 that is p ≥ 0.98; with a slightly higher τ it is impossible. This follows from §5.6 and is no error, but log *changed decisions* (§7) from the start.
@@ -96,7 +96,7 @@
 - Calling an unequal number of updates "timing" (several studies): same cap, and realised counts are reported.
 - Immediate labels, which flatter drift detectors (Ceschin et al.): labels are late, and latency is a factor.
 
-**Outdated in the protocol,** in places that quote history (§§13–15): decisions are described as they stood on their date. Its header names Amendments 1–8 of the gap document. Amendment 9 came later and does not touch the design.
+**Outdated in the protocol,** in places that quote history (§§13–15): decisions are described as they stood on their date. Amendment 9 of the gap document does not touch the design; Amendment 10 came with protocol 1.4.
 
 ## 6. What the literature review found, in short
 

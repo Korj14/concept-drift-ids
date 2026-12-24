@@ -11,7 +11,7 @@ from rulelayer import outcomes
 from rulelayer.arms import fuse
 from rulelayer.detector import probability
 from rulelayer.lifecycle import ACTIVE
-from rulelayer.outcomes import evaluate, rule_state, scores, weighted, windows_of
+from rulelayer.outcomes import evaluate, mcc_at, rule_state, scores, weighted, windows_of
 from rulelayer.rules import lower, upper
 from rulelayer.settings import CORE_ARMS, PRIMARY
 
@@ -48,6 +48,47 @@ def test_mcsc_by_hand():
     symbolic = np.array([1, 0, -1, 1, 0, 0, 0, 1, -1, -1])  # wrong, uncovered and abstained rows count as zero
     got = scores(y, y, y * 1.0, symbolic, y)
     assert (got["csc_attack"], got["csc_benign"], got["mcsc"]) == (0.5, 0.5, 0.5) and got["coverage"] == 0.7
+
+
+def test_rows_that_training_knew():
+    """Equal to some training row in everything but the times; -0 counts as 0 (8.3)."""
+    from rulelayer.outcomes import repeated_rows
+    from rulelayer.streams import Stream
+
+    names = ("Flow Duration", "Total Fwd Packets", "Flow Bytes/s", "Fwd IAT Mean", "Idle Max", "SYN Flag Count")
+    known = np.array([[1, 5, 1, 1, 1, 0], [2, 7, 2, 2, 2, 1]], np.float64)
+    x = np.array([[9, 5, 9, 9, 9, -0.0], [2, 7, 2, 2, 2, 0], [0, 7, 0, 0, 0, 1], [1, 5.0000001, 1, 1, 1, 0]])
+    s = Stream("t", names, known, np.zeros(2, np.uint8), known, np.zeros(2, np.uint8), x, np.zeros(4, np.uint8))
+    assert repeated_rows(s).tolist() == [True, False, True, False]
+
+
+def test_outcomes_on_new_rows_equal_a_plain_computation(run):
+    from dataclasses import replace as changed
+
+    _, truth, _, r, records = run
+    record = records["M-drift"]
+    old = np.random.default_rng(3).random(r.n) < 0.6
+    got, plain = evaluate(r, record, changed(truth, repeated=old)), evaluate(r, record, truth)
+    assert "new rows" not in plain["regions"]["post"] and {k: v for k, v in got["regions"]["post"].items() if k != "new rows"} == plain["regions"]["post"]
+    cls, confidence, _ = r.symbolic(record)
+    score, decision = fuse(probability(r.a.logit), r.a.tau, cls, confidence, r.d.lam)
+    for region, part in (("pre", np.arange(r.n) < truth.boundary), ("post", np.arange(r.n) >= truth.boundary)):
+        rows = part & ~old
+        new = got["regions"][region]["new rows"]
+        assert new["rows"] == rows.sum() and new["mcc"] == pytest.approx(metrics.matthews_corrcoef(truth.y[rows], decision[rows]))
+        assert new["coverage"] == pytest.approx((cls[rows] >= 0).mean()) and new["attacks"] == truth.y[rows].sum()
+        # MCC with each class weighted to its share among all rows of the region (8.3)
+        y, weight = truth.y[rows], np.empty(rows.sum())
+        for k in (0, 1):
+            weight[y == k] = (truth.y[part] == k).sum() / (y == k).sum()
+        assert new["mcc at the region's share"] == pytest.approx(metrics.matthews_corrcoef(y, decision[rows], sample_weight=weight))
+
+
+def test_mcc_at_a_share_of_attacks():
+    assert mcc_at(0.1, 0.95, 0.02) == pytest.approx(metrics.matthews_corrcoef([1] * 100 + [0] * 900, [1] * 95 + [0] * 5 + [1] * 18 + [0] * 882))
+    assert mcc_at(0.1, 1.0, 0.0) == pytest.approx(1) and mcc_at(0.1, 0.0, 0.0) == 0 and mcc_at(0.1, None, 0.0) is None
+    # the same error rates give another MCC at another share: the reason for the weights
+    assert mcc_at(0.01, 0.95, 0.02) < mcc_at(0.1, 0.95, 0.02) - 0.2
 
 
 def test_window_means_are_row_weighted_and_count_what_is_missing():

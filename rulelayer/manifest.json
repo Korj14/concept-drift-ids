@@ -50,6 +50,318 @@
     "source_rows_sha256": "8809116ef1b336316d8438c3495a12cebc2fa1300eb3cee7a7a86e931d67754a",
     "content_sha256": "1b258f98d92cad9297e8e93a1028f7be7863fb6524dde247a620d528b67f87d7",
     "stream_sha256": "8dd285a8757734ad1ee34710e88ee105d35bfed6c036988e65f5707c4d599e00"
+   },
+   "SC5-s1": {
+    "rows": {
+     "training": 75500,
+     "development": 56500,
+     "pre": 90000,
+     "post": 353500
+    },
+    "attacks": {
+     "training": 4193,
+     "development": 5249,
+     "pre": 8179,
+     "post": 37873
+    },
+    "kinds": {
+     "training": {
+      "benign": 71307,
+      "Reconnaissance": 4193
+     },
+     "development": {
+      "benign": 51251,
+      "Reconnaissance": 5249
+     },
+     "pre": {
+      "benign": 81821,
+      "Reconnaissance": 8179
+     },
+     "post": {
+      "benign": 315627,
+      "BruteForce": 114,
+      "DDoS": 6236,
+      "Reconnaissance": 31523
+     }
+    },
+    "features": 16,
+    "boundary": 90000,
+    "source_rows_sha256": "988ce595b6c5f258b6056b287b4704feb157915399e4c083c5446e4f354d0da4",
+    "content_sha256": "ce894044c9ddc3bd0f39649a2842b03900f0dec708dc66c1a2f32d2a4af60c62",
+    "stream_sha256": "b67113eaf8b934c2b94ff6c3c9abb0837be0877717661cbd8d562d71a3bd17d9"
+   },
+   "SC5-s2": {
+    "rows": {
+     "training": 75500,
+     "development": 56500,
+     "pre": 90000,
+     "post": 353500
+    },
+    "attacks": {
+     "training": 4147,
+     "development": 5260,
+     "pre": 8217,
+     "post": 37813
+    },
+    "kinds": {
+     "training": {
+      "benign": 71353,
+      "Reconnaissance": 4147
+     },
+     "development": {
+      "benign": 51240,
+      "Reconnaissance": 5260
+     },
+     "pre": {
+      "benign": 81783,
+      "Reconnaissance": 8217
+     },
+     "post": {
+      "benign": 315687,
+      "BruteForce": 126,
+      "DDoS": 6241,
+      "Reconnaissance": 31446
+     }
+    },
+    "features": 16,
+    "boundary": 90000,
+    "source_rows_sha256": "d3aaa6c4c62683f83b8a2c06453f683aa59abb2ce598e8b34281ca3de25af0b2",
+    "content_sha256": "95ac2e60de0ed34731772d2c21cd7955a459d891c3a109103c20cc2e697aea62",
+    "stream_sha256": "acca95aeb052b66ee966f317c6a489f9afc0d12d408f2f49162b86c74f7a3c45"
+   },
+   "SC5-s3": {
+    "rows": {
+     "training": 75500,
+     "development": 56500,
+     "pre": 90000,
+     "post": 353250
+    },
+    "attacks": {
+     "training": 4074,
+     "development": 5160,
+     "pre": 8161,
+     "post": 38001
+    },
+    "kinds": {
+     "training": {
+      "benign": 71426,
+      "Reconnaissance": 4074
+     },
+     "development": {
+      "benign": 51340,
+      "Reconnaissance": 5160
+     },
+     "pre": {
+      "benign": 81839,
+      "Reconnaissance": 8161
+     },
+     "post": {
+      "benign": 315249,
+      "BruteForce": 113,
+      "DDoS": 6270,
+      "Reconnaissance": 31618
+     }
+    },
+    "features": 16,
+    "boundary": 90000,
+    "source_rows_sha256": "69deb3ed292d99cb9e5bbda7efc76593f647ca8a3cad3598f1e25829ce80a194",
+    "content_sha256": "6204af65cb689b814bdd6e5e1cc320c7c6f1ba46907733983a72ebf4d93189be",
+    "stream_sha256": "9c41cbaee3f0773e4dc0a3afd0071aeb0b64f34ad09e42de1248f128d6d7ebf2"
+   },
+   "SC5-s4": {
+    "rows": {
+     "training": 75442,
+     "development": 56500,
+     "pre": 90000,
+     "post": 353000
+    },
+    "attacks": {
+     "training": 4217,
+     "development": 5217,
+     "pre": 8084,
+     "post": 38061
+    },
+    "kinds": {
+     "training": {
+      "benign": 71225,
+      "Reconnaissance": 4217
+     },
+     "development": {
+      "benign": 51283,
+      "Reconnaissance": 5217
+     },
+     "pre": {
+      "benign": 81916,
+      "Reconnaissance": 8084
+     },
+     "post": {
+      "benign": 314939,
+      "BruteForce": 150,
+      "DDoS": 6254,
+      "Reconnaissance": 31657
+     }
+    },
+    "features": 16,
+    "boundary": 90000,
+    "source_rows_sha256": "5568d42ccdc8862af7d436e5f0c0068cf07bdaa3ab1404847940fe2876267d45",
+    "content_sha256": "7d3d9b15a3afc10c04b50bc238d513af66a3f4b2a330dad6898da5576c851be0",
+    "stream_sha256": "5a69210ad0a92d691955f886c3166e1afe04210c81e890695ec1e36766bfd693"
+   },
+   "SC5-s5": {
+    "rows": {
+     "training": 75000,
+     "development": 56500,
+     "pre": 90000,
+     "post": 353000
+    },
+    "attacks": {
+     "training": 4195,
+     "development": 5209,
+     "pre": 8254,
+     "post": 38015
+    },
+    "kinds": {
+     "training": {
+      "benign": 70805,
+      "Reconnaissance": 4195
+     },
+     "development": {
+      "benign": 51291,
+      "Reconnaissance": 5209
+     },
+     "pre": {
+      "benign": 81746,
+      "Reconnaissance": 8254
+     },
+     "post": {
+      "benign": 314985,
+      "BruteForce": 131,
+      "DDoS": 6205,
+      "Reconnaissance": 31679
+     }
+    },
+    "features": 16,
+    "boundary": 90000,
+    "source_rows_sha256": "4d09a2fbd82adf35f0766005406e1f63215779696cad5d3b6fac64687650f15f",
+    "content_sha256": "eb24e32a532a16e1ec47f504b6f8c7e5573959b007a365ceca9ecdd7e6bae2ca",
+    "stream_sha256": "30b6f7ceecedfaae98cdefb66272722b05706c8ea89417dd4a0fae8f3566f5c2"
+   },
+   "SC5-s6": {
+    "rows": {
+     "training": 75000,
+     "development": 56500,
+     "pre": 90000,
+     "post": 353000
+    },
+    "attacks": {
+     "training": 4206,
+     "development": 5217,
+     "pre": 8107,
+     "post": 38072
+    },
+    "kinds": {
+     "training": {
+      "benign": 70794,
+      "Reconnaissance": 4206
+     },
+     "development": {
+      "benign": 51283,
+      "Reconnaissance": 5217
+     },
+     "pre": {
+      "benign": 81893,
+      "Reconnaissance": 8107
+     },
+     "post": {
+      "benign": 314928,
+      "BruteForce": 128,
+      "DDoS": 6280,
+      "Reconnaissance": 31664
+     }
+    },
+    "features": 16,
+    "boundary": 90000,
+    "source_rows_sha256": "612c973190dbc9a82aa1e74969cae31d8908889cda55249276e6419f138720c0",
+    "content_sha256": "812cef9e64036f7e03a210847aece878157e83b476fc563f8c5907e85723fc21",
+    "stream_sha256": "c4a5de6d83b519b888a69417280a9230e8e3e6386f29c63399d1b6bc475a270d"
+   },
+   "SC5-s7": {
+    "rows": {
+     "training": 75000,
+     "development": 56500,
+     "pre": 90000,
+     "post": 353000
+    },
+    "attacks": {
+     "training": 4105,
+     "development": 5117,
+     "pre": 8305,
+     "post": 37467
+    },
+    "kinds": {
+     "training": {
+      "benign": 70895,
+      "Reconnaissance": 4105
+     },
+     "development": {
+      "benign": 51383,
+      "Reconnaissance": 5117
+     },
+     "pre": {
+      "benign": 81695,
+      "Reconnaissance": 8305
+     },
+     "post": {
+      "benign": 315533,
+      "BruteForce": 105,
+      "DDoS": 6169,
+      "Reconnaissance": 31193
+     }
+    },
+    "features": 16,
+    "boundary": 90000,
+    "source_rows_sha256": "3011d3e6ab71c7ad754f687333302ec7bf0b463e8e1a224e388bf54cddf29591",
+    "content_sha256": "3cf5be2a95787e78f287b50be4c44f50a6b7ec908b90beaa2e8d421bc0490371",
+    "stream_sha256": "7f8cd08748e22d02034e56150b1b360c12b6b59dce9d9b3ab65f9409d34d61d1"
+   },
+   "SC5-s8": {
+    "rows": {
+     "training": 75000,
+     "development": 56500,
+     "pre": 90000,
+     "post": 352620
+    },
+    "attacks": {
+     "training": 4214,
+     "development": 5162,
+     "pre": 8119,
+     "post": 38109
+    },
+    "kinds": {
+     "training": {
+      "benign": 70786,
+      "Reconnaissance": 4214
+     },
+     "development": {
+      "benign": 51338,
+      "Reconnaissance": 5162
+     },
+     "pre": {
+      "benign": 81881,
+      "Reconnaissance": 8119
+     },
+     "post": {
+      "benign": 314511,
+      "BruteForce": 123,
+      "DDoS": 6222,
+      "Reconnaissance": 31764
+     }
+    },
+    "features": 16,
+    "boundary": 90000,
+    "source_rows_sha256": "21b079290e8a308b3224239ac12d60af8e036ae269a9591888e9f866202e87b8",
+    "content_sha256": "e5bf2485287551982bddb8feb37716a4435c5592f31f2de5b7fd3f82dde51bde",
+    "stream_sha256": "d456484ecd28bf39f2eac675a64b4d5b488d1dccb79ab805947bb253b0050c0a"
    }
   }
  },
@@ -111,6 +423,9 @@
    "goldeneye-answered": 5129,
    "goldeneye-unanswered": 2585,
    "ftp-patator": 5915,
+   "ssh-patator": 2979,
+   "slowloris": 3669,
+   "slowhttptest": 2131,
    "left over": {
     "benign-nohttps-monday": 164609,
     "benign-nohttps-tuesday": 122606,
@@ -122,7 +437,10 @@
     "ddos": 91511,
     "goldeneye-answered": 2129,
     "goldeneye-unanswered": 585,
-    "ftp-patator": 3915
+    "ftp-patator": 3915,
+    "ssh-patator": 2979,
+    "slowloris": 3669,
+    "slowhttptest": 2131
    }
   },
   "too_small": {},
@@ -381,6 +699,132 @@
     "source_rows_sha256": "d46d801c66f2f3ea34d41d9587a2881573645b88ab2eff3df225c9174254a2fd",
     "content_sha256": "0a2abd424687ddc37b4d01aa5446c309be8c0ab0bdbb941dbb324175dfe7bca2",
     "stream_sha256": "0172b43ffc8aacc3bc21c3e97dc43e9db27338a36af85e58004d5003dc481821"
+   },
+   "SC4-new-ssh-patator": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "benign-all-thursday-friday-mornings": 54000,
+      "dos-hulk": 3000,
+      "ddos": 3000
+     },
+     "development": {
+      "benign-all-thursday-friday-mornings": 18000,
+      "dos-hulk": 1000,
+      "ddos": 1000
+     },
+     "pre": {
+      "benign-all-thursday-friday-mornings": 36000,
+      "dos-hulk": 2000,
+      "ddos": 2000
+     },
+     "post": {
+      "benign-all-thursday-friday-mornings": 72000,
+      "dos-hulk": 3000,
+      "ddos": 3000,
+      "ssh-patator": 2000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "528a0b9da95a0643310b6229f0d0ca90af607c61f813ceb327aeafc815ba082a",
+    "content_sha256": "8adc62a4fbcd6833b78aecf424506af347912517c6f24af370859934e5bcefd0",
+    "stream_sha256": "3fd22121587ae9da8f0472fe341e8a9392aba2ddd25edfa99e854e6a094ff65c"
+   },
+   "SC4-new-slowloris": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "benign-all-thursday-friday-mornings": 54000,
+      "dos-hulk": 3000,
+      "ddos": 3000
+     },
+     "development": {
+      "benign-all-thursday-friday-mornings": 18000,
+      "dos-hulk": 1000,
+      "ddos": 1000
+     },
+     "pre": {
+      "benign-all-thursday-friday-mornings": 36000,
+      "dos-hulk": 2000,
+      "ddos": 2000
+     },
+     "post": {
+      "benign-all-thursday-friday-mornings": 72000,
+      "dos-hulk": 3000,
+      "ddos": 3000,
+      "slowloris": 2000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "d60b13e4d7953a12fbb92b3c9a8b107842f8e80f8105042b6c165095c936bbb1",
+    "content_sha256": "54bfca48ddb6e869b36b75b6f1402de39c24131b33e701b85551b4b360fc10eb",
+    "stream_sha256": "c9799067cf51269340eb3e15dc22d0a95d513136b1d280a7895e213a5ce84766"
+   },
+   "SC4-new-slowhttptest": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "benign-all-thursday-friday-mornings": 54000,
+      "dos-hulk": 3000,
+      "ddos": 3000
+     },
+     "development": {
+      "benign-all-thursday-friday-mornings": 18000,
+      "dos-hulk": 1000,
+      "ddos": 1000
+     },
+     "pre": {
+      "benign-all-thursday-friday-mornings": 36000,
+      "dos-hulk": 2000,
+      "ddos": 2000
+     },
+     "post": {
+      "benign-all-thursday-friday-mornings": 72000,
+      "dos-hulk": 3000,
+      "ddos": 3000,
+      "slowhttptest": 2000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "81a42753556c064ff02e105967cfa2f49cd98c71c63dc4c58c0d316b8cd786dd",
+    "content_sha256": "bb5ec0f1903280904157ef2a3476344489dc07e5c508f7d2e2c117568feb8c5a",
+    "stream_sha256": "6cd2c7fcd3af2159acdcf3d19b8c681930b81236a2832b8a136fd1b57b801f2d"
    }
   }
  },
@@ -664,7 +1108,37 @@
    "benign-all-fri23": 4085297,
    "hulk-2018": 1803160,
    "loic-http-2018": 289328,
-   "ssh-2018": 94197
+   "ssh-2018": 94197,
+   "goldeneye-2018": 22560,
+   "slowloris-2018": 7483,
+   "hoic-2018": 1082293,
+   "loic-udp-2018": 2527,
+   "botnet-2018": 142921,
+   "portscan-2018": 5709,
+   "benign-nohttps-wed14": 1508961,
+   "benign-https-wed14": 567800,
+   "benign-all-wed14": 2078613,
+   "benign-nohttps-thu15": 1263991,
+   "benign-https-thu15": 560031,
+   "benign-all-thu15": 1825785,
+   "benign-nohttps-fri16": 1379477,
+   "benign-https-fri16": 521235,
+   "benign-all-fri16": 1896763,
+   "benign-nohttps-tue20": 1433385,
+   "benign-https-tue20": 547273,
+   "benign-all-tue20": 1980136,
+   "benign-nohttps-wed21": 1458316,
+   "benign-https-wed21": 556671,
+   "benign-all-wed21": 2016424,
+   "benign-nohttps-wed28": 1735047,
+   "benign-https-wed28": 575912,
+   "benign-all-wed28": 2309794,
+   "benign-nohttps-thu01": 1804866,
+   "benign-https-thu01": 535088,
+   "benign-all-thu01": 2335723,
+   "benign-nohttps-fri02": 1763680,
+   "benign-https-fri02": 484315,
+   "benign-all-fri02": 2247169
   },
   "too_small": {},
   "scenarios": {
@@ -751,6 +1225,930 @@
     "source_rows_sha256": "e61f94f0ef92ac9e5c10afd02ce72c3d8026a0faa8c95cfbf9c73b60655f27df",
     "content_sha256": "46040249f23088685e6f538a59fb06014c569d30a3e4ab40b9dfa9e545adcceb",
     "stream_sha256": "4d69d873865c63efb2b7a689dcfdc0051a826ab32ecb1917555e4e96e3584a83"
+   },
+   "SC6-wed14": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "benign-nohttps-wed14": 54000
+     },
+     "development": {
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000,
+      "benign-nohttps-wed14": 18000
+     },
+     "pre": {
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000,
+      "benign-nohttps-wed14": 36000
+     },
+     "post": {
+      "hulk-2018": 4000,
+      "loic-http-2018": 4000,
+      "benign-nohttps-wed14": 57375,
+      "benign-https-wed14": 14625
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "20bcb1236d3a6be9a12a4060a84df370d8c89049d3c8becc2ce5b3bbb8481b93",
+    "content_sha256": "326ac1c45c43bbd0dd6a595d015ae520bcc7e7aab08e0ecf22dd7a6274298ff1",
+    "stream_sha256": "a6985c624733714350c69656eca8a24a8970f12c2ff060ab6d4a56b995e53389"
+   },
+   "SC6-thu15": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "benign-nohttps-thu15": 54000
+     },
+     "development": {
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000,
+      "benign-nohttps-thu15": 18000
+     },
+     "pre": {
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000,
+      "benign-nohttps-thu15": 36000
+     },
+     "post": {
+      "hulk-2018": 4000,
+      "loic-http-2018": 4000,
+      "benign-nohttps-thu15": 57375,
+      "benign-https-thu15": 14625
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "688eb316c244d1e88cea93aa44fb8533370ccfda0a909a6d0c52b12a749604a7",
+    "content_sha256": "bbf83c9a281f89feceba886c2623c8a2703a2a7d9cd7b25f589d7618b65d0ef0",
+    "stream_sha256": "042c67007621b68aec15a56f213f624154105643690f589400babc5a809e0312"
+   },
+   "SC6-fri16": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "benign-nohttps-fri16": 54000
+     },
+     "development": {
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000,
+      "benign-nohttps-fri16": 18000
+     },
+     "pre": {
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000,
+      "benign-nohttps-fri16": 36000
+     },
+     "post": {
+      "hulk-2018": 4000,
+      "loic-http-2018": 4000,
+      "benign-nohttps-fri16": 57375,
+      "benign-https-fri16": 14625
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "34dca688e7d0649edd2f0fc500f3ab2bf96e161bb4a5ca1f51b4f434fd6dbb6b",
+    "content_sha256": "812520f451549f43e051e18a4068275fcce20035c0d1472c7be06c28cd13deb1",
+    "stream_sha256": "dd8e8c1480abb78e6e8b16e7c43b09a30df075007b9d8fd99d319dd241e668ee"
+   },
+   "SC6-tue20": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "benign-nohttps-tue20": 54000
+     },
+     "development": {
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000,
+      "benign-nohttps-tue20": 18000
+     },
+     "pre": {
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000,
+      "benign-nohttps-tue20": 36000
+     },
+     "post": {
+      "hulk-2018": 4000,
+      "loic-http-2018": 4000,
+      "benign-nohttps-tue20": 57375,
+      "benign-https-tue20": 14625
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "45b47170e4f703d279cddd0d425864a4e5792a3cdca21327e393397f69e82c31",
+    "content_sha256": "48b19b11900705605c3690a2b69f4f8f937b6fedd754fab73893847a120c8129",
+    "stream_sha256": "2c85d3f8838b1447a4622c3cfce9fd5f0f1c1c89b0702118176a8c3d9156f489"
+   },
+   "SC6-wed21": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "benign-nohttps-wed21": 54000
+     },
+     "development": {
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000,
+      "benign-nohttps-wed21": 18000
+     },
+     "pre": {
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000,
+      "benign-nohttps-wed21": 36000
+     },
+     "post": {
+      "hulk-2018": 4000,
+      "loic-http-2018": 4000,
+      "benign-nohttps-wed21": 57375,
+      "benign-https-wed21": 14625
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "dea7bc2d54032ac3c23e5da23c09820b5892aa59d78f40eca7a7b73a1ae01de3",
+    "content_sha256": "8a0fb0594dec733578f06ab2d0f7bcb5b46221c648f3e7ef50df47664d753049",
+    "stream_sha256": "320a83fb080896906a61b976775e3fdd08af1d0001c040ef67f7ce1522d20547"
+   },
+   "SC6-wed28": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "benign-nohttps-wed28": 54000
+     },
+     "development": {
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000,
+      "benign-nohttps-wed28": 18000
+     },
+     "pre": {
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000,
+      "benign-nohttps-wed28": 36000
+     },
+     "post": {
+      "hulk-2018": 4000,
+      "loic-http-2018": 4000,
+      "benign-nohttps-wed28": 57375,
+      "benign-https-wed28": 14625
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "80d0762fa5759a6e56b89c57ad8146b01e2dd5fd8974e8faae7192820818cece",
+    "content_sha256": "03c58db60dbdfe9ba9562c89efddefa9364622bf46464525ac966fc09a1fb51b",
+    "stream_sha256": "35846865b18c41b4b015e4a9cf3d64b3065357b3ea7280cd6ee03e4fc0a07e99"
+   },
+   "SC6-thu01": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "benign-nohttps-thu01": 54000
+     },
+     "development": {
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000,
+      "benign-nohttps-thu01": 18000
+     },
+     "pre": {
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000,
+      "benign-nohttps-thu01": 36000
+     },
+     "post": {
+      "hulk-2018": 4000,
+      "loic-http-2018": 4000,
+      "benign-nohttps-thu01": 57375,
+      "benign-https-thu01": 14625
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "5884c3e77a3f948d809c275375e735f79b7fdf8f946c757c3cb93af8beb5b87f",
+    "content_sha256": "08f4bbbd206d909e62b2710a33f9892f599e811d849c14806f864b8f4a6dd251",
+    "stream_sha256": "c6b5cc13c5407c5dfa49757458b28d77cedbb457f40bb645ed3985dd6bbe9dfb"
+   },
+   "SC6-fri02": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "benign-nohttps-fri02": 54000
+     },
+     "development": {
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000,
+      "benign-nohttps-fri02": 18000
+     },
+     "pre": {
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000,
+      "benign-nohttps-fri02": 36000
+     },
+     "post": {
+      "hulk-2018": 4000,
+      "loic-http-2018": 4000,
+      "benign-nohttps-fri02": 57375,
+      "benign-https-fri02": 14625
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "95c83da19670bfcf867185ddcbf3f27aea5a2d0b0d2c340cfa820180828bcc5c",
+    "content_sha256": "43ee7c3bd71ca710ed66d12f9305086e5ef21cf1927b7fe7c4c6f48e25f8b4d5",
+    "stream_sha256": "cf41f19cbf5d5047513c32ed0dbbd457ad26768f9dc0efe0e86abf7948774849"
+   },
+   "SC7-wed14": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "benign-all-wed14": 54000
+     },
+     "development": {
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000,
+      "benign-all-wed14": 18000
+     },
+     "pre": {
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000,
+      "benign-all-wed14": 36000
+     },
+     "post": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "ssh-2018": 2000,
+      "benign-all-wed14": 72000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "471ae431809e67c829fe59376749fec59daa4c9dcd9a4cdf96f2d621826a257a",
+    "content_sha256": "d5e65569bc83e0abd0e35e9ce4e0527dc64d7e5ae2cb63112b4967cb18da3d87",
+    "stream_sha256": "e2960fd7819e39a64578a1aabb87a1e4503ce499016e71ecc6b5c973b994e2dc"
+   },
+   "SC7-thu15": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "benign-all-thu15": 54000
+     },
+     "development": {
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000,
+      "benign-all-thu15": 18000
+     },
+     "pre": {
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000,
+      "benign-all-thu15": 36000
+     },
+     "post": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "ssh-2018": 2000,
+      "benign-all-thu15": 72000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "121ae9c11a89fca490a7bced10c9c0f2bf8a924188712e9e39313a2f53de03ce",
+    "content_sha256": "10e659d7943ff4f3044484c6d883af4acbdf26d9a6752e43f6aecb6dbad2e10c",
+    "stream_sha256": "ef52b36bf737770bdc54b2baf86bb3c9292c860284c9bf6810b510ae10f46136"
+   },
+   "SC7-fri16": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "benign-all-fri16": 54000
+     },
+     "development": {
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000,
+      "benign-all-fri16": 18000
+     },
+     "pre": {
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000,
+      "benign-all-fri16": 36000
+     },
+     "post": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "ssh-2018": 2000,
+      "benign-all-fri16": 72000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "6d9e25f1833d8ad9f0c81f06ec14d516dffab69f33adb52282cae2daca3b94ed",
+    "content_sha256": "1d3829b8b5699165fe438bfbca2c84b16e97ce498240148c1e0ca35a741081d6",
+    "stream_sha256": "ed50b997ca05e3fd1b235f57412c908fe6d70199863479645b9ca3b00deb7fa6"
+   },
+   "SC7-tue20": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "benign-all-tue20": 54000
+     },
+     "development": {
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000,
+      "benign-all-tue20": 18000
+     },
+     "pre": {
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000,
+      "benign-all-tue20": 36000
+     },
+     "post": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "ssh-2018": 2000,
+      "benign-all-tue20": 72000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "c300029bc3502edbf255fa91337479801ec7e26186cae5a4bc02de99c06b03ad",
+    "content_sha256": "e06bf8969432e14ba887ae7e115929149d9bd6de5f377896ba0d8ca5225882b5",
+    "stream_sha256": "08cbe3df15f0020b69cbb064d473ae1a350e2be655f861fe2c4915eef85d4b73"
+   },
+   "SC7-wed21": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "benign-all-wed21": 54000
+     },
+     "development": {
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000,
+      "benign-all-wed21": 18000
+     },
+     "pre": {
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000,
+      "benign-all-wed21": 36000
+     },
+     "post": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "ssh-2018": 2000,
+      "benign-all-wed21": 72000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "fa5270e9bfd0fea34232fb7790eff2d798a066eff5aefaaa133eee5e8094fae2",
+    "content_sha256": "b3b6d7dea20c4ad54c99314e6426971faa7872606ae950e03ee610a03e8b4fe9",
+    "stream_sha256": "69983abb97762732f13c81aafd5fb9945dfc68fae50141ce21a77c44725277f8"
+   },
+   "SC7-wed28": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "benign-all-wed28": 54000
+     },
+     "development": {
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000,
+      "benign-all-wed28": 18000
+     },
+     "pre": {
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000,
+      "benign-all-wed28": 36000
+     },
+     "post": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "ssh-2018": 2000,
+      "benign-all-wed28": 72000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "0680e8ab22f5ada9580a4dca3284bada2e29a0e75c2cd5d168aaf8fdd17c2050",
+    "content_sha256": "7f1703a9a56ef7a6c30e228d66652bc21e22a3bd69a909b12079f9fcb7319464",
+    "stream_sha256": "07b8a0071517fc5938cda5ee3c18ab3787b59227fd251796fa2049c048cc833e"
+   },
+   "SC7-thu01": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "benign-all-thu01": 54000
+     },
+     "development": {
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000,
+      "benign-all-thu01": 18000
+     },
+     "pre": {
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000,
+      "benign-all-thu01": 36000
+     },
+     "post": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "ssh-2018": 2000,
+      "benign-all-thu01": 72000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "10661f3c28302bea1ec8e2ba79732577927bdf9d957e7b8ea9df509971e22c28",
+    "content_sha256": "ed69bff072dcd6b9ef3447797d2de45de0cc8a56639a3e1d5b6edf60914cc18f",
+    "stream_sha256": "e5be4201c1f6138690e91eb130cc166b387c1ad0f2dd13c04bf9c732df86bff5"
+   },
+   "SC7-fri02": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "benign-all-fri02": 54000
+     },
+     "development": {
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000,
+      "benign-all-fri02": 18000
+     },
+     "pre": {
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000,
+      "benign-all-fri02": 36000
+     },
+     "post": {
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "ssh-2018": 2000,
+      "benign-all-fri02": 72000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "23971c7d1291d514c2bf010d5d5cecab002a7b8d3222b84828f4894c8f5517a4",
+    "content_sha256": "5a360b723ef96bc7a89897166c3bf04f3f95d102ce4179bf8ce65b9d7756f6b0",
+    "stream_sha256": "a51dc50c83cb2884196990426efc1cd3a2b84d78e5c84f7615d3778169da287d"
+   },
+   "SC7-new-goldeneye": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "benign-all-fri23": 54000,
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000
+     },
+     "development": {
+      "benign-all-fri23": 18000,
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000
+     },
+     "pre": {
+      "benign-all-fri23": 36000,
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000
+     },
+     "post": {
+      "benign-all-fri23": 72000,
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "goldeneye-2018": 2000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "034877d4a6864c6726445dccac7e0d0331ee826cfbbec38360b6d27c2c18701a",
+    "content_sha256": "040cdddd1d649041dc15e3badbdc9c340c223a110d79f7a64f8169231d9e46f1",
+    "stream_sha256": "28536df17d5b003c4f70d7843947b5d470bd0f2e77c0b7254d2b92179dc6ba6e"
+   },
+   "SC7-new-slowloris": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "benign-all-fri23": 54000,
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000
+     },
+     "development": {
+      "benign-all-fri23": 18000,
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000
+     },
+     "pre": {
+      "benign-all-fri23": 36000,
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000
+     },
+     "post": {
+      "benign-all-fri23": 72000,
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "slowloris-2018": 2000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "80e363b0222b6783fe4948ef8ebeb07ca4d75d4cb8200f1257af20eda102841c",
+    "content_sha256": "992c1b88bdab9e71e415860af05214903ee441ab11db50e19351efa74b317863",
+    "stream_sha256": "5c1f347281e43a80ec32d89e4f937873e07b097d87e54beebdc35d4dd2c2df62"
+   },
+   "SC7-new-hoic": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "benign-all-fri23": 54000,
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000
+     },
+     "development": {
+      "benign-all-fri23": 18000,
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000
+     },
+     "pre": {
+      "benign-all-fri23": 36000,
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000
+     },
+     "post": {
+      "benign-all-fri23": 72000,
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "hoic-2018": 2000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "6186f46851f332f0142264fdbce9daccba397bd2b82cc5e73e0c85e3f58b3040",
+    "content_sha256": "13630e19945acb11248e8fda460bc8a5ae6f6660887eaae32c8e6144f4066509",
+    "stream_sha256": "29aab6f977a92f71d78a1b071011871f584dfccb2cc7b7dbd6b6c4442f02eca4"
+   },
+   "SC7-new-loic-udp": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "benign-all-fri23": 54000,
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000
+     },
+     "development": {
+      "benign-all-fri23": 18000,
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000
+     },
+     "pre": {
+      "benign-all-fri23": 36000,
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000
+     },
+     "post": {
+      "benign-all-fri23": 72000,
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "loic-udp-2018": 2000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "cb36007f3640787d438d53a6549e8c666d69dbdb6cba6271732aef7f96a73db3",
+    "content_sha256": "6487ca24e9e063e6c145d1011c068958f8a93de27661b71908f8b2080c39b9e0",
+    "stream_sha256": "76f2058cb04e5a7ff6b9a955a7a00e747a006b4c14c4d8b262f85316bed5002f"
+   },
+   "SC7-new-botnet": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "benign-all-fri23": 54000,
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000
+     },
+     "development": {
+      "benign-all-fri23": 18000,
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000
+     },
+     "pre": {
+      "benign-all-fri23": 36000,
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000
+     },
+     "post": {
+      "benign-all-fri23": 72000,
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "botnet-2018": 2000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "e2da4533a1b5497769798d55ac05d8a0078f22679d53bfd1b200f4bda80515ae",
+    "content_sha256": "9ce88b8008c9d95639b3efc5e8867f4cfd5fce0c08acaa46c978d4311bedf07d",
+    "stream_sha256": "83292efe32bed5f3bfc0284e921ef6ebce09cdb1afaf8155265321cfdc851aa5"
+   },
+   "SC7-new-portscan": {
+    "rows": {
+     "training": 60000,
+     "development": 20000,
+     "pre": 40000,
+     "post": 80000
+    },
+    "attacks": {
+     "training": 6000,
+     "development": 2000,
+     "pre": 4000,
+     "post": 8000
+    },
+    "kinds": {
+     "training": {
+      "benign-all-fri23": 54000,
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000
+     },
+     "development": {
+      "benign-all-fri23": 18000,
+      "hulk-2018": 1000,
+      "loic-http-2018": 1000
+     },
+     "pre": {
+      "benign-all-fri23": 36000,
+      "hulk-2018": 2000,
+      "loic-http-2018": 2000
+     },
+     "post": {
+      "benign-all-fri23": 72000,
+      "hulk-2018": 3000,
+      "loic-http-2018": 3000,
+      "portscan-2018": 2000
+     }
+    },
+    "features": 68,
+    "boundary": 40000,
+    "source_rows_sha256": "d4f89a469023d07ee74269ccc412545e94fca9ed45023d2accef28e13ec56734",
+    "content_sha256": "324c9052f970517841be33a4efb8c564f521c902fe8bdf8cd5e638b41cfc7abb",
+    "stream_sha256": "1cb040fe2179bf416e8e03d79c8d5b1ee38578023a2a2dd952d585c9da881fef"
    }
   }
  }

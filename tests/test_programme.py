@@ -4,24 +4,30 @@ analysis must refuse it."""
 import gzip
 import json
 import shutil
+from pathlib import Path
 
+import numpy as np
 import pytest
 
 from rulelayer import blinded, programme, run
-from rulelayer.store import Results, Sealed, sha256_file, write_json, write_sealed
+from rulelayer.store import READING, Results, Sealed, sha256_file, write_json, write_sealed
 
 pytestmark = pytest.mark.xdist_group("programme")
-SC, EC = "SYN-SC2-small", "SYN-EC1-small"
+SC, EC = "SYN-SC4-small", "SYN-EC1-small"
 SOUND = "one frozen code, files unchanged, recordings untouched, no two runs alike"
 INSIDE = "inside every run: all arms, their groups, all times, the recording"
 
 
 @pytest.fixture(scope="module")
 def study(tmp_path_factory):
-    """One scenario with 3 seeds instead of seven with 40 and more; no second detector (it needs a graphics card)."""
+    """One scenario with 3 seeds instead of seven with 40 and more, one other attack, and two further streams
+    (borrowed from SC7, because SC4 has none); no second detector (it needs a graphics card)."""
     with pytest.MonkeyPatch.context() as m:
-        m.setattr(programme, "STUDY", ("SC2",))
+        m.setattr(programme, "STUDY", ("SC4",))
         m.setattr(programme, "OWN", ("latency-0", "forest"))
+        m.setattr(programme, "NEW_ATTACKS", {"SC4": ("slowloris",)})
+        m.setattr(programme, "FURTHER", {"SC4": ("SC7-wed14", "SC7-thu15")})
+        m.setattr(programme, "FURTHER_SEEDS", 2)
         for part in (programme, blinded):
             m.setattr(part, "FIRST_SEEDS", 3)
         for part in (programme, run):
@@ -66,29 +72,210 @@ def test_an_undamaged_study_passes_and_is_analysed(copy):
         programme.analyse_all(copy)
     assert faults(copy) == {}
     out = programme.analyse_all(copy)
-    e = out["scenarios"]["SC2"]
-    assert e["tests"]["n"] == 3 and e["failed_seeds"] == [] and set(e["factors"]) >= {"latency-0", "corrected", "accept-all", "lambda-0.9"}
+    e = out["scenarios"]["SC4"]
+    assert e["tests"]["n"] == 3 and e["failed_seeds"] == [] and set(e["factors"]) >= {"latency-0", "accept-all", "lambda-0.9"}
+    # RQ5 at every level of provenance and weight (8.3): the detector alone is part of these contrasts too
+    assert all("M-drift - N, level" in e["factors"][m]["mcc"] and "H1" in e["factors"][m] for m in e["factors"] if m.startswith(("provenance", "lambda", "latency")))
+    assert e["tests on the corrected data"]["n"] == 3 and set(e["corrected"]) == {"H1", "HR", "H2", "H3", "H5", "H2m", "H3m"}
+    assert e["other attacks"]["slowloris"]["hypotheses"]["H2"]["version"]["n"] == 1
+    assert e["tests"]["further"]["streams"] == ["SC7-wed14", "SC7-thu15"] and e["tests"]["further"]["hypotheses"]["H1"]["n"] == 2
+    assert set(e["tests"]["across"]) == {"H1", "HR", "H2", "H3", "H5", "H2m", "H3m"} and "with the corrected data" in out["synthesis"]
     share = {k.split("/")[-1]: v["mean"] for k, v in e["arms"]["M-drift"]["numbers"].items() if k.startswith("staleness/occupancy_share/post/")}
     assert sum(share.values()) == pytest.approx(1)
     text = (copy.root / "claims.md").read_text("utf-8")
-    assert text.index("## SC2") < text.index("## Synthesis") < text.index("## Early check")  # scenarios first (8.4)
-    for words in ("Rehearsal on made-up streams", "Cost of rule authority after the change", "Gain of maintenance over frozen rules, MCC", "Gain of maintenance over frozen rules, class-balanced", "Rule-by-rule maintenance against rebuilding", "Withdrawal as the only group", "Division of the gain over frozen rules",
+    assert text.index("## SC4") < text.index("## Synthesis") < text.index("## Early check")  # scenarios first (8.4)
+    for words in ("Rehearsal on made-up streams", "Cost of rule authority after the change", "Gain of maintenance over frozen rules, MCC", "Gain of maintenance over frozen rules, class-balanced", "Rule-by-rule maintenance against rebuilding", "Withdrawal as the only group", "Division of the difference between maintained and",
+                  "With slowloris as the new attack, 1 seeds", "Further streams: 2 of 2", "The same tests on the corrected data, 3 seeds", "Adjusted over all six", "on the corrected data: pattern none",
                   "adaptive random forest", "Corrected data, H1", "H1 has no synthesis", "no verdict"):  # fmt: skip
         assert words in text, words
     assert "nan" not in text.lower().replace("maintenan", "")
 
 
-def test_the_program_that_reads_must_be_the_one_that_ran(copy, monkeypatch):
+def lose(store, s, arms=None):
+    """Makes a finished run one that failed, or one in which {module: arms} failed, as `run.one` would leave it."""
+    folder, change = store.sealed_path(s["scenario"], s["job"], s["seed"]), {"state": "failed", "error": "made up", "files": {}}
+    if arms is not None:
+        path = folder / "outcomes.json.gz"
+        with gzip.open(path) as f:
+            value = json.load(f)
+        for module, names in arms.items():
+            for x in value[module].values() if module == "reselected" else [value[module]]:
+                [x.pop(a, None) for a in names]
+        write_sealed(path, value)
+        change = {"files": s["files"] | {path.name: sha256_file(path)}, "arms_failed": {f"{m}/{a}": "made up" for m, names in arms.items() for a in names if m != "reselected"}}
+    else:
+        shutil.rmtree(folder)
+    write_json(store.status_path(s["scenario"], s["job"], s["seed"]), s | change)
+
+
+def without(store, scenario, job, arm=None, only=None):
+    """The same study, as if an arm (of one module only, or of all), or the whole run, had failed in every seed of a job."""
+    for s in store.runs(scenario, job):
+        with gzip.open(store.sealed_path(scenario, job, s["seed"]) / "outcomes.json.gz") as f:
+            value = json.load(f)
+        has = lambda m: any(arm in x for x in value[m].values()) if m == "reselected" else arm in value[m]
+        lose(store, s, {m: [arm] for m in value if m not in ("detector", "cost") and only in (None, m) and has(m)} if arm else None)
+
+
+def opened(store):
+    """The analysis, after a verification that really passes: a failure is expected and must not seal the results
+    for good (8.6, 9). The numbers of seeds follow from the runs that are left."""
+    (store.root / "seed-numbers.json").unlink()
+    programme.seed_numbers(store, 3)
+    assert faults(store) == {}
+    return programme.analyse_all(store)
+
+
+def test_arms_that_fail_while_they_run_pass_the_verification(copy, monkeypatch):
+    """Real runs in which an arm breaks, in the replay or in its evaluation, each time another one."""
+    from rulelayer import outcomes
+    from rulelayer.arms import Replay
+
+    replay, evaluate, broken = Replay.run, outcomes.evaluate, {}
+
+    def bad_replay(self, arm):
+        if arm in broken["replay"]:
+            raise ValueError("made up")
+        return replay(self, arm)
+
+    def bad_evaluation(r, record, truth, lam=None):
+        if record.arm in broken["evaluation"]:
+            raise ValueError("made up")
+        return evaluate(r, record, truth, lam)
+
+    monkeypatch.setattr(Replay, "run", bad_replay)
+    monkeypatch.setattr(outcomes, "evaluate", bad_evaluation)
+    for seed, where, arms in ((4000, "replay", ("M-drift", "F")), (4001, "replay", ("M-per", "N", "K-re")), (4002, "evaluation", ("F", "M-per", "M-reb"))):
+        broken |= {"replay": (), "evaluation": (), where: arms}
+        shutil.rmtree(copy.sealed_path(SC, "primary", seed))
+        status = run.one("primary", SC, seed, copy.root)
+        assert status["state"] == "done" and {f"core/{a}" for a in arms} <= set(status["arms_failed"])
+    assert "lambda-0.9/M-drift" in copy.status(SC, "primary", 4000)["arms_failed"]
+    e = opened(copy)["scenarios"]["SC4"]
+    assert e["tests"]["void"] and len(e["failed_seeds"]) == 3
+
+
+FAILING = [(SC, "primary", a) for a in ("F", "N", "M-drift", "M-per", "M-reb", "M-lag", "M-lf", "K-re", None)] + [
+    (SC, "corrected", "K-re"), (SC, "corrected", None), (SC, "new-slowloris", "F"), (SC, "new-slowloris", None),
+    ("SYN-SC7-wed14-small", "further", "M-drift"), ("SYN-SC7-wed14-small", "further", None),
+    (SC, "latency-0", "F"), (SC, "latency-0", None), (SC, "forest", None),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("scenario,job,arm", FAILING)
+def test_what_fails_in_every_seed_does_not_stop_the_analysis(copy, scenario, job, arm):
+    """After the results are opened, a repair of the program would make them unreadable (9). So nothing that
+    can fail may stop the analysis: the scenario is void, or the version is missing, and the text says so."""
+    without(copy, scenario, job, arm)
+    out = opened(copy)
+    text, e = (copy.root / "claims.md").read_text("utf-8"), out["scenarios"]["SC4"]
+    assert "nan" not in text.lower().replace("maintenan", "")
+    if job == "primary" and arm in ("M-reb", "M-lag", "M-lf"):  # no hypothesis needs them
+        assert e["tests"]["n"] == 3 and len(e["failed_seeds"]) == 3
+    elif job == "primary":
+        assert e["tests"]["void"] and e["tests"]["n"] == 0 and "The tests are void" in text and len(e["failed_seeds"]) == 3
+    if job == "corrected":
+        assert "The corrected data have no usable run." in text and "No usable run on the corrected data: SC4." in text
+    if job == "new-slowloris":
+        assert "With slowloris as the new attack: no usable run." in text
+    if job == "further":
+        assert "Without any: SC7-wed14." in text
+
+
+@pytest.mark.parametrize("module,arm", [("accept-all", "M-drift"), ("provenance-P2", "F"), ("provenance-P1o", "M-per"), ("lambda-0.9", "F"), ("horizon-5000", "M-per")])
+def test_an_arm_that_fails_in_one_module_leaves_the_rest(copy, module, arm):
+    without(copy, SC, "primary", arm, module)
+    e = opened(copy)["scenarios"]["SC4"]
+    assert e["tests"]["n"] == 3 and not e["tests"]["void"]
+
+
+@pytest.mark.parametrize("draw", range(8))
+def test_no_mixture_of_failures_stops_the_analysis(copy, draw):
+    """Runs, arms and single modules fail at random, few or many of them, in every kind of run at once."""
+    r = np.random.default_rng(draw)
+    share = (0.1, 0.3, 0.6, 0.9)[draw % 4]
+    for s in [s for s in copy.runs() if s["job"] != "check" and r.random() < share]:
+        if s["job"] == "forest" or r.random() < 0.3:
+            lose(copy, s)
+            continue
+        with gzip.open(copy.sealed_path(s["scenario"], s["job"], s["seed"]) / "outcomes.json.gz") as f:
+            value = json.load(f)
+        modules = [m for m in value if m not in ("detector", "cost", "reselected") and r.random() < 0.5]
+        lose(copy, s, {m: [str(a) for a in r.permutation(sorted(value[m]))[: r.integers(1, 4)]] for m in modules})
+    opened(copy)
+    text = (copy.root / "claims.md").read_text("utf-8")
+    assert "nan" not in text.lower().replace("maintenan", "") and "None" not in text
+    assert "## Synthesis" in text and "## Early check" in text
+
+
+def test_the_part_that_makes_the_runs_must_be_the_same(copy, monkeypatch):
     assert faults(copy) == {}
-    monkeypatch.setattr(programme, "code_hash", lambda: "changed after the runs")
+    monkeypatch.setattr(programme, "run_hash", lambda: "changed after the runs")
+    assert "the part of this program that makes the runs is not the one that made them" in faults(copy)[SOUND]
+    with pytest.raises(Sealed):
+        programme.analyse_all(copy)
+
+
+def test_the_part_that_reads_can_be_corrected_in_the_open(copy, monkeypatch):
+    """An error found in the analysis after the runs must not seal them for good (9): the program is verified again,
+    the report names both programs, and the report of the program with the error is kept."""
+    assert faults(copy) == {}
+    programme.analyse_all(copy)
+    first, made_by = (copy.root / "claims.md").read_text("utf-8"), programme.code_hash()
+    assert f"This report was written by the program {made_by[:8]}." in first and "The runs were made by" not in first
+    monkeypatch.setattr(programme, "code_hash", lambda: "corrected-later")
     with pytest.raises(Sealed, match="not the one that was verified"):
         programme.analyse_all(copy)
-    assert "this program is not the one that made the runs" in faults(copy)[SOUND]
+    assert faults(copy) == {}
+    programme.analyse_all(copy)
+    text = (copy.root / "claims.md").read_text("utf-8")
+    assert "written by the program correcte." in text and f"The runs were made by {made_by[:8]}." in text and "for the reason in the decision log" in text
+    kept = copy.root / f"earlier-{made_by[:8]}-claims.md"
+    assert kept.read_text("utf-8") == first and f"is kept: {kept.name}." in text and (copy.root / f"earlier-{made_by[:8]}-results.json").exists()
+
+
+def test_an_update_of_the_operating_system_is_reported_and_no_fault(copy):
+    s = copy.status(SC, "primary", 4000)
+    write_json(copy.status_path(SC, "primary", 4000), s | {"versions": s["versions"] | {"system": "another Windows"}})
+    assert faults(copy) == {} and "another Windows" in programme.verify(copy)["systems"]
+    programme.analyse_all(copy)
+    assert "The operating system changed in the course of the runs: " in (copy.root / "claims.md").read_text("utf-8")
+    write_json(copy.status_path(SC, "primary", 4000), s | {"versions": s["versions"] | {"torch": "0.0.1"}})
+    assert faults(copy)["one set of library versions"] == ["several"]
+
+
+def test_runs_on_real_streams_are_read_by_the_frozen_program_only(monkeypatch):
+    status = {"scenario": "SC1", "job": "primary", "seed": 1000, "state": "failed", "code_sha256": "x", "run_sha256": programme.run_hash()}
+    monkeypatch.setattr(programme, "frozen_code", lambda: "another")
+    assert programme._sound(None, [status]) == ["this program is not the frozen one"]
+    monkeypatch.setattr(programme, "frozen_code", programme.code_hash)
+    assert programme._sound(None, [status]) == []
+
+
+def test_no_part_that_makes_the_runs_uses_a_part_that_reads_them():
+    """Otherwise the hash of the first part (store.run_hash) would miss a change that touches the runs."""
+    import ast
+
+    folder, todo, seen = Path(programme.__file__).parent, ["run"], set()
+    while todo:
+        name = todo.pop()
+        if name in seen or not (folder / f"{name}.py").exists():
+            continue
+        seen.add(name)
+        for x in ast.walk(ast.parse((folder / f"{name}.py").read_text("utf-8"))):
+            if isinstance(x, ast.ImportFrom) and x.level:  # from .stats import ..., from . import stats
+                todo += [x.module] if x.module else [a.name for a in x.names]
+            elif isinstance(x, (ast.Import, ast.ImportFrom)):
+                names = [x.module] if isinstance(x, ast.ImportFrom) else [a.name for a in x.names]
+                assert not any(n.startswith("rulelayer") for n in names)
+    assert {"arms", "detector", "forest", "lifecycle", "outcomes", "settings", "trajectory"} <= seen
+    every = {f.stem for f in folder.glob("*.py")} - {"__init__"}
+    assert not seen & {f.removesuffix(".py") for f in READING} and every - seen == {f.removesuffix(".py") for f in READING}
 
 
 def test_nothing_may_change_after_the_verification(copy):
     assert faults(copy) == {}
-    path, status = copy.status_path(SC, "primary", 2001), copy.status(SC, "primary", 2001)
+    path, status = copy.status_path(SC, "primary", 4001), copy.status(SC, "primary", 4001)
     write_json(path, status | {"arms_failed": {"core/K-wd": "x"}})  # would silently leave out the seed
     with pytest.raises(Sealed, match="has changed since the verification"):
         programme.analyse_all(copy)
@@ -116,41 +303,41 @@ def test_verdict_and_seed_numbers_are_computed_again(copy):
 
 
 def test_a_seed_that_is_a_copy_of_another_is_found(copy):
-    old, new = (copy.sealed_path(SC, "primary", s) for s in (2000, 2001))
+    old, new = (copy.sealed_path(SC, "primary", s) for s in (4000, 4001))
     shutil.rmtree(new), shutil.copytree(old, new)
-    write_json(copy.status_path(SC, "primary", 2001), copy.status(SC, "primary", 2000) | {"seed": 2001})
-    assert faults(copy)[SOUND] == [f"{SC} primary 2001: the same recording as seed 2000"]
+    write_json(copy.status_path(SC, "primary", 4001), copy.status(SC, "primary", 4000) | {"seed": 4001})
+    assert faults(copy)[SOUND] == [f"{SC} primary 4001: the same recording as seed 4000"]
 
 
 def test_a_failed_run_that_was_replaced_is_found(copy):
-    path = copy.status_path(SC, "primary", 2002)
-    write_json(path.with_name("attempt-1-2002.json"), copy.status(SC, "primary", 2002) | {"state": "interrupted"})
+    path = copy.status_path(SC, "primary", 4002)
+    write_json(path.with_name("attempt-1-4002.json"), copy.status(SC, "primary", 4002) | {"state": "interrupted"})
     assert faults(copy) == {}  # an interrupted run may start again
-    write_json(path.with_name("attempt-1-2002.json"), copy.status(SC, "primary", 2002) | {"state": "failed", "files": {}})
-    assert faults(copy) == {"nothing but interrupted runs was set aside": [f"{SC} primary 2002: failed"]}
+    write_json(path.with_name("attempt-1-4002.json"), copy.status(SC, "primary", 4002) | {"state": "failed", "files": {}})
+    assert faults(copy) == {"nothing but interrupted runs was set aside": [f"{SC} primary 4002: failed"]}
 
 
 def test_missing_and_altered_files_are_found_and_nothing_is_opened(copy):
     """The altered file belongs to the first seeds, from which the seed rule has to be computed again."""
     write_json(copy.root / "verification.json", {"passed": True, "files": {}})  # an old record must not survive
-    write_sealed(copy.sealed_path(SC, "primary", 2000) / "outcomes.json.gz", {"core": {}})
+    write_sealed(copy.sealed_path(SC, "primary", 4000) / "outcomes.json.gz", {"core": {}})
     found = faults(copy)
-    assert found[SOUND] == [f"{SC} primary 2000: files missing or changed"] and "not checked" in found["the numbers of seeds follow the rule"][0]
-    write_json(copy.status_path(SC, "primary", 2000), copy.status(SC, "primary", 2000) | {"files": {}})  # a record without fingerprints
-    assert faults(copy)[SOUND] == [f"{SC} primary 2000: files missing or changed"]
+    assert found[SOUND] == [f"{SC} primary 4000: files missing or changed"] and "not checked" in found["the numbers of seeds follow the rule"][0]
+    write_json(copy.status_path(SC, "primary", 4000), copy.status(SC, "primary", 4000) | {"files": {}})  # a record without fingerprints
+    assert faults(copy)[SOUND] == [f"{SC} primary 4000: files missing or changed"]
 
 
 def test_faults_inside_the_arms_are_found(copy):
-    drift = copy.sealed_path(SC, "primary", 2000) / "arms.json.gz"
+    drift = copy.sealed_path(SC, "primary", 4000) / "arms.json.gz"
     with gzip.open(drift) as f:
         assert json.load(f)["core"]["M-drift"]["transactions"]  # else the changes below would test nothing
 
     def one_after_another(change, words):
-        kept = drift.read_bytes(), copy.status(SC, "primary", 2000)
-        reseal(copy, 2000, "arms", change)
+        kept = drift.read_bytes(), copy.status(SC, "primary", 4000)
+        reseal(copy, 4000, "arms", change)
         got = faults(copy)
         assert set(got) == {INSIDE} and any(words in x for x in got[INSIDE]), got
-        drift.write_bytes(kept[0]), write_json(copy.status_path(SC, "primary", 2000), kept[1])
+        drift.write_bytes(kept[0]), write_json(copy.status_path(SC, "primary", 4000), kept[1])
 
     one_after_another(lambda v: v["core"]["K-wd"]["transactions"][0]["effects"].append(["new_addition", "add", "x", None]), "a group that is switched off")
     one_after_another(lambda v: v["core"]["K-wd"].update(transactions=[], versions=v["core"]["K-wd"]["versions"][:1]), "K-wd: not the opportunities of M-drift")

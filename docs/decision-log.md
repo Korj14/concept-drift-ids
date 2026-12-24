@@ -593,3 +593,82 @@ The decisions in force, newest last. Each records its date, who decided, and why
 
 - **A pointer that is off:** protocol §6 refers to §11.3 for the time units of SC5. They are in §11.5. The meaning is clear, so the text is left as it is.
 - **Unchanged:** the gap, the questions, the design and the study protocol. No detector has been trained on real data and no outcome computed.
+
+## 25 December 2026 — Stage 3: further choices, the second detector, and what stops a run
+
+- **Decided by:** Claude, on the owner's delegation (handoff to Stage 3). Made on made-up traffic only, before the code was frozen and before any run on real data.
+- **The second detector (B2) is feasible; its fallback is not needed.** By the rule written down before any timing (previous entry): it uses 1.93 GB of the 4 GB of graphics memory, and its 70 runs need about 30 hours, not more than 168. One run takes at most about 25 minutes. All timing is on made-up traffic at full size.
+- **Failure or interruption?** The protocol keeps every failed seed and does not say what happens if the computer stops a run (no memory, disk full, power cut).
+  - An *interruption* is a run stopped from outside. It has not ended. It is noted, and runs again with the same seed and the same code; nothing is drawn anew. Every run is put on record when it starts, so that a run that is cut off leaves a trace.
+  - A *failure* is an error of the code or the data. It is kept and never repeated. The only exception is the early check, which protocol §10.1 repeats as a whole after a repair.
+- **Order enforced by the program.** No run on a real scenario without the frozen code. No run of the study before the verdict of the early check; after a no-go or no verdict, only with the owner's decision on record. No seed beyond the first 40 before the seed rule has set the number.
+- **One thread per run.** Every library computes with one thread. The number of threads can then not touch a result, and several runs fit into memory.
+- **The rehearsal uses streams of the real shape.** The made-up counterpart of SC5 first had the shape of the other scenarios. It now has that of SC5: 443,500 stream rows, 16 features, whole numbers with many ties.
+- **Simulations repeated.** The protocol does not state how much seeds vary in its simulation of effects carried by few seeds. Its figures are met at an SD of 0.01. The program shows them for 0.01 and 0.04.
+- **Audit of the data** (requested by the owner on 24 December 2026, before the freeze). Result: the data stay as they are. All 13 streams were built twice and also rebuilt by separate code, with the same result. One flaw was found: seven of the eight original CIC-IDS2017 files hold large values with three digits only. Its largest effect is 0.004 standard deviations, so nothing is changed. Details and limits: [`design-review.md`](design-review.md), Part 4.
+- **Cold reviews by Claude agents, one after the other.** The first read the code of the system and found nothing that can change a result. The second read the analysis code and found 14 deviations from the protocol. The third read the corrected analysis code and found ten more, most of them in the sentences of the synthesis; none of these ten changes a test or a pooled estimate. The fourth recomputed what the others had only read, found the numbers right, and found nine more faults. Two were serious: a tie between two operator groups was called "the largest share", and the verification of Stage 6 did not notice exchanged analysis code, copied seeds, a replaced failure, or a change after it had passed. The fifth read the sentences and found no wrong number, and twelve places where the text said less or something else than the protocol asks: an interval that decides but was not shown, a loss called "no measurable effect" in the synthesis, values not printed. Three more read version 1.4 of the protocol and its code (next entry). Every confirmed deviation is corrected and has a test. The reviews settled:
+
+| Question | Choice | Why |
+|---|---|---|
+| An operator group has the same Shapley value in every seed of one scenario (§8.1, §8.2) | That scenario is left out of the synthesis of this group only, and is named. If fewer than three scenarios vary, the plain mean serves as the point estimate | "Not pooled" is said of the constant result, not of the whole claim. Reactivation will often be exactly 0 |
+| Dominance across scenarios: "all but one" (§8.1) | Conditions 3 and 4 must hold in the *same* scenarios; one may fail either | The stricter reading |
+| Is a rule invalid if its fidelity cannot be told? (§7) | Yes. Validity and fidelity are judged separately. Only the four combined states need both | §7 defines them separately |
+| Evidence rows of a rule that is active for part of a window (§7) | The rows it covered while it was active | Only there did it share decisions |
+| A rule renewed by a rebuild (§7) | Not withdrawn: it has no withdrawal lag | §7 |
+| "In streams where maintenance itself showed no measurable effect" (§8.7) | Also for class-balanced rule coverage, and for a synthesis if no pooled scenario showed a gain | The same reasoning |
+| Values of the early check after a "go" (§10.1) | Opened with the main results, after Stage 6 | "Reported either way" |
+| Cost of an arm (§7) | Its own work, plus the shared evidence as if no other arm had used it | Otherwise the first arm would carry the cost of all |
+| A leaf split exactly evenly (§5.1) | Class benign | The protocol names no rule |
+| Evidence horizon of 5,000 rows (§6) | With about 500 attack decisions in the window, the background sample for the attribution is mostly benign, not half and half. This is stated beside the factor | It follows from the sampling rule above |
+| H5 of a scenario in which no maintenance took place (§8.2, §8.4) | It is pooled, and named beside the synthesis. It does not carry a claim about the *maintained* hybrid to that scenario's data | Its rules were never maintained; the narrower reading |
+| "Most of the improvement" in a wider claim (§8.1, §8.4) | Each scenario that the wider wording names must itself meet the condition for "most" | Condition 4 of §8.4 |
+| SC6 and SC7 support a claim, SC2 to SC5 do not (§8.7) | The wider wording names CSE-CIC-IDS2018 only, and says that the rule is not met without SC6 and SC7 | "On constructed CIC-IDS2017 streams" needs the synthesis of SC2 to SC5 |
+| H1 or HR misses its rule, other hypotheses meet theirs (§8.7, §9) | No headline; the others are still stated, each with its own scope, also when unfavourable | §9 asks for equal prominence |
+| Corrected against original data (§11.5) | Only seeds that have both values | "The same seeds" |
+| Two operator groups have exactly the same credit (§8.1, condition 4) | Neither has "the largest". No dominance is claimed | In made-up traffic, withdrawal and confidence refresh often have the same credit: a failed rule stops deciding either way |
+| The largest share by a hair's breadth (§8.1, condition 4) | The rule stands as frozen: the largest point estimate, however small its lead. The sentence always names the runner-up and the difference, and all four shares are listed | In the rehearsal, withdrawal led by 0.000005 MCC |
+| "No measurable effect" (§8.7), which by the protocol also covers a loss | If maintenance lowered the measure, the next sentence says so with the interval. For rule coverage the phrase reads "no measurable gain in it" | In the rehearsal the coverage had fallen by 0.17 to 0.28 in four streams |
+| Rounding noise of about 1e-17 in differences of equal results | The value of every seed is rounded to 12 decimals before any test or comparison | Noise must neither break a tie nor look like variation |
+| Comparing the four groups across scenarios when one of them is constant somewhere (§8.1, §8.4) | All four are compared by their plain means over the same scenarios | Otherwise they would be averaged over different streams |
+| Claims of one sentence that were tested on different sets of scenarios (§8.7) | Each claim is given its own list of streams | A list that both share can be one on which neither was tested |
+| What the verification of Stage 6 checks (§9) | Also: the part of the program that makes the runs is the one that made them, and the program that reads them is the frozen one; every run has all its files; no two seeds share a recording; nothing but interrupted runs was set aside; one upper limit for the seed numbers; the verdict of the early check follows from its runs, and a no-go has the owner's decision; no arm uses a group that is switched off. Records and notes are fingerprinted, and the analysis refuses if one has changed since | The protocol asks for integrity, isolation and completeness; it does not list the checks |
+| Which interval stands beside a test (§8.2, §8.7) | Always the 95% interval, and beside it the one that matches the level of the test, whenever the two could be read differently | A result "not shown" must not stand beside an interval that seems to show it |
+| Detector alone in the modules with another weight or another source of rules (§6; research gap, RQ5) | N is also compared there. It is the same run, because neither factor touches it | RQ5 asks for the maintained hybrid against the detector alone |
+| All runs of an arm, or of a version of the data, fail (§8.6) | The verification passes, because failures are expected and listed. The analysis goes on. The scenario is void, or the version is reported as without a usable run | A failure must neither seal the results nor stop the analysis |
+| Occupancy of the rule states (§7) | Shares over the active rules of all windows of a region; none, and counted, if no rule was active | §7 |
+| Net corrected decisions by true class (§7, RQ5) | Per 1,000 rows of that class that such rules decided | Otherwise the smaller class would vanish |
+| An opportunity that publishes only the record of an unresolved conflict (§7) | It has published something; churn is 0 all the same | The record is an effect of its group |
+| An opportunity that opens at the very last row | It records the checkpoint before the last update. It can never complete, so nothing depends on it | |
+
+## 25 December 2026 — The open criticisms answered with more data; protocol 1.4
+
+- **Decided by:** the owner, that every criticism still open, those of the datasets included, gets a real answer or stops the work ("real, respectable solutions"). The solutions are Claude's. This reopens "the choice of datasets", which the handoff had called settled.
+- **What was asked:** are the datasets, the statistics and the claims as strong as they can be made? Answer: not yet. One stream per scenario and seeds that vary only the training were the weakest point.
+- **First: is there a better public dataset?** Another search on 24 December found none that joins real traffic, trustworthy labels per flow and a large lasting change. The new candidates and the reasons are in [`design-review.md`](design-review.md), Part 2. The datasets stay. What the study takes from them grows.
+
+| Criticism | Answer | What remains |
+|---|---|---|
+| Each scenario is one stream. Its interval says nothing about other traffic of the same kind | SC5, SC6 and SC7 are repeated on eight further streams each. The stream is the unit (§11.7) | SC1–SC4 cannot be repeated: CIC-IDS2017 holds too few rows |
+| Wider claims rest on single streams | No wider claim without the confirmation of the further streams (§8.4) | Small true effects may stay unconfirmed |
+| The new attack is one hand-picked family | SC4 and SC7 are repeated with every other family that has 2,000 clean rows: nine more (§11.8) | The families were staged by the same makers |
+| The labels of CIC-IDS2017 are known to hold errors | SC1–SC4 on the corrected data now with 40 seeds, 18 arms, all tests, and a synthesis of their own (§11.5) | The correction is by one group of authors |
+| Many rows of these datasets repeat, so a high score may be recognition | All estimates also on the rows that equal no training row (§8.3) | Few rows remain in some streams: 9% before the change in SC6 |
+| The synthesis knows only the variation between seeds | A sensitivity synthesis in which SC5–SC7 enter with the variation between streams (§8.4) | It sets no headline |
+| 42 tests in six scenarios | Holm once more over all of them, beside the primary tests (§8.2) | The claims of the primary tests stay as registered |
+| "No measurable effect" may hide a loss | "No measurable gain", and every loss is named (§8.7) | – |
+| No rule for errors found after the freeze of the code | A rule (§9): corrected in the open; the runs stand only if the part that made them is unchanged | – |
+
+- **Why now, although the design was frozen:** the reason is a weakness of the design, not a result. No detector has been trained on real data and no outcome computed. The choices rest on row counts, published work and made-up numbers. Everything is added or made stricter; no claim becomes easier.
+- **Rejected:**
+  - *Simulated traffic as evidence.* It would show what its author put in. It stays a test of the program.
+  - *A dataset with weak labels because it is long and real* (MAWIFlow). Its labels are the output of detectors. A rule layer judged by them would be judged by other detectors.
+  - *Pooling the further streams with the primary ones.* It would change the registered tests.
+  - *Fewer rows per stream, to get repeats of SC1–SC4.* It would change what the scenarios are.
+- **Cost:** 330 runs more, about five hours of computing with four runs side by side. The study now has 1,010 planned runs at 40 seeds, and at most 1,570 if the rule of §8.5 asks for more.
+- **How the new streams were checked:** built by the program, built again by separately written code, and compared value by value: all 33 are equal (eight samples of SC5, 16 further streams of SC6 and SC7, nine versions with another new attack). The earlier streams have not changed: their hashes are the same. The audit of Part 4 of the design review was repeated for all 46 streams.
+- **Read against the grain before the freeze** by three Claude agents without knowledge of the drafting: one for the design (19 findings, 4 serious) and two, one after the other, for the code (12 faults; then one grave fault, seven misleading sentences and an unfair comparison). None found a claim that version 1.4 makes easier. All findings are taken in; the list is in [`design-review.md`](design-review.md), Part 1.
+- **A departure from an earlier entry.** "Rule for two scenarios on the corrected CSE-CIC-IDS2018" says: "No other design will be tried on this dataset, whatever the result." The further streams repeat the two designs and are no new ones. The six versions with another new attack do depart from that sentence. It was meant to rule out a search for a design that passes. That stays ruled out: the days and families follow from row counts fixed beforehand, all that qualify are used, and these runs can support no claim by themselves.
+- **Amendment 10 to the research gap.** That document said "the seed is the inferential unit" without exception. Where a design is repeated on several streams, the stream is now the unit, and such intervals can only limit a claim. The gap wording is untouched. SHA-256 of `docs/research-gap.md` as stored in Git: `85a3068bd3ef14165db3f5570a8cc83a7bfe93f5c7a7e515285799263ccc8d79`.
+- **Unchanged:** the gap wording, the questions, the kill conditions, the scenarios, arms, estimands, hypotheses, margins, primary tests, the seed rule and the early check.
+- **SHA-256** of `docs/study-protocol.md` as stored in Git: `a53358e41b4a06d4a6548b331c5ce42dc6113acaf0bf02a53cca37d3a5331b43`. Git tag `design-v1.4`.
+- **Replaces:** the hash of the protocol in the entry "Two comparisons and an early check added; protocol 1.3", and the extent of the corrected-data runs in the entry "Changes after Round 7".

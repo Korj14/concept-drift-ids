@@ -1,6 +1,6 @@
 # Research gap
 
-**Status:** adopted on 18 December 2026 by the project owner; last amended on 24 December 2026 (Amendment 9, §18). This is the governing document for the research gap, the research questions, the claim rules and the design requirements. The study protocol ([`study-protocol.md`](study-protocol.md)) must conform to it.
+**Status:** adopted on 18 December 2026 by the project owner; last amended on 25 December 2026 (Amendment 10, §19). This is the governing document for the research gap, the research questions, the claim rules and the design requirements. The study protocol ([`study-protocol.md`](study-protocol.md)) must conform to it.
 
 **Title:** *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*. It was set on 18 December 2026 at the owner's request. Wording rule: plain, descriptive terms only.
 
@@ -46,7 +46,7 @@
 
 - **Per scenario.** All estimands are per scenario.
 - **Paired.** Each is a paired seed-level difference over the post-shift region, unless stated otherwise.
-- **The seed is the inferential unit.** Windows, rules, opportunities and bootstrap draws are never independent replicates.
+- **The seed is the inferential unit.** Windows, rules, opportunities and bootstrap draws are never independent replicates. One exception (Amendment 10): where a design is repeated on several streams, the stream is the unit, and intervals over streams can only limit a claim.
 
 | RQ | Primary estimand | Secondary / descriptive | Expected direction |
 |---|---|---|---|
@@ -377,3 +377,15 @@ Items read only at abstract level, or transcribed from web pages, must be read i
 **How it was found.** Through the reference list of an earlier, unpublished document, not by the seven search rounds. IEEE Xplore has listed it since 6 May 2026, so the rounds missed it. "No study was found" therefore stays what §2 says it is: the result of a finite search. The re-run in January and February 2027 covers the citations of this paper too.
 
 **What does not change.** The rest of the gap wording, its qualifiers, the ten conceded components, the questions, the expected directions, the kill conditions and the design. The frozen protocol cites neither the paper nor this wording.
+
+## 19. Amendment 10 (25 December 2026): the unit when a design is repeated on several streams
+
+**Decided by** Claude, on the owner's instruction of 24 December 2026 to answer every criticism still open. A reader of protocol 1.4 found that the protocol and this document disagreed.
+
+| Place | Change | Reason |
+|---|---|---|
+| §3, inferential unit | One exception is added. Where a design is repeated on several streams with other traffic, the stream is the unit | Protocol 1.4 repeats SC5, SC6 and SC7 on eight further streams each. Seeds of one stream share all its rows. Counting them as independent would claim more evidence than there is |
+
+**Why it is stricter, not weaker.** An interval over streams covers the choice of the traffic and the training together, so it is usually wider than one over seeds. It can only limit a claim: without its agreement, no claim goes beyond the one stream of a scenario. It sets no headline and enters no primary test.
+
+**What does not change.** The gap wording and its qualifiers, the questions, the estimands, the expected directions, the kill conditions and all other design requirements. The seed stays the unit of every confirmatory test.

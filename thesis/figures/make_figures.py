@@ -1,10 +1,10 @@
-"""Draws the SVG charts of the thesis in this folder (those named lit-… belong to Chapter 2, most others to Chapter 4).
+"""Draws the SVG charts of the thesis in this folder (lit-…: Chapter 2; impl-…: Chapter 5; most others: Chapter 4).
 
 Run:  python make_figures.py        (needs numpy, scipy, matplotlib)
 
 No chart shows a result of the study. Each one shows a calculation from the design, an invented example,
-a count of raw data rows, or values published in a cited work; its caption in the thesis says which.
-Sources: docs/study-protocol.md, version 1.3; for Chapter 2, the works named in the captions.
+a count of raw data rows, values published in a cited work, or a measurement on made-up traffic; its caption in the thesis says which.
+Sources: docs/study-protocol.md, version 1.4; for Chapter 2, the works named in the captions.
 """
 import json, os
 import numpy as np
@@ -248,14 +248,27 @@ def early_check():
 
 
 def run_counts():
-    T = [("Core design, all arms", 280), ("Latency and capacity modules", 210), ("Early check", 80), ("Corrected 2017 data", 40)]
-    S = [("Core design, 21 arms", 5880), ("Factor modules", 1680), ("Re-scoring for λ = 0.7 and 0.9", 1680), ("Corrected 2017 data", 160), ("Early check", 160)]
-    fig, axs = plt.subplots(1, 2, figsize=(10.6, 3.2))
+    T = [("Core design, all arms", 280), ("Latency and capacity modules", 210), ("Corrected 2017 data", 160), ("Further streams", 120), ("Other new attacks", 90), ("Early check", 80)]
+    S = [("Core design, 21 arms", 5880), ("Corrected 2017 data", 2880), ("Further streams", 2160), ("Factor modules", 1680), ("Re-scoring for λ = 0.7 and 0.9", 1680), ("Other new attacks", 1620), ("Early check", 160)]
+    fig, axs = plt.subplots(1, 2, figsize=(10.6, 3.9))
     for ax, D, t, c in ((axs[0], T, "Neural trajectories (expected main cost)", BLUE), (axs[1], S, "Scorings of rule-layer arms", AQUA)):
         ax.barh([d[0] for d in D][::-1], [d[1] for d in D][::-1], .55, color=c); ax.set_title(t); ax.grid(axis="y", visible=False); kfmt(ax); ax.tick_params(axis="y", colors=INK)
         for i, d in enumerate(D[::-1]): ax.text(d[1], i, f" {d[1]:,}", va="center", fontsize=9)
         ax.set_xlim(0, max(d[1] for d in D) * 1.16)
     fig.tight_layout(); save(fig, "run-counts")
+
+
+def further_streams():
+    """Chance that eight streams of five seeds confirm a true effect (protocol 11.7): simulation with invented normal numbers."""
+    from scipy import stats as st
+    r, m, n, d = np.random.default_rng(1), 8, 100_000, np.linspace(0, .10, 21); fig, axs = plt.subplots(1, 2, figsize=(10.2, 3.9), sharey=True)
+    for ax, seeds in zip(axs, (.04, .06)):
+        for between, c in ((0, BLUE), (.02, AQUA), (.04, ORANGE)):
+            sd = np.sqrt(between ** 2 + seeds ** 2 / 5); x = r.normal(0, sd, (n, m)); low = x.mean(1) - st.t.ppf(.975, m - 1) * x.std(1, ddof=1) / m ** .5
+            p = [(low + e > 0).mean() for e in d]; ax.plot(d, p, color=c, lw=2.2, label=f"{between:.2f}")
+        ax.axhline(.8, color=MUTED, lw=1.3, ls=(0, (6, 4))); ax.set(title=f"SD between seeds {seeds:.2f}", xlabel="True mean effect (MCC)", ylim=(0, 1.05), xlim=(0, .1))
+    axs[0].set_ylabel("Chance of confirmation"); axs[1].legend(title="SD between streams", loc="lower right", fontsize=9, title_fontsize=9)
+    fig.tight_layout(); save(fig, "further-streams")
 
 
 def equivalence_examples():
@@ -439,8 +452,73 @@ def intro_cases():
     ax.tick_params(axis="x", length=0, colors=INK); ax.grid(axis="x", visible=False); ax.legend(loc="lower center", bbox_to_anchor=(.5, 1), ncol=2, fontsize=9); save(fig, "five-cases")
 
 
+# ---- Chapter 5: numbers of the program, from implementation.json (simulations and made-up traffic, no real data)
+def implementation():
+    D = json.load(open(os.path.join(OUT, "implementation.json"), encoding="utf-8")); S = D["simulations"]
+    sd = ["0.04", "0.05", "0.06", "0.08", "0.10"]; x = np.arange(5)
+    P = {.03: [.011, .010, .013, .010, .010], 0.: [.98, .91, .88, .84, .64]}
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.8))
+    for ax, m, t, top, f in ((axs[0], .03, "False equivalence (true difference 0.03)", .02, "{:.3f}"), (axs[1], 0., "Power (true difference 0)", 1.15, "{:.2f}")):
+        got = [r["equivalent"] for r in S["seed rule"] if r["mean"] == m]
+        for i, (v, c, n) in enumerate(((P[m], PALE, "protocol, 12,000 repetitions"), (got, BLUE, "frozen program, 40,000 repetitions"))):
+            ax.bar(x + (i - .5) * .4, v, .38, color=c, label=n)
+            for a, b in zip(x, v): ax.text(a + (i - .5) * .4, b + top * .012, f.format(b), ha="center", fontsize=8)
+        ax.axhline(.01 if m else .8, color=MUTED, lw=1.5, ls=(0, (6, 4))); ax.set(title=t, ylim=(0, top), xlabel="True seed-to-seed SD"); ax.set_xticks(x, sd); ax.grid(axis="x", visible=False)
+    h, l = axs[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", ncol=2, fontsize=9, bbox_to_anchor=(.5, -.06)); fig.tight_layout(); save(fig, "impl-seed-rule")
+
+    few = S["few seeds carry the effect"]; share = ["5%", "10%", "20%", "50%"]; x = np.arange(4)
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.8))
+    for ax, key, t, top, f in ((axs[0], "equivalent", "How often equivalence is wrongly claimed", .18, "{:.3f}"), (axs[1], "labelled", "Share of these claims that carry the label", 1.12, "{:.0%}")):
+        for i, (s, c) in enumerate(((.01, BLUE), (.04, ORANGE))):
+            v = [r[key] for r in few if r["sd"] == s]; ax.bar(x + (i - .5) * .4, v, .38, color=c, label=f"other variation between seeds: SD {s}")
+            for a, b in zip(x, v): ax.text(a + (i - .5) * .4, b + top * .012, f.format(b), ha="center", fontsize=8)
+        ax.set(title=t, ylim=(0, top), xlabel="Share of seeds that carry the whole difference"); ax.set_xticks(x, share); ax.grid(axis="x", visible=False)
+    axs[0].axhline(.01, color=MUTED, lw=1.5, ls=(0, (6, 4))); h, l = axs[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", ncol=2, fontsize=9, bbox_to_anchor=(.5, -.06)); fig.tight_layout(); save(fig, "impl-few-seeds")
+
+    fig, axs = plt.subplots(2, 2, figsize=(10.4, 6), sharex=True, gridspec_kw={"height_ratios": [1.5, 1]})
+    for col, (name, t) in enumerate((("SYN-SC1", "New benign service"), ("SYN-SC2", "Changed attack family"))):
+        E = D["example"][name]
+        for arm, c, w in (("N", INK, 1.6), ("F", ORANGE, 2.2), ("M-drift", BLUE, 2.2)):
+            rows = np.array(E[arm], float); mid = (rows[:, 0] + rows[:, 1]) / 2
+            axs[0, col].plot(mid, rows[:, 2], color=c, lw=w, marker="o", ms=3.2, label={"N": "N, detector alone", "F": "F, frozen rules", "M-drift": "M-drift, maintained rules"}[arm])
+            if arm != "N": axs[1, col].plot(mid, rows[:, 3], color=c, lw=w, marker="o", ms=3.2)
+        boundary(axs[0, col], y=1.0); axs[1, col].axvline(B, color=MUTED, lw=1.5, ls=(0, (6, 4)))
+        for q in E["completed"]: axs[1, col].axvline(q, color=BLUE, lw=1, alpha=.55, ls=":")
+        axs[0, col].set_title(t, pad=18); axs[1, col].set(xlabel="Row of the stream", ylim=(0, 1.05)); kfmt(axs[1, col])
+    axs[0, 0].set_ylabel("MCC per window"); axs[1, 0].set_ylabel("Share decided by rules"); h, l = axs[0, 0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=3, fontsize=9, bbox_to_anchor=(.5, -.04)); fig.tight_layout(); save(fig, "impl-example-run")
+
+    A = D["audit"]; order = [n for n in ("SC1", "SC2", "SC3", "SC4", "EC1", "EC2", "SC5", "SC6", "SC7", "SC1-corrected", "SC2-corrected", "SC3-corrected", "SC4-corrected") if n in A]
+    y = np.arange(len(order))[::-1]; fig, axs = plt.subplots(1, 2, figsize=(10.4, 5), sharey=True)
+    for i, n in zip(y, order):
+        if A[n]["designed"] is None: axs[0].text(.02, i, "no designed change", va="center", fontsize=8.5, color=MUTED); continue
+        axs[0].plot([A[n]["unchanged"], A[n]["designed"]], [i, i], color=PALE, lw=3, zorder=1)
+        for key, c in (("unchanged", ORANGE), ("designed", BLUE)):
+            axs[0].scatter(A[n][key], i, s=46, color=c, zorder=3, label={"unchanged": "traffic that should stay the same (largest)", "designed": "designed change (median)"}[key] if n == "SC1" else None)
+            axs[0].text(A[n][key] + .025, i + .18, f"{A[n][key]:.2f}", fontsize=8)
+    for k, (key, c, t) in enumerate((("post benign", BLUE, "benign rows"), ("post attack", ORANGE, "attack rows"))):
+        v = [A[n]["seen"][key] for n in order]; axs[1].barh(y + (.5 - k) * .38, v, .36, color=c, label=t)
+        for i, a in zip(y, v): axs[1].text(a + .01, i + (.5 - k) * .38, f"{a:.0%}", va="center", fontsize=7.5)
+    axs[0].set_yticks(y, [n.replace("-", ", ") for n in order]); axs[0].set(xlim=(0, 1.1), xlabel="KS distance", title="Same or changed?"); axs[1].set(xlim=(0, 1.1), xlabel="Share of rows after the boundary", title="Pattern already seen in training")
+    for ax in axs: ax.grid(axis="y", visible=False); ax.legend(loc="lower center", bbox_to_anchor=(.5, -.3), fontsize=8.5, ncol=1)
+    fig.tight_layout(); save(fig, "impl-audit")
+
+    days = {"": "the scenario itself", "-wed14": "14 February", "-thu15": "15 February", "-fri16": "16 February", "-tue20": "20 February", "-wed21": "21 February", "-wed28": "28 February", "-thu01": "1 March", "-fri02": "2 March"}
+    fig, axs = plt.subplots(1, 2, figsize=(10.2, 3.6), sharey=True); y = np.arange(len(days))[::-1]
+    for ax, s, t in zip(axs, ("SC6", "SC7"), ("SC6: benign service on port 443 grows", "SC7: password guessing over SSH appears")):
+        v = [A[s + d]["designed"] for d in days]; ax.hlines(y, 0, v, color=GRID, lw=2, zorder=1); ax.scatter(v, y, s=60, color=[INK] + [BLUE] * 8, zorder=3)
+        for i, a in zip(y, v): ax.text(a + .02, i, f"{a:.2f}", va="center", fontsize=8.5)
+        ax.set(title=t, xlim=(0, 1.12), xlabel="KS distance, median over the features"); ax.grid(axis="y", visible=False)
+    axs[0].set_yticks(y, days.values(), color=INK); fig.tight_layout(); save(fig, "impl-further-streams")
+
+    names = (("primary", "Core design with the factor modules\nthat share its recording"), ("latency-0", "Label delay 0"), ("latency-10000", "Label delay 10,000"), ("detector-B2", "Second detector (graphics card)"), ("corrected", "Corrected data"), ("further", "Further streams"), ("new", "Other new attacks"), ("forest", "Adaptive random forest"), ("check", "Early check"))
+    of = lambda j: [r["wall_seconds"] for k, v in D["times"].items() if k == j or j == "new" and k.startswith("new-") for r in v if not r["scenario"].startswith("SYN-SC5")]
+    have = [(n, np.mean(of(j)) / 60) for j, n in names if of(j)]
+    level_bars("impl-times", [n for n, _ in have], [m for _, m in have], "Minutes for one run (made-up traffic, full size)", max(m for _, m in have) * 1.15, ".1f", width=9)
+
+
 if __name__ == "__main__":
     for f in (fusion_regions, lambda_band, wilson_support, verdict_zones, stream_composition, timing_example, evidence_share, coalitions, shapley_example, tost_power, reestimation_simulation,
-              early_check, run_counts, equivalence_examples, change_sizes, supply, margin_meaning, scenario_anatomy, sc5_windows, sc5_raw_days,
-              lit_pruning, lit_removal, lit_lucid, lit_marto, lit_grouped, lit_levels, intro_cases):
+              early_check, run_counts, further_streams, equivalence_examples, change_sizes, supply, margin_meaning, scenario_anatomy, sc5_windows, sc5_raw_days,
+              lit_pruning, lit_removal, lit_lucid, lit_marto, lit_grouped, lit_levels, intro_cases, implementation):
         f()

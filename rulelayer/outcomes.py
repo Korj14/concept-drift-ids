@@ -10,12 +10,13 @@ from .detector import choose_threshold, mcc, probability
 from .lifecycle import ACTIVE, GROUP_OF, REBUILT
 from .rules import wilson
 from .settings import ATTACK, BENIGN, Design
-from .streams import Truth
+from .streams import Stream, Truth
 
 STATES = ("valid-faithful", "valid-unfaithful", "invalid-faithful", "invalid-unfaithful", "indeterminate", "NA")
 ABSENT = "not active"
 DETECTION = ("mcc", "ap", "precision", "recall", "f1", "fpr")
 EXPLANATION = ("coverage", "changed", "mcsc", "csc_benign", "csc_attack")
+TIMES = ("Duration", "IAT", "/s", "Active", "Idle")  # in the names of the features that measure time
 
 
 def windows_of(boundary: int, n: int, size: int) -> list:
@@ -24,6 +25,14 @@ def windows_of(boundary: int, n: int, size: int) -> list:
     for region, a, b in (("pre", 0, boundary), ("post", boundary, n)):
         out += [(s, min(s + size, b), region) for s in range(a, b, size)]
     return out
+
+
+def repeated_rows(stream: Stream) -> np.ndarray:
+    """Stream rows that equal some training row in every feature that does not measure time (8.3).
+    On such rows, detection can be mere recognition."""
+    kept = [j for j, name in enumerate(stream.features) if not any(t in str(name) for t in TIMES)]
+    rows = lambda x: np.ascontiguousarray(x[:, kept] + 0.0).view(np.dtype((np.void, 8 * len(kept)))).ravel()  # + 0.0: no -0
+    return np.isin(rows(np.asarray(stream.x, np.float64)), np.unique(rows(np.asarray(stream.train_x, np.float64))))
 
 
 # ------------------------------------------------------------------ detection and coverage
@@ -52,6 +61,13 @@ def scores(y, decision, score, cls=None, neural=None) -> dict:
         out["csc_attack"] = float(right[y == 1].mean()) if p else None
         out["mcsc"] = (out["csc_benign"] + out["csc_attack"]) / 2 if both else None
     return out
+
+
+def mcc_at(share, recall, fpr):
+    """MCC of these error rates if the attacks had this share of the rows."""
+    if recall is None or fpr is None:
+        return None
+    return float(mcc(share * recall, (1 - share) * fpr, share * (1 - recall), (1 - share) * (1 - fpr)))
 
 
 def weighted(pairs) -> dict:
@@ -259,6 +275,11 @@ def evaluate(r: Replay, record: ArmRecord, truth: Truth, lam: float | None = Non
             },
             "temporal_consistency": weighted((per_window[i]["rows"], steady[i]) for i in mine),
         }
+        if truth.repeated is not None:  # the rows that are unlike every training row (8.3)
+            new = np.flatnonzero(~truth.repeated[a:b]) + a
+            some = scores(y[new], decision[new], score[new], cls[new], r.neural[new])
+            # leaving out rows changes the share of attacks, and MCC with it: each class gets its share in the region back
+            regions[region]["new rows"] = some | {"mcc at the region's share": mcc_at(float(y[a:b].mean()), some["recall"], some["fpr"])}
     published = publication_effects(r, record, truth, lam)
     empty = np.array([not any(e.state == ACTIVE for e in v.base.values()) for v in record.versions])
     return {

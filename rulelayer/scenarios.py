@@ -1,11 +1,13 @@
-"""Builds the scenario streams from the raw files (protocol 10.1, 11.1, 11.2, 11.5, 11.6).
+"""Builds the scenario streams from the raw files (protocol 10.1, 11.1, 11.2, 11.5 to 11.8).
 
 Reading, cleaning, counting, building and hashing only: nothing here trains, scores or makes a rule.
 
     python -m rulelayer.scenarios <source> [--check]
 
 <source> is cicids2017 (SC1-SC4, EC1, EC2), cicids2017-corrected (SC1-SC4 again), csecicids2018
-(SC6, SC7) or appraise (SC5). The streams go to data/streams/, which Git ignores. Their hashes and
+(SC6, SC7) or appraise (SC5). Further streams of SC5, SC6 and SC7 (SC6-wed14, ...) and the versions
+of SC4 and SC7 with another new attack (SC7-new-botnet, ...) are built with them. The streams go to
+data/streams/, which Git ignores. Their hashes and
 counts go to manifest.json beside this file. With --check nothing is written; the streams are built
 again and compared with the manifest.
 """
@@ -22,11 +24,13 @@ from array import array
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 
 from .seeds import generator, order_seed
+from .settings import DAYS, NEW_ATTACKS, SAMPLES
 from .store import hash_arrays, sha256_file
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -90,12 +94,23 @@ POOLS_2018 = (
 )
 ATTACK_POOLS_2017 = {"DoS Hulk": "dos-hulk", "DDoS": "ddos", "FTP-Patator": "ftp-patator"}
 ATTACK_POOLS_2018 = {"DoS Hulk": "hulk-2018", "DDoS-LOIC-HTTP": "loic-http-2018", "SSH-BruteForce": "ssh-2018"}
+# Added in version 1.4, after the pools above, whose order and rows stay as they are. In the days that
+# SC6 and SC7 do not use, a benign row goes to the streams like SC6 if its hash is even, else to those
+# like SC7.
+NEW_POOLS_2017 = {"SSH-Patator": "ssh-patator", "DoS slowloris": "slowloris", "DoS Slowhttptest": "slowhttptest"}
+NEW_POOLS_2018 = {
+    "DoS GoldenEye": "goldeneye-2018", "DoS Slowloris": "slowloris-2018", "DDoS-HOIC": "hoic-2018", "DDoS-LOIC-UDP": "loic-udp-2018",
+    "Botnet Ares": "botnet-2018", "Infiltration - NMAP Portscan": "portscan-2018",
+}  # fmt: skip
+DAY_POOLS = tuple(f"benign-{kind}-{day}" for day in DAYS for kind in ("nohttps", "https", "all"))
+DAY_OF = {file: day for day, file in DAYS.items()}
+DAY_KEEP = 200_000  # of these large pools, the rows with the smallest hashes are enough
 
 SOURCES = {
     "cicids2017": dict(
         files=[(d, str(RAW / "cicids2017" / f"{d}.pcap_ISCX.csv")) for d in _2017],
         hashed=[RAW / "cicids2017" / f"{d}.pcap_ISCX.csv" for d in _2017],
-        pools=POOLS_2017,
+        pools=POOLS_2017 + tuple(NEW_POOLS_2017.values()),
     ),
     "cicids2017-corrected": dict(
         files=[
@@ -108,7 +123,7 @@ SOURCES = {
     "csecicids2018": dict(
         files=[(d, f"{ZIP_2018}!{d}.csv") for d in _2018],
         hashed=[ZIP_2018],
-        pools=POOLS_2018,
+        pools=POOLS_2018 + tuple(NEW_POOLS_2018.values()) + DAY_POOLS,
     ),
 }
 
@@ -167,13 +182,15 @@ class _Columns:
         return ",".join([v for run in self.runs for v in row[run]])
 
 
-def _pool_of(source: str, day: str, label: str, https: bool, row, col) -> str | None:
+def _pool_of(source: str, day: str, label: str, https: bool, row, col, even: bool = False) -> str | None:
     """The pool a clean row belongs to, or None. The checks across files come later."""
     if label == "BENIGN":
         if source == "csecicids2018":
             if day.startswith("Thursday-22"):
                 return "benign-https-thu22" if https else "benign-nohttps-thu22"
-            return "benign-all-fri23" if day.startswith("Friday-23") else None
+            if day.startswith("Friday-23"):
+                return "benign-all-fri23"
+            return f"benign-{('https' if https else 'nohttps') if even else 'all'}-{DAY_OF[day]}"
         name = day.lower()
         for d in ("monday", "tuesday"):
             if name.startswith(d):
@@ -188,10 +205,10 @@ def _pool_of(source: str, day: str, label: str, https: bool, row, col) -> str | 
     if float(row[col.sent]) == 0:  # no attacker payload (11.1, step 3)
         return None
     if source == "csecicids2018":
-        return ATTACK_POOLS_2018.get(label)
+        return ATTACK_POOLS_2018.get(label) or NEW_POOLS_2018.get(label)
     if label == "DoS GoldenEye":
         return "goldeneye-answered" if float(row[col.returned]) >= FULL_PAGE else "goldeneye-unanswered"
-    return ATTACK_POOLS_2017.get(label)
+    return ATTACK_POOLS_2017.get(label) or (NEW_POOLS_2017.get(label) if source == "cicids2017" else None)
 
 
 # ------------------------------------------------------------------ first pass: keys and ranks of every row
@@ -215,8 +232,9 @@ def _scan(job):
                 counts["invalid"] += 1
                 continue
             https = row[col.port] == "443"
-            pool = _pool_of(source, day, label, https, row, col)
-            keys.append(int.from_bytes(hashlib.blake2b(text.encode(), digest_size=8).digest(), "big"))
+            key = int.from_bytes(hashlib.blake2b(text.encode(), digest_size=8).digest(), "big")
+            pool = _pool_of(source, day, label, https, row, col, key % 2 == 0)
+            keys.append(key)
             # bit 1 benign, bit 2 attack, bit 4 benign on port 443, bit 8 benign on another port
             flags.append((1 | (4 if https else 8)) if label == "BENIGN" else 2)
             codes.append(pool_code.get(pool, 0))
@@ -250,7 +268,8 @@ def _lookup(sorted_keys, keys):
 
 
 def _clean(job):
-    """Rows of one file that survive the checks across all files, as (pool code, rank, line)."""
+    """Rows of one file that survive the checks across all files: pool code, rank and line, and how
+    many there are of each pool."""
     index, n_files, pools, folder = job
     code = np.array(_load(folder, index, "code"))
     mine = np.flatnonzero(code)
@@ -270,12 +289,26 @@ def _clean(job):
     keep &= ~(split & ((flag & 12) == 12))  # with and without port 443
     rank = np.array(_load(folder, index, "rank"))[mine][keep]
     line = np.array(_load(folder, index, "line"))[mine][keep]
-    return index, code[keep], rank, line
+    code = code[keep]
+    supply = {p: int(n) for p, n in zip(("",) + tuple(pools), np.bincount(code, minlength=len(pools) + 1)) if n}
+    few = np.ones(len(code), bool)
+    for i, p in enumerate(pools, 1):  # each of these pools lies in one file
+        if p in DAY_POOLS and supply.get(p, 0) > DAY_KEEP:
+            here = np.flatnonzero(code == i)
+            few[here[np.argpartition(rank[here], DAY_KEEP)[DAY_KEEP:]]] = False
+    return index, code[few], rank[few], line[few], supply
 
 
 # ------------------------------------------------------------------ what each block holds
+def parts(name: str) -> tuple:
+    """SC6-wed14: ("SC6", "wed14", None). SC7-new-botnet: ("SC7", None, "botnet"). SC6: ("SC6", None, None)."""
+    design, _, rest = name.partition("-")
+    return (design, None, rest[4:]) if rest.startswith("new-") else (design, rest or None, None)
+
+
 def composition(name: str) -> list:
     """Per block of 2,000 rows, in the order training, development, stream: {pool: rows}."""
+    name, day, other = parts(name)
     before, after, ramp = {
         "SC1": (dict(b="benign-nohttps-monday"), "https-now", "benign-https-monday"),
         "SC2": (dict(b="benign-all-wednesday"), "goldeneye", None),
@@ -287,6 +320,10 @@ def composition(name: str) -> list:
         "SC7": (dict(b="benign-all-fri23"), "new-family", "ssh-2018"),
     }[name]
     benign, new = before["b"], ramp
+    if day:  # the same design with the benign traffic of another day (11.7)
+        benign, new = benign.replace("thu22", day).replace("fri23", day), new.replace("thu22", day)
+    if other:  # another attack in the place of the new one (11.8)
+        new = other + ("-2018" if name == "SC7" else "")
     flood = ("hulk-2018", "loic-http-2018") if name in ("SC6", "SC7") else ("dos-hulk", "ddos")
     old = {benign: 1_800, flood[0]: 100, flood[1]: 100}
     if after == "goldeneye":
@@ -306,10 +343,17 @@ def composition(name: str) -> list:
 
 
 def _deal(source: str, pools: dict) -> dict:
-    """Which sorted rows of each pool every scenario may take, in order (11.1, 11.6, 10.1)."""
+    """Which sorted rows of each pool every scenario may take, in order (11.1, 11.6, 11.7, 10.1)."""
     if source == "csecicids2018":
         shared = {p: {"SC6": pools[p][0::2], "SC7": pools[p][1::2]} for p in ("hulk-2018", "loic-http-2018")}
-        return {s: {p: shared[p][s] if p in shared else r for p, r in pools.items()} for s in ("SC6", "SC7")}
+        out = {s: {p: shared[p][s] if p in shared else r for p, r in pools.items()} for s in ("SC6", "SC7")}
+        for s in ("SC6", "SC7"):  # a further stream takes the attack rows that come next in the scenario's own share
+            need = Counter()
+            for b in composition(s):
+                need.update({p: n for p, n in b.items() if not p.startswith("benign")})
+            for k, day in enumerate(DAYS, 1):
+                out[f"{s}-{day}"] = out[s] | {p: out[s][p][k * n :] for p, n in need.items()}
+        return out
     shared = {p: {f"SC{1 + k}": pools[p][k::4] for k in range(4)} for p in ("dos-hulk", "ddos")}
     return {
         s: {p: shared[p][s] if p in shared else r for p, r in pools.items()} for s in ("SC1", "SC2", "SC3", "SC4")
@@ -319,7 +363,8 @@ def _deal(source: str, pools: dict) -> dict:
 def _fill(name: str, offer: dict, order_of_pools) -> tuple:
     """Rows of one scenario in their final order, and how many rows it took from each pool."""
     blocks, taken = composition(name), Counter()
-    rng = generator(order_seed(name))
+    design, _, other = parts(name)  # with another new attack, every other row keeps its place
+    rng = generator(order_seed(design if other else name))
     rows, origin = [], []
     need = Counter()
     for b in blocks:
@@ -365,7 +410,8 @@ def _workers(jobs):
 
 
 def build_cic(source: str) -> dict:
-    """All scenarios of one CIC source. Returns {scenario: arrays}, supply counts and file facts."""
+    """All streams of one CIC source, supply counts and file facts. Every stream is a function that puts
+    it together, because all of them at once would need several gigabytes."""
     spec = SOURCES[source]
     files, pools = spec["files"], spec["pools"]
     with tempfile.TemporaryDirectory(dir=ROOT / "data") as folder, ProcessPoolExecutor(_workers(files)) as ex:
@@ -373,6 +419,10 @@ def build_cic(source: str) -> dict:
         features = scan[0][2]
         assert all(s[2] == features for s in scan), "files differ in their columns"
         clean = sorted(ex.map(_clean, [(i, len(files), pools, folder) for i in range(len(files))]), key=lambda c: c[0])
+        supply = Counter()
+        for c in clean:
+            supply.update(c[4])
+        supply = {p: supply[p] for p in pools}
         where = np.concatenate([np.full(len(c[1]), c[0], np.int64) for c in clean])
         code = np.concatenate([c[1] for c in clean])
         rank = np.concatenate([c[2] for c in clean])
@@ -384,7 +434,6 @@ def build_cic(source: str) -> dict:
             o = np.argsort(rank[m], kind="stable")
             assert (np.diff(np.sort(rank[m])) != 0).all(), "two rows of a pool share 64 bits of their hash"
             sorted_pools[p] = row_id[m][o]
-        supply = {p: int(len(r)) for p, r in sorted_pools.items()}
 
         built, short, used = {}, {}, {p: [] for p in pools}
         for name, offer in _deal(source, sorted_pools).items():
@@ -405,28 +454,36 @@ def build_cic(source: str) -> dict:
 
         everything = np.concatenate([r for r, _ in built.values()])
         assert len(np.unique(everything)) == len(everything), "a row is used twice"
-        jobs = []
-        for i, (_, path) in enumerate(files):
-            wanted = np.sort(everything[everything >> 32 == i] & 0xFFFFFFFF)
-            if len(wanted):
-                jobs.append((i, path, wanted))
-        ids, values, labels = [], [], []
-        for i, x, y in ex.map(_fetch, jobs):
-            ids.append(i << 32 | dict((j[0], j[2]) for j in jobs)[i])
-            values.append(x)
-            labels.append(y)
-    ids, values, labels = np.concatenate(ids), np.concatenate(values), np.concatenate(labels)
-    streams = {}
-    for name, (rows, origin) in built.items():
+        for s, others in NEW_ATTACKS.items():  # the same stream with other rows in the places of the new attack
+            for other in others if s in built and source != "cicids2017-corrected" else ():
+                name = f"{s}-new-{other}"
+                result, _, missing = _fill(name, _deal(source, sorted_pools)[s], pools)
+                if missing:
+                    short[name] = missing
+                    continue
+                built[name], at = result, result[0] != built[s][0]
+                assert at.sum() == 50 * POST_BLOCKS and len(np.unique(result[1][at])) == 1 and not np.isin(result[0][at], everything).any()
+        everything = np.unique(np.concatenate([r for r, _ in built.values()]))
+        ids = everything  # sorted by file, then by line
+        values, labels = np.empty((len(ids), len(features))), np.empty(len(ids), np.uint8)
+        jobs = [(i, path, ids[ids >> 32 == i] & 0xFFFFFFFF) for i, (_, path) in enumerate(files)]
+        for i, x, y in ex.map(_fetch, [j for j in jobs if len(j[2])]):
+            start = np.searchsorted(ids, i << 32)
+            values[start : start + len(x)], labels[start : start + len(x)] = x, y
+
+    def stream(name):
+        rows, origin = built[name]
         at = np.searchsorted(ids, rows)
         assert (ids[at] == rows).all()
-        streams[name] = dict(
+        attack = np.array([not p.startswith("benign") for p in pools])[origin]
+        assert (attack == labels[at]).all(), "label and pool disagree"
+        return dict(
             x=values[at], y=labels[at], origin=origin, file=(rows >> 32).astype(np.uint8), line=(rows & 0xFFFFFFFF),
             cuts=(TRAIN_BLOCKS * BLOCK, (TRAIN_BLOCKS + DEV_BLOCKS) * BLOCK), boundary=BOUNDARY,
             features=features, kinds=list(pools), files=[d for d, _ in files],
         )  # fmt: skip
-        attack = np.array([not p.startswith("benign") for p in pools])[origin]
-        assert (attack == labels[at]).all(), "label and pool disagree"
+
+    streams = {name: partial(stream, name) for name in built}
     facts = {files[s[0]][0]: s[1] for s in scan}
     return dict(streams=streams, supply=supply, short=short, files=facts, value_columns=scan[0][3])
 
@@ -453,6 +510,9 @@ def _appraise_values(r) -> list:
 
 
 def build_appraise() -> dict:
+    """SC5 and its further streams. SC5 holds the 500 records of every hour with the smallest hashes,
+    SC5-s1 those that come next, and so on. The boundary of all of them is the hour of SC5's."""
+    each = PER_HOUR * (1 + len(SAMPLES))
     header = (
         "FLOW_ID,IPV4_SRC_ADDR,IPV4_DST_ADDR,IN_PKTS,IN_BYTES,OUT_PKTS,OUT_BYTES,FIRST_SWITCHED,LAST_SWITCHED,"
         "L4_SRC_PORT,L4_DST_PORT,TCP_FLAGS,PROTOCOL,PROTOCOL_MAP,TOTAL_FLOWS_EXP,L7_PROTO,L7_PROTO_NAME,"
@@ -460,7 +520,7 @@ def build_appraise() -> dict:
     )
     spans = [_hour(2, 4), _hour(2, 11), _hour(2, 17), _hour(2, 22), _hour(4, 4)]
     in_use = lambda h: spans[0] <= h < spans[1] or spans[2] <= h < spans[4]
-    hours, n = {}, 0
+    hours, n = {}, 0  # {hour: ({hash: (end, line, label, attack, values)}, heap of the hashes kept)}
     with zipfile.ZipFile(ZIP_APPRAISE).open("APPRAISE_NETFLOW.csv") as raw:
         f = io.TextIOWrapper(io.BufferedReader(raw, 1 << 20), encoding="utf-8", newline="")
         assert f.readline().rstrip("\r\n") == header
@@ -473,35 +533,40 @@ def build_appraise() -> dict:
             key = int.from_bytes(digest, "big")
             if hour not in hours:
                 hours[hour] = ({}, [])
-            kept, heap = hours[hour]  # the 500 records with the smallest hash, each content once
+            kept, heap = hours[hour]  # the records with the smallest hashes, each content once
             if key in kept:
                 continue
-            if len(heap) < PER_HOUR:
+            if len(heap) < each:
                 heapq.heappush(heap, -key)
             elif key < -heap[0]:
                 del kept[-heapq.heapreplace(heap, -key)]
             else:
                 continue
-            kept[key] = (int(r[8]), n, text.rstrip("\r\n"))
-    rows = sorted((v for kept, _ in hours.values() for v in kept.values()), key=lambda v: v[:2])
-    rows = [(end, n, text.split(",")) for end, n, text in rows]
-    ends = np.array([v[0] // 3600 for v in rows])
-    y = np.array([v[2][18] == "1" for v in rows], np.uint8)
-    names = sorted({v[2][17] for v in rows if v[2][18] == "1"})
-    kinds = ["benign"] + names
-    origin = np.array([1 + names.index(v[2][17]) if v[2][18] == "1" else 0 for v in rows], np.uint8)
-    cuts = (int((ends < spans[1]).sum()), int((ends < spans[3]).sum()))
-    before = {k for k in origin[: cuts[1]] if k}  # attack types seen before the stream
-    stream_hours, seen = ends[cuts[1] :], origin[cuts[1] :]
-    seen_pre = set(before)
-    new_at = next(i for i, k in enumerate(seen) if k and k not in seen_pre)
-    boundary = int(np.searchsorted(stream_hours, stream_hours[new_at]))  # start of that hour
-    stream = dict(
-        x=np.array([_appraise_values(v[2]) for v in rows], np.float64), y=y, origin=origin,
-        file=np.zeros(len(rows), np.uint8), line=np.array([v[1] for v in rows], np.int64),
-        cuts=cuts, boundary=boundary, features=list(APPRAISE_FEATURES), kinds=kinds, files=["APPRAISE_NETFLOW"],
-    )  # fmt: skip
-    return dict(streams={"SC5": stream}, supply={}, short={}, files={"APPRAISE_NETFLOW": {"rows": n}}, value_columns=15)
+            kept[key] = (int(r[8]), n, sys.intern(r[17]) if r[18] == "1" else "", array("d", _appraise_values(r)))
+    drawn = {}  # rows of every sample, by the place of their hash within the hour
+    for kept, _ in hours.values():
+        for place, key in enumerate(sorted(kept)):
+            drawn.setdefault(place // PER_HOUR, []).append(kept[key])
+    hours.clear()
+    streams, change = {}, None
+    ready = lambda s: lambda: s
+    for k in range(1 + len(SAMPLES)):
+        rows = sorted(drawn.pop(k), key=lambda v: v[:2])
+        ends = np.array([v[0] // 3600 for v in rows])
+        names = sorted({v[2] for v in rows if v[2]})
+        origin = np.array([1 + names.index(v[2]) if v[2] else 0 for v in rows], np.uint8)
+        cuts = (int((ends < spans[1]).sum()), int((ends < spans[3]).sum()))
+        stream_hours, seen = ends[cuts[1] :], origin[cuts[1] :]
+        if change is None:  # SC5 itself: the first hour with an attack type that was not seen before
+            known = {t for t in origin[: cuts[1]] if t}
+            change = stream_hours[next(i for i, t in enumerate(seen) if t and t not in known)]
+        streams[f"SC5-{SAMPLES[k - 1]}" if k else "SC5"] = ready(dict(
+            x=np.array([v[3] for v in rows], np.float64), y=(origin > 0).astype(np.uint8), origin=origin,
+            file=np.zeros(len(rows), np.uint8), line=np.array([v[1] for v in rows], np.int64),
+            cuts=cuts, boundary=int(np.searchsorted(stream_hours, change)), features=list(APPRAISE_FEATURES),
+            kinds=["benign"] + names, files=["APPRAISE_NETFLOW"],
+        ))  # fmt: skip
+    return dict(streams=streams, supply={}, short={}, files={"APPRAISE_NETFLOW": {"rows": n}}, value_columns=15)
 
 
 # ------------------------------------------------------------------ results
@@ -532,15 +597,16 @@ def describe(name: str, s: dict) -> dict:
     }
 
 
-def path_of(name: str, corrected: bool = False) -> Path:
-    return OUT / (f"{name}-corrected" if corrected else name)
+def path_of(name: str, version: str = "") -> Path:
+    """`version` is "corrected", "new-<attack>" or nothing."""
+    return OUT / (f"{name}-{version}" if version else name)
 
 
-def save(name: str, s: dict, corrected: bool):
+def save(name: str, s: dict, version: str = ""):
     """The stream without its boundary, and beside it a file for the evaluator only."""
     OUT.mkdir(parents=True, exist_ok=True)
     a, b = s["cuts"]
-    base = path_of(name, corrected)
+    base = path_of(name, version)
     np.savez_compressed(
         f"{base}.npz", features=np.array(s["features"]),
         train_x=s["x"][:a], train_y=s["y"][:a], dev_x=s["x"][a:b], dev_y=s["y"][a:b], x=s["x"][b:], y=s["y"][b:],
@@ -551,28 +617,30 @@ def save(name: str, s: dict, corrected: bool):
     )  # fmt: skip
 
 
-def load(name: str, corrected: bool = False):
+def load(name: str, version: str = ""):
     from .streams import Stream
 
-    with np.load(f"{path_of(name, corrected)}.npz") as z:
+    with np.load(f"{path_of(name, version)}.npz") as z:
         return Stream(
             scenario=name, features=tuple(str(f) for f in z["features"]),
             train_x=z["train_x"], train_y=z["train_y"], dev_x=z["dev_x"], dev_y=z["dev_y"], x=z["x"], y=z["y"],
         )  # fmt: skip
 
 
-def recorded_hash(name: str, corrected: bool = False) -> str:
+def recorded_hash(name: str, version: str = "") -> str:
     """What `Stream.fingerprint` must give, by the manifest."""
+    corrected = version == "corrected"
+    name = name if corrected else path_of(name, version).name
     for source, entry in json.loads(MANIFEST.read_text("utf-8")).items():
         if (source == "cicids2017-corrected") == corrected and name in entry["scenarios"]:
             return entry["scenarios"][name]["stream_sha256"]
     raise KeyError(name)
 
 
-def load_truth(name: str, corrected: bool = False):
+def load_truth(name: str, version: str = ""):
     from .streams import Truth
 
-    with np.load(f"{path_of(name, corrected)}.truth.npz") as z:
+    with np.load(f"{path_of(name, version)}.truth.npz") as z:
         return Truth(boundary=int(z["boundary"]), y=z["y"], pool=z["kinds"][z["pool"]])
 
 
@@ -581,16 +649,22 @@ def main(argv=None):
     ap.add_argument("source", choices=[*SOURCES, "appraise"])
     ap.add_argument("--check", action="store_true", help="build again and compare with the manifest")
     a = ap.parse_args(argv)
-    corrected = a.source == "cicids2017-corrected"
+    version = "corrected" if a.source == "cicids2017-corrected" else ""
     hashed = [ZIP_APPRAISE] if a.source == "appraise" else SOURCES[a.source]["hashed"]
     built = build_appraise() if a.source == "appraise" else build_cic(a.source)
+    described = {}
+    for n, make in built["streams"].items():
+        s = make()
+        described[n] = describe(n, s)
+        if not a.check:
+            save(n, s, version)
     entry = {
         "raw_files_sha256": {p.name: sha256_file(p) for p in hashed},
         "files": built["files"],
         "value_columns": built["value_columns"],
         "supply_after_cleaning": built["supply"],
         "too_small": built["short"],
-        "scenarios": {n: describe(n, s) for n, s in built["streams"].items()},
+        "scenarios": described,
     }
     entry = json.loads(json.dumps(entry))
     manifest = json.loads(MANIFEST.read_text("utf-8")) if MANIFEST.exists() else {}
@@ -598,8 +672,6 @@ def main(argv=None):
         same = manifest.get(a.source) == entry
         print(a.source, "built again:", "identical to the manifest" if same else "DIFFERENT FROM THE MANIFEST")
         return 0 if same else 1
-    for n, s in built["streams"].items():
-        save(n, s, corrected)
     manifest = json.loads(MANIFEST.read_text("utf-8")) if MANIFEST.exists() else {}  # another source may have ended
     manifest[a.source] = entry
     MANIFEST.write_text(json.dumps(dict(sorted(manifest.items())), indent=1) + "\n", "utf-8", newline="\n")

@@ -358,39 +358,41 @@
 | [4.45](04-proposed-solution.md) | What rows mean in time in SC5 |
 | [4.46](04-proposed-solution.md) | Two more natural streams against the rule fixed beforehand (measured 24 December 2026; design review, Part 3) |
 | [4.47](04-proposed-solution.md) | The pass mark for SC6 and SC7 ([Protocol], protocol §11.6; measured 24 December 2026) |
-| [4.48](04-proposed-solution.md) | Factor modules ([Decided] factors; [Protocol] levels and arms) |
-| [4.49](04-proposed-solution.md) | What each factor module asks |
-| [4.50](04-proposed-solution.md) | Where the detector's judgement enters each kind of rule layer ([Protocol], protocol §6) |
-| [4.51](04-proposed-solution.md) | The two detectors of the capacity module ([Protocol], protocol §§5.1 and 6) |
-| [4.52](04-proposed-solution.md) | Outcomes, per scenario, seed and arm ([Decided] set, D6; [Protocol] definitions) |
-| [4.53](04-proposed-solution.md) | Windows per scenario (calculated) |
-| [4.54](04-proposed-solution.md) | What is reported when a measure cannot be computed ([Protocol], protocol §7) |
-| [4.55](04-proposed-solution.md) | Confirmatory hypotheses ([Decided] quantities per research question; [Protocol] contrast Δ₂, families, tests and margins) |
-| [4.56](04-proposed-solution.md) | The two margins in plain terms ([Protocol], protocol §8.1) |
-| [4.57](04-proposed-solution.md) | Statistical procedures ([Protocol]) |
-| [4.58](04-proposed-solution.md) | Levels at which the hypotheses are tested (calculated from α = 0.05) |
-| [4.59](04-proposed-solution.md) | How large the chance of a false claim can be ([Protocol], protocol §8.2) |
-| [4.60](04-proposed-solution.md) | Why these statistical tools |
-| [4.61](04-proposed-solution.md) | Results that are not answers |
-| [4.62](04-proposed-solution.md) | What the secondary contrasts are for |
-| [4.63](04-proposed-solution.md) | Synthesis across scenarios ([Protocol]) |
-| [4.64](04-proposed-solution.md) | What the pooled scenarios share, and what they do not |
-| [4.65](04-proposed-solution.md) | Largest seed-to-seed SD of the difference at which equivalence can be shown with power 0.80 (calculated for a true difference of 0; not based on any data) |
-| [4.66](04-proposed-solution.md) | Runs implied by the design (calculated from Table 4.17, Table 4.48 and §4.9.1; seven scenarios unless stated) |
-| [4.67](04-proposed-solution.md) | Core patterns of the outcome-to-claim map |
-| [4.68](04-proposed-solution.md) | Wording added for RQ2 and RQ3 in the map |
-| [4.69](04-proposed-solution.md) | Safeguards ([Decided] D5, D7; [Protocol] procedures) |
-| [4.70](04-proposed-solution.md) | What anyone may see before the seal is opened |
-| [4.71](04-proposed-solution.md) | The two streams of the early check ([Protocol], protocol §10.1) |
-| [4.72](04-proposed-solution.md) | Stages from the design to the thesis ([Protocol], protocol §10) |
-| [4.73](04-proposed-solution.md) | What the synthetic tests of Stage 3 must show ([Protocol], protocol §§3, 8.5, 9 and 10) |
-| [4.74](04-proposed-solution.md) | The design points, and how each was settled ([Protocol], version 1.3) |
-| [4.75](04-proposed-solution.md) | Flaws found in drafts v0.8 and v0.9 that could have spoiled the study |
-| [4.76](04-proposed-solution.md) | The frozen design and its amendments |
-| [4.77](04-proposed-solution.md) | Traceability matrix |
-| [4.78](04-proposed-solution.md) | Threats identified before any data are seen (to be revisited in Chapter 7) |
-| [4.79](04-proposed-solution.md) | Data, ethics and reproducibility commitments |
-| [4.80](04-proposed-solution.md) | The methodology on one page: what is fixed, and what the next stages add |
+| [4.48](04-proposed-solution.md) | What is repeated, and what each repetition varies ([Protocol], version 1.4) |
+| [4.49](04-proposed-solution.md) | The criticisms that version 1.4 answers, and what remains of them |
+| [4.50](04-proposed-solution.md) | Factor modules ([Decided] factors; [Protocol] levels and arms) |
+| [4.51](04-proposed-solution.md) | What each factor module asks |
+| [4.52](04-proposed-solution.md) | Where the detector's judgement enters each kind of rule layer ([Protocol], protocol §6) |
+| [4.53](04-proposed-solution.md) | The two detectors of the capacity module ([Protocol], protocol §§5.1 and 6) |
+| [4.54](04-proposed-solution.md) | Outcomes, per scenario, seed and arm ([Decided] set, D6; [Protocol] definitions) |
+| [4.55](04-proposed-solution.md) | Windows per scenario (calculated) |
+| [4.56](04-proposed-solution.md) | What is reported when a measure cannot be computed ([Protocol], protocol §7) |
+| [4.57](04-proposed-solution.md) | Confirmatory hypotheses ([Decided] quantities per research question; [Protocol] contrast Δ₂, families, tests and margins) |
+| [4.58](04-proposed-solution.md) | The two margins in plain terms ([Protocol], protocol §8.1) |
+| [4.59](04-proposed-solution.md) | Statistical procedures ([Protocol]) |
+| [4.60](04-proposed-solution.md) | Levels at which the hypotheses are tested (calculated from α = 0.05) |
+| [4.61](04-proposed-solution.md) | How large the chance of a false claim can be ([Protocol], protocol §8.2) |
+| [4.62](04-proposed-solution.md) | Why these statistical tools |
+| [4.63](04-proposed-solution.md) | Results that are not answers |
+| [4.64](04-proposed-solution.md) | What the secondary contrasts are for |
+| [4.65](04-proposed-solution.md) | Synthesis across scenarios ([Protocol]) |
+| [4.66](04-proposed-solution.md) | What the pooled scenarios share, and what they do not |
+| [4.67](04-proposed-solution.md) | Largest seed-to-seed SD of the difference at which equivalence can be shown with power 0.80 (calculated for a true difference of 0; not based on any data) |
+| [4.68](04-proposed-solution.md) | Runs implied by the design (calculated from Table 4.17, Table 4.50 and §4.9.1; seven scenarios unless stated) |
+| [4.69](04-proposed-solution.md) | Core patterns of the outcome-to-claim map |
+| [4.70](04-proposed-solution.md) | Wording added for RQ2 and RQ3 in the map |
+| [4.71](04-proposed-solution.md) | Safeguards ([Decided] D5, D7; [Protocol] procedures) |
+| [4.72](04-proposed-solution.md) | What anyone may see before the seal is opened |
+| [4.73](04-proposed-solution.md) | The two streams of the early check ([Protocol], protocol §10.1) |
+| [4.74](04-proposed-solution.md) | Stages from the design to the thesis ([Protocol], protocol §10) |
+| [4.75](04-proposed-solution.md) | What the synthetic tests of Stage 3 must show ([Protocol], protocol §§3, 8.5, 9 and 10) |
+| [4.76](04-proposed-solution.md) | The design points, and how each was settled ([Protocol], version 1.4) |
+| [4.77](04-proposed-solution.md) | Flaws found in drafts v0.8 and v0.9 that could have spoiled the study |
+| [4.78](04-proposed-solution.md) | The frozen design and its amendments |
+| [4.79](04-proposed-solution.md) | Traceability matrix |
+| [4.80](04-proposed-solution.md) | Threats identified before any data are seen (to be revisited in Chapter 7) |
+| [4.81](04-proposed-solution.md) | Data, ethics and reproducibility commitments |
+| [4.82](04-proposed-solution.md) | The methodology on one page: what is fixed, and what the next stages add |
 
 ## Figures
 
@@ -727,27 +729,29 @@
 | [4.38](04-proposed-solution.md) | Share of attacks in each window of the SC5 stream (counted from the sampled file) |
 | [4.39](04-proposed-solution.md) | Scenario mechanisms as changes to the stream (schematic) |
 | [4.40](04-proposed-solution.md) | How the seven scenarios came about |
-| [4.41](04-proposed-solution.md) | One factor at a time, from one primary configuration |
-| [4.42](04-proposed-solution.md) | The outcomes by the question they answer |
-| [4.43](04-proposed-solution.md) | When the validity of a rule in window w is known |
-| [4.44](04-proposed-solution.md) | The four staleness states as a quadrant (schematic; thresholds are those of the protocol) |
-| [4.45](04-proposed-solution.md) | From test results to a sentence about withdrawal and addition |
-| [4.46](04-proposed-solution.md) | MCC and recall when 10% of the rows are attacks (calculated) |
-| [4.47](04-proposed-solution.md) | Classifying an equivalence result (H3, H3m), in order of precedence |
-| [4.48](04-proposed-solution.md) | One example of each outcome (invented differences, 40 seeds, tested at the strictest level) |
-| [4.49](04-proposed-solution.md) | In which order a result is qualified |
-| [4.50](04-proposed-solution.md) | Share of unusual seeds that a run without any of them cannot exclude, in percent (calculated, one-sided 95% bound) |
-| [4.51](04-proposed-solution.md) | When a direction may be claimed for the pooled scenarios |
-| [4.52](04-proposed-solution.md) | Blinded sample-size re-estimation ([Protocol]; Kieser & Friede, 2003) |
-| [4.53](04-proposed-solution.md) | How the rule for the number of seeds behaved in the preliminary simulation (invented, normally distributed differences; protocol §8.5) |
-| [4.54](04-proposed-solution.md) | Chance of showing equivalence, by seed-to-seed SD and number of seeds (calculated for a true difference of 0, margin 0.03, α = 0.01) |
-| [4.55](04-proposed-solution.md) | The computation at 40 seeds per scenario (from Table 4.66) |
-| [4.56](04-proposed-solution.md) | What happens when a run fails ([Protocol], protocol §8.6) |
-| [4.57](04-proposed-solution.md) | Which pattern a scenario receives |
-| [4.58](04-proposed-solution.md) | From frozen design to opened results |
-| [4.59](04-proposed-solution.md) | The early check and what follows from it |
-| [4.60](04-proposed-solution.md) | How often the early check says "no-go" (simulation without real data, protocol §10.1) |
-| [4.61](04-proposed-solution.md) | What is done, and what can still change the design |
-| [4.62](04-proposed-solution.md) | The design from first draft to version 1.3 |
-| [4.63](04-proposed-solution.md) | From raw traffic to a headline: the full chain, and who may see what |
-| [4.64](04-proposed-solution.md) | The main threats, grouped by what they endanger |
+| [4.41](04-proposed-solution.md) | Four things that could have been different, and what repeats them |
+| [4.42](04-proposed-solution.md) | How likely eight further streams are to confirm a true effect (simulation with invented normal numbers, 100,000 repetitions) |
+| [4.43](04-proposed-solution.md) | One factor at a time, from one primary configuration |
+| [4.44](04-proposed-solution.md) | The outcomes by the question they answer |
+| [4.45](04-proposed-solution.md) | When the validity of a rule in window w is known |
+| [4.46](04-proposed-solution.md) | The four staleness states as a quadrant (schematic; thresholds are those of the protocol) |
+| [4.47](04-proposed-solution.md) | From test results to a sentence about withdrawal and addition |
+| [4.48](04-proposed-solution.md) | MCC and recall when 10% of the rows are attacks (calculated) |
+| [4.49](04-proposed-solution.md) | Classifying an equivalence result (H3, H3m), in order of precedence |
+| [4.50](04-proposed-solution.md) | One example of each outcome (invented differences, 40 seeds, tested at the strictest level) |
+| [4.51](04-proposed-solution.md) | In which order a result is qualified |
+| [4.52](04-proposed-solution.md) | Share of unusual seeds that a run without any of them cannot exclude, in percent (calculated, one-sided 95% bound) |
+| [4.53](04-proposed-solution.md) | When a direction may be claimed for the pooled scenarios |
+| [4.54](04-proposed-solution.md) | Blinded sample-size re-estimation ([Protocol]; Kieser & Friede, 2003) |
+| [4.55](04-proposed-solution.md) | How the rule for the number of seeds behaved in the preliminary simulation (invented, normally distributed differences; protocol §8.5) |
+| [4.56](04-proposed-solution.md) | Chance of showing equivalence, by seed-to-seed SD and number of seeds (calculated for a true difference of 0, margin 0.03, α = 0.01) |
+| [4.57](04-proposed-solution.md) | The computation at 40 seeds per scenario (from Table 4.68) |
+| [4.58](04-proposed-solution.md) | What happens when a run fails ([Protocol], protocol §8.6) |
+| [4.59](04-proposed-solution.md) | Which pattern a scenario receives |
+| [4.60](04-proposed-solution.md) | From frozen design to opened results |
+| [4.61](04-proposed-solution.md) | The early check and what follows from it |
+| [4.62](04-proposed-solution.md) | How often the early check says "no-go" (simulation without real data, protocol §10.1) |
+| [4.63](04-proposed-solution.md) | What is done, and what can still change the design |
+| [4.64](04-proposed-solution.md) | The design from first draft to version 1.4 |
+| [4.65](04-proposed-solution.md) | From raw traffic to a headline: the full chain, and who may see what |
+| [4.66](04-proposed-solution.md) | The main threats, grouped by what they endanger |

@@ -8,7 +8,7 @@ import pytest
 from rulelayer import blinded, programme, run
 from rulelayer.outcomes import DETECTION, EXPLANATION
 from rulelayer.settings import CONFIRMATORY_ARMS, CORE_ARMS
-from rulelayer.store import Results, Sealed, code_hash, write_json, write_sealed
+from rulelayer.store import Results, Sealed, code_hash, run_hash, write_json, write_sealed
 
 SCENARIO, SEED = "SYN-SC1-small", 1000
 GO = {"verdict": "go", "given": "2000-01-01T00:00:00+00:00", "sealed_sha256": "", "code_sha256": ""}
@@ -66,7 +66,7 @@ def test_the_same_seed_gives_the_same_run(real):
 
 def test_the_open_record_holds_no_result(real):
     _, status = real[0]
-    assert set(status) == {"scenario", "job", "seed", "code_sha256", "versions", "state", "error", "files", "stream_sha256",
+    assert set(status) == {"scenario", "job", "seed", "code_sha256", "run_sha256", "versions", "state", "error", "files", "stream_sha256",
                            "phase_a_sha256", "phase_a_sha256_after", "arms_failed", "finished"}  # fmt: skip
 
 
@@ -210,7 +210,7 @@ def test_results_of_other_code_are_not_mixed_in(tmp_path, monkeypatch):
     store = fresh(tmp_path)
     monkeypatch.setattr(run, "compute", fake({"core": {}}))
     run.many("latency-0", SCENARIO, [1000], store.root)
-    monkeypatch.setattr(run, "code_hash", lambda: "other")
+    monkeypatch.setattr(run, "run_hash", lambda: "other")
     with pytest.raises(SystemExit, match="other code"):
         run.many("latency-0", SCENARIO, [1000, 1001], store.root)
 
@@ -223,6 +223,11 @@ def test_what_is_refused(tmp_path, monkeypatch):
     no("primary", SCENARIO, [999]), no("primary", SCENARIO, [1040]), no("latency-0", SCENARIO, [1010])
     no("check", SCENARIO, [1000]), no("primary", "SYN-EC1-small", [8000]), no("corrected", "SYN-SC5-small", [5000])
     no("check", "SYN-EC1-small", [8000])  # the verdict has been given
+    # versions and further streams: only where the design has them, and no more seeds than it says
+    run.permitted("corrected", SCENARIO, [1039], store), no("corrected", SCENARIO, [1040])
+    run.permitted("new-botnet", "SYN-SC7-small", [7009], store), no("new-botnet", "SYN-SC7-small", [7010]), no("new-botnet", "SYN-SC4-small", [4000])
+    run.permitted("further", "SYN-SC6-wed14-small", [6210, 6214], store), no("further", "SYN-SC6-wed14-small", [6215]), no("further", "SYN-SC6-small", [6000])
+    no("primary", "SYN-SC6-wed14-small", [6210])
     run.permitted("primary", SCENARIO, [1000, 1039], store)
     write_json(store.root / "seed-numbers.json", {SCENARIO: {"n_final": 60, "underpowered": False}})
     run.permitted("primary", SCENARIO, [1059], store), no("primary", SCENARIO, [1060])
@@ -238,6 +243,23 @@ def test_what_is_refused(tmp_path, monkeypatch):
     no("primary", "SC1", [1000], study)
     monkeypatch.setattr(run, "frozen_code", lambda: code_hash())
     run.permitted("primary", "SC1", [1000], study), no("primary", SCENARIO, [1000], study)
+
+
+def test_other_versions_and_further_streams_run_all_confirmatory_arms(tmp_path):
+    """Another new attack leaves everything before the change as it was; a further stream does not."""
+    from rulelayer.settings import CONFIRMATORY_ARMS
+    from rulelayer.store import read_arrays
+
+    store, before = fresh(tmp_path), {}
+    for job, scenario, seed in (("latency-0", "SYN-SC7-small", 7000), ("new-hoic", "SYN-SC7-small", 7000), ("further", "SYN-SC7-wed14-small", 7210)):
+        run.many(job, scenario, [seed], store.root)
+        s = store.status(scenario, job, seed)
+        assert s["state"] == "done" and s["arms_failed"] == {} and programme._inside(store, s) == []
+        assert set(opened(store, s)["core"]) == set(run.arms_of(job))
+    assert run.arms_of("new-hoic") == run.arms_of("further") == run.arms_of("corrected") == CONFIRMATORY_ARMS and len(CONFIRMATORY_ARMS) == 18
+    plain, version = run.load("SYN-SC7-small"), run.load("SYN-SC7-small", "new-hoic")
+    assert np.array_equal(plain[0].x[:4000], version[0].x[:4000]) and not np.array_equal(plain[0].x[4000:], version[0].x[4000:])
+    assert plain[0].scenario == version[0].scenario  # hence the same random numbers, seed by seed
 
 
 # ---------------------------------------------------------------- made-up results for the reading programs
@@ -257,7 +279,7 @@ def put(store, scenario, job, seed, core, **more):
     from rulelayer.store import sha256_file
 
     write_json(store.status_path(scenario, job, seed), {
-        "scenario": scenario, "job": job, "seed": seed, "state": "done", "error": None, "arms_failed": {}, "code_sha256": code_hash(),
+        "scenario": scenario, "job": job, "seed": seed, "state": "done", "error": None, "arms_failed": {}, "code_sha256": code_hash(), "run_sha256": run_hash(),
         "files": {p.name: sha256_file(p) for p in folder.iterdir()}, "phase_a_sha256": f"a{seed}", "phase_a_sha256_after": f"a{seed}",
         "stream_sha256": "s", "versions": {}, "finished": "2026-01-01T00:00:00+00:00"} | more)  # fmt: skip
 

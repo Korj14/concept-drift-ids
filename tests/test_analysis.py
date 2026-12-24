@@ -7,7 +7,7 @@ import pytest
 from rulelayer import analysis, blinded, claims
 from rulelayer.analysis import NEGATIVE, NOT_SHOWN, POSITIVE, POOLED
 from rulelayer.outcomes import DETECTION, EXPLANATION
-from rulelayer.settings import COALITIONS, CORE_ARMS, coalition_name
+from rulelayer.settings import COALITIONS, CORE_ARMS, FURTHER, coalition_name
 
 ARMS = list(CORE_ARMS)
 
@@ -193,21 +193,32 @@ def test_too_many_failures_void_the_tests():
 
 
 # ---------------------------------------------------------------- synthesis and claim rules
+def repeated(name, first=1_000, streams=8, **effects):
+    """Results of the further streams of a scenario: the same true effects, other draws."""
+    return analysis.further({x: table(rng(first + 10 * int(name[2]) + k), n=5, **effects) if k < streams else None for k, x in enumerate(FURTHER[name])})
+
+
+def studied(name, i, **effects):
+    """One scenario with all its tests, and with further streams where the design has them."""
+    a = analysis.analyse(table(rng(i), **effects))
+    return a | {"further": repeated(name, **effects)} if name in FURTHER else a
+
+
 def world(effects, **more):
     """Scenario results for a true recovery `effects[s]` that comes from withdrawal."""
-    return {s: analysis.analyse(table(rng(i + 10), stale=e + 0.02, groups={"wd": e}, **more)) for i, (s, e) in enumerate(effects.items())}
+    return {s: studied(s, i + 10, stale=e + 0.02, groups={"wd": e}, **more) for i, (s, e) in enumerate(effects.items())}
 
 
 def test_consistent_direction_and_its_wider_claims():
     s = world(dict.fromkeys(POOLED, 0.06))
     p = analysis.programme(s)
     d = p["primary"]["directions"]["HR"]
-    assert d["meets"] == POSITIVE and d["wider"] == {"second dataset": True, "natural": True, "same sign only": []}
+    assert d["meets"] == POSITIVE and d["wider"] == {"second dataset": True, "natural": True, "not confirmed": [], "reversed": [], "same sign only": []}
     assert p["primary"]["pattern"] in "AB" and p["primary"]["dominance"]["dominance"] and p["primary"]["dominance"]["leader"] == "wd"
     assert "plain means" not in claims.attribution(p["primary"]["dominance"]) or p["primary"]["dominance"]["plain_means"]
     text = claims.headline(p["primary"], p["without the second dataset"], s)
     assert any("on average across the pooled streams (CIC-IDS2017: SC2, SC3, SC4; APPRAISE: SC5; CSE-CIC-IDS2018: SC6, SC7)" in x for x in text)
-    assert any("in natural traffic from APPRAISE" in x for x in text)
+    assert any("in the natural traffic of APPRAISE, there confirmed on other samples of the same weeks" in x for x in text)
 
 
 def test_one_opposite_scenario_is_tolerated_two_are_not():
@@ -273,7 +284,7 @@ def test_h5_stands_beside_patterns_c_and_e():
 def test_equivalence_across_scenarios():
     s = world(dict.fromkeys(POOLED, 0.06), sd=0.03)
     e = analysis.synthesise(s)["equivalence"]["H3"]
-    assert e["meets"] and e["wider"] == {"second dataset": True, "natural": True} and e["trivial"] == []
+    assert e["meets"] and e["wider"] == {"second dataset": True, "natural": True, "not confirmed": []} and e["trivial"] == []
     flat = {k: analysis.analyse(table(rng(i), sd=0.03)) for i, k in enumerate(POOLED)}  # maintenance gains nothing
     e = analysis.synthesise(flat)["equivalence"]["H3"]
     assert e["meets"] and not e["wider"]["second dataset"] and len(e["trivial"]) >= 5
@@ -345,17 +356,17 @@ def headline(s):
 
 
 def test_h5_without_maintenance_is_named_and_does_not_reach_natural_traffic():
-    t = lambda i: table(rng(i), stale=0.06, groups={"wd": -0.02}, sd=0.02)
-    s = {k: analysis.analyse(t(i + 50)) for i, k in enumerate(POOLED)}
+    effects = {"stale": 0.06, "groups": {"wd": -0.02}, "sd": 0.02}
+    s = {k: studied(k, i + 50, **effects) for i, k in enumerate(POOLED)}
     assert headline(s)[0]["directions"]["H5"]["wider"]["natural"]
-    idle = t(60)
+    idle = table(rng(60), **effects)
     idle["M-drift"]["maintained"][:] = 0
-    primary, _, text = headline(s | {"SC5": analysis.analyse(idle)})
+    primary, _, text = headline(s | {"SC5": analysis.analyse(idle) | {"further": s["SC5"]["further"]}})
     h5 = primary["directions"]["H5"]
     assert h5["meets"] == NEGATIVE and "SC5" in h5["scenarios"] and h5["unmaintained"] == ["SC5"]
     assert not h5["wider"]["natural"] and h5["wider"]["second dataset"] and h5["wider"]["same sign only"] == []
     said = next(x for x in text if "The maintained hybrid was worse" in x)
-    assert "natural traffic" not in said and any(x.startswith("In SC5, no maintenance was carried out after the change.") for x in text)
+    assert "natural traffic" not in said and any(x.startswith("In SC5, in more than half of the seeds, the drift signal led to no maintenance after the change.") for x in text)
 
 
 def test_claims_that_rest_on_different_streams_list_them_apart():
@@ -379,7 +390,7 @@ def test_most_reaches_only_scenarios_that_support_most():
     s = world(dict.fromkeys(POOLED, 0.08), sd=0.01)
     primary, _, text = headline(s)
     assert primary["dominance"]["most"] and any(x.startswith("Most of") and "natural traffic" in x for x in text)
-    s["SC5"] = analysis.analyse(table(rng(70), sd=0.01, stale=0.10, groups={"wd": 0.035, "add": 0.015, "re": 0.015, "cr": 0.015}))
+    s["SC5"] = studied("SC5", 70, sd=0.01, stale=0.10, groups={"wd": 0.035, "add": 0.015, "re": 0.015, "cr": 0.015})
     primary, _, text = headline(s)
     assert s["SC5"]["attribution"]["dominance"] and not s["SC5"]["attribution"]["most"]
     assert primary["dominance"]["most"] and primary["dominance"]["wider"] == {"second dataset": True, "natural": False}
@@ -390,10 +401,10 @@ def test_scope_names_the_first_dataset_only_if_its_streams_meet_the_rule():
     s = world(dict.fromkeys(POOLED, 0.06), sd=0.02)
     primary, before, _ = headline(s)
     both = claims.scope(["HR"], primary, before)
-    assert "also on constructed streams from CIC-IDS2017 and CSE-CIC-IDS2018" in both and claims.ONLY_WITH not in both
+    assert "also on constructed streams from CIC-IDS2017, one stream per scenario, and from CSE-CIC-IDS2018, there confirmed on further streams" in both and claims.ONLY_WITH not in both
     before["directions"]["HR"]["meets"] = None
     one = claims.scope(["HR"], primary, before)
-    assert "also on constructed streams from CSE-CIC-IDS2018;" in one and one.endswith(claims.ONLY_WITH)
+    assert "also on constructed streams from CSE-CIC-IDS2018, there confirmed on further streams;" in one and one.endswith(claims.ONLY_WITH)
 
 
 def test_only_with_the_second_dataset_is_said_only_when_true():
@@ -407,7 +418,7 @@ def test_only_with_the_second_dataset_is_said_only_when_true():
 
 
 def test_both_measures_of_timing_stand_in_one_sentence_when_they_differ():
-    differ = headline({k: analysis.analyse(table(rng(i + 80), stale=0.08, groups={"wd": 0.06}, per_mcsc=0.09, sd=0.02)) for i, k in enumerate(POOLED)})
+    differ = headline({k: studied(k, i + 80, stale=0.08, groups={"wd": 0.06}, per_mcsc=0.09, sd=0.02) for i, k in enumerate(POOLED)})
     assert differ[0]["equivalence"]["H3"]["meets"] and not differ[0]["equivalence"]["H3m"]["meets"]
     said = [x for x in differ[2] if "0.03 MCC over a fixed schedule" in x]
     assert len(said) == 1 and "; but in the other measure: whether signal-timed" in said[0]
@@ -420,12 +431,13 @@ def test_both_measures_of_timing_stand_in_one_sentence_when_they_differ():
 
 def test_every_pooled_value_is_given_and_what_meets_its_rule_is_said():
     """H1 differs between the scenarios, so there is no headline; HR and H5 are negative everywhere."""
-    s = {k: analysis.analyse(table(rng(i + 90), stale=0.05 * (-1) ** i, groups={"wd": -0.10}, sd=0.02)) for i, k in enumerate(POOLED)}
+    s = {k: studied(k, i + 90, stale=0.05 * (-1) ** i, groups={"wd": -0.10}, sd=0.02) for i, k in enumerate(POOLED)}
     primary, _, text = headline(s)
     assert primary["pattern"] is None and primary["directions"]["HR"]["meets"] == primary["directions"]["H5"]["meets"] == NEGATIVE
     assert any(x.startswith("HR by itself: negative (-0.1") for x in text) and any("worse than the detector alone" in x for x in text)
     values = next(x for x in text if x.startswith("All pooled scenarios: pattern none"))
-    assert all(f"{h} m" in values for h in ("H1", "HR", "H2", "H5", "H2m", "H3", "H3m")) and values.count("95% interval") == 7
+    assert all(f"{h} m" in values for h in ("H1", "HR", "H2", "H5", "H2m", "H3", "H3m")) and values.count(", 95% interval") == 7
+    assert values.count("90% interval [") == 2 and values.count("[between scenarios: tau") == values.count("95% prediction interval") == 7
     assert "0.81" in next(x for x in text if x.startswith("Wider wording rests on"))
 
 
@@ -470,7 +482,7 @@ def test_dominance_needs_all_four_conditions():
 
 
 def test_forest_and_rebuild_sentences():
-    r = lambda lo, hi: {"mean": (lo + hi) / 2, "ci95": [lo, hi]}
+    r = lambda lo, hi: {"mean": (lo + hi) / 2, "ci95": [lo, hi], "n": 10}
     assert "better than" in claims.forest("N", r(0.01, 0.03)) and "worse than" in claims.forest("M-drift", r(-0.03, -0.01))
     assert "no difference was established" in claims.forest("N", r(-0.01, 0.01))
     c = lambda m: {"pooled": {"mean": 0.015, "ci95": [0.01, 0.02]}, "meets": m, "scenarios": ["SC2", "SC5", "SC6"]}
@@ -478,21 +490,376 @@ def test_forest_and_rebuild_sentences():
     assert "better than rebuilding" in claims.rebuild(c(POSITIVE), {}) and "not recommended" not in claims.rebuild(c(POSITIVE), {})
     assert "Rebuilding the whole" in claims.rebuild(c(NEGATIVE), {}) and "not recommended" in claims.rebuild(c(NEGATIVE), {"churn": "x"})
     assert "did not distinguish" in claims.rebuild({"pooled": None, "meets": None}, {})
-    assert "but not without them" in claims.rebuild(c(POSITIVE), {}, {"meets": None})
-    assert "but not without them" not in claims.rebuild(c(POSITIVE), {}, {"meets": POSITIVE})
+    before = lambda m: {"meets": m, "pooled": {"mean": 0.02, "ci95": [-0.01, 0.05]}}
+    assert "but not without them" in claims.rebuild(c(POSITIVE), {}, before(None))
+    assert "but not without them" not in claims.rebuild(c(POSITIVE), {}, before(POSITIVE))
+    # SC2 to SC5 always stand beside the synthesis, also when only they meet the rule (8.4)
+    assert "SC2 to SC5 alone meet the rule in favour of rebuilding (+0.020" in claims.rebuild(c(None), {}, before(NEGATIVE))
+    assert "10 seeds, an estimate without a test" in claims.forest("N", r(-0.01, 0.01))
 
 
 def test_corrected_data_stand_beside_the_same_seeds():
     t, other = table(rng(7), n=10, groups={"wd": 0.10}, stale=0.12), table(rng(8), n=10, groups={"wd": -0.10}, stale=0.12)
-    four = lambda x: {a: x[a] for a in ("N", "F", "M-drift", "M-per")}
-    r = analysis.corrected(four(other), four(t))
+    r = analysis.beside_original(other, t)
+    assert set(r) == {"H1", "HR", "H2", "H3", "H5", "H2m", "H3m"}
     assert r["HR"]["sign_differs"] and not r["H1"]["sign_differs"] and r["HR"]["original"]["mean"] > 0.05
-    text = claims.corrected(r)
+    there, here = analysis.analyse(other), analysis.analyse(t)
+    text = claims.corrected(r, there, here, here)
     assert text[1].endswith("The sign differs.") and "the same 10 seeds on the original data" in text[0]
+    assert "pattern E (original, 10 seeds: A)" in text[-1] and "HR negative (original: positive)" in text[-1]
+    assert claims.corrected(r, here, here)[-1].endswith("Every hypothesis has the same outcome as on the original data with as many seeds.")
+    # a difference that comes from the number of seeds is not laid at the door of the labels (11.5)
+    weak = {"stale": 0.014, "groups": {"wd": 0.014}, "sd": 0.04}
+    long = analysis.analyse(table(rng(3), n=120, **weak))
+    first = analysis.analyse({a: {k: v[:40] for k, v in c.items()} for a, c in table(rng(3), n=120, **weak).items()})
+    assert long["hypotheses"]["HR"]["outcome"] == POSITIVE and first["hypotheses"]["HR"]["outcome"] == NOT_SHOWN
+    text = claims.corrected(r, first, first, long)
+    assert "the same outcome as on the original data with as many seeds" in text[-2]
+    assert "With all 120 seeds" in text[-1] and "HR positive (first 40: not shown)" in text[-1] and "not of the labels" in text[-1]
+    # failed runs of the scenario are not called a matter of the number of seeds (8.6)
+    lost = analysis.analyse(table(rng(3), n=100, **weak), planned=120)
+    text = " ".join(claims.corrected(r, first, first, lost))
+    assert lost["void"] and "With all its seeds the scenario itself is void" in text and "its first 40 seeds" in text and "matter of the number" not in text
+    # a void version is named, and the outcomes of the other are given (8.6)
+    void = analysis.analyse(t, planned=40)
+    text = claims.corrected(r, void, here)[-1]
+    assert void["void"] and "failed on the corrected data." in text and "On the original data: H1 positive" in text and "On the corrected data" not in text
+    assert claims.corrected({}, None, here)[-1] == "The corrected data have no usable run."
     same = deepcopy(t)
     same["M-drift"]["mcc post"][9] = np.nan  # the arm failed once on the corrected data: that seed leaves both sides
-    r = analysis.corrected(four(same), four(t))["HR"]
-    assert r["corrected"]["mean"] == r["original"]["mean"] and r["corrected"]["n"] == r["original"]["n"] == 9 and not r["sign_differs"]
+    r = analysis.beside_original(same, t)["HR"]
+    assert r["version"]["mean"] == r["original"]["mean"] and r["version"]["n"] == r["original"]["n"] == 9 and not r["sign_differs"]
+
+
+def test_the_synthesis_is_repeated_with_the_corrected_data():
+    s = world(dict.fromkeys(POOLED, 0.06), sd=0.02)
+    primary = analysis.synthesise(s)
+    same = claims.with_corrected(primary, analysis.synthesise(s), ["SC2"])
+    assert len(same) == 1 and same[0].endswith("Every claim rule that could be applied gives the same answer.")
+    other = {x: studied(x, 40 + i, stale=0.02, groups={"wd": -0.06}, sd=0.02) for i, x in enumerate(("SC2", "SC3", "SC4"))}
+    text = claims.with_corrected(primary, analysis.synthesise(s | other), list(other))[0]
+    assert "SC2, SC3, SC4 on the corrected data: pattern none" in text and "HR misses its rule, instead of: meets its rule (positive)" in text
+    # the same directions, but another group in front: the claim on attribution falls, and that is said
+    other = {x: studied(x, 40 + i, stale=0.10, groups={"wd": 0.03, "re": 0.05}, sd=0.02) for i, x in enumerate(("SC2", "SC3", "SC4"))}
+    again = analysis.synthesise(s | other)
+    assert primary["dominance"]["most"] and not again["dominance"]["dominance"]
+    text = claims.with_corrected(primary, again, list(other))[0]
+    assert "The attribution gives no group the largest share, instead of: gives most of the improvement to withdrawal" in text
+    # a void version and one without any run are named
+    void = analysis.analyse(table(rng(5), n=30, stale=0.08, groups={"wd": 0.06}, sd=0.02), 40)
+    text = claims.with_corrected(primary, analysis.synthesise(s | {"SC3": void}), ["SC2", "SC3"], ["SC4"])
+    assert any(x.startswith("Synthesis with the corrected data, HR: SC3 is left out") for x in text) and any("No usable run on the corrected data: SC4." in x for x in text)
+    # no synthesis is no rule that was missed (8.4)
+    four = {x: s[x] for x in ("SC2", "SC3", "SC4", "SC5")}
+    text = claims.with_corrected(analysis.synthesise(four), analysis.synthesise(four | {"SC2": void, "SC3": void}), ["SC2", "SC3"])[0]
+    assert "HR has no synthesis (fewer than three evaluable scenarios), instead of: meets its rule (positive)" in text and "misses its rule, instead of" not in text
+    assert "The attribution has no synthesis" in text
+    two = analysis.synthesise({x: s[x] for x in ("SC2", "SC3")})
+    text = claims.with_corrected(two, two, ["SC2"])[0]
+    assert "no claim rule could be applied" in text and "same answer" not in text
+
+
+# ---------------------------------------------------------------- further streams, other attacks, the whole study
+def test_the_unit_of_the_further_streams_is_the_stream():
+    """Streams that differ among themselves: the interval must be the one over the means of the streams,
+    not the much narrower one over all seeds."""
+    from scipy import stats as sp
+
+    shift = rng(5).normal(0, 0.05, 8)
+    tables = {f"SC6-{k}": table(rng(100 + k), n=5, sd=0.01, stale=0.05, groups={"wd": 0.03 + shift[k]}) for k in range(8)}
+    r = analysis.further(tables)["hypotheses"]["HR"]
+    means = [float(np.mean(t["M-drift"]["mcc post"] - t["F"]["mcc post"])) for t in tables.values()]
+    lo, hi = sp.t.interval(0.95, 7, np.mean(means), sp.sem(means))
+    assert r["n"] == 8 and r["mean"] == pytest.approx(np.mean(means)) and r["ci95"] == pytest.approx([lo, hi])
+    assert r["sd between streams"] == pytest.approx(np.std(means, ddof=1), rel=0.05) and r["sd between seeds"] == pytest.approx(0.01, rel=0.3)
+    seeds = analysis.estimate(np.concatenate([t["M-drift"]["mcc post"] - t["F"]["mcc post"] for t in tables.values()]))
+    assert hi - lo > 1.8 * (seeds["ci95"][1] - seeds["ci95"][0])
+    alike = analysis.further({f"SC6-{k}": table(rng(200 + k), n=5, sd=0.02) for k in range(8)})["hypotheses"]["HR"]
+    assert alike["sd between streams"] < 0.01  # what the seeds alone put into the means is taken out
+
+
+def test_streams_with_few_seeds_do_not_look_different():
+    """No spread between streams, four of them with one seed: the estimate, squared, must be 0 on average."""
+    r, excess = rng(9), []
+    for _ in range(400):
+        d = [r.normal(0, 0.04, n) for n in (5, 5, 5, 5, 1, 1, 1, 1)]
+        t = {f"s{k}": {a: {f"{m} {g}": x * (a == "M-drift") * (g == "post") for m in ("mcc", "mcsc", "coverage") for g in ("pre", "post")} | {"maintained": x + 1, "coverage pre": x + 1} for a in ARMS} for k, x in enumerate(d)}
+        got = analysis.further(t)["hypotheses"]["HR"]
+        excess.append(got["sd between streams"])
+    raw = np.sqrt(0.04**2 * np.mean([1 / 5, 1]))
+    assert np.mean(excess) < 0.4 * raw  # truncation at 0 leaves a little
+
+
+def test_interval_over_streams_covers_the_truth():
+    """1,000 made-up studies with spread between streams and between seeds: 95% of the intervals hold the true value."""
+    r, hit = rng(6), 0
+    d = 0.04 + r.normal(0, 0.03, (1000, 8, 1)) + r.normal(0, 0.04, (1000, 8, 5))
+    zero = {f"{m} {g}": np.zeros(5) for m in ("mcc", "mcsc") for g in ("pre", "post")} | {"coverage pre": np.ones(5), "maintained": np.ones(5)}
+    for study in d:
+        tables = {f"s{k}": dict.fromkeys(ARMS, zero) | {"M-drift": zero | {"mcc post": x}} for k, x in enumerate(study)}
+        lo, hi = analysis.further(tables)["hypotheses"]["HR"]["ci95"]
+        hit += lo < 0.04 < hi
+    assert abs(hit / 1000 - 0.95) < 3 * np.sqrt(0.95 * 0.05 / 1000)
+
+
+def test_no_wider_claim_without_the_further_streams():
+    s = world(dict.fromkeys(POOLED, 0.06), sd=0.02)
+    assert analysis.synthesise_direction(s, "HR")["wider"]["second dataset"]
+    s["SC6"]["further"] = repeated("SC6", stale=0.02, groups={"wd": 0.0}, sd=0.02)  # the effect was one of that stream alone
+    primary, _, text = headline(s)
+    d = primary["directions"]["HR"]
+    assert d["meets"] == POSITIVE and not d["wider"]["second dataset"] and d["wider"]["natural"] and d["wider"]["not confirmed"] == ["SC6"]
+    assert "CSE-CIC-IDS2018, there confirmed" not in next(x for x in text if x.startswith("Pattern "))
+    assert any(x.startswith("HR: SC6 showed it on its own stream, but its further streams did not confirm it.") for x in text)
+    own = " ".join(claims.scenario("SC6", s["SC6"]))
+    assert "HR, positive, was shown on the one stream of SC6. The further streams did not confirm it (" in own and "Not confirmed is not refuted" in own
+    assert "point the other way" not in own and "holds for the one stream" not in own
+    # further streams that contradict: said beside the scenario and in the headline (11.7)
+    s["SC6"]["further"] = repeated("SC6", stale=0.05, groups={"wd": -0.06}, sd=0.02)
+    primary, _, text = headline(s)
+    assert primary["directions"]["HR"]["wider"]["reversed"] == ["SC6"] and any(x.startswith("HR: the further streams of SC6 point the other way") for x in text)
+    assert "They point the other way, with an interval that leaves out 0." in " ".join(claims.scenario("SC6", s["SC6"]))
+    s["SC6"].pop("further")
+    assert not analysis.synthesise_direction(s, "HR")["wider"]["second dataset"]
+
+
+def test_too_few_or_idle_further_streams_confirm_nothing():
+    few = repeated("SC6", streams=5, stale=0.08, groups={"wd": 0.06}, sd=0.02)
+    assert few["hypotheses"]["HR"]["status"] == "too few streams" and len(few["without a usable run"]) == 3
+    a = studied("SC6", 12, stale=0.08, groups={"wd": 0.06}, sd=0.02)
+    assert analysis.confirmed(a, "HR", POSITIVE) and not analysis.confirmed(a, "HR", NEGATIVE) and analysis.confirmed(a, "H3", "equivalent")
+    assert not analysis.confirmed(a | {"further": few}, "HR", POSITIVE)
+    tables = {x: table(rng(k), n=5, stale=0.08, groups={"wd": 0.06}) for k, x in enumerate(FURTHER["SC6"])}
+    for t in tables.values():
+        t["M-drift"]["maintained"][:3] = 0
+    idle = analysis.further(tables)
+    assert idle["hypotheses"]["HR"]["status"] == "not evaluable" and idle["hypotheses"]["H1"]["status"] == "tested"
+    assert "On the further streams, HR: not evaluable (the drift signal did not lead to maintenance)." in claims.further("SC6", a | {"further": idle})
+    nothing = analysis.further(dict.fromkeys(FURTHER["SC6"]))
+    assert not analysis.confirmed({"further": nothing}, "HR", POSITIVE) and "0 of the 40 planned runs are usable" in claims.further("SC6", a | {"further": nothing})[0]
+
+
+def test_further_streams_in_which_nothing_happened_confirm_nothing():
+    a = studied("SC6", 12, stale=0.08, groups={"wd": 0.06}, sd=0.02)
+    # equivalence without a gain in the further streams is trivial there, as it is in the scenario (8.4, 4)
+    calm = repeated("SC6", sd=0.02)
+    assert calm["hypotheses"]["H3"]["ci90"][1] < 0.03 and not analysis.confirmed(a | {"further": calm}, "H3", "equivalent")
+    assert "so equivalence would be trivial" in " ".join(claims.further("SC6", a | {"further": calm}))
+    # eight equal means show no equivalence
+    t = table(rng(1), n=5, stale=0.08, groups={"wd": 0.06}, sd=0.02)
+    equal = analysis.further(dict.fromkeys(FURTHER["SC6"], t))
+    assert equal["hypotheses"]["H3"]["se"] == 0 and not analysis.confirmed(a | {"further": equal}, "H3", "equivalent")
+    # H5 on rules that were never maintained is not about the maintained hybrid (8.2)
+    loss = {"stale": 0.10, "groups": {"wd": 0.03}, "neural": 0.0, "sd": 0.02}
+    b, tables = studied("SC6", 13, **loss), {x: table(rng(300 + k), n=5, **loss) for k, x in enumerate(FURTHER["SC6"])}
+    assert b["hypotheses"]["H5"]["outcome"] == NEGATIVE and analysis.confirmed(b | {"further": analysis.further(tables)}, "H5", NEGATIVE)
+    for x in tables.values():
+        x["M-drift"]["maintained"][:] = 0
+    idle = b | {"further": analysis.further(tables)}
+    assert idle["further"]["hypotheses"]["H5"]["status"] == "tested" and not analysis.confirmed(idle, "H5", NEGATIVE)
+    assert "and confirms nothing" in " ".join(claims.further("SC6", idle))
+
+
+def test_further_streams_confirm_only_the_same_comparison():
+    """HR and H2 are 'over frozen rules' only where there were rules (8.2, 11.7)."""
+    s, tables = world(dict.fromkeys(POOLED, 0.06), sd=0.02), {}
+    for scenario in ("SC6", "SC7"):
+        tables = {x: table(rng(600 + k), n=5, stale=0.08, groups={"wd": 0.06}, sd=0.02) for k, x in enumerate(FURTHER[scenario])}
+        for t in tables.values():
+            t["F"]["coverage pre"][:] = 0.001
+        s[scenario]["further"] = analysis.further(tables)
+    a = s["SC6"]
+    assert a["further"]["hypotheses"]["HR"]["status"] == "tested" and a["further"]["hypotheses"]["H1"]["status"] == "not evaluable"
+    assert not any(analysis.confirmed(a, h, a["hypotheses"][h]["outcome"]) for h in ("HR", "H2")) and analysis.confirmed(a, "H3", "equivalent")
+    own = " ".join(claims.scenario("SC6", a))
+    assert "The further streams cannot confirm it, because there the comparison is not with frozen rules, but with a detector with almost no initial rules" in own
+    assert "On the further streams, H1: not evaluable (no effective initial rule layer)." in own and "confirm the outcome of H3" in own
+    primary, _, text = headline(s)
+    assert primary["directions"]["HR"]["meets"] == POSITIVE and not primary["directions"]["HR"]["wider"]["second dataset"]
+    assert any(x.startswith("HR: SC6 showed it on its own stream, but its further streams cannot confirm it, because there the comparison") for x in text)
+    # if both lacked rules, it is the same comparison again
+    t = table(rng(12), stale=0.08, groups={"wd": 0.06}, sd=0.02)
+    t["F"]["coverage pre"][:] = 0.001
+    assert analysis.confirmed(analysis.analyse(t) | {"further": a["further"]}, "HR", POSITIVE)
+
+
+def test_streams_without_maintenance_neither_confirm_nor_contradict_h5():
+    s = {x: studied(x, 20 + i, groups={"wd": 0.06}, neural=-0.05, sd=0.02) for i, x in enumerate(POOLED)}
+    tables = {x: table(rng(700 + k), n=5, groups={"wd": 0.06}, neural=0.10, sd=0.02) for k, x in enumerate(FURTHER["SC5"])}
+    for t in tables.values():
+        t["M-drift"]["maintained"][:] = 0
+    s["SC5"]["further"] = analysis.further(tables)
+    primary, _, text = headline(s)
+    assert primary["directions"]["H5"]["meets"] == POSITIVE and primary["directions"]["H5"]["wider"]["reversed"] == ["SC5"]
+    said = next(x for x in text if x.startswith("H5: the further streams of SC5 point the other way"))
+    assert "But there the rules were mostly not maintained, so they answer another question." in said and "against the claim" not in said
+    # the mirror case: maintained there, but not on the scenario's own stream
+    t = table(rng(12), groups={"wd": 0.06}, neural=0.10, sd=0.02)
+    t["M-drift"]["maintained"][:] = 0
+    b = analysis.analyse(t) | {"further": repeated("SC6", groups={"wd": 0.06}, neural=0.10, sd=0.02)}
+    assert b["hypotheses"]["H5"]["outcome"] == NEGATIVE and not analysis.confirmed(b, "H5", NEGATIVE)
+    assert "cannot confirm it, because on its own stream the rules were mostly not maintained" in " ".join(claims.further("SC6", b))
+
+
+def test_one_further_stream_gives_no_interval_and_no_word_on_gains():
+    a = studied("SC6", 12, stale=0.08, groups={"wd": 0.06}, sd=0.02)
+    one = analysis.further({x: table(rng(1), n=5, stale=0.08, groups={"wd": 0.06}, sd=0.02) if not k else None for k, x in enumerate(FURTHER["SC6"])})
+    text = " ".join(claims.further("SC6", a | {"further": one}))
+    assert "H3, equivalent, was shown on the one stream of SC6. The further streams did not confirm it (too few streams)." in text and "trivial" not in text
+
+
+def test_what_a_constant_value_is_constant_over():
+    say = claims._value
+    assert say(analysis.estimate([0.063] * 8), "stream") == "+0.063 in every stream" and say(analysis.estimate([0.063] * 3)) == "+0.063 in every seed"
+    assert say(analysis.estimate([0.063])) == "+0.063 from one seed, without an interval" and say(analysis.estimate([])) == "no value"
+    a = analysis.analyse(table(rng(5), sd=0.4))
+    a |= {"across": analysis.across({"SC2": a})["SC2"]}
+    assert claims.whole_study(a)[0].startswith("Adjusted over all six") and "no test of this scenario rejects" in claims.whole_study(a)[0]
+
+
+def test_lost_runs_and_the_deciding_interval_are_reported():
+    a = studied("SC6", 12, stale=0.08, groups={"wd": 0.06}, sd=0.02)
+    tables = {x: table(rng(70 + k), n=5, stale=0.08, groups={"wd": 0.06}, sd=0.03) for k, x in enumerate(FURTHER["SC6"])}
+    for x in list(tables)[:4]:
+        tables[x] = {arm: {k: v[:1] for k, v in c.items()} for arm, c in tables[x].items()}
+    text = claims.further("SC6", a | {"further": analysis.further(tables)})
+    assert "24 of the 40 planned runs are usable" in text[0]
+    assert text[0].count("90% interval [") == 2  # H3 and H3m are decided by it (11.7)
+    void = analysis.analyse(table(rng(5), n=30, stale=0.08, groups={"wd": 0.06}, sd=0.02), 40) | {"further": a["further"]}
+    said = " ".join(claims.scenario("SC6", void))  # a void scenario is still described (8.6)
+    assert "Further streams: 8 of 8" in said and "confirm" not in said
+
+
+def test_the_synthesis_over_the_further_streams():
+    s = world(dict.fromkeys(POOLED, 0.06), sd=0.02)
+    found = analysis.synthesise_over_streams(s)
+    assert found["HR"]["over streams"] == ["SC5", "SC6", "SC7"] and found["HR"]["meets"] == POSITIVE and found["H3"]["within the margin"]
+    r = s["SC6"]["further"]["hypotheses"]["HR"]
+    plain = analysis.consistent_direction({x: s[x]["hypotheses"]["HR"] for x in ("SC2", "SC3", "SC4")} | {x: s[x]["further"]["hypotheses"]["HR"] for x in ("SC5", "SC6", "SC7")})
+    assert found["HR"]["pooled"] == plain["pooled"] and r["n"] == 8
+    s["SC6"]["further"] = repeated("SC6", streams=5, stale=0.08, groups={"wd": 0.06}, sd=0.02)  # too few: its own stream stays
+    found = analysis.synthesise_over_streams(s)
+    text = " ".join(claims.over_streams(found))
+    assert found["HR"]["one stream only"] == {"SC6": "too few streams"} and "SC5, SC7 enter with the mean of their further streams" in text and "sets no headline" in text
+    assert "because too few further streams have a usable run: H1: SC6; HR: SC6" in text and claims.over_streams({"HR": found["HR"] | {"over streams": []}}) == []
+
+
+def test_the_synthesis_over_streams_says_who_is_missing_and_why():
+    s = world(dict.fromkeys(POOLED, 0.06), sd=0.02)
+    tables = {x: table(rng(500 + k), n=5, stale=0.08, groups={"wd": 0.06}, sd=0.02) for k, x in enumerate(FURTHER["SC5"])}
+    for t in tables.values():
+        t["M-drift"]["maintained"][:] = 0
+    s["SC5"]["further"] = analysis.further(tables)  # 40 of 40 runs are usable, and nothing was maintained
+    void = analysis.analyse(table(rng(5), n=30, stale=0.08, groups={"wd": 0.06}, sd=0.02), 40)
+    s["SC6"] = void | {"further": s["SC6"]["further"]}
+    text = claims.over_streams(analysis.synthesise_over_streams(s))
+    assert any(x.startswith("With their own stream only, because the hypothesis is not evaluable on their further streams: HR: SC5") for x in text)
+    assert not any("too few further streams" in x for x in text) and "H1: SC6; HR: SC6" in next(x for x in text if x.startswith("Left out, because"))
+    # without a synthesis no rule is reported as met or missed
+    few = analysis.synthesise_over_streams({x: s[x] for x in ("SC5", "SC7")})
+    text = " ".join(claims.over_streams(few))
+    assert "H3: no synthesis" in text and "not within" not in text and "this gives" not in text
+
+
+def test_estimands_without_the_rows_that_training_knew():
+    t = table(rng(4), n=10, stale=0.06, groups={"wd": 0.05}, sd=0.01)
+    for c in t.values():
+        for g in ("pre", "post"):
+            c |= {f"new rows {g}, {m}": c[f"{k} {g}"] - 0.1 for m, k in (("mcc at the region's share", "mcc"), ("mcsc", "mcsc"))}
+            c |= {k: np.full(10, v) for k, v in ((f"new rows {g}, rows", 30.0), (f"rows {g}", 120.0), (f"new rows {g}, attacks", 3.0), (f"attacks {g}", 20.0))}
+    t["M-drift"]["new rows post, mcc at the region's share"] -= 0.05  # the gain was recognition only
+    got = analysis.secondary(t)["the estimands on rows unlike any training row"]
+    plain = {h: analysis.estimate(d) for h, d in analysis.estimands(t).items()}
+    assert got["H1"]["mean"] == pytest.approx(plain["H1"]["mean"]) and got["HR"]["mean"] == pytest.approx(plain["HR"]["mean"] - 0.05)
+    assert got["share of rows"]["post"]["all"]["mean"] == 0.25
+    said = claims.new_rows(got)[0]
+    assert "27.0% of the benign rows and 15.0% of the attack rows remain before the change, and 27.0% of the benign rows and 15.0% of the attack rows after it" in said
+    assert "HR " in said and "MCC depends on that share" in said and claims.new_rows({}) == []
+
+
+def test_holm_over_all_scenarios_covers_both_families():
+    s = {x: analysis.analyse(table(rng(i), stale=0.02, mcsc={"wd": 0.002 + 0.002 * i}, sd=0.05)) for i, x in enumerate(POOLED)}
+    got = analysis.across(s)
+    p = {(x, h): s[x]["hypotheses"][h]["p"] for x in POOLED for h in analysis.FAMILY_B}
+    order, still = sorted(p, key=p.get), True
+    for i, (x, h) in enumerate(order):
+        still = still and p[x, h] <= 0.05 / (12 - i)
+        assert got[x][h]["rejected"] == still
+    kept = [k for k in p if got[k[0]][k[1]]["rejected"]]
+    assert 0 < len(kept) < sum(s[x]["hypotheses"][h]["holm"]["rejected"] for x, h in p)  # it does make a difference here
+
+
+def test_labels_from_an_interval_are_outside_the_adjustment():
+    a = studied("SC6", 3, stale=0.08, groups={"wd": 0.08}, per=0.0, sd=0.02)
+    assert a["hypotheses"]["H3"]["outcome"] == "superior"
+    got = {h: {"rejected": False, "p_adjusted": 1.0} for h in a["hypotheses"]}
+    assert "H3 superior" in claims.whole_study(a | {"across": got})[0] and "no test of this scenario rejects" in claims.whole_study(a | {"across": got})[0]
+
+
+def test_holm_over_all_scenarios():
+    """30 and 12 tests, whatever was run; never more than what a scenario rejects by itself."""
+    s = world(dict.fromkeys(POOLED, 0.06), sd=0.04)
+    s["SC3"] = analysis.analyse(table(rng(3), stale=0.018, sd=0.05))
+    s.pop("SC4")
+    got = analysis.across(s)
+    p = {(x, h): s[x]["hypotheses"][h]["p"] if x in s else 1.0 for x in POOLED for h in analysis.FAMILY_A}
+    order, still = sorted(p, key=p.get), True
+    for i, (x, h) in enumerate(order):  # Holm written out a second time
+        still = still and p[x, h] <= 0.05 / (30 - i)
+        assert got[x][h]["rejected"] == still
+        assert not still or s[x]["hypotheses"][h]["holm"]["rejected"]
+    assert not any(r["rejected"] for r in got["SC4"].values())
+    assert s["SC3"]["hypotheses"]["H1"]["holm"]["rejected"] and not got["SC3"]["H1"]["rejected"]
+    text = claims.whole_study(s["SC3"] | {"across": got["SC3"]})[0]
+    assert text.startswith("Adjusted over all six confirmatory scenarios as well") and "H1" in text
+
+
+def test_other_attacks_stand_beside_the_scenario():
+    t = table(rng(7), n=10, stale=0.12, groups={"wd": 0.10}, sd=0.02)
+    quiet = table(rng(8), n=10, stale=-0.05, groups={"wd": -0.02}, sd=0.02)
+    found = {"botnet": {"blocked": analysis.blocked(quiet), "hypotheses": analysis.beside_original(quiet, t)}}
+    text = claims.other_attacks(found)
+    assert text[0].startswith("With botnet as the new attack, 10 seeds: H1 -0.0") and "The sign differs for H1, HR" in text[0]
+    assert all(f"{h} " in text[0] for h in ("H2", "H5", "H2m", "H3m")) and text[0].count("(scenario: ") == 7  # beside the scenario (11.8)
+    assert claims.other_attacks({"hoic": None}) == ["With hoic as the new attack: no usable run."]
+    assert claims.other_attacks({}) == []
+
+
+# ---------------------------------------------------------------- what the fifth reading missed in the sentences
+def test_the_interval_that_matches_the_test_stands_beside_the_other():
+    a = analysis.analyse(table(rng(21), stale=0.06, groups={"wd": 0.03, "add": 0.03}, sd=0.04))
+    r = a["hypotheses"]["H5"]
+    assert r["outcome"] == NOT_SHOWN and r["test_interval"]["level"] == 0.975  # H2 stopped the procedure at 0.025
+    text = claims.scenario("SC2", a)
+    said = next(x for x in text if "No detection loss against the detector alone was shown" in x)
+    assert "the interval that matches the test, 97.5%, is [" in said
+    every = next(x for x in text if x.startswith("Every tested hypothesis: "))
+    assert all(f"{h} " in every for h in a["hypotheses"]) and "H1 positive, +0.0" in every
+
+
+def test_shares_are_given_whatever_the_rule_says_and_name_what_was_not_pooled():
+    s = world(dict(zip(POOLED, (0.08, -0.08, 0.08, -0.08, 0.08, -0.08))), sd=0.02)
+    primary, _, text = headline(s)
+    assert primary["directions"]["H2"]["meets"] is None
+    assert any(x.startswith("Withdrawal against addition, in Shapley credit for MCC, is heterogeneous or inconclusive (") for x in text)
+    shares = next(x for x in text if x.startswith("Division of the difference between maintained and frozen rules"))
+    assert "Reactivation can act only on rules that another group has withdrawn" in shares
+    zero = {"n": 40, "missing": 0, "mean": 0.0, "sd": 0.0, "se": 0.0, "ci95": [0.0, 0.0]}
+    s["SC5"]["attribution"]["shapley"]["re"] = zero
+    assert "(without SC5 with 0 in every seed)" in claims.four_shares(analysis.synthesise(s)["dominance"])
+    for x in s.values():
+        x["attribution"]["shapley"]["re"] = zero
+    assert "varies in fewer than three scenarios (SC2 0, SC3 0" in claims.four_shares(analysis.synthesise(s)["dominance"])
+
+
+def test_why_an_equivalence_was_missed_and_where_maintenance_lost():
+    s = world(dict.fromkeys(POOLED, 0.06), sd=0.03)
+    s["SC4"] = analysis.analyse(table(rng(5), sd=0.03, groups={"wd": 0.06}, per=0.0))
+    text = next(x for x in headline(s)[2] if x.startswith("Whether signal-timed and scheduled maintenance are equivalent within ±0.03 MCC"))
+    assert "90% interval [" in text and "in SC4" in text and "one of the two was better by its own test in SC4" in text
+    worse = headline({k: studied(k, i + 90, stale=0.05, groups={"wd": -0.10}, sd=0.02) for i, k in enumerate(POOLED)})[2]
+    said = next(x for x in worse if x.startswith("Timing rule maintenance"))
+    assert "showed no measurable gain" in said and "signal-timed maintenance made it worse in SC2, SC3, SC4, SC5, SC6, SC7." in said
 
 
 def test_small_values_keep_their_sign_and_size():
@@ -527,8 +894,13 @@ def test_secondary_and_factor_estimates():
     assert s["the estimands on PR-AUC"]["HR"]["mean"] == pytest.approx(np.mean(t["M-drift"]["ap post"] - t["F"]["ap post"]))
     phi = s["Shapley values, mcc post"]
     assert sum(v["mean"] for v in phi.values()) == pytest.approx(s["M-drift - F"]["mcc"]["mean"])
-    f = analysis.factor({a: t[a] for a in ("N", "F", "M-drift", "M-per")}, t)
+    f = analysis.factor({a: dict(t[a]) for a in ("N", "F", "M-drift", "M-per")}, t)
     assert f["mcc"]["M-drift, level minus reference"]["mean"] == 0 and f["H1"]["level minus reference"]["mean"] == 0
+    # a factor that leaves N alone: its contrasts with N are given (RQ5), its own change of 0 is not
+    level = {"N": t["N"]} | {a: {k: v + 0.01 for k, v in t[a].items()} for a in ("F", "M-drift", "M-per")}
+    f = analysis.factor(level, t)
+    assert f["mcc"]["M-drift - N, level minus reference"]["mean"] == pytest.approx(0.01) and f["H1"]["level minus reference"]["mean"] == pytest.approx(0, abs=1e-12)
+    assert "N, level" not in f["mcc"] and "N - F, level" in f["mcc"]
 
 
 # ---------------------------------------------------------------- seeds and early check

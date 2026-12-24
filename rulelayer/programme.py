@@ -25,9 +25,12 @@ import numpy as np
 from . import analysis, blinded, claims, outcomes
 from .analysis import POOLED
 from .lifecycle import GROUP_OF, REBUILT
-from .run import CORE_ARMS, ROOT, SHARED, design_of, frozen_code, many, role
-from .settings import COALITIONS, CONFIRMATORY_ARMS, FIRST_SEEDS, GROUPS, KNOCKOUTS, MAX_SEEDS, REFERENCE_SEEDS, SCENARIOS, coalition_name
-from .store import Results, Sealed, code_hash, read_arrays, without_nan, write_json
+from .run import CORE_ARMS, ROOT, SHARED, arms_of, design_of, frozen_code, many, role, version_of
+from .settings import (
+    COALITIONS, CONFIRMATORY_ARMS, FIRST_SEEDS, FURTHER, FURTHER_SEEDS, GROUPS, KNOCKOUTS, MAX_SEEDS, NEW_ATTACKS, REFERENCE_SEEDS,
+    SCENARIOS, coalition_name,
+)  # fmt: skip
+from .store import Results, Sealed, code_hash, read_arrays, run_hash, without_nan, write_json
 
 STUDY = ("SC1",) + POOLED
 CHECK = ("EC1", "EC2")
@@ -38,11 +41,16 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def names(store) -> dict:
-    """{SC1: name of the scenario in this programme}. A programme called synthetic-... is a rehearsal
-    with made-up streams, and with small ones if "small" is in its name."""
+def name_in(store, r) -> str:
+    """Name of a scenario in this programme. A programme called synthetic-... is a rehearsal with made-up
+    streams, and with small ones if "small" is in its name."""
     made_up, small = store.root.name.startswith("synthetic"), "small" in store.root.name
-    return {r: f"SYN-{r}{'-small' if small else ''}" if made_up else r for r in STUDY + CHECK}
+    return f"SYN-{r}{'-small' if small else ''}" if made_up else r
+
+
+def names(store) -> dict:
+    """{SC1: its name in this programme}, without the further streams."""
+    return {r: name_in(store, r) for r in STUDY + CHECK}
 
 
 def _sum(statuses) -> str:
@@ -54,12 +62,14 @@ def _sum(statuses) -> str:
 def _sound(store, statuses) -> list:
     """Integrity and isolation of a set of runs. Returns what is wrong."""
     wrong = []
-    if len({s["code_sha256"] for s in statuses}) > 1:
+    # An error found later in the part that only reads the runs can be corrected in the open: the program is
+    # frozen again, and the runs stand, because the part that made them is the same (9).
+    if len({s["run_sha256"] for s in statuses}) > 1:
         wrong.append("the runs were made by more than one version of the code")
-    if any(s["code_sha256"] != frozen_code() for s in statuses if s["scenario"] in SCENARIOS):
-        wrong.append("a run was not made by the frozen code")
-    if any(s["code_sha256"] != code_hash() for s in statuses):
-        wrong.append("this program is not the one that made the runs")
+    if any(s["run_sha256"] != run_hash() for s in statuses):
+        wrong.append("the part of this program that makes the runs is not the one that made them")
+    if any(s["scenario"] in SCENARIOS for s in statuses) and frozen_code() != code_hash():
+        wrong.append("this program is not the frozen one")
     seen = {}
     for s in statuses:
         name = f"{s['scenario']} {s['job']} {s['seed']}"
@@ -202,8 +212,12 @@ def planned(store) -> dict:
             out[scenario, "check"] = _seeds(scenario, FIRST_SEEDS)
             continue
         out[scenario, "primary"] = _seeds(scenario, numbers.get(scenario, {}).get("n_final", FIRST_SEEDS))
-        for job in OWN + (("corrected",) if r in ("SC1", "SC2", "SC3", "SC4") else ()):
+        for job in OWN + tuple(f"new-{a}" for a in NEW_ATTACKS.get(r, ())):
             out[scenario, job] = _seeds(scenario, REFERENCE_SEEDS)
+        if r in ("SC1", "SC2", "SC3", "SC4"):
+            out[scenario, "corrected"] = _seeds(scenario, FIRST_SEEDS)
+    for r in STUDY:
+        out |= {(name_in(store, x), "further"): _seeds(name_in(store, x), FURTHER_SEEDS) for x in FURTHER.get(r, ())}
     return out
 
 
@@ -212,10 +226,8 @@ def _expected_arms(status) -> dict:
     job, first = status["job"], SCENARIOS[role(status["scenario"])].first_seed
     if job == "forest":
         return {}
-    if job == "check":
-        return {"core": ("N", "F")}
     if job != "primary":
-        return {"core": ("N", "F", "M-drift", "M-per")}
+        return {"core": arms_of(job)}
     three = ("F", "M-drift", "M-per")
     out = {"core": CORE_ARMS, "lambda-0.7": three, "lambda-0.9": three}
     if status["seed"] - first < REFERENCE_SEEDS:
@@ -279,16 +291,16 @@ def _inside(store, status) -> list:
 
 def _streams(store, scenario, jobs) -> list:
     """Every run read the stream that the manifest records."""
-    seen = {(s["job"] == "corrected"): set() for job in jobs for s in store.runs(scenario, job)}
+    seen = {version_of(job): set() for job in jobs}
     for job in jobs:
         for s in store.runs(scenario, job):
             if s["state"] == "done":
-                seen[job == "corrected"].add(s["stream_sha256"])
+                seen[version_of(job)].add(s["stream_sha256"])
     out = [f"{scenario}: runs read different data" for v in seen.values() if len(v) > 1]
     if scenario in SCENARIOS:
         from .scenarios import recorded_hash
 
-        out += [f"{scenario}: the data are not those of the manifest" for c, v in seen.items() if v and v != {recorded_hash(scenario, c)}]
+        out += [f"{scenario}: the data are not those of the manifest" for x, v in seen.items() if v and v != {recorded_hash(scenario, x)}]
     return out
 
 
@@ -310,8 +322,10 @@ def verify(store) -> dict:
     checks["nothing but interrupted runs was set aside"] = [
         f"{s['scenario']} {s['job']} {s['seed']}: {s['state']}" for s in store.attempts() if s["state"] != "interrupted" and s["job"] != "check"
     ]
-    checks["one set of library versions"] = [] if len({json.dumps(s["versions"], sort_keys=True) for s in everything}) <= 1 else ["several"]
-    checks["the data are those of the manifest"] = [x for sc in names(store).values() for x in _streams(store, sc, sorted({j for s, j in plan if s == sc}))]
+    # an update of the operating system in the course of the runs is reported, and is no fault
+    libraries = {json.dumps({k: v for k, v in s["versions"].items() if k != "system"}, sort_keys=True) for s in everything}
+    checks["one set of library versions"] = [] if len(libraries) <= 1 else ["several"]
+    checks["the data are those of the manifest"] = [x for sc in dict.fromkeys(s for s, _ in plan) for x in _streams(store, sc, sorted({j for s, j in plan if s == sc}))]
     numbers = store.note("seed-numbers") or {}
     checks["one upper limit for the numbers of seeds"] = ["several"] if len({x["n_max"] for x in numbers.values()}) > 1 else []
     checks["the numbers of seeds follow the rule"] = closed or [
@@ -341,6 +355,7 @@ def verify(store) -> dict:
         "failed": [{k: s[k] for k in ("scenario", "job", "seed", "error")} for s in everything if s["state"] == "failed"],
         "arms_failed": [{"scenario": s["scenario"], "job": s["job"], "seed": s["seed"], "arms": s["arms_failed"]} for s in everything if s.get("arms_failed")],
         "set_aside": [{k: s[k] for k in ("scenario", "job", "seed", "state", "error")} for s in store.attempts()],
+        "programs": sorted({s["code_sha256"] for s in everything}), "systems": sorted({s["versions"].get("system", "") for s in everything}),
         "n_max": sorted({x["n_max"] for x in numbers.values()}), "early_check": early and early["verdict"],
         "sealed_sha256": _sum(everything), "records_sha256": before, "files": files,
     }  # fmt: skip
@@ -350,13 +365,14 @@ def verify(store) -> dict:
 
 # ------------------------------------------------------------------ Stage 7
 def _numbers(o, prefix="") -> dict:
-    """Every single number in an outcome, by its path. Lists are left out."""
+    """Every single number in an outcome, by its path. Lists are left out. A value that is not available
+    stays as NaN, so that it is counted as missing also if no seed has it."""
     out = {}
     for k, v in o.items():
         if isinstance(v, dict):
             out |= _numbers(v, f"{prefix}{k}/")
-        elif isinstance(v, (int, float)) and not isinstance(v, bool):
-            out[prefix + k] = float(v)
+        elif v is None or isinstance(v, (int, float)) and not isinstance(v, bool):
+            out[prefix + k] = np.nan if v is None else float(v)
     return out
 
 
@@ -391,7 +407,9 @@ def describe(runs: list, arm: str) -> dict:
 
 def _level(store, scenario, job, base: dict) -> tuple:
     """Runs of a job of its own, on the seeds that the primary runs have as well."""
-    level = {s["seed"]: store.outcomes(s, "analysis") for s in store.runs(scenario, job) if s["state"] == "done"}
+    runs = store.runs(scenario, job)  # with all 18 arms, only runs in which every one of them ended (8.6)
+    runs = _usable(runs) if len(arms_of(job)) == len(CONFIRMATORY_ARMS) else [s for s in runs if s["state"] == "done"]
+    level = {s["seed"]: store.outcomes(s, "analysis") for s in runs}
     seeds = sorted(set(level) & set(base))
     return [level[x] for x in seeds], [base[x] for x in seeds]
 
@@ -402,10 +420,12 @@ def one_scenario(store, scenario) -> dict:
     n = store.note("seed-numbers")[scenario]
     runs = store.runs(scenario, "primary")
     opened = {s["seed"]: store.outcomes(s, "analysis") for s in runs if s["state"] == "done"}
-    counted = [opened[s["seed"]] for s in _usable(runs)]
+    usable = {s["seed"]: opened[s["seed"]] for s in _usable(runs)}
+    counted = list(usable.values())  # may be empty: then the scenario is void and only described (8.6)
     core = [o["core"] for o in opened.values()]
     everyone = table(list(opened.values()))
-    tests = analysis.analyse(table(counted), n["n_final"])
+    full = lambda runs: analysis.outcomes_to_table([o["core"] for o in runs], CONFIRMATORY_ARMS)
+    tests = analysis.analyse(full(counted), n["n_final"])
     out = {
         "tests": tests, "underpowered": n["underpowered"],
         "failed_seeds": [{"seed": s["seed"], "error": s["error"], "arms": s.get("arms_failed")} for s in runs if s["state"] == "failed" or s["arms_failed"]],
@@ -416,33 +436,50 @@ def one_scenario(store, scenario) -> dict:
             for m in ("core", "provenance-P1o", "provenance-P2")  # by origin of the rules
         },
         "arms": {a: describe(core, a) for a in CORE_ARMS},
-        "by_seed": analysis.by_seed(table(counted), [s["seed"] for s in _usable(runs)]),
+        "by_seed": analysis.by_seed(full(counted), list(usable)),
         "detector": {
             "updates": analysis.estimate([len(o["detector"]["updates"]) for o in opened.values()]),
             "initial rules": analysis.estimate([o["detector"]["admitted"] for o in opened.values()]),
             "first update after the boundary": analysis.estimate(
                 [next((u["after_boundary"] for u in o["detector"]["updates"] if u["after_boundary"] >= 0), np.nan) for o in opened.values()]),
-            "seconds": {k: analysis.estimate([o["detector"]["seconds"][k] for o in opened.values()]) for k in next(iter(opened.values()))["detector"]["seconds"]},
+            "seconds": {k: analysis.estimate([o["detector"]["seconds"][k] for o in opened.values()]) for k in next(iter(opened.values()), {"detector": {"seconds": {}}})["detector"]["seconds"]},
             "whole run": {k: analysis.estimate([o["cost"][k] for o in opened.values()]) for k in ("wall_seconds", "cpu_seconds")},
         },
     }  # fmt: skip
     # factors: each against its reference on the same seeds (6)
     first = [o for x, o in sorted(opened.items()) if x < SCENARIOS[role(scenario)].first_seed + REFERENCE_SEEDS and all(m in o for m in SHARED)]
     out["factors"] = {}
+    # an arm that a factor cannot touch keeps its outcomes: N under all of these, F where the initial rules stay
+    whole = lambda level, base, same=("N",): {a: base[a] for a in same if a in base and a not in level} | level
     if first:
-        origin = table(first, "provenance-P1o")
-        out["factors"]["provenance: P2 against P1 without fidelity"] = analysis.factor(table(first, "provenance-P2"), origin)
-        out["factors"]["provenance: P1 without fidelity against P1"] = analysis.factor(origin, table(first))
+        reference = table(first)
+        origin = whole(table(first, "provenance-P1o"), reference)
+        out["factors"]["provenance: P2 against P1 without fidelity"] = analysis.factor(whole(table(first, "provenance-P2"), reference), origin)
+        out["factors"]["provenance: P1 without fidelity against P1"] = analysis.factor(origin, reference)
         for m in ("accept-all", "horizon-5000", "horizon-15000"):
-            out["factors"][m] = analysis.factor(table(first, m), table(first))
+            out["factors"][m] = analysis.factor(whole(table(first, m), reference, ("N", "F")), reference)
     for m in ("lambda-0.7", "lambda-0.9"):
-        out["factors"][m] = analysis.factor(table(list(opened.values()), m), everyone)
-    for job in ("latency-0", "latency-10000", "detector-B2", "corrected"):
+        out["factors"][m] = analysis.factor(whole(table(list(opened.values()), m), everyone), everyone)
+    for job in ("latency-0", "latency-10000", "detector-B2"):
         level, base = _level(store, scenario, job, opened)
         if level:
             out["factors"][job] = analysis.factor(table(level), table(base))
-            if job == "corrected":
-                out["corrected"] = analysis.corrected(table(level), table(base))
+    # other versions of the stream, with all hypotheses (end of 11.5, 11.8), and further streams (11.7)
+    if store.runs(scenario, "corrected"):
+        alone = [store.outcomes(s, "analysis") for s in _usable(store.runs(scenario, "corrected"))]
+        as_many = [o for x, o in usable.items() if x < SCENARIOS[role(scenario)].first_seed + FIRST_SEEDS]
+        out["tests on the corrected data"] = analysis.analyse(full(alone), FIRST_SEEDS) if alone else None
+        out["tests on the original data, as many seeds"] = analysis.analyse(full(as_many), FIRST_SEEDS)  # like with like (11.5)
+        level, base = _level(store, scenario, "corrected", usable)
+        out["corrected"] = analysis.beside_original(full(level), full(base)) if level else {}
+    out["other attacks"] = {}
+    for attack in NEW_ATTACKS.get(role(scenario), ()):
+        level, base = _level(store, scenario, f"new-{attack}", usable)
+        t = full(level)
+        out["other attacks"][attack] = {"blocked": analysis.blocked(t), "hypotheses": analysis.beside_original(t, full(base))} if level else None
+    if role(scenario) in FURTHER:
+        runs_of = lambda x: [store.outcomes(s, "analysis") for s in _usable(store.runs(name_in(store, x), "further"))]
+        tests["further"] = analysis.further({x: full(o) if (o := runs_of(x)) else None for x in FURTHER[role(scenario)]})
     out["thresholds chosen again"] = {
         lam: {a: analysis.estimate([o["reselected"][lam][a]["post"] if o["reselected"][lam][a]["post"] is not None else np.nan for o in opened.values() if a in o["reselected"][lam]])
               for a in ("F", "M-drift", "M-per")}
@@ -455,6 +492,22 @@ def one_scenario(store, scenario) -> dict:
         forest = analysis.outcomes_table_of_forest([o["forest"] for o in level])
         out["forest"] = analysis.against_forest(table(base), forest)
         out["forest_scores"] = {k: analysis.estimate(v) for k, v in forest.items()}
+    return out
+
+
+def _history(store, record) -> list:
+    """Which program made the runs and which one reads them. An earlier report by another program is kept."""
+    now, old = code_hash(), store.root / "results.json"
+    if old.exists() and (before := json.loads(old.read_text("utf-8"))["code_sha256"]) != now:
+        for name in ("results.json", "claims.md"):
+            if (store.root / name).exists():
+                (store.root / name).replace(store.root / f"earlier-{before[:8]}-{name}")
+    out = [f"This report was written by the program {now[:8]}."]
+    if record["programs"] != [now]:
+        out.append(f"The runs were made by {', '.join(p[:8] for p in record['programs'])}. The part of the program that makes the runs is the same; the rest was changed later, for the reason in the decision log.")
+    out += [f"An earlier report by another version of the program is kept: {p.name}." for p in sorted(store.root.glob("earlier-*-claims.md"))]
+    if len(record["systems"]) > 1:
+        out.append(f"The operating system changed in the course of the runs: {'; '.join(record['systems'])}.")
     return out
 
 
@@ -471,7 +524,15 @@ def analyse_all(store) -> dict:
     name = names(store)
     each = {r: one_scenario(store, name[r]) for r in STUDY}
     tests = {r: e["tests"] for r, e in each.items()}
+    for r, found in analysis.across(tests).items():
+        if r in tests:
+            tests[r]["across"] = found
     pooled = analysis.programme(tests)
+    both = [r for r, e in each.items() if r in POOLED and "corrected" in e]  # SC1 is not in this synthesis (8.4)
+    again = {r: t for r in both if (t := each[r]["tests on the corrected data"])}
+    if again:
+        pooled["with the corrected data"] = analysis.synthesise(tests | again)
+    pooled["over the further streams"] = analysis.synthesise_over_streams(tests)
     rebuilt, rebuilt_before = analysis.synthesise_rebuild(each), analysis.synthesise_rebuild(each, analysis.POOLED_BEFORE)
     early = {"verdict": store.note("early-check")["verdict"], "values": early_values(store, "analysis")}
     out = {"scenarios": each, "synthesis": pooled, "rebuild": rebuilt, "rebuild without the second dataset": rebuilt_before,
@@ -483,11 +544,17 @@ def analyse_all(store) -> dict:
         lines += [f"## {r}", ""] + [f"- {x}" for x in claims.scenario(r, e["tests"])] + [f"- {x}" for x in claims.beside(e)] + [""]
     lines += ["## Synthesis", ""]
     lines += [f"- {x}" for x in claims.headline(pooled["primary"], pooled["without the second dataset"], tests)]
+    if again:
+        lines += [f"- {x}" for x in claims.with_corrected(pooled["primary"], pooled["with the corrected data"], list(again), [r for r in both if r not in again])]
+    elif both:
+        lines += [f"- No usable run on the corrected data: {', '.join(both)}. The synthesis could not be repeated with them."]
+    lines += [f"- {x}" for x in claims.over_streams(pooled["over the further streams"])]
     lines += [f"- {claims.rebuild(rebuilt['mcc'], claims.rebuild_extra(rebuilt), rebuilt_before['mcc'])}"]
     lines += [f"- {x}" for x in claims.left_out("M-drift against M-reb", rebuilt["mcc"]["left_out"])]
-    ruled = [100 * each[s]["arms"]["M-drift"]["numbers"]["regions/post/coverage"]["mean"] for s in POOLED if s in each]
-    lines += [f"- Share of rows decided by rules after the change, with signal-timed maintenance: {min(ruled):.1f}% to {max(ruled):.1f}% by scenario."]
+    ruled = [100 * r["mean"] for s in POOLED if s in each and (r := each[s]["arms"]["M-drift"]["numbers"].get("regions/post/coverage"))]
+    lines += [] if not ruled else [f"- Share of rows decided by rules after the change, with signal-timed maintenance: {min(ruled):.1f}% to {max(ruled):.1f}% by scenario."]
     lines += ["", "## Early check", ""] + [f"- {x}" for x in claims.early_check(early["verdict"], early["values"])]
+    lines += ["", "## Record", ""] + [f"- {x}" for x in _history(store, record)]
     out, gaps = without_nan(out)
     write_json(store.root / "results.json", out | {"values that could not be computed": gaps})
     (store.root / "claims.md").write_text("\n".join(lines) + "\n", "utf-8", newline="\n")

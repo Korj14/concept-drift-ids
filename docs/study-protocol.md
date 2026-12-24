@@ -1,7 +1,7 @@
 # Study protocol
 
-**Version:** 1.3, 24 December 2026 (version 1.0 with the dated amendments in §15). **Status:** FROZEN, **without review by an independent person**; the owner decided on 23 December 2026 that the study does without one (decision log). The hash of this file is in the decision log. Every change is a dated amendment, listed in §15 and in the decision log.
-**Governed by:** [`research-gap.md`](research-gap.md). "D1–D7" and "Amendment 1" to "Amendment 8" refer to it.
+**Version:** 1.4, 25 December 2026 (version 1.0 with the dated amendments in §15). **Status:** FROZEN, **without review by an independent person**; the owner decided on 23 December 2026 that the study does without one (decision log). The hash of this file is in the decision log. Every change is a dated amendment, listed in §15 and in the decision log.
+**Governed by:** [`research-gap.md`](research-gap.md). "D1–D7" and "Amendment 1" to "Amendment 10" refer to it.
 
 **What this document is.** The concrete study design required by the research gap. It must be complete and frozen before any experiment runs. No independent person has reviewed it.
 
@@ -12,6 +12,8 @@
 **What changed in v1.2.** Two scenarios are added, SC6 and SC7. They repeat the designs of SC3 and SC4 on a second dataset, the corrected CSE-CIC-IDS2018 (§11.6). The synthesis and the claim rules are extended to them (§8.4, §8.7). Arms, estimands, hypotheses, tests, margins and the seeds of SC1–SC5 are unchanged.
 
 **What changed in v1.3.** Two comparisons are added: an arm that rebuilds the whole rule layer (M-reb, §4) and an established adaptive method (ARF, §4.1). An early check on spare rows comes before the experiments (§10.1). All three are estimation or feasibility only. Two claim rules become stricter: a wider claim of equivalence needs a scenario in which maintenance gained something (§8.4), and headlines name their data exactly (§8.7). Hypotheses, tests and margins are unchanged.
+
+**What changed in v1.4.** The owner asked for real answers to the criticisms that were still open. Up to version 1.3, each scenario was one stream, so its intervals described the training of the detector and not the choice of the traffic. SC5, SC6 and SC7 are now repeated on eight further streams each, and no wider claim is made unless these streams confirm it (§8.4, §11.7). SC4 and SC7 are repeated with nine other new attacks (§11.8). The analysis on corrected data covers every hypothesis, with 40 seeds instead of 10 (§11.5). The tests are also adjusted over the whole study (§8.2). Everything is added or made stricter: the scenarios, estimands, hypotheses, margins and primary tests stay as they were.
 
 ---
 
@@ -142,7 +144,7 @@ SC6 and SC7 use the 68 columns of the corrected files that match these 68 (§11.
 - **An update** continues training all layers of the current checkpoint for 500 steps: AdamW with a fresh state, learning rate 0.0003, weight decay 0.0001, dropout on. Each batch of 256 holds 128 rows from the most recent 10,000 matured rows (**replay**) and 128 from a fixed random sample of 10,000 training rows (**anchor set**), drawn with replacement. A detection with fewer than 2,000 matured rows is discarded, with no reset and no follow-up. τ and the preprocessing do not change. The number of updates is not capped, and it is reported.
 
 - **Timing.** The new checkpoint takes effect for the next prediction. Training time is measured but does not delay the stream.
-- **Sampling seeds** are derived from the study seed, as the first 64 bits, read big-endian, of the SHA-256 of `"v2:<scenario>:<seed>:<stream>"`. The `<stream>` names are listed in the code and frozen with it in Stage 3. Seed-to-seed variation therefore includes replay sampling.
+- **Sampling seeds** are derived from the study seed, as the first 64 bits, read big-endian, of the SHA-256 of `"v2:<scenario>:<seed>:<stream>"`. The `<stream>` names are listed in the code and frozen with it in Stage 3. `<scenario>` is the scenario's name; for a further stream of §11.7 its own name, for example `SC6-wed14`; and for the corrected data (§11.5) and the versions with another new attack (§11.8) the name of the scenario, so that a seed means the same there. Seed-to-seed variation therefore includes replay sampling.
 
 These settings are conventional values. They were not tuned and will not be tuned on any scenario. Synthetic tests only show that the mechanism works.
 
@@ -185,9 +187,9 @@ Every maintained arm uses one evidence rule, whatever opens its opportunities.
 
 ### 5.5 Seeds and units
 
-- **Disjoint seed blocks per scenario:** SC1 1000–1119, SC2 2000–2119, SC3 3000–3119, SC4 4000–4119, SC5 5000–5119, SC6 6000–6119, SC7 7000–7119. The early check (§10.1) uses 8000–8039 and 9000–9039. Each block is used in ascending order. The first n₀ = 40 are always run, and §8.5 fixes how many more.
+- **Disjoint seed blocks per scenario:** SC1 1000–1119, SC2 2000–2119, SC3 3000–3119, SC4 4000–4119, SC5 5000–5119, SC6 6000–6119, SC7 7000–7119. The early check (§10.1) uses 8000–8039 and 9000–9039. Each block is used in ascending order. The first n₀ = 40 are always run, and §8.5 fixes how many more. The further streams (§11.7) use five seeds each: those of stream k of a scenario begin at the start of its block + 200 + 10k, so SC6-wed14 has 6210–6214.
 - **What a seed controls:** detector initialisation, dropout, minibatch order, surrogate fitting, attribution sampling, replay and anchor sampling, and the phase of the M-per clocks. The data stream is fixed per scenario.
-- **Scope of inference.** Inference is **conditional on each fixed stream**. Seed-level intervals describe algorithmic variability on that stream. They are not a sampling distribution over environments.
+- **Scope of inference.** Inference is **conditional on each fixed stream**. Seed-level intervals describe algorithmic variability on that stream. They are not a sampling distribution over environments. How much the choice of the traffic adds is estimated for SC5, SC6 and SC7 on further streams (§11.7), where the stream is the unit. SC1–SC4 cannot be repeated in this way.
 - **Shared structure.** SC1–SC4 share no row, and no two of them take benign traffic from the same capture day (§11). They still share one network, one capture week, one flow extractor and two attack families, so they are not independent environments. SC6 and SC7 come from a second network and another year, but from the same makers, with the same kind of attack tools. They share two attack families with each other, and their designs with SC3 and SC4. This limits the synthesis (§8.4).
 
 ### 5.6 Lifecycle operator
@@ -310,7 +312,7 @@ Every outcome is computed per scenario, seed and arm.
 
 ### 8.1 Estimands and confirmatory hypotheses
 
-The seed is the unit; windows, rules, transactions and bootstrap draws are never treated as replicates. Each estimand is the mean over seeds of a within-seed difference.
+The seed is the unit; windows, rules, transactions and bootstrap draws are never treated as replicates. For the further streams of §11.7, the stream is the unit (Amendment 10); their intervals can only limit a claim. Each estimand is the mean over seeds of a within-seed difference.
 
 **Family A: detection (MCC)**
 
@@ -398,6 +400,7 @@ No ratio of the two is reported, because coverage differences near zero make it 
   - A scenario labelled "not evaluable" gets no pattern of §8.7 for those hypotheses, and is not pooled for them.
   - *Precedence.* "Not evaluable" takes precedence over "degenerate". A degenerate result is classified from its constant value, treated as an interval of zero width. A scenario left out of a synthesis for either reason is named in it, with its value, and does not count toward the minimum of three.
 - **Error rates across scenarios.** Holm works within a scenario. Over six confirmatory scenarios, the chance of at least one false claim could reach 0.81. This is stated beside every claim that rests on single scenarios. SC1 is exploratory: its tests are labelled so, and it cannot set a headline.
+- **Adjustment over the whole study** (version 1.4). Holm is applied once more to all six confirmatory scenarios together: to the 30 tests of Family A, and to the 12 of Family B. The number of tests is fixed; a hypothesis that is not evaluable, or a scenario that is void or missing, enters with p = 1. Every scenario's report says which of its results also hold after this adjustment. Over these 42 tests, the chance of at least one false rejection is then at most 0.05 per family and 0.10 over both, whatever the dependence between the scenarios, provided that each single test keeps its level. For the equivalence tests §8.5 shows when it does not. Outside this adjustment are SC1, the tests on corrected data, and the labels *superior* and *inferior*, which come from an interval. It is a stricter reading beside the primary tests, which stay as they are, and it changes no outcome of §8.7. Naming the datasets on which an effect holds by Holm over all of them follows Dror et al. (*TACL* 5, 2017).
 
 - **Always reported:** effect sizes and intervals for every estimand.
 
@@ -414,7 +417,9 @@ Estimation-only, with intervals and no claims based on p-values:
 - full-context effects v(all) − v(all∖g);
 - all factor contrasts (§6);
 - the completed-transaction-matched sensitivity (§4);
-- the corrected-data sensitivity (end of §11.5);
+- the corrected-data sensitivity (end of §11.5), whose tests are repeated but set no headline;
+- the further streams (§11.7) and the other new attacks (§11.8);
+- **rows unlike any training row** (version 1.4): all estimands on the stream rows that equal no training row in the features that do not measure time (names without "Duration", "IAT", "/s", "Active" and "Idle"). *Why:* of the rows before the boundary, and also of those after it, 53% to 93% equal some training row in this sense in the constructed streams, and 83% to 86% in SC5 and its samples ([`design-review.md`](design-review.md), Part 4). Such rows can be recognised instead of judged. The comparison shows whether a result rests on them. MCC depends on the share of attacks, and leaving out rows changes that share; so in this analysis each class is weighted to the share it has among all rows of the region. The shares of benign and of attack rows that remain are reported;
 - MCC(M-per) − MCC(F), and the pre-to-post change of M-drift − F;
 - F, M-drift and M-per with the threshold re-selected for each λ (§5.1).
 
@@ -429,7 +434,7 @@ Estimation-only, with intervals and no claims based on p-values:
 - **Primary synthesis:** SC2–SC7. SC5 has a pre and a post region of its own (§11.5).
 - **Always shown beside it:** SC2–SC5, the primary synthesis of versions 1.0 and 1.1. If a claim rule is met with SC6 and SC7 but not without them, the text says so in the same sentence.
 - **Minimum:** no synthesis is made from fewer than three evaluable scenarios.
-- **Sensitivity syntheses:** adding SC1, and leaving out each scenario in turn.
+- **Sensitivity syntheses:** adding SC1; leaving out each scenario in turn; putting the corrected data (end of §11.5) in the place of the original for SC2, SC3 and SC4; and entering SC5, SC6 and SC7 with the mean over their further streams (§11.7) and its standard error. In the last one, the standard error covers the draw of the traffic as well as the seeds. A scenario with too few further streams keeps its own stream there, and is named.
 
 **Interpretation.** The CIC-IDS2017 scenarios share a network, a capture week and two attack families (§5.5). SC6 and SC7 repeat two of their designs on data by the same makers. The six pooled scenarios are therefore not six independent pieces of evidence. The random-effects estimate is therefore a summary across *these streams*, not an estimate for a population of environments. SC6 and SC7 show whether a result depends on one dataset. Only SC5 bears on natural traffic in another environment.
 
@@ -441,15 +446,16 @@ Estimation-only, with intervals and no claims based on p-values:
 3. no pooled scenario has a 95% interval entirely of the opposite sign;
 4. for a wider claim, the scenarios it speaks about support it by themselves:
    - *beyond CIC-IDS2017, for constructed streams:* the own Holm-adjusted tests of SC6 **and** SC7 reject in the same direction;
-   - *for natural traffic or another environment:* SC5's own Holm-adjusted test rejects in the same direction.
+   - *for natural traffic or another environment:* SC5's own Holm-adjusted test rejects in the same direction;
+   - *in both cases, since version 1.4,* the further streams of each of these scenarios confirm it: the 95% interval over the streams (§11.7) excludes 0 in the same direction. Both sides must make the same comparison (§8.2): H5 is confirmed only if maintenance was exercised in the scenario's own stream and in the further ones; HR, H2 and H2m are not if one side had an effective initial rule layer and the other had not. For SC5, the confirmation is one for other samples of the same weeks of APPRAISE, and is worded so.
 
-   A scenario that only has the same sign is reported so, for example: "SC5 pointed the same way but did not establish it".
+   Without such a confirmation, the text reads "was shown on the one stream of SC*x*; the further streams did not confirm it", with their mean and interval. If that interval lies wholly on the other side of 0, this is stated beside the result of the scenario, and beside every headline whose synthesis pools the scenario; if the two sides make different comparisons, this is said with it. A scenario that only has the same sign is reported so, for example: "SC5 pointed the same way but did not establish it".
 
 **Claims of equivalence (H3, H3m)** require all four of:
 1. the HKSJ 90% interval lies within the margin;
 2. every pooled scenario's point estimate lies within the margin, and its 90% interval within twice the margin;
 3. no pooled scenario is classified *superior* or *inferior* under §8.2;
-4. for a claim beyond CIC-IDS2017 on constructed streams, SC6 and SC7 are each classified *equivalent*; for natural traffic or another environment, SC5 is. A scenario supports such a claim only if maintenance gained something in it: the 95% interval of MCC(M-drift) − MCC(F) or of MCC(M-per) − MCC(F) lies above 0 (for H3m, the same with MCSC). Otherwise its equivalence is called *trivial: maintenance showed no measurable gain there*, and is named as such beside the synthesis.
+4. for a claim beyond CIC-IDS2017 on constructed streams, SC6 and SC7 are each classified *equivalent*; for natural traffic or another environment, SC5 is. A scenario supports such a claim only if maintenance gained something in it: the 95% interval of MCC(M-drift) − MCC(F) or of MCC(M-per) − MCC(F) lies above 0 (for H3m, the same with MCSC). Since version 1.4, its further streams must confirm the equivalence as well: the 90% interval over the streams (§11.7) lies within the margin, and maintenance gained something in them too, by the same condition with intervals over the streams. If the means of all streams are equal, nothing is confirmed. An equivalence without a gain is called *trivial: maintenance showed no measurable gain there*, and is named as such beside the synthesis.
 
 The claim reads "on average across these streams", and scenarios that are not *equivalent* on their own are named.
 
@@ -530,7 +536,7 @@ In patterns C, D and E, the H5 result is reported beside the headline.
 | **RQ2**, H2 rejects but dominance fails | "[Group] receives more Shapley credit than [the other], but not robustly." |
 | **RQ2**, H2 does not reject | Attribution is reported as estimated. No dominance wording |
 | **H2m** | "In terms of class-balanced correct rule coverage, addition contributed more than withdrawal, partly by construction"; or "withdrawal contributed more than addition"; or "no difference shown" |
-| **RQ3**, equivalent | "Timing rule maintenance by the supervised drift signal gave no benefit as large as 0.03 MCC over a fixed schedule, in line with much of the model-retraining literature." If the 95% intervals of M-drift − F and M-per − F both include 0 or lie below it, add: "in streams where maintenance itself showed no measurable effect". If seed-dependent (§8.2), say so |
+| **RQ3**, equivalent | "Timing rule maintenance by the supervised drift signal gave no benefit as large as 0.03 MCC over a fixed schedule, in line with much of the model-retraining literature." If the 95% intervals of M-drift − F and M-per − F both include 0 or lie below it, add: "in streams where maintenance itself showed no measurable gain", and name any arm whose interval lies wholly below 0 as one that made it worse. If seed-dependent (§8.2), say so |
 | **RQ3**, equivalent with a small difference | The same, and: "A small difference in favour of [arm] was detected, below the margin" |
 | **RQ3**, superior | "Maintenance timed with detector updates by the supervised signal outperformed a fixed schedule." No attribution to drift detection as such |
 | **RQ3**, inferior | "A fixed schedule outperformed signal-timed maintenance." |
@@ -544,8 +550,8 @@ In patterns C, D and E, the H5 result is reported beside the headline.
 - Every headline names its data:
   - A synthesis claim reads "on average across the pooled streams", and lists them by dataset.
   - "On constructed CIC-IDS2017 streams" is used only if the synthesis of SC2–SC5 also meets the rule, or for single scenarios.
-  - Wider wording needs condition 4 of §8.4 for *every* claim in the sentence; otherwise the narrowest scope applies to all of it. With SC6 and SC7 it may say "on constructed streams from CIC-IDS2017 and CSE-CIC-IDS2018"; with SC5 it may add natural traffic.
-  - For a dominance claim (§8.1), conditions 3 and 4 of that rule must also hold in each scenario that condition 4 of §8.4 names.
+  - Wider wording needs condition 4 of §8.4 for *every* claim in the sentence; otherwise the narrowest scope applies to all of it. With SC6 and SC7 it may say "on constructed streams from CIC-IDS2017 and CSE-CIC-IDS2018"; with SC5 it may add "in the natural traffic of APPRAISE", confirmed on other samples of the same weeks. It also says that each scenario on CIC-IDS2017 is one stream.
+  - For a dominance claim (§8.1), conditions 3 and 4 of that rule must also hold in each scenario that condition 4 of §8.4 names. The further streams must confirm HR and H2 there.
 - Retained rules that are the same in F and in a maintained arm contribute nothing to the difference between them, by construction, apart from refreshed confidence. This is never reported as a finding.
 - Every headline carries the scope of Amendment 2: delayed complete labels, non-adversarial drift, binary flow detection, and transparency as rule coverage.
 
@@ -562,6 +568,12 @@ In patterns C, D and E, the H5 result is reported beside the headline.
 
 **Analysis code** is frozen before the experiments. It is first tested on synthetic streams, including a null construction in which every arm is a copy of one arm, and a planted-effect construction.
 
+**Errors found after the freeze** (version 1.4) are corrected in the open:
+- A dated entry in the decision log says what was wrong, which runs it touches, and whether any outcome had been read. The corrected program is frozen again under a new tag.
+- If the part of the program that makes the runs is changed, all runs are repeated with the same seeds. If only the part that reads finished runs is changed, the runs stand. The program proves which case it is: every run carries a fingerprint of the part that made it.
+- The runs are verified again before the corrected program reads them. A report that an earlier version had written is kept and published beside the new one.
+- An error is corrected whatever it does to the results. Nothing else may be changed in this way.
+
 **Reporting.** Figures and reports are generated from the recorded evidence only. Null, inferior and heterogeneous results are reported with equal prominence.
 
 ## 10. Stages
@@ -572,8 +584,8 @@ The project runs in stages, one after another. [`status.md`](status.md) shows wh
 |---|---|---|
 | 2. Design | This protocol completed (§14); scenario specifications SC1–SC7; freeze | The protocol and scenario specifications are complete and frozen with a recorded hash. There is no independent review, and this is stated wherever the design is described |
 | 3. Implementation | The harness: Phase A and B, group flags, the common evidence rule, M-per, M-lag, M-lf and M-reb, P2, B2, ARF, the streams and the verdict code of the early check, analysis code, blinded re-estimation | The synthetic tests pass. They show Phase-A/B isolation, that all-off equals F and all-on equals M-drift, the coalition identities, that publishing any unmapped effect fails, the null and planted-effect analysis tests, and the simulated operating characteristics of the re-estimation |
-| 4. Compute planning and early check | Compute budget from synthetic timing only, recorded as a plan; then the early check of §10.1 | The plan was recorded before the check was run, and the verdict is recorded. If the plan is infeasible, reduce in this order: (1) λ = 0.7 and 0.9 on the first 10 seeds only; (2) M-lag, then M-lf, on the first 10 seeds only; (3) n_max of §8.5, never below 40, fixed before Stage 5. No D2 factor may be dropped, and neither may M-reb or ARF |
-| 5. Experiments | The first 40 seeds of each scenario's block, for every arm (ARF: the first 10); the corrected-data runs (end of §11.5); blinded re-estimation; remaining seeds; everything recorded | All runs recorded, failures included |
+| 4. Compute planning and early check | Compute budget from synthetic timing only, recorded as a plan; then the early check of §10.1 | The plan was recorded before the check was run, and the verdict is recorded. If the plan is infeasible, reduce in this order: (1) λ = 0.7 and 0.9 on the first 10 seeds only; (2) M-lag, then M-lf, on the first 10 seeds only; (3) n_max of §8.5, never below 40, fixed before Stage 5. No D2 factor may be dropped, and neither may M-reb, ARF, the corrected data, the further streams or the other new attacks: the last three can take a claim away |
+| 5. Experiments | The first 40 seeds of each scenario's block, for every arm (ARF: the first 10); the corrected-data runs (end of §11.5), the further streams (§11.7) and the other new attacks (§11.8); blinded re-estimation; remaining seeds; everything recorded | All runs recorded, failures included |
 | 6. Verification | Integrity, isolation and completeness checked before any outcome is read | A verification record |
 | 7. Analysis and write-up | Exactly as §8 | The manuscript |
 
@@ -646,7 +658,7 @@ Feature values are compared as the exact text in the file, joined by commas.
 
 **Order.** The stream is filled in blocks of 2,000 rows, each with exactly 200 attacks and the family and service shares given below. Positions within a block are a random permutation, fixed per scenario: NumPy's PCG64 generator, seeded with the first 64 bits (read big-endian) of the SHA-256 of `"v2:<scenario>:order"`. Training and development rows are ordered in the same way. Prevalence is therefore near-constant in every window.
 
-**Exact strings.** "Feature values" always means all feature columns except `Destination Port`, in file order. The pool names are `benign-nohttps-monday`, `benign-nohttps-tuesday`, `benign-https-monday`, `benign-https-tuesday`, `benign-all-wednesday`, `benign-all-thursday-friday-mornings`, `dos-hulk`, `ddos`, `goldeneye-answered`, `goldeneye-unanswered` and `ftp-patator`. `<scenario>` is `SC1` to `SC7`, or `EC1` or `EC2` for the early check (§10.1). The pools of SC6 and SC7 are named in §11.6.
+**Exact strings.** "Feature values" always means all feature columns except `Destination Port`, in file order. The pool names are `benign-nohttps-monday`, `benign-nohttps-tuesday`, `benign-https-monday`, `benign-https-tuesday`, `benign-all-wednesday`, `benign-all-thursday-friday-mornings`, `dos-hulk`, `ddos`, `goldeneye-answered`, `goldeneye-unanswered` and `ftp-patator`. `<scenario>` is `SC1` to `SC7`, or `EC1` or `EC2` for the early check (§10.1), or the name of a further stream (§11.7). The pools of SC6 and SC7 are named in §11.6, those of version 1.4 in §§11.7 and 11.8.
 
 **Exact order within a block.** Before the permutation, a block lists its attack rows and then its benign rows, each by pool in the order just given, and within a pool in hash order. One generator, `numpy.random.Generator(numpy.random.PCG64(seed))`, serves a scenario. It draws `permutation(2000)` once per block: training blocks first, then development, then the stream. Position j of the block receives row `perm[j]`.
 
@@ -683,7 +695,7 @@ In SC2 and SC4 the benign mix is drawn from the pool as it is, without a service
 - *GoldenEye by the server's answer, not by duration.* Version 1.0 split the family into short and long flows. A quarter of its flows (2,572 of 10,286) carry no attacker payload. Without them, the short and long halves hardly differ: the median distance falls from 0.40 to 0.09, both computed the same way. So most of that shift was an artefact. The answer sizes form two separate groups instead: 5,129 flows with the full page, and 2,585 with 4,154 bytes or less. Their median distance is 0.41, and 33 of the 58 varying features differ by at least 0.3. This is still a constructed shift. It resembles an attack that starts to overload its target.
 - *Two mornings for SC4.* Version 1.0 used all of Thursday. Its afternoon holds a port scan that the dataset labels benign (Lanvin et al. 2023; Liu et al. 2022, who place its rounds after 14:00 local time). Thursday morning alone has 140,865 usable benign rows, too few. Friday morning has 157,378, no scenario used it, and no unlabelled scan is reported there. A check agrees: benign flows to unusual ports below 1024 number 790, over 133 ports, on Thursday afternoon, against 4 and 2 in the two mornings.
 - *DoS Hulk stays.* Its tool was set up wrongly: it closed connections instead of keeping them open (Engelen et al. 2021). Only Hulk and DDoS have the 10,000 rows per scenario that a main attack family needs, so it cannot be replaced. Liu et al. also keep the label, because the traffic is anomalous. In this study "DoS Hulk" means the recorded flood of web requests, not a working Hulk attack.
-- *FTP-Patator, not Bot.* Bot has 1,412 usable rows and PortScan 1,850; 2,000 are needed. FTP-Patator is the largest remaining family, and it is a password-guessing attack, unlike the two flooding attacks in training.
+- *FTP-Patator, not Bot.* Bot has 920 usable rows and PortScan 733; 2,000 are needed. (Up to version 1.3 this line gave 1,412 and 1,850, counted before the payload rule of version 1.1.) FTP-Patator is the largest remaining family, and it is a password-guessing attack, unlike the two flooding attacks in training.
 
 **Limits stated in advance:**
 - *No recurring drift.* No scenario returns to an earlier state, so G_re can act mainly on rules withdrawn by a borderline failure. A small reactivation effect here says nothing about recurring drift.
@@ -766,8 +778,8 @@ The whole stream has 443,500 rows and 46,533 attacks (10.5%): 40,165 reconnaissa
 
 **Planned sensitivity analysis on corrected data.** SC1–SC4 are built again, by the same recipe, from the improved CIC-IDS2017 of Liu et al. (CNS 2022, doi:10.1109/CNS56114.2022.9947235), which re-extracts the flows and corrects the labels.
 - *Data:* flows marked "attempted" are dropped. The dataset's version and hash, its feature list, its own full-page size for SC2 and its supply counts are recorded before any run. A scenario whose supply is too small is reported as not built. Partitions are not shrunk.
-- *Arms:* N, F, M-drift and M-per, from the primary configuration, on the first 10 seeds of each block.
-- *Reading:* estimation only. The estimates for RQ1, HR, RQ3 and RQ5 stand beside those of the same seeds on the original data. It is never pooled, and it never replaces a primary result. If the sign of an estimate differs, this is stated beside the primary result.
+- *Arms:* N, F, M-drift, M-per and all knockouts, 18 arms, in the primary configuration, on the first 40 seeds of each block. Up to version 1.3, it was N, F, M-drift and M-per on 10 seeds. That could not answer the known criticism of this dataset's labels: H2 could not be estimated, and no test was possible.
+- *Reading:* all seven hypotheses are estimated and tested as in §8.2. The estimates stand beside those of the same seeds on the original data. The outcomes of the tests stand beside those of the same tests on the first 40 seeds of the original data: a scenario may have up to 120, and a difference that comes from the number of seeds says nothing about the labels. A different sign or outcome is stated beside the primary result. The synthesis is repeated with SC2, SC3 and SC4 on the corrected data (§8.4); a different answer of any claim rule, the one on dominance included, is stated. None of this replaces a primary result or sets a headline.
 
 ### 11.6 SC6 and SC7: two designs repeated on CSE-CIC-IDS2018
 
@@ -806,12 +818,106 @@ The whole stream has 443,500 rows and 46,533 attacks (10.5%): 40,165 reconnaissa
 - *Different days.* Attacks and benign traffic come from different recorded days, as mostly in SC1–SC4.
 - *What they improve.* The attack rows hold no packet larger than a network frame. In CIC-IDS2017 such packets mark most Hulk and DDoS rows, a trace of how traffic was recorded (Pietikäinen, arXiv 2612.12931). SC6 and SC7 show whether the results need that trace.
 
+### 11.7 Further streams of SC5, SC6 and SC7
+
+**The question.** A scenario is one stream. Its seeds vary the training of the detector, not the traffic. Would the result be the same with other traffic of the same kind? In a study of five deep-learning tasks, drawing the data again changed the results more than any other source of chance, the start of the model included (Bouthillier et al., *MLSys* 2021). Whether that holds here is not known.
+
+**The streams: eight per scenario, five seeds each** (SC1–SC7 themselves are stream 0; the further streams are k = 1 to 8). No row stands in two streams of SC6 and SC7, or in two samples of SC5.
+
+| Streams | Built like | Benign traffic | Attacks |
+|---|---|---|---|
+| SC6-*day* | SC6 | One of the eight recorded days of CSE-CIC-IDS2018 that SC6 and SC7 do not use | The next rows of SC6's own share, in hash order |
+| SC7-*day* | SC7 | The same eight days, other rows | The next rows of SC7's own share, in hash order |
+| SC5-s1 to SC5-s8 | SC5 | Other flows of the same recorded hours | Comes with the traffic |
+
+- *The days:* 14, 15, 16, 20, 21 and 28 February, 1 and 2 March 2018, written wed14, thu15, fri16, tue20, wed21, wed28, thu01 and fri02, in this order.
+- *Benign rows of such a day* are divided by the 64-bit BLAKE2b hash of their feature values, read big-endian. Rows with an even hash go to SC6-*day*, in the pools `benign-nohttps-<day>` and `benign-https-<day>`. Rows with an odd hash go to SC7-*day*, in the pool `benign-all-<day>`. Cleaning, selection by hash and construction are those of §11.1 and §11.6.
+- *Attack rows.* A scenario needs n rows of an attack pool. Stream k takes rows k·n to (k + 1)·n − 1 of the scenario's share, counted from 0.
+- *Order.* The seed for the order uses the stream's own name, for example `v2:SC6-wed14:order`.
+- *No choice by result.* All eight free days are used, and none is dropped for any property measured on it. The pass mark of §11.6 does not apply to them. The size of the change is reported below.
+- *SC5-s1* takes, in each hour, the records whose hashes stand in places 501 to 1,000, *SC5-s2* those in places 1,001 to 1,500, and so on. The boundary is the hour of SC5's boundary.
+
+**Supply after cleaning** (24 December 2026):
+
+| Pool | Available on the smallest of the eight days | Needed |
+|---|---|---|
+| `benign-nohttps-<day>` | 1,263,991 (15 February) | about 165,000 |
+| `benign-https-<day>` | 484,315 (2 March) | about 15,000 |
+| `benign-all-<day>` | 1,825,785 (15 February) | 180,000 |
+| Hulk; LOIC-HTTP; SSH-BruteForce | 1,803,160; 289,328; 94,197 | 171,000; 171,000; 18,000 with SC6 and SC7 |
+| Different flows per hour of SC5 | At least 4,500 in 99.7% of the 1,151 hours, at least 1,750 in every hour | 4,500 |
+
+In the few hours that hold fewer than 4,500 flows, the later samples get fewer rows. A stream of SC5 loses at most 1,500 of its 575,500 rows in this way.
+
+**Runs.** The 18 confirmatory arms (N, F, M-drift, M-per and the knockouts) in the primary configuration.
+
+**Reading.**
+- The unit is the stream. Each estimand of §8.1 is averaged over the seeds of a stream. The mean of these eight values is reported with its 95% t-interval, and with the 90% interval for H3 and H3m. The interval covers the draw of the traffic and the training together.
+- The standard deviation between streams is reported beside the one between seeds. What the seeds alone put into the stream means is subtracted.
+- This standard deviation is a rough value. If the true one were 0.02 (and 0.04 between seeds), 95% of the estimates from eight streams would lie between 0 and 0.037.
+- The rules of §8.2 for "not evaluable" are applied to all seeds of all streams together. A run is usable if all 18 arms ended (§8.6). A stream counts fully with one usable seed or more. The number of usable runs is reported. With fewer than six streams that have a usable run, nothing is confirmed ("too few streams").
+- The further streams can only *limit* a claim (§8.4). They never enter the primary synthesis, and they set no headline. In one sensitivity synthesis they stand for their scenario (§8.4).
+
+**What eight streams can confirm.** Chance that the interval over the streams confirms a true effect (simulation with made-up normal numbers, 100,000 repetitions):
+
+| SD between streams | SD between seeds | True effect 0.03 | True effect 0.06 | True effect 0.10 | True equivalence (difference 0) |
+|---|---|---|---|---|---|
+| 0 | 0.04 | 0.98 | 1.00 | 1.00 | 0.99 |
+| 0 | 0.06 | 0.77 | 1.00 | 1.00 | 0.77 |
+| 0.02 | 0.04 | 0.77 | 1.00 | 1.00 | 0.77 |
+| 0.02 | 0.06 | 0.59 | 0.99 | 1.00 | 0.49 |
+| 0.04 | 0.04 | 0.39 | 0.91 | 1.00 | 0.19 |
+| 0.04 | 0.06 | 0.33 | 0.85 | 1.00 | 0.13 |
+
+The table is for one scenario. A wider claim about constructed streams needs both SC6 and SC7. If the two are independent, the chance is the square: with 0.02 between streams and 0.06 between seeds, 0.35 for an effect of 0.03, 0.98 for one of 0.06 and 0.24 for equivalence; with 0.04 between streams and 0.06 between seeds, 0.11, 0.73 and 0.02. **If the streams differ by as much as 0.04, a wider claim of equivalence is all but out of reach.**
+
+Small effects, and equivalence above all, may therefore stay unconfirmed even if they are true. "Not confirmed" is never read as "refuted".
+
+**Limits stated in advance:**
+- *SC1–SC4 have no further streams.* CIC-IDS2017 holds too few rows. SC1 could have one more, but the early check uses those rows (§10.1); SC2, SC3 and SC4 could have none. Streams that share rows, or the same rows in another order, would have been possible. They would look more alike than separate samples and promise too much, so they are not made. The results of SC1–SC4 stay results for one stream each, and are worded so.
+- *SC6 and SC7:* eight days of one network within 17 days, with the same attack tools. The interval speaks about such days, not about other networks.
+- *The attack rows vary little by source.* All Hulk rows come from one run of 13 minutes, all LOIC-HTTP rows from one of an hour, and all SSH rows from one of 90 minutes. What is drawn anew is mainly the benign traffic.
+- *Some attacks share their day with the benign traffic.* Hulk was recorded on 16 February, LOIC-HTTP on 20 February and SSH-BruteForce on 14 February. In the streams of these days, that attack and the benign traffic come from the same day. In all others, as in SC6 and SC7, they do not.
+- *The change is somewhat larger than in SC6.* In the built streams, the median Kolmogorov–Smirnov distance between the benign traffic on port 443 and the rest is 0.34 to 0.45 on the eight days, against 0.31 in SC6. A larger change can make a confirmation easier. In SC7 the days do not differ in this way: the new attack family is as far from Hulk as in SC7 itself (0.83 to 0.88).
+- *SC5:* other flows of the same weeks, with the same attacks at the same times, and 87% of SC5's rows equal another row. The interval covers the choice of the flows, not other weeks or other traffic.
+
+### 11.8 SC4 and SC7 with other new attacks
+
+**The question.** In SC4 and SC7, one attack family is new after the boundary. One family is a choice, and detection of unseen attacks differs strongly between families: Sarhan et al. (2023, doi:10.1007/s10207-023-00676-0) held out one after the other.
+
+**The rule for choosing.** Every attack family of the dataset that no scenario uses, and that has at least 2,000 clean rows with attacker payload. Nothing else decides. (GoldenEye in CIC-IDS2017 is therefore left out: SC2 uses it.) All families were counted on 24 December 2026:
+
+| Scenario | New attack | Clean rows | Kind of attack |
+|---|---|---|---|
+| SC4 | SSH-Patator | 2,979 | Password guessing |
+| SC4 | DoS slowloris | 3,669 | Slow denial of service |
+| SC4 | DoS Slowhttptest | 2,131 | Slow denial of service |
+| SC7 | DoS GoldenEye | 22,560 | Denial of service |
+| SC7 | DoS Slowloris | 7,483 | Slow denial of service |
+| SC7 | DDoS-HOIC | 1,082,293 | Distributed flood of web requests |
+| SC7 | DDoS-LOIC-UDP | 2,527 | Distributed flood of UDP packets |
+| SC7 | Botnet Ares | 142,921 | Infected machines under control |
+| SC7 | Infiltration, NMAP port scan | 5,709 | Port scan from inside |
+
+Too small in CIC-IDS2017: Bot (920), PortScan (733), web attacks (151, 24 and 12), Infiltration (35) and Heartbleed (11). Too small in CSE-CIC-IDS2018: web attacks (131, 113 and 39) and two other kinds of infiltration traffic (204 and 85). All its FTP-BruteForce flows are marked "attempted", so none is left.
+
+**Construction.** The pools are named, in the order of the table, `ssh-patator`, `slowloris` and `slowhttptest`, then `goldeneye-2018`, `slowloris-2018`, `hoic-2018`, `loic-udp-2018`, `botnet-2018` and `portscan-2018`. The stream is that of SC4 or SC7. Only the 2,000 rows of the new family are replaced, one by one and in the same places, by the first 2,000 rows of the other family in hash order. All other rows, their order, the boundary and the seeds are the same, so training and everything before the boundary are the same too.
+
+**Runs.** The 18 confirmatory arms in the primary configuration, on the first 10 seeds of the block.
+
+**Reading.** Estimation only. The estimates stand beside those of the scenario on the same seeds. An estimate with the other sign is stated beside the primary result, and so is a version without a usable run. These versions are not pooled and support no claim by themselves.
+
+**Known before any run.** In DDoS-LOIC-UDP, 960 of the 2,000 rows used have a negative total header length: the counter, which holds at most 32,767, ran over ([`design-review.md`](design-review.md), Part 4). The rule for choosing was fixed before this was seen, so the version stays. Its estimates are read with this in mind.
+
+**Limit.** The families are attacks by the same makers. How a rule layer copes with an attack that nobody has recorded cannot be tested.
+
 ## 12. Claim boundaries
 
 - Every claim rule of the research gap (§2) applies, and so does the scope of Amendment 2.
 - **Within CIC-IDS2017:** SC1–SC4 results describe fixed, constructed streams of CIC-IDS2017 flows. They are not natural production drift.
 - **Within CSE-CIC-IDS2018:** the same holds for SC6 and SC7.
-- **Generality:** no claim holds across environments without SC5.
+- **Generality:** no claim holds across environments without SC5. Wider claims need the further streams (§11.7), and even these come from the same two recordings.
+- **The data themselves.** On 24 December 2026, no public dataset was found that joins real traffic, trustworthy labels per flow and a large lasting change ([`design-review.md`](design-review.md), Part 2). All attacks in this study were staged by the makers of the datasets.
 - **Architecture:** no claim of architecture invariance holds beyond B1 and B2.
 - **Analyst usefulness:** nothing is claimed.
 - **RQ3:** an *equivalent* or *schedule-favouring* result is presented as the rule-layer counterpart of the model-retraining literature. An M-drift advantage is described as an advantage of maintenance timed with detector updates by the supervised signal (§4).
@@ -921,3 +1027,17 @@ All decisions below were taken by Claude on 22 December 2026, on the owner's ins
   5. Outdated passages of §11.3 and §14 and a section reference in §8.3 corrected.
 
   A Claude agent without knowledge of the drafting attacked versions 1.2 and 1.3 before this freeze; its 15 findings are corrected here ([`design-review.md`](design-review.md)). It is not an independent review. Hypotheses, estimands, tests, margins, scenarios, the seed rule and the arms N, F, M-drift, M-per, M-lag, M-lf and the knockouts are unchanged.
+- **v1.4 (25 December 2026). Dated amendment to the frozen design.** By Claude, after the owner had asked for real answers to every criticism still open, those of the datasets included. No detector trained and no outcome computed; the choices rest on row counts and on made-up data.
+  1. SC5, SC6 and SC7 are repeated on eight further streams each, with the stream as the unit (§11.7, §5.5). *Reason:* one stream per scenario and seeds that vary only the training say nothing about the choice of the traffic.
+  2. Wider claims need the confirmation of these streams (§8.4, §8.7). *Reason:* a claim about more than one stream must rest on more than one stream. For SC5 this covers other samples of the same weeks only.
+  3. SC4 and SC7 are repeated with every other attack family that is large enough (§11.8). *Reason:* one family is a choice.
+  4. The analysis on corrected data has 40 seeds and 18 arms instead of 10 seeds and four arms, and repeats the tests and the synthesis (§11.5, §8.4). *Reason:* the labels of the original are the best-known criticism of this dataset, and H2 could not be checked.
+  5. Holm over the 42 tests of the six confirmatory scenarios, beside the primary tests (§8.2). *Reason:* the chance of a false claim somewhere was stated but not controlled.
+  6. "No measurable effect" becomes "no measurable gain" where equivalence comes without a gain, and losses are named (§8.7). *Reason:* the old words would have hidden a loss.
+  7. All estimands also on the rows that equal no training row (§8.3). *Reason:* many rows of the public datasets repeat, and high scores on them may be recognition.
+  8. A sensitivity synthesis in which SC5, SC6 and SC7 enter with the variation between streams (§8.4). *Reason:* the primary synthesis knows only the variation between seeds.
+  9. A rule for errors that are found after the freeze of the code (§9). *Reason:* there was none, and the program would have sealed the results for good after any correction.
+
+  *A departure that must be named.* The decision log says of CSE-CIC-IDS2018, where the recipe of SC6 and SC7 was fixed: "No other design will be tried on this dataset, whatever the result." Items 1 and 3 add 22 streams from it. The 16 further streams repeat the two designs and are no new ones. The six versions with another new attack do depart from that sentence. Its purpose was to rule out a search for a design that passes. That purpose is kept: the rules for days and families were fixed by row counts, everything that meets them is used, and these runs can support no claim by themselves.
+
+  Three Claude agents without knowledge of the drafting attacked this version, one its text and two, one after the other, its code; their findings are corrected here ([`design-review.md`](design-review.md)). It is not an independent review. The scenarios, arms, estimands, hypotheses, margins, primary tests, the seed rule and the early check are unchanged. Every change adds evidence or makes a claim harder; none makes one easier.

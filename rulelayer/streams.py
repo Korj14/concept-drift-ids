@@ -42,6 +42,7 @@ class Truth:
     boundary: int
     y: np.ndarray
     pool: np.ndarray | None = None  # kind of traffic of each stream row
+    repeated: np.ndarray | None = None  # stream rows that equal a training row, times left out (8.3)
 
 
 class Labels:

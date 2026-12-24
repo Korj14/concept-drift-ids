@@ -7,6 +7,7 @@ real scenarios have. `none` has no change at all.
 import numpy as np
 
 from .seeds import generator, order_seed
+from .settings import FURTHER, NEW_ATTACKS
 from .streams import Stream, Truth
 
 SERVICES = 5  # benign clusters 0-3 are always present; cluster 4 is the new service
@@ -30,19 +31,25 @@ COUNTERPARTS = {
 SHAPES = {"SC5": {"rows": {"train": 75_500, "dev": 56_500, "pre": 90_000, "post": 353_500, "ramp": 0}, "n_features": 16, "digits": 0}}
 
 
-def counterpart(role: str, factor: int = 1, corrected: bool = False) -> tuple:
-    kind, draw = COUNTERPARTS[role]
-    shape = {"rows": FULL} | SHAPES.get(role, {})
+def counterpart(role: str, factor: int = 1, version: str = "") -> tuple:
+    """`version` as in run.version_of. A further stream is another draw of the same kind."""
+    design = role.partition("-")[0]
+    kind, draw = COUNTERPARTS[design]
+    if role != design:
+        draw += 1_000 * (1 + FURTHER[design].index(role))
+    shape = {"rows": FULL} | SHAPES.get(design, {})
     shape["rows"] = {k: v // factor for k, v in shape["rows"].items()}
-    return make(kind, seed=draw + 100 * corrected, **shape)
+    other = 1 + NEW_ATTACKS[design].index(version[4:]) if version.startswith("new-") else 0
+    return make(kind, seed=draw + 100 * (version == "corrected"), other=other, **shape)
 
 
 def small(factor: int = 10) -> dict:
     return {k: v // factor for k, v in FULL.items()}
 
 
-def _clusters(n_features, seed64):
-    """Centres in log space. The first features carry the difference, the rest are background."""
+def _clusters(n_features, seed64, other=0):
+    """Centres in log space. The first features carry the difference, the rest are background.
+    `other`: another attack in the place of the new family "c"."""
     rng = generator(seed64)
     base = rng.uniform(1, 6, n_features)
     spread = rng.uniform(0.3, 1.2, n_features)
@@ -52,17 +59,18 @@ def _clusters(n_features, seed64):
         "a": lift([(0, 4.5), (1, 3.5), (2, 3.0)]),
         "b": lift([(0, 4.0), (3, 4.0), (4, 3.0)]),
         "b2": lift([(3, 1.0), (4, 3.0), (5, 3.5)]),  # b in its new appearance
-        "c": lift([(5, 3.0), (6, 3.5), (7, 3.0)]),
+        "c": lift([[(5, 3.0), (6, 3.5), (7, 3.0)], [(5, 2.0), (7, 4.0)], [(1, 1.5), (6, 4.0)], [(2, 2.0), (5, 2.5), (6, 2.5)], [(3, 3.0), (7, 3.0)],
+                   [(4, 2.0), (6, 3.0)], [(0, 1.5), (7, 3.5)]][other]),
     }
     benign.append(lift([(0, 4.3), (1, 1.5), (2, 1.2), (6, 1.5)]))  # the new service looks like attack a
     return benign, attack, spread
 
 
-def make(kind: str, rows: dict = FULL, n_features: int = 68, attacks: float = 0.10, seed: int = 0, digits: int = 3) -> tuple:
+def make(kind: str, rows: dict = FULL, n_features: int = 68, attacks: float = 0.10, seed: int = 0, digits: int = 3, other: int = 0) -> tuple:
     """Returns (Stream, Truth). The scenario name is SYN-<kind>."""
     assert kind in KINDS and n_features >= 9
     name = f"SYN-{kind}"
-    benign, attack, spread = _clusters(n_features, order_seed("SYN-clusters") + seed)
+    benign, attack, spread = _clusters(n_features, order_seed("SYN-clusters") + seed, other)
     rng = generator(order_seed(name) + seed)
     pre, total = rows["pre"], rows["pre"] + rows["post"]
     n = rows["train"] + rows["dev"] + total

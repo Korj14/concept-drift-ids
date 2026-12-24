@@ -1,6 +1,6 @@
 # Design checks: reviews by Claude agents, and datasets screened
 
-**Updated:** 24 December 2026. **Concerns:** [`study-protocol.md`](study-protocol.md), from its drafts to version 1.3.
+**Updated:** 25 December 2026. **Concerns:** [`study-protocol.md`](study-protocol.md), from its drafts to version 1.4.
 
 **No independent person has reviewed the design, and none will be asked to.** The owner decided on 23 December 2026 that the study does without an outside review (decision log). The positions in the protocol's §14 on questions 12–16 and 37–42 are therefore final. The reviews below were done by Claude agents. They found real errors, but they come from the same kind of system that wrote the design and may share its blind spots. The thesis states this as a limitation.
 
@@ -85,6 +85,42 @@ A fifth agent, which had not seen the drafting, attacked the two amendments of 2
 
 It checked the counts of leftover rows, the seed blocks, the clocks of the rebuild arm and the error bounds, and found them right. The corrections were not reviewed again.
 
+### Version 1.4 (24 and 25 December 2026)
+
+Three agents who had not seen the drafting attacked version 1.4 before it was frozen: one its text, then two, one after the other, its code. It is not an independent review. None found a place where version 1.4 makes a claim easier. All findings were accepted, with one difference noted below.
+
+**The text:** 4 serious, 9 medium and 6 minor findings.
+
+| Finding | Correction | Protocol |
+|---|---|---|
+| A result that the further streams do not confirm was called one that "holds for the one stream only". That is itself a claim, and often a false one | "Was shown on the one stream; the further streams did not confirm it", with their interval. A reversed sign is stated, also beside the headline | §8.4 |
+| Further streams in which nothing happened could confirm an equivalence, or a result on maintained rules | They confirm only if maintenance gained something there, or took place there | §8.4 |
+| "At most 0.05 in the whole study" left out its conditions | It covers 42 named tests, and holds only if each test keeps its own level | §8.2 |
+| The governing document names the seed as the only unit | Amendment 10 to the research gap | §8.1 |
+| The list of what may not be cut for lack of computing time did not name the new runs | Named | §10 |
+| Two counts in §11.2 dated from before the payload rule | Corrected: Bot 920, PortScan 733 | §11.2 |
+| Names for seeds and pools could not be found in the text | Stated | §5.2, §11.1, §11.8 |
+| The samples of SC5 show other flows, not other traffic | The wording of every claim says so | §8.4, §8.7 |
+| Facts on the eight days were missing: attacks from the same day, a slightly larger change, few sources of attack rows | Stated; the audit of labels extended to all ten days | §11.7 |
+| The table of chances was for one scenario, but the claim needs two | The chance for both is given. At a spread between streams of 0.04, a wide claim of equivalence is all but out of reach | §11.7 |
+| An earlier promise, "no other design will be tried on this dataset", was not mentioned | Named, with the reason for the departure | §15 |
+| A study of five deep-learning tasks was cited as a general law | Cited for what it shows | §11.7 |
+| Corrected and original data were compared with unequal numbers of seeds | Compared with equal numbers | §11.5 |
+| The primary synthesis does not know the variation between streams | A sensitivity synthesis that does | §8.4 |
+| Many rows equal a training row, and no analysis asked what that means | All estimands also on the other rows | §8.3 |
+
+**The code, first reading:** 12 faults, and 5 tests that would have passed with wrong code. The gravest: if one arm had failed in every seed of a scenario, the analysis would have stopped after the results had been opened, and a repair would have made them unreadable, because the program must be the one that made the runs. This fault was older than version 1.4. Two tests now let each kind of failure happen, one by one and in random mixtures, and demand a complete report. The others concerned what the report says: a repeated synthesis that named the wrong scenarios or overlooked a changed attribution, lost runs that were not reported, an interval that decides but was not shown, and estimates without their counterpart.
+
+**The code, second reading, after these corrections:** one grave fault, seven misleading sentences, one contradiction in the protocol's text and two small points. All were accepted.
+- *The grave fault:* if F, M-drift or M-per had failed in a single run, the verification would have refused all results for good. The program expected the values of that arm at other rule weights, which cannot exist. The tests had missed it, because they went around the verification. Now every failure they plant must pass the real verification.
+- *Two more dead ends,* found while looking for others of this kind: an update of Windows in the course of the runs, and any correction of the program after the freeze. The first is now reported and is no fault. For the second the protocol had no rule; it has one now (§9).
+- *The sentences:* further streams could "confirm" a gain over frozen rules although they had hardly any initial rules (§8.4); "no measurable gain" was said where one stream gives no interval; failed runs were called a matter of the number of seeds; a synthesis that could not be made was reported as a rule that was missed; streams without maintenance were said to stand against a claim on the maintained hybrid; scenarios without a synthesis were given a wrong reason or no name.
+- *A comparison that was not fair:* on the rows unlike any training row, MCC was compared at another share of attacks. Each class is now weighted to its share among all rows (§8.3).
+
+*The one difference.* The first agent proposed an interval for the spread between streams. The protocol gives instead the range that estimates from eight streams have for a known true value, because no simple interval is reliable after the seeds' share has been subtracted.
+
+They recounted the supply figures, the table of chances, the numbers of tests and seeds and the rows of the built streams, and found them right.
+
 ## Part 2. Datasets screened for SC5
 
 The main candidates are judged in the protocol, §11.4. The others were screened on 22 December 2026 from their published descriptions, not from their files. The table gives the deciding fact; other criteria were not always checked. Facts marked † are secondhand, mostly from the survey by Goldschmidt and Chudá (arXiv 2502.06688).
@@ -112,6 +148,19 @@ The main candidates are judged in the protocol, §11.4. The others were screened
 | UWF-ZeekData24 | none shown | Four weeks without published dates; scripted attacks on a cyber range; the choice of benign rows is not explained |
 
 The last two were not ruled out by a criterion. Both are testbeds, so APPRAISE ranks above them on provenance.
+
+**Searched again on 24 December 2026,** because the owner asked whether better or newer data exist. The question was the same: real traffic, a trustworthy label for each flow, and a change that is large and lasting.
+
+| Dataset | Criterion not met | Deciding fact |
+|---|---|---|
+| MAWIFlow (Schraven, Windmann & Niggemann, ICISSP 2026) | 4, 5 | Real traffic of a backbone link over many years, the most promising find. But a flow counts as an anomaly because four automatic detectors of the MAWILab project flagged it. That is the output of detectors, not a label. It covers 15 minutes per day, and MAWILab stopped its labels in December 2024 because their quality had declined |
+| CESNET-TimeSeries26 (Koumar et al. 2026, arXiv 2610.14799) | 3, 4 | Real traffic of a national network, 995 days. Volumes per address and time step, not flows; no attack labels; scans were removed beforehand |
+| Seven months of NetFlow from an enterprise network (Tharayil et al. 2025, *Understanding Orphan Flows*) | 1, 4 | The paper states no release of the data. Its labels name the service behind an address, not attacks |
+| OD-IDS2022 (Patel, Mehtre & Wankar 2023, doi:10.1007/s41870-023-01464-8) | not settled | The paper could not be opened. The abstract of a later analysis by the same group names severe class imbalance and repeated records. No sign of real traffic over a long time |
+
+**Result.** No public dataset was found that joins all three. This is a limit of the field at this date, and the study says so. It takes more from the datasets it has instead (protocol 1.4, §§11.7–11.8).
+
+**One more trap checked.** Hasan (arXiv 2612.39747, 23 December 2026) shows that the extraction tool NTLFlowLyzer writes absolute times into the columns for gaps between packets, so that a detector can learn the date. The files used here were made with other tools: CICFlowMeter, which according to that paper writes 0 there, and NetFlow. A look at the built streams agrees: none of their time features holds a value of the size of a date.
 
 ## Part 3. Do the datasets change enough? (23 December 2026)
 
@@ -184,10 +233,34 @@ The owner asked for the most rigorous checks possible of integrity, reliability 
 - *Decision:* the data stay as published. Both kinds of benign traffic in SC1 come from Monday, so the flaw does not touch the designed change. The corrected files, on which SC1 is repeated, do not have it.
 
 **Limits to state in the thesis**
-1. **Much of the stream repeats what training showed.** No two rows of a constructed stream are equal. But without the features that measure time, 41% to 93% of the stream rows equal some training row; in SC5 it is 79% to 96%. High scores on unchanged traffic are therefore partly recognition. The study compares arms on the same rows, so this does not favour an arm.
+1. **Much of the stream repeats what training showed.** No two rows of a constructed stream are equal. But without the features that measure time, 41% to 93% of the stream rows equal some training row; in SC5 it is 79% to 96% (each class and region counted by itself; both classes together 53% to 93%, and 83% to 86% in SC5). High scores on unchanged traffic are therefore partly recognition. The study compares arms on the same rows, so this does not favour an arm.
 2. **A few impossible values remain.** The cleaning rules remove missing values and negative durations. Negative header lengths and negative gaps between packets stay, in at most 0.15% of the rows of a stream. They are errors of the tool that made the files.
 3. **SC5 has few different rows.** Its 16 features are coarse: 87% of its rows equal another row. Only 189 of 575,500 rows occur under both labels, so at least 89 errors are unavoidable for any detector: 0.02%.
 4. **Labels follow machines.** Each attack family comes from one or a few machines. In the corrected CIC-IDS2017 files, 4,128 flows are labelled benign although one end is the attack machine; most were sent by an attacked server. SC2 on the corrected data holds 1,573 of them, 0.9% of its benign rows; SC3 and SC4 hold 60 and 23, SC1 none. They may be attack traffic with a wrong label. The original files have no addresses, so the same check is impossible there. In APPRAISE no benign flow touches an attack machine.
 5. **A few flows carry another day's date.** The 23 February file of 2018 holds 2,609 flows dated 21 or 22 February; SC7 has 65 of them among 180,000 benign rows. The builder goes by the file, not by the date, and all of it is ordinary benign traffic.
+
+### The same audit with the 33 added streams (25 December 2026)
+
+Version 1.4 added 33 streams. The audit was repeated over all 46, and the labels of all ten recorded days of CSE-CIC-IDS2018 were checked. Again no detector was trained and nothing was scored.
+
+**Verdict: the added streams are as designed.** None was changed. One of them has a flaw that must be read with it.
+
+| Question | Result for all 46 streams |
+|---|---|
+| Intact? | 46 of 46 equal the manifest. No missing value. No source row used twice within a stream |
+| Same recipe, same streams? | The 22 streams from CIC-IDS2017 and APPRAISE were built a second time and are identical; the 24 from CSE-CIC-IDS2018: identical too |
+| Separately written code? | 46 of 46: every value, label, position and source line equal |
+| Both labels on the same values? | None in the 37 constructed streams. 189 rows in SC5, 392 to 1,555 in its samples; at least 73 to 91 errors are unavoidable in each |
+| Change where it should be? | In all 37 constructed streams the first block that differs starts at row 40,000 |
+| Unchanged traffic the same? | 289 different comparisons. Largest KS distance 0.07. Three have p < 0.05 after correction for the number of features (smallest 0.033); up to 14 would be no surprise, and none remains after correction for the number of comparisons |
+| Designed change large? | Median KS 0.29 to 1.00. SC6 on other days 0.34 to 0.45 (SC6: 0.31); SC7 on other days 0.83 to 0.88 (SC7: 0.83); another new attack 0.49 to 1.00 |
+| Order within a block random? | The places of the attacks: yes, in all 24 different orders (smallest p 0.07). The runs of equal labels: a little more uneven than usual, see below |
+| Labels believable? | Yes. Machines, targets, ports and hours fit the makers' description on all ten days. On nine days no benign flow touches an attack machine; on 14 February 10 of 5.9 million do |
+
+**The order of the rows.** An order is random if equal labels follow each other as often as chance has it. In 24 different orders, one stream (SC6-thu15) deviates by 3.0 standard deviations, and all together are more uneven than 98 of 100 sets of random orders would be (p = 0.016). A faulty shuffle could cause this, and so could chance. So the builder's shuffle was run under 4,000 names that the study does not use: its orders are ordinary in mean and spread, with 8 beyond 3 standard deviations where 11 are expected. **It is chance.** The deviation is also small: 240 runs in 36,020. The orders follow from the names of the streams, which were fixed first. None is drawn again. The first version of this check had used a rougher formula and had counted some orders several times; it was replaced (`tools/audit_order.py`).
+
+**The flaw: a counter that ran over.** With DDoS-LOIC-UDP as the new attack of SC7, 960 of the 2,000 new attack rows have a *negative* total header length. These flows send so many packets that the field, which holds at most 32,767, ran over. The feature is meaningless in this family. In all other streams, at most 0.15% of the rows hold a negative value. The version stays, because the rule for choosing families was fixed before anyone looked; the protocol now says so (§11.8).
+
+**Dates.** Seven of the nine other files of 2018 also hold flows dated the following day, at most 2,970 of more than five million rows. The builder goes by the file.
 
 The full numbers are in the private repository (`data-audit/`), with the programs that made them (`tools/audit_*.py`, `tools/rebuild_*.py`).

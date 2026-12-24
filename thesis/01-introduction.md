@@ -694,8 +694,8 @@ flowchart LR
 The empirical method is a **controlled, paired, seed-replicated experiment**.
 1. **Shared neural trajectory.** For each scenario and seed, one adaptive neural trajectory is computed and fixed.
 2. **Rule-layer arms.** Every rule-layer arm is scored on that same trajectory. Arms differ only in how the rule layer is maintained, so a difference between two rule-layer arms is attributable to rule maintenance, not to differences in the neural detector.
-3. **Inferential unit.** The seed is the inferential unit.
-4. **Fixed in advance.** Hypotheses, margins, multiplicity corrections and the mapping from result patterns to headline claims were frozen on 22 December 2026, before any outcome exists, following the logic of preregistration (Nosek et al., 2018). Dated amendments up to 24 December, also made before any outcome existed, added scenarios and comparisons and extended the mapping; hypotheses, margins and tests stayed as they were.
+3. **Inferential unit.** The seed is the inferential unit. Three of the seven scenarios are also repeated on eight further streams each, where the stream is the unit. A claim beyond one stream needs their agreement.
+4. **Fixed in advance.** Hypotheses, margins, multiplicity corrections and the mapping from result patterns to headline claims were frozen on 22 December 2026, before any outcome exists, following the logic of preregistration (Nosek et al., 2018). Dated amendments up to 25 December, also made before any outcome existed, added scenarios, comparisons and further streams, and extended the mapping; hypotheses, margins and tests stayed as they were.
 
 **Figure 1.17 — The experiment in one picture: one detector history, many rule policies**
 
@@ -728,6 +728,7 @@ An experiment with many arms, several outcomes and a preferred story offers many
 | Crediting a trigger for simply doing more maintenance | Same cap of opportunities and same evidence rule for trigger and schedule |
 | Reading "not significant" as "no difference" | Equivalence testing with a margin set beforehand |
 | Counting windows or rules as independent evidence | The seed is the unit |
+| Taking one stream of traffic for all traffic | Further streams that can take a wider claim away; other new attacks; corrected labels |
 | Choosing the story after seeing the results | An outcome-to-claim map written beforehand |
 | Tuning the design on its own results | Outcomes sealed until design, code and verification are complete |
 
@@ -773,7 +774,7 @@ The wider point concerns maintenance as such. Sculley et al. (2015) argued that 
 | 1 Introduction | Motivation, problem, aim, research questions, scope, contributions | **Written (Stage 1)** |
 | 2 Literature review | Background and an adversarial review of prior work, organised in strands | **Written (Stage 1)** |
 | 3 Problem statement | The exact gap, decomposed and formalised | **Written (Stage 1)** |
-| 4 Proposed solution | The study design that answers the research questions | **Written in full (Stage 2)**, from the frozen protocol 1.3; not independently reviewed |
+| 4 Proposed solution | The study design that answers the research questions | **Written in full (Stage 2)**, from the frozen protocol 1.4; not independently reviewed |
 | 5 Implementation and verification | The software and its synthetic verification | Not started (Stage 3) |
 | 6 Results | The pre-registered analyses | Not started (Stages 5–7) |
 | 7 Discussion | Interpretation, threats to validity, implications | Not started (Stage 7) |

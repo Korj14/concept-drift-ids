@@ -65,14 +65,23 @@ def read_arrays(path) -> dict:
         return {k: z[k] for k in z.files}
 
 
-def code_hash() -> str:
+READING = ("analysis.py", "blinded.py", "claims.py", "programme.py", "simulations.py", "stats.py")
+
+
+def code_hash(without=()) -> str:
     """One hash over the programs and the pinned versions."""
     here = Path(__file__).resolve().parent
-    files = sorted(here.glob("*.py")) + [here.parent / "requirements.txt"]
+    files = [f for f in sorted(here.glob("*.py")) if f.name not in without] + [here.parent / "requirements.txt"]
     h = hashlib.sha256()
     for f in files:  # line ends do not count: Git may change them
         h.update(f"{f.name}\n".encode() + f.read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()
+
+
+def run_hash() -> str:
+    """The same without the files that only read finished runs. If an error is corrected in one of those,
+    this hash shows that the part of the program that made the runs is still the same (9)."""
+    return code_hash(READING)
 
 
 # ------------------------------------------------------------------ sealed results (protocol 9)

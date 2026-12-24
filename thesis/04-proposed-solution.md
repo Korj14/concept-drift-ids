@@ -2,7 +2,7 @@
 
 > **Manuscript status.** Written in outline at the close of Stage 1, and in full on 22 December 2026, when the design was completed and frozen. Two kinds of content appear, and each statement is marked by its source:
 > - **[Decided]** — fixed in Stage 1 by the research gap's design requirements D1–D7 and Amendments 1 to 4 ([`docs/research-gap.md`](../docs/research-gap.md)). These do not change without a recorded amendment.
-> - **[Protocol]** — taken from the study protocol, version 1.3 ([`docs/study-protocol.md`](../docs/study-protocol.md)), frozen on 22 December 2026 and amended the same day and on 24 December 2026 (§4.14.2). Several reviews by AI agents have corrected it, but **no independent person has reviewed it**, and the author decided to do without such a review. Any later change is a recorded amendment.
+> - **[Protocol]** — taken from the study protocol, version 1.4 ([`docs/study-protocol.md`](../docs/study-protocol.md)), frozen on 22 December 2026 and amended the same day and on 24 and 25 December 2026 (§4.14.2). Several reviews by AI agents have corrected it, but **no independent person has reviewed it**, and the author decided to do without such a review. Any later change is a recorded amendment.
 >
 > Where the two differ, the protocol decides. No component of the solution has been implemented or run. The numbers in this chapter are counts of raw data, calculations from the design, or invented examples, and each is labelled.
 
@@ -24,7 +24,7 @@ The thesis answers the five research questions with a **controlled, paired, seed
 5. Outcomes are measured per window: detection, coverage, class-balanced correct symbolic coverage, per-rule validity and per-rule fidelity.
 6. Outcomes are compared within seed and analysed under a pre-registered plan, with multiplicity control and a fixed mapping from result patterns to headline claims.
 
-There are seven scenarios: four constructed CIC-IDS2017 streams, two constructed CSE-CIC-IDS2018 streams that repeat two of the four, and one stream in natural time order from an independent dataset, APPRAISE.
+There are seven scenarios: four constructed CIC-IDS2017 streams, two constructed CSE-CIC-IDS2018 streams that repeat two of the four, and one stream in natural time order from an independent dataset, APPRAISE. Three of them are repeated on 24 further streams with other traffic, and two are repeated with nine other new attacks.
 
 **Table 4.1 — The study in numbers (from the frozen protocol)**
 
@@ -32,6 +32,8 @@ There are seven scenarios: four constructed CIC-IDS2017 streams, two constructed
 |---|---|---|
 | Datasets | 3: CIC-IDS2017, CSE-CIC-IDS2018 (corrected), APPRAISE | §4.9 |
 | Scenarios | 7: six constructed, one in natural time order | §4.9 |
+| Further streams | 24: eight each for SC5, SC6 and SC7, with other traffic | §4.9.6 |
+| Other new attacks | 9: three in SC4, six in SC7 | §4.9.6 |
 | Rule-layer arms | 21: N, F, M-drift, M-per, M-lag, M-lf, M-reb and 14 knockouts | §4.5 |
 | External reference | 1: an adaptive random forest | §4.5.1 |
 | Operator groups | 4, giving 16 combinations | §4.6 |
@@ -578,14 +580,16 @@ The follow-up gives M-drift two opportunities per detected change. That is a jud
 | Rows drawn for updates (recent and training rows) | Every setting and threshold rule |
 | Start of the clocks of M-per | The boundary |
 
-The intervals over seeds therefore describe how much the *procedure* varies on one fixed stream. They say nothing about how much *environments* vary. That is why several scenarios are needed, and why their combination is read with care (§4.12.5).
+The intervals over seeds therefore describe how much the *procedure* varies on one fixed stream. They say nothing about how much *environments* vary, or how much the choice of the traffic matters. That is why several scenarios are needed, why three of them are repeated on further streams (§4.9.6), and why their combination is read with care (§4.12.5).
 
 **Table 4.16 — Seed blocks ([Protocol], protocol §5.5)**
 
 | Used for | Seeds | How many are run |
 |---|---|---|
 | SC1 to SC7 | 1000–1119, 2000–2119, …, 7000–7119 | The first 40 of each block, then up to 120 (§4.12.6) |
-| Factor modules with new runs; corrected dataset; adaptive random forest | The first 10 of each block | 10 |
+| Factor modules with new runs; other new attacks; adaptive random forest | The first 10 of each block | 10 |
+| Corrected dataset | The first 40 of each block | 40 |
+| Further streams (§4.9.6) | Five each, from the start of the block + 200 + 10k for stream k, for example 6210–6214 | 5 |
 | Early check (§4.13.1) | 8000–8039 and 9000–9039 | 40 each |
 
 ---
@@ -1375,13 +1379,73 @@ flowchart TB
 - They are not natural drift, and the dataset has the same makers as CIC-IDS2017.
 - Their attacks are easy to recognise. A few values of one feature cover practically every attack row and almost no benign row. In CIC-IDS2017 the same check gives 91% to 100%. The pass mark did not look for this. Detection close to perfect before the change is likely in all constructed scenarios. The question of the study is what happens when something new arrives.
 
+### 4.9.6 Would the result be the same with other traffic, or another attack?
+
+Up to version 1.3 of the protocol, each scenario was one stream. Its 40 to 120 seeds repeat the training of the detector, not the choice of the traffic. A reader could therefore ask three questions that the design did not answer:
+- Would another sample of the same kind of traffic give the same result?
+- Would another unseen attack?
+- Would the result survive the known label errors of CIC-IDS2017?
+
+These are fair questions. In a study of five deep-learning tasks, drawing the data again changed the results more than any other source of chance, the random start of the model included (Bouthillier et al., 2021). In intrusion detection, how well unseen attacks are found depends strongly on which attack is held out (Sarhan et al., 2023). Version 1.4 answers all three with more data from the same recordings [Protocol, protocol §§11.5, 11.7, 11.8].
+
+**Table 4.48 — What is repeated, and what each repetition varies ([Protocol], version 1.4)**
+
+| Repetition | Varies | Keeps | Runs | Use |
+|---|---|---|---|---|
+| Seeds of a scenario | Training of the detector | Every row | 40 to 120 per scenario | The confirmatory tests |
+| **Further streams** of SC6 and SC7 | Benign traffic (another recorded day) and the attack rows | The design of the change, the attack families | 8 streams × 5 seeds each | A wider claim needs their confirmation |
+| **Further streams** of SC5 | The flows drawn from each recorded hour | The weeks, the attacks and their times | 8 streams × 5 seeds | The same, for natural traffic |
+| **Other new attacks** in SC4 and SC7 | The attack family that is new after the boundary: 9 others | Every other row, in the same place | 9 versions × 10 seeds | Estimates beside the scenario |
+| **Corrected data** for SC1–SC4 | Labels and flow extraction | The recipe | 4 × 40 seeds | The same tests, beside the originals |
+
+**Figure 4.41 — Four things that could have been different, and what repeats them**
+
+```mermaid
+flowchart LR
+    R["Result of one scenario"] --> A["Training of the detector"]
+    R --> B["Choice of the traffic"]
+    R --> C["Choice of the new attack"]
+    R --> D["Labels of the dataset"]
+    A --> A1["40 to 120 seeds"]
+    B --> B1["8 further streams for<br/>SC5, SC6 and SC7"]
+    C --> C1["3 other families in SC4,<br/>6 in SC7"]
+    D --> D1["SC1 to SC4 on<br/>corrected data"]
+```
+
+**How the further streams are read.** The unit is the stream. The five seeds of a stream are averaged first; the interval is then taken over the eight averages. It covers the choice of the traffic and the training together. A claim that goes beyond CIC-IDS2017, or to natural traffic, is made only if this interval agrees with the scenario's own test. Without that agreement, the text says that the result "was shown on the one stream" of the scenario and that the further streams did not confirm it. If they point clearly the other way, that is said beside the headline too. Streams in which no maintenance took place, or in which it gained nothing, confirm nothing about maintenance; and a gain over frozen rules is confirmed only by streams that had rules to begin with. The further streams can only take a claim away. They do not enter the primary synthesis and set no headline.
+
+**Figure 4.42 — How likely eight further streams are to confirm a true effect (simulation with invented normal numbers, 100,000 repetitions)**
+
+![Two panels, for a seed-to-seed SD of 0.04 and of 0.06. In each, three rising curves show the chance of confirmation against the true effect, for an SD between streams of 0, 0.02 and 0.04. An effect of 0.06 is confirmed in 85 to 100 percent of cases, an effect of 0.03 in 33 to 98 percent.](figures/further-streams.svg)
+
+*Dashed line: 0.80. Small effects may stay unconfirmed although they are real. "Not confirmed" is therefore never read as "refuted".*
+
+A wider claim about constructed streams needs both SC6 and SC7. If the two are independent, its chance is the product of two such values, for example 0.73 instead of 0.85.
+
+**What the further streams do not cover.** The eight days of SC6 and SC7 lie within 17 days of one network, and each attack family comes from a single recorded run of 13 to 90 minutes. Mainly the benign traffic is drawn anew. For SC5, the samples hold other flows of the same weeks.
+
+**What cannot be repeated.** CIC-IDS2017 holds too few rows for further streams of SC1–SC4. SC1 could have one more, and the early check uses those rows (§4.13.1). The results of these four scenarios stay results for one stream each.
+
+**Table 4.49 — The criticisms that version 1.4 answers, and what remains of them**
+
+| Criticism | Answer in the design | What remains |
+|---|---|---|
+| One stream per scenario; seeds repeat only the training | Eight further streams for SC5, SC6 and SC7 | SC1–SC4 cannot be repeated |
+| Wider claims rest on single streams | No wider claim without the further streams | A small true effect may stay unconfirmed |
+| One hand-picked unseen attack | Every other family with 2,000 clean rows | All families were staged by the makers of the datasets |
+| Label errors in CIC-IDS2017 | All tests repeated on corrected data, with 40 seeds | One group of authors made the correction |
+| 42 tests in six scenarios | Holm's method once more over all of them (§4.12.2) | It stands beside the primary tests and does not replace them |
+| Many rows repeat, so detection may be recognition | All estimands also on the rows that equal no training row (§4.12.4) | Few rows remain in some streams: 9% before the change in SC6 |
+| The synthesis knows only the variation between seeds | Repeated with the variation between streams for SC5, SC6 and SC7 (§4.12.5) | A sensitivity analysis; it sets no headline |
+| No natural stream with a large, lasting change | Searched again on 24 December 2026: none found among public data (§2.12.10) | A limit of the field, stated with every result |
+
 ---
 
 ## 4.10 Factor modules (D2)
 
 Each factor is varied one at a time from the primary configuration, on all seven scenarios, with the first 10 seeds of each block, except the trigger-signal and authority-weight factors, which use all seeds. Interactions are not estimated. The factor modules are **estimation-only**: effect sizes with 95% intervals, and no confirmatory tests.
 
-**Table 4.48 — Factor modules ([Decided] factors; [Protocol] levels and arms)**
+**Table 4.50 — Factor modules ([Decided] factors; [Protocol] levels and arms)**
 
 | Factor | Levels (primary first) | What changes | Arms |
 |---|---|---|---|
@@ -1393,7 +1457,7 @@ Each factor is varied one at a time from the primary configuration, on all seven
 | Evidence horizon [Protocol factor, not in D2] | 10,000; 5,000; 15,000-row windows | Phase B only | M-drift, M-per |
 | Detector capacity | B1 MLP; B2 FT-Transformer | A new Phase A; R₀ re-distilled from B2 | N, F, M-drift, M-per |
 
-**Table 4.49 — What each factor module asks**
+**Table 4.51 — What each factor module asks**
 
 | Factor | Question in plain words |
 |---|---|
@@ -1405,7 +1469,7 @@ Each factor is varied one at a time from the primary configuration, on all seven
 | Evidence horizon | Would less or more evidence per opportunity be better? |
 | Detector capacity | Does the picture hold for a different and larger kind of detector? |
 
-**Figure 4.41 — One factor at a time, from one primary configuration**
+**Figure 4.43 — One factor at a time, from one primary configuration**
 
 ```mermaid
 flowchart TB
@@ -1419,7 +1483,7 @@ flowchart TB
     P --> C["Capacity:<br/>FT-Transformer"]
 ```
 
-**Table 4.50 — Where the detector's judgement enters each kind of rule layer ([Protocol], protocol §6)**
+**Table 4.52 — Where the detector's judgement enters each kind of rule layer ([Protocol], protocol §6)**
 
 | Step | P1: distilled (primary) | P1°: distilled, no fidelity criterion | P2: induced from labels |
 |---|---|---|---|
@@ -1431,7 +1495,7 @@ flowchart TB
 
 The comparison of origins is P2 against P1°. The two differ only in where the rules come from. P2 against P1 would mix the origin with the gate.
 
-**Table 4.51 — The two detectors of the capacity module ([Protocol], protocol §§5.1 and 6)**
+**Table 4.53 — The two detectors of the capacity module ([Protocol], protocol §§5.1 and 6)**
 
 | Setting | B1 (primary) | B2 |
 |---|---|---|
@@ -1449,7 +1513,7 @@ In SC5 the latency levels of 5,000, 0 and 10,000 rows mean 10, 0 and 20 recorded
 
 ## 4.11 Outcomes
 
-**Table 4.52 — Outcomes, per scenario, seed and arm ([Decided] set, D6; [Protocol] definitions)**
+**Table 4.54 — Outcomes, per scenario, seed and arm ([Decided] set, D6; [Protocol] definitions)**
 
 | Family | Outcome | Definition (Chapter 3, §3.5.6) |
 |---|---|---|
@@ -1469,7 +1533,7 @@ In SC5 the latency levels of 5,000, 0 and 10,000 rows mean 10, 0 and 20 recorded
 
 **Windows** [Protocol]: non-overlapping windows of 5,000 rows that never cross the boundary. The final, shorter window of each region is kept and flagged. Window means are row-weighted.
 
-**Figure 4.42 — The outcomes by the question they answer**
+**Figure 4.44 — The outcomes by the question they answer**
 
 ```mermaid
 mindmap
@@ -1498,14 +1562,14 @@ mindmap
       Candidate evaluations
 ```
 
-**Table 4.53 — Windows per scenario (calculated)**
+**Table 4.55 — Windows per scenario (calculated)**
 
 | Scenario | Pre region | Post region | Last window |
 |---|---|---|---|
 | SC1–SC4, SC6, SC7 | 40,000 rows, 8 windows | 80,000 rows, 16 windows | Full length |
 | SC5 | 90,000 rows, 18 windows | 353,500 rows, 71 windows | 3,500 rows, flagged |
 
-**Figure 4.43 — When the validity of a rule in window w is known**
+**Figure 4.45 — When the validity of a rule in window w is known**
 
 ```mermaid
 sequenceDiagram
@@ -1521,7 +1585,7 @@ sequenceDiagram
 
 *Validity needs labels and fidelity does not. When window w ends, almost none of its labels have arrived, so validity is dated one latency later (Amendment 3). It is the evaluator's measure; no arm reads it.*
 
-**Table 4.54 — What is reported when a measure cannot be computed ([Protocol], protocol §7)**
+**Table 4.56 — What is reported when a measure cannot be computed ([Protocol], protocol §7)**
 
 | Situation | Treatment |
 |---|---|
@@ -1532,7 +1596,7 @@ sequenceDiagram
 | No rows for temporal consistency, churn or compatibility | NA, and counted |
 | A rule never becomes invalid, or is never withdrawn | Censored at the end of the stream; times are summarised by medians and the censored share |
 
-**Figure 4.44 — The four staleness states as a quadrant (schematic; thresholds are those of the protocol)**
+**Figure 4.46 — The four staleness states as a quadrant (schematic; thresholds are those of the protocol)**
 
 ```mermaid
 quadrantChart
@@ -1553,7 +1617,7 @@ A rule is *valid* when its lower bound is at least its class bar (0.80 for attac
 
 ### 4.12.1 Confirmatory hypotheses
 
-**Table 4.55 — Confirmatory hypotheses ([Decided] quantities per research question; [Protocol] contrast Δ₂, families, tests and margins)**
+**Table 4.57 — Confirmatory hypotheses ([Decided] quantities per research question; [Protocol] contrast Δ₂, families, tests and margins)**
 
 | Family | H | RQ | Estimand | Test |
 |---|---|---|---|---|
@@ -1575,7 +1639,7 @@ A rule is *valid* when its lower bound is at least its class bar (0.80 for attac
 
 Addition dominance follows the same rule with the two groups exchanged. "Most of the recovery" also needs the group's share to be shown to exceed one half of Δ_R. No dominance is claimed for MCSC: withdrawing a rule cannot raise MCSC, except by ending a conflict, so a negative H2m is partly true by construction.
 
-**Figure 4.45 — From test results to a sentence about withdrawal and addition**
+**Figure 4.47 — From test results to a sentence about withdrawal and addition**
 
 ```mermaid
 flowchart TD
@@ -1593,13 +1657,13 @@ flowchart TD
 
 *For one scenario, and for MCC only. For the pooled scenarios, HR and H2 must each meet the rule of §4.12.5, and the two questions about direction and largest share must be answered yes for the pooled estimates and in every pooled scenario, or in all but one if there are four or more.*
 
-**What the margin means.** The margin of 0.03 MCC is a judgement about the smallest difference worth acting on, made before any outcome. Figure 4.46 translates it into missed attacks.
+**What the margin means.** The margin of 0.03 MCC is a judgement about the smallest difference worth acting on, made before any outcome. Figure 4.48 translates it into missed attacks.
 
-**Figure 4.46 — MCC and recall when 10% of the rows are attacks (calculated)**
+**Figure 4.48 — MCC and recall when 10% of the rows are attacks (calculated)**
 
 ![Three rising lines for false-positive rates of 0.5, 1 and 2 percent. At a rate of 1 percent, a loss of 0.03 MCC from a recall of 90 percent equals a loss of 5 points of recall.](figures/margin-meaning.svg)
 
-**Table 4.56 — The two margins in plain terms ([Protocol], protocol §8.1)**
+**Table 4.58 — The two margins in plain terms ([Protocol], protocol §8.1)**
 
 | Margin | Equals roughly |
 |---|---|
@@ -1609,7 +1673,7 @@ flowchart TD
 
 ### 4.12.2 Tests and multiplicity
 
-**Table 4.57 — Statistical procedures ([Protocol])**
+**Table 4.59 — Statistical procedures ([Protocol])**
 
 | Element | Procedure |
 |---|---|
@@ -1622,7 +1686,7 @@ flowchart TD
 
 **How Holm's procedure works here.** Within a family, the p-values are sorted from the smallest to the largest. The smallest is tested at the strictest level. If it rejects, the next one is tested at a slightly milder level, and so on. At the first one that does not reject, the procedure stops.
 
-**Table 4.58 — Levels at which the hypotheses are tested (calculated from α = 0.05)**
+**Table 4.60 — Levels at which the hypotheses are tested (calculated from α = 0.05)**
 
 | Position after sorting | Family A (H1, HR, H2, H3, H5) | Family B (H2m, H3m) |
 |---|---|---|
@@ -1634,7 +1698,7 @@ flowchart TD
 
 The size of a family never changes. A hypothesis that is not evaluable (§4.12.3) keeps its place, with a p-value of 1.
 
-**Table 4.59 — How large the chance of a false claim can be ([Protocol], protocol §8.2)**
+**Table 4.61 — How large the chance of a false claim can be ([Protocol], protocol §8.2)**
 
 | Set of claims | Upper bound |
 |---|---|
@@ -1643,9 +1707,9 @@ The size of a family never changes. A hypothesis that is not evaluable (§4.12.3
 | The same, with the direction labels of H3 and H3m counted | 0.135 (0.06 for A and 0.075 for B) |
 | At least one false claim somewhere in six confirmatory scenarios | 0.81 could be reached |
 
-The last line is the reason why a claim from a single scenario is weak, and why general headlines depend on the synthesis (§4.12.5).
+The last line is the reason why a claim from a single scenario is weak, and why general headlines depend on the synthesis (§4.12.5). Since version 1.4, Holm's procedure is also applied once more to all six confirmatory scenarios together: to the 30 tests of Family A and to the 12 of Family B. Each scenario's report says which of its results survive. Among these 42 tests, the chance of even one false claim is at most 0.05 per family, however the scenarios depend on each other, as long as each single test keeps its own level (Dror et al., 2017, use the same idea to say on which datasets an effect holds).
 
-**Figure 4.47 — Classifying an equivalence result (H3, H3m), in order of precedence**
+**Figure 4.49 — Classifying an equivalence result (H3, H3m), in order of precedence**
 
 ```mermaid
 flowchart TD
@@ -1660,13 +1724,13 @@ flowchart TD
     L -- No --> INC["Inconclusive"]
 ```
 
-**Figure 4.48 — One example of each outcome (invented differences, 40 seeds, tested at the strictest level)**
+**Figure 4.50 — One example of each outcome (invented differences, 40 seeds, tested at the strictest level)**
 
 ![Five horizontal intervals against a shaded band from −0.03 to 0.03. Equivalent: inside the band and across zero. Equivalent with a small difference: inside the band and wholly above zero. Superior: wholly above zero and reaching past the edge of the band. Inferior: the mirror image. Inconclusive: across zero and across the edge of the band.](figures/equivalence-examples.svg)
 
 *"Inconclusive" and "equivalent" are different results. Both intervals contain 0. Only the second is narrow enough to rule out a difference as large as the margin.*
 
-**Table 4.60 — Why these statistical tools**
+**Table 4.62 — Why these statistical tools**
 
 | Tool | Problem it solves | Source |
 |---|---|---|
@@ -1685,7 +1749,7 @@ flowchart TD
 
 A test always gives a number, even when the thing it should test never happened. The design therefore fixes in advance when a hypothesis is **not evaluable** [Protocol, protocol §8.2].
 
-**Table 4.61 — Results that are not answers**
+**Table 4.63 — Results that are not answers**
 
 | Situation | Rule | What is reported |
 |---|---|---|
@@ -1694,7 +1758,7 @@ A test always gives a number, even when the thing it should test never happened.
 | Every seed gives exactly the same difference | Decided by the constant itself; not pooled | Labelled "degenerate" |
 | At least one seed is an extreme outlier beyond twice the margin, or a trimmed test disagrees | An equivalence result is qualified | "Equivalent on average, but seed-dependent" |
 
-**Figure 4.49 — In which order a result is qualified**
+**Figure 4.51 — In which order a result is qualified**
 
 ```mermaid
 flowchart TD
@@ -1712,7 +1776,7 @@ flowchart TD
 
 The last rule answers a known weakness. If the drift monitor fires in only a few seeds, those seeds carry the whole difference, and the usual test can wrongly declare the arms equivalent. In a simulation with invented numbers, this happened in 16% of cases when 5% of seeds carried the difference, against the intended 1%. The label is only a partial cure, and the thesis should not pretend otherwise. An earlier version of it failed when it was tested: it missed every false equivalence of this kind and marked nearly all sound ones. The present version catches about a fifth of them when 5% of seeds carry the difference, 83–84% at 10%, and all at 20%. Most of the misses cannot be avoided. If none of the unusual seeds happened to be run, nothing in the data can reveal them. Every equivalence is therefore reported with the share of unusual seeds that the experiment could have missed: up to 7.2% with 40 seeds, and 2.5% with 120.
 
-**Figure 4.50 — Share of unusual seeds that a run without any of them cannot exclude, in percent (calculated, one-sided 95% bound)**
+**Figure 4.52 — Share of unusual seeds that a run without any of them cannot exclude, in percent (calculated, one-sided 95% bound)**
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b82d0, #d9622b, #4c9a6a"}}}}%%
@@ -1735,11 +1799,13 @@ These are estimation-only and carry no p-value-based claims [Protocol §8.3]:
 - single-group contrasts and full-context effects;
 - all factor contrasts;
 - the matched-transaction sensitivity analysis;
-- the sensitivity analysis on the corrected dataset (§4.9.1);
+- the analysis on the corrected dataset (§4.9.1), with all tests, and with a synthesis of its own;
+- the further streams and the other new attacks (§4.9.6);
+- all estimands on the rows that equal no training row, times left out;
 - M-per − F, and the pre-to-post change of M-drift − F;
 - the main arms with a threshold re-selected for each λ.
 
-**Table 4.62 — What the secondary contrasts are for**
+**Table 4.64 — What the secondary contrasts are for**
 
 | Contrast | Question it helps to answer |
 |---|---|
@@ -1752,25 +1818,28 @@ These are estimation-only and carry no p-value-based claims [Protocol §8.3]:
 | Factor contrasts | Under which conditions does the picture change? |
 | Matched transactions | Does the comparison of signal and schedule rest on unequal amounts of maintenance? |
 | Corrected dataset | Do label and feature errors matter? |
+| Further streams | Does the result depend on the sample of traffic? |
+| Other new attacks | Does it depend on the attack that is new? |
+| Rows unlike any training row, with each class weighted to its share among all rows | Does it rest on rows that the detector has already seen? |
 | M-per − F; change of M-drift − F | Does scheduled maintenance help at all? Did maintenance already help before the change? |
 | Threshold re-selected for each λ | Does the common threshold favour one weight? |
 
 ### 4.12.5 Programme-level synthesis (D4)
 
-**Table 4.63 — Synthesis across scenarios ([Protocol])**
+**Table 4.65 — Synthesis across scenarios ([Protocol])**
 
 | Element | Specification |
 |---|---|
 | Model | Random-effects meta-analysis per confirmatory estimand; REML for τ²; Hartung–Knapp–Sidik–Jonkman interval with q replaced by max(1, q), on t with k − 1 df (Hartung & Knapp, 2001; Sidik & Jonkman, 2002) |
 | Heterogeneity | τ² and I² always reported; a prediction interval only if k ≥ 4 |
 | Primary pool | SC2–SC7; at least three evaluable scenarios are required. The pool of the first frozen design, SC2–SC5, is always shown beside it |
-| Sensitivity pools | Adding SC1; leaving each scenario out in turn |
-| Consistent-direction claim (H1, HR, H2, H5, H2m) | HKSJ 95% CI excludes 0, **and** the same sign in every pooled scenario (all but one if k ≥ 4), **and** no scenario's 95% CI entirely of the opposite sign, **and**, for a wider claim, own tests that reject in the same direction: SC6 and SC7 for constructed streams beyond CIC-IDS2017, SC5 for natural traffic |
-| Equivalence claim (H3, H3m) | HKSJ 90% CI within the margin, **and** every scenario's estimate within the margin and its 90% CI within twice the margin, **and** no scenario classified superior or inferior, **and**, for a wider claim, SC6 and SC7 (constructed streams) or SC5 (natural traffic) themselves equivalent. A scenario in which maintenance gained nothing measurable cannot support a wider claim: there, equivalence is trivial |
+| Sensitivity pools | Adding SC1; leaving each scenario out in turn; SC2–SC4 on the corrected data in place of the original; SC5–SC7 with the mean of their further streams, whose standard error covers the choice of the traffic |
+| Consistent-direction claim (H1, HR, H2, H5, H2m) | HKSJ 95% CI excludes 0, **and** the same sign in every pooled scenario (all but one if k ≥ 4), **and** no scenario's 95% CI entirely of the opposite sign, **and**, for a wider claim, own tests that reject in the same direction, confirmed by the further streams (§4.9.6): SC6 and SC7 for constructed streams beyond CIC-IDS2017, SC5 for natural traffic |
+| Equivalence claim (H3, H3m) | HKSJ 90% CI within the margin, **and** every scenario's estimate within the margin and its 90% CI within twice the margin, **and** no scenario classified superior or inferior, **and**, for a wider claim, SC6 and SC7 (constructed streams) or SC5 (natural traffic) themselves equivalent, confirmed by their further streams. A scenario in which maintenance gained nothing measurable cannot support a wider claim: there, equivalence is trivial |
 | Multiplicity | Synthesis intervals are not adjusted across estimands, and this is stated with every result |
 | Interpretation | A summary across *these streams*, not a population of environments. SC6 and SC7 repeat two designs on data by the same makers; only SC5 bears on natural traffic elsewhere |
 
-**Figure 4.51 — When a direction may be claimed for the pooled scenarios**
+**Figure 4.53 — When a direction may be claimed for the pooled scenarios**
 
 ```mermaid
 flowchart TD
@@ -1780,11 +1849,11 @@ flowchart TD
     B -- "yes" --> C{"Same sign in every scenario (all but one if<br/>four or more), and none with its 95% interval<br/>wholly on the other side?"}
     C -- "no" --> Y
     C -- "yes" --> E["Direction claimed on average<br/>across these streams"]
-    E -. "SC6 and SC7 each also reject<br/>in the same direction" .-> G["May name constructed streams<br/>of both datasets"]
-    E -. "SC5 also rejects<br/>in the same direction" .-> H["May name<br/>natural traffic"]
+    E -. "SC6 and SC7 each also reject in the same<br/>direction, and their further streams confirm it" .-> G["May name constructed streams<br/>of both datasets"]
+    E -. "SC5 also rejects in the same direction,<br/>and its further streams confirm it" .-> H["May name<br/>natural traffic"]
 ```
 
-**Table 4.64 — What the pooled scenarios share, and what they do not**
+**Table 4.66 — What the pooled scenarios share, and what they do not**
 
 | Scenarios | Share | Differ in |
 |---|---|---|
@@ -1797,7 +1866,7 @@ SC1 is pooled only in sensitivity analyses. The other six are not six independen
 
 ### 4.12.6 How many seeds: blinded sample-size re-estimation
 
-**Figure 4.52 — Blinded sample-size re-estimation ([Protocol]; Kieser & Friede, 2003)**
+**Figure 4.54 — Blinded sample-size re-estimation ([Protocol]; Kieser & Friede, 2003)**
 
 ```mermaid
 flowchart TD
@@ -1811,15 +1880,15 @@ flowchart TD
 
 The lumped variance $`s^2_b`$ is never smaller than the ordinary sample variance of the same differences, and on average it is not smaller than the true variance. In a single study it can still fall below the true variance, so the target power is not guaranteed. The idea follows Kieser and Friede (2003), but it is applied here to paired differences, so it is not their estimator. The power of H1, HR, H2, H5 and the Family-B hypotheses at n = 40 is unknown, and stated as such. A preliminary simulation with normally distributed differences gave false-equivalence rates of 0.010 to 0.013 at a nominal 0.010, and power of at least 0.84 up to a seed-to-seed SD of 0.08 (protocol §8.5). It is repeated with the final analysis code in Stage 3.
 
-**Figure 4.53 — How the rule for the number of seeds behaved in the preliminary simulation (invented, normally distributed differences; protocol §8.5)**
+**Figure 4.55 — How the rule for the number of seeds behaved in the preliminary simulation (invented, normally distributed differences; protocol §8.5)**
 
 ![Four small bar charts over true seed-to-seed standard deviations from 0.04 to 0.10. False equivalence stays between 0.010 and 0.013. Power falls from 0.98 to 0.64. The mean number of seeds rises from 40 to 118. The share labelled underpowered is 0 up to 0.06, 15 percent at 0.08 and 83 percent at 0.10.](figures/reestimation-simulation.svg)
 
 *False equivalence is measured at a true difference of 0.03, where the dashed line marks the nominal 0.010. The other three panels assume a true difference of 0; the dashed line for power is the target of 0.80. Up to an SD of 0.08 the rule reaches the target by adding seeds. At 0.10 even 120 seeds are too few, and the rule says "underpowered" in most cases.*
 
-**What the seed range can resolve.** Whether the equivalence test can succeed depends on how much the difference between M-drift and M-per varies from seed to seed. That variation is unknown. Table 4.65 therefore turns the question round and states the largest seed-to-seed standard deviation at which each seed count would still give a power of 0.80.
+**What the seed range can resolve.** Whether the equivalence test can succeed depends on how much the difference between M-drift and M-per varies from seed to seed. That variation is unknown. Table 4.67 therefore turns the question round and states the largest seed-to-seed standard deviation at which each seed count would still give a power of 0.80.
 
-**Table 4.65 — Largest seed-to-seed SD of the difference at which equivalence can be shown with power 0.80 (calculated for a true difference of 0; not based on any data)**
+**Table 4.67 — Largest seed-to-seed SD of the difference at which equivalence can be shown with power 0.80 (calculated for a true difference of 0; not based on any data)**
 
 | Seeds | H3, margin 0.03 MCC, α = 0.01 | H3, margin 0.03 MCC, α = 0.05 | H3m, margin 0.05 MCSC, α = 0.025 |
 |---|---|---|---|
@@ -1829,15 +1898,15 @@ The lumped variance $`s^2_b`$ is never smaller than the ordinary sample variance
 | 80 | 0.073 | 0.091 | 0.136 |
 | 120 | 0.090 | 0.112 | 0.168 |
 
-(α = 0.01 is the strictest Holm level among five hypotheses in Family A, and α = 0.025 the strictest among two in Family B.) If the difference between the two arms varies by more than about nine points of MCC between seeds, even the maximum of 120 seeds would leave H3 underpowered. The design would then say so before unblinding, as Figure 4.52 requires.
+(α = 0.01 is the strictest Holm level among five hypotheses in Family A, and α = 0.025 the strictest among two in Family B.) If the difference between the two arms varies by more than about nine points of MCC between seeds, even the maximum of 120 seeds would leave H3 underpowered. The design would then say so before unblinding, as Figure 4.54 requires.
 
-**Figure 4.54 — Chance of showing equivalence, by seed-to-seed SD and number of seeds (calculated for a true difference of 0, margin 0.03, α = 0.01)**
+**Figure 4.56 — Chance of showing equivalence, by seed-to-seed SD and number of seeds (calculated for a true difference of 0, margin 0.03, α = 0.01)**
 
 ![Five falling curves for 40, 60, 80, 100 and 120 seeds. The curve for 40 seeds crosses the target of 0.80 at an SD of 0.051, the curve for 120 seeds at 0.090.](figures/tost-power.svg)
 
-**The size of the study.** The design also implies an amount of computation, which Stage 4 must plan for. Table 4.66 counts it.
+**The size of the study.** The design also implies an amount of computation, which Stage 4 must plan for. Table 4.68 counts it.
 
-**Table 4.66 — Runs implied by the design (calculated from Table 4.17, Table 4.48 and §4.9.1; seven scenarios unless stated)**
+**Table 4.68 — Runs implied by the design (calculated from Table 4.17, Table 4.50 and §4.9.1; seven scenarios unless stated)**
 
 | Component | Per seed and scenario | At 40 seeds | At 120 seeds |
 |---|---|---|---|
@@ -1846,19 +1915,23 @@ The lumped variance $`s^2_b`$ is never smaller than the ordinary sample variance
 | Re-scorings for λ = 0.7 and 0.9 (F, M-drift, M-per) | 6 | 1,680 | 5,040 |
 | Factor modules: extra neural trajectories, 10 seeds (two latency levels, one capacity level) | 3 | 210 | 210 |
 | Factor modules: extra arms scored, 10 seeds (provenance 6, gate 2, latency 8, horizon 4, capacity 4) | 24 | 1,680 | 1,680 |
-| Corrected dataset (§4.9.1), SC1–SC4 only, 10 seeds: neural trajectories | 1 | 40 | 40 |
-| Corrected dataset, SC1–SC4 only, 10 seeds: arms scored (N, F, M-drift, M-per) | 4 | 160 | 160 |
+| Corrected dataset (§4.9.1), SC1–SC4 only, 40 seeds: neural trajectories | 1 | 160 | 160 |
+| Corrected dataset, SC1–SC4 only, 40 seeds: arms scored (N, F, M-drift, M-per and 14 knockouts) | 18 | 2,880 | 2,880 |
+| Further streams (§4.9.6), 24 streams, 5 seeds: neural trajectories | 1 | 120 | 120 |
+| Further streams, arms scored (the same 18) | 18 | 2,160 | 2,160 |
+| Other new attacks (§4.9.6), 9 versions, 10 seeds: neural trajectories | 1 | 90 | 90 |
+| Other new attacks, arms scored (the same 18) | 18 | 1,620 | 1,620 |
 | Adaptive random forest, 10 seeds | 1 | 70 | 70 |
 | Early check (§4.13.1), 2 streams, 40 seeds: neural trajectories | 1 | 80 | 80 |
 | Early check, arms scored (N, F) | 2 | 160 | 160 |
 
-**Figure 4.55 — The computation at 40 seeds per scenario (from Table 4.66)**
+**Figure 4.57 — The computation at 40 seeds per scenario (from Table 4.68)**
 
-![Two bar charts. Neural trajectories: core design 280, latency and capacity modules 210, early check 80, corrected 2017 data 40. Scorings of rule-layer arms: core design 5,880, factor modules 1,680, re-scoring for other weights 1,680, corrected data 160, early check 160.](figures/run-counts.svg)
+![Two bar charts. Neural trajectories: core design 280, latency and capacity modules 210, corrected 2017 data 160, further streams 120, other new attacks 90, early check 80. Scorings of rule-layer arms: core design 5,880, corrected data 2,880, further streams 2,160, factor modules 1,680, re-scoring for other weights 1,680, other new attacks 1,620, early check 160.](figures/run-counts.svg)
 
-*The 70 runs of the adaptive random forest are not shown. Together this makes 610 neural trajectories and 9,560 scorings.*
+*The 70 runs of the adaptive random forest are not shown. Together this makes 940 neural trajectories and 16,060 scorings.*
 
-Training and updating neural detectors is expected to be the main cost, and it grows with the number of *trajectories*, not with the number of arms. Sharing one trajectory among 21 arms therefore makes the comparison fair and should also help to make 14 knockout arms affordable. Generating rules and computing attributions add costs that grow with the number of arms. Nothing has been timed; Stage 4 must measure it.
+Training and updating neural detectors is expected to be the main cost, and it grows with the number of *trajectories*, not with the number of arms. Sharing one trajectory among 21 arms therefore makes the comparison fair and should also help to make 14 knockout arms affordable. Generating rules and computing attributions add costs that grow with the number of arms. Chapter 5 gives the times measured on made-up traffic.
 
 ### 4.12.7 Missing and failed runs
 
@@ -1866,7 +1939,7 @@ Training and updating neural detectors is expected to be the main cost, and it g
 - A seed is excluded from the confirmatory contrasts if one of the arms they need has failed: N, F, M-drift, M-per or a knockout. Every exclusion is reported.
 - If more than 10% of a scenario's seeds are excluded, its confirmatory tests are void, and it is reported descriptively only.
 
-**Figure 4.56 — What happens when a run fails ([Protocol], protocol §8.6)**
+**Figure 4.58 — What happens when a run fails ([Protocol], protocol §8.6)**
 
 ```mermaid
 flowchart TD
@@ -1885,9 +1958,9 @@ A transaction that the end of the stream cuts off is not a failure. It is a norm
 
 ### 4.12.8 Outcome-to-claim map
 
-The map fixes, before any outcome exists, what may be said for each pattern of results [Protocol §8.7]. Table 4.67 gives the core patterns and Table 4.68 the wording added for single questions.
+The map fixes, before any outcome exists, what may be said for each pattern of results [Protocol §8.7]. Table 4.69 gives the core patterns and Table 4.70 the wording added for single questions.
 
-**Table 4.67 — Core patterns of the outcome-to-claim map**
+**Table 4.69 — Core patterns of the outcome-to-claim map**
 
 | Pattern | Result | Headline |
 |---|---|---|
@@ -1897,7 +1970,7 @@ The map fixes, before any outcome exists, what may be said for each pattern of r
 | **D** | H1 positive; HR not shown | Stale rule authority costs detection, and this maintenance did not measurably improve on frozen rules |
 | **E** | H1 positive; HR negative | Stale rule authority costs detection, and maintaining the rules made detection worse |
 
-**Figure 4.57 — Which pattern a scenario receives**
+**Figure 4.59 — Which pattern a scenario receives**
 
 ```mermaid
 flowchart TD
@@ -1914,7 +1987,7 @@ flowchart TD
 
 Every pattern has a sentence that was written before any result existed. None of them is a failure of the study.
 
-**Table 4.68 — Wording added for RQ2 and RQ3 in the map**
+**Table 4.70 — Wording added for RQ2 and RQ3 in the map**
 
 | Question | Result | Wording | Condition or limit |
 |---|---|---|---|
@@ -1926,19 +1999,20 @@ Every pattern has a sentence that was written before any result existed. None of
 | RQ3 | Superior | Maintenance timed with detector updates by the supervised signal outperformed a fixed schedule | No attribution to drift detection as such |
 | RQ3 | Inferior | A fixed schedule outperformed signal-timed maintenance | — |
 | RQ3 | Inconclusive | The study could not distinguish the two within ±0.03 MCC | — |
+| Any | A result of SC5, SC6 or SC7 that the further streams do not confirm | It was shown on the one stream of that scenario; the further streams did not confirm it | Never read as refuted; a clear reversal is stated beside the headline |
 
 **How the map is read.** Each scenario is classified on its own first. A general headline then depends on the synthesis rules of §4.12.5, not on counting letters. H1 and HR must both meet them. If either does not, the result is "heterogeneous or inconclusive", which is never read as evidence of no effect. Pattern D, and pattern C with H1 not shown, can therefore describe a single scenario but never the whole study.
 
 Three qualifiers apply to every headline:
 - If H1 or HR misses its synthesis rule, there is no general headline; the disagreement is the result.
-- The headline names its data. A claim from the synthesis reads "on average across the pooled streams" and lists them by dataset. "On constructed CIC-IDS2017 streams" is used only if SC2–SC5 meet the rule without SC6 and SC7. Wider wording needs the own tests of SC6 and SC7 (for CSE-CIC-IDS2018) or of SC5 (for natural traffic), for every claim in the sentence.
+- The headline names its data. A claim from the synthesis reads "on average across the pooled streams" and lists them by dataset. "On constructed CIC-IDS2017 streams" is used only if SC2–SC5 meet the rule without SC6 and SC7. Wider wording needs the own tests of SC6 and SC7 (for CSE-CIC-IDS2018) or of SC5 (for the natural traffic of APPRAISE), and the confirmation of their further streams, for every claim in the sentence.
 - Every headline carries the scope of Amendment 2.
 
 ---
 
 ## 4.13 Information timing, blinding and integrity
 
-**Table 4.69 — Safeguards ([Decided] D5, D7; [Protocol] procedures)**
+**Table 4.71 — Safeguards ([Decided] D5, D7; [Protocol] procedures)**
 
 | Safeguard | Rule |
 |---|---|
@@ -1947,9 +2021,10 @@ Three qualifiers apply to every headline:
 | Phase isolation | Phase A is fixed before Phase B; Phase B is read-only |
 | Blinding | No outcome is computed or viewed until the design and the analysis code are frozen. Outcomes stay sealed until verification passes. The exceptions are the automated n_final, the automated verdict of the early check (§4.13.1) and, only if that verdict is "no-go", the values of the check |
 | Analysis code tested first | On synthetic streams, including a null construction (all arms copies of one arm) and a planted-effect construction |
+| Errors found after the freeze | Corrected in the open: a dated entry in the decision log, a new frozen version, and every earlier report kept. If the part that makes the runs changes, all runs are repeated; if only the part that reads them changes, they stand, and a fingerprint proves it |
 | Reporting | Figures and reports generated only from recorded evidence; null, inferior and heterogeneous results reported with equal prominence |
 
-**Figure 4.58 — From frozen design to opened results**
+**Figure 4.60 — From frozen design to opened results**
 
 ```mermaid
 sequenceDiagram
@@ -1974,7 +2049,7 @@ sequenceDiagram
 
 *Shown for a "go". After a "no-go", the values of the early check are opened (§4.13.1).*
 
-**Table 4.70 — What anyone may see before the seal is opened**
+**Table 4.72 — What anyone may see before the seal is opened**
 
 | Item | Visible? |
 |---|---|
@@ -1990,7 +2065,7 @@ The attacks in the constructed streams are easy to recognise (§4.9.5). It is po
 
 **What is run.** Two streams are built from CIC-IDS2017 rows that no scenario uses. In one, HTTPS appears (as in SC1); in the other, password guessing on FTP (as in SC4). Only the detector and the frozen rules are run, with 40 seeds each. No maintained arm is run.
 
-**Table 4.71 — The two streams of the early check ([Protocol], protocol §10.1)**
+**Table 4.73 — The two streams of the early check ([Protocol], protocol §10.1)**
 
 | | EC1 | EC2 |
 |---|---|---|
@@ -2006,7 +2081,7 @@ The attacks in the constructed streams are easy to recognise (§4.9.5). It is po
 
 **What is seen.** After a *go*, only that word is given out; the values stay sealed with all other outcomes. After a *no-go*, the values are opened, and the author decides whether to run the study and expect a null result, or to amend it. An amendment made then may change only the scenarios, and every scenario it touches counts as exploratory.
 
-**Figure 4.59 — The early check and what follows from it**
+**Figure 4.61 — The early check and what follows from it**
 
 ```mermaid
 flowchart TD
@@ -2024,7 +2099,7 @@ flowchart TD
 
 **What it cannot do.** A *go* does not promise an effect. If there is none, the check notices in about 98% of cases when seeds vary little (an SD of 0.04), but in only about 55% when they vary more (0.06). These figures come from a simulation without real data.
 
-**Figure 4.60 — How often the early check says "no-go" (simulation without real data, protocol §10.1)**
+**Figure 4.62 — How often the early check says "no-go" (simulation without real data, protocol §10.1)**
 
 ![Left: if there is no effect, 40 seeds say no-go in 98, 84 and 55 percent of cases at standard deviations of 0.04, 0.05 and 0.06; 10 seeds in 5, 1 and 0 percent. Right: if 5 percent of seeds carry an effect, 40 seeds wrongly say no-go in 2 percent of cases, 10 seeds in 36 percent.](figures/early-check.svg)
 
@@ -2032,18 +2107,18 @@ flowchart TD
 
 ### 4.13.2 The stages, and what completes each
 
-**Table 4.72 — Stages from the design to the thesis ([Protocol], protocol §10)**
+**Table 4.74 — Stages from the design to the thesis ([Protocol], protocol §10)**
 
 | Stage | Content | Complete when |
 |---|---|---|
 | 2. Design | Protocol, specifications of SC1–SC7, freeze | Frozen with a recorded hash. **Done** |
-| 3. Implementation | Phases A and B, all arms and factor levels, the forest, the streams, the analysis code | The synthetic tests pass (Table 4.73) |
+| 3. Implementation | Phases A and B, all arms and factor levels, the forest, the streams, the analysis code | The synthetic tests pass (Table 4.75) |
 | 4. Computing plan and early check | A plan from timing on synthetic data; then the early check | The plan was recorded before the check, and the verdict is recorded |
 | 5. Experiments | The first 40 seeds of every scenario, the runs on corrected data, the blinded rule, the remaining seeds | All runs are recorded, failures included |
 | 6. Verification | Integrity, isolation and completeness, before any outcome is read | A verification record exists |
 | 7. Analysis and writing | Exactly as planned in §4.12 | The thesis is finished |
 
-**Table 4.73 — What the synthetic tests of Stage 3 must show ([Protocol], protocol §§3, 8.5, 9 and 10)**
+**Table 4.75 — What the synthetic tests of Stage 3 must show ([Protocol], protocol §§3, 8.5, 9 and 10)**
 
 | Property | Why it matters |
 |---|---|
@@ -2061,9 +2136,9 @@ If the plan of Stage 4 turns out to be too expensive, the protocol also fixes wh
 
 ## 4.14 What is decided and what is still open
 
-Writing this thesis alongside the work, and a critical reading by AI reviewers, produced a list of 31 open points in the draft design. Draft v0.8 of the protocol settled 25 of them on 22 December 2026, and five more that came up on the way. Draft v0.9, of the same day, selected the independent dataset and corrected the errors found by three further AI reviews. After a fourth, version 1.0 was frozen. Versions 1.1 to 1.3 amend it (§4.14.2). Table 4.74 shows the state of each point. The decisions were taken by the AI assistant on the author's instruction, and nobody independent has checked them.
+Writing this thesis alongside the work, and a critical reading by AI reviewers, produced a list of 31 open points in the draft design. Draft v0.8 of the protocol settled 25 of them on 22 December 2026, and five more that came up on the way. Draft v0.9, of the same day, selected the independent dataset and corrected the errors found by three further AI reviews. After a fourth, version 1.0 was frozen. Versions 1.1 to 1.3 amend it (§4.14.2). Table 4.76 shows the state of each point. The decisions were taken by the AI assistant on the author's instruction, and nobody independent has checked them.
 
-**Table 4.74 — The design points, and how each was settled ([Protocol], version 1.3)**
+**Table 4.76 — The design points, and how each was settled ([Protocol], version 1.4)**
 
 | # | Point | Settled as | State |
 |---|---|---|---|
@@ -2106,11 +2181,11 @@ Writing this thesis alongside the work, and a critical reading by AI reviewers, 
 
 Points 12 to 16 are judgements, and so are six further positions: that the SC5 criteria were applied fairly; that adding HR is right, although it makes the strictest test level 0.01 instead of 0.0125; that the follow-up update is reasonable; that 500 flows per hour is a fair sample of SC5; that SC2's change by the server's answer is a fair shift of one attack family; and that two pooled mornings, and dropping attack flows without payload, are right for SC1–SC4. The reasons are in the protocol, §14. The protocol addresses these questions to an independent reviewer. The author has since decided to do without one, so the positions stand as they are, unchecked by anyone independent.
 
-**Figure 4.61 — What is done, and what can still change the design**
+**Figure 4.63 — What is done, and what can still change the design**
 
 ```mermaid
 flowchart TB
-    P["Protocol 1.3 with SC1–SC7<br/>(steps 2.1–2.3a)"] --> F["Design frozen, hash recorded<br/>(step 2.5)"]
+    P["Protocol 1.4 with SC1–SC7<br/>(steps 2.1–2.3a)"] --> F["Design frozen, hash recorded<br/>(step 2.5)"]
     F --> I["Stage 3 may start"]
     I --> E["Stage 5: experiments"]
     R["Any later change"] -. "only by<br/>recorded amendment" .-> F
@@ -2123,7 +2198,7 @@ flowchart TB
 
 AI agents have attacked the design in several rounds. They are not independent reviews. They are reported because the errors they found show where a design of this kind can fail without anyone noticing.
 
-**Table 4.75 — Flaws found in drafts v0.8 and v0.9 that could have spoiled the study**
+**Table 4.77 — Flaws found in drafts v0.8 and v0.9 that could have spoiled the study**
 
 | Flaw | What would have happened | Correction |
 |---|---|---|
@@ -2144,9 +2219,11 @@ A second amendment (version 1.2, 24 December 2026) added SC6 and SC7 and widened
 
 A third amendment (version 1.3, the same day) added the two comparisons of §4.5.1 and the early check of §4.13.1. An AI agent then attacked the second and third amendments. Two of its findings show what could have gone wrong. With the 10 seeds first planned, the early check would hardly ever have said *no-go*, whatever the truth; it now has 40. And a calm stream such as SC5 could have "confirmed" that trigger and schedule are equal, simply because maintenance did nothing there; such a result is now called trivial and supports no wider claim.
 
+A fourth amendment (version 1.4, 25 December 2026, while the program was being written) answers the criticisms of Table 4.49. It adds further streams, other new attacks, a full analysis on corrected data and an adjustment over the whole study. Two AI agents attacked it before it was frozen. Among their findings: a result that is not confirmed was at first worded as one that "holds for one stream only", which would itself have been a claim, and often a false one. No detector had been trained on real data. Everything in it adds evidence or makes a claim harder; nothing makes one easier.
+
 **The lesson of SC2.** Version 1.0 chose its shift by a large distance between two sets of flows, without asking what caused it. The cause was mostly broken flows. Had the study run that way, SC2 would have measured how rules cope with extraction errors.
 
-**Table 4.76 — The frozen design and its amendments**
+**Table 4.78 — The frozen design and its amendments**
 
 | Version | Date | What changed | What stayed the same |
 |---|---|---|---|
@@ -2154,10 +2231,11 @@ A third amendment (version 1.3, the same day) added the two comparisons of §4.5
 | 1.1 | 22 December 2026 | How SC1–SC4 are built; a planned analysis on corrected data | Arms, estimands, hypotheses, tests, margins, seeds |
 | 1.2 | 24 December 2026 | SC6 and SC7 added; synthesis and claim rules extended to them | Arms, estimands, hypotheses, tests, margins, SC1–SC5 |
 | 1.3 | 24 December 2026 | M-reb, the adaptive random forest and the early check added; two claim rules made stricter | Hypotheses, estimands, tests, margins, scenarios, seeds, all earlier arms |
+| 1.4 | 25 December 2026 | SC5–SC7 repeated on 24 further streams; wider claims need their confirmation; nine other new attacks; corrected data with 40 seeds and all tests; Holm over all 42 tests beside the primary ones; estimates without the rows known from training; a synthesis with the variation between streams | Scenarios, arms, estimands, hypotheses, margins, primary tests, seed rule, early check |
 
 No detector had been trained and no outcome computed before any of these changes.
 
-**Figure 4.62 — The design from first draft to version 1.3**
+**Figure 4.64 — The design from first draft to version 1.4**
 
 ```mermaid
 timeline
@@ -2166,13 +2244,14 @@ timeline
     22 December : Drafts 0.8 and 0.9, APPRAISE selected : Version 1.0 frozen : Version 1.1, cleaner SC1 to SC4
     23 December : Labelling section of the APPRAISE paper read : SC5 found to be calm
     24 December : LUFlow and CSE-CIC-IDS2018 measured : Version 1.2, SC6 and SC7 : Version 1.3, M-reb, forest and early check
+    25 December : Version 1.4, further streams and other attacks
 ```
 
 ---
 
 ## 4.15 Traceability: from research question to claim
 
-**Table 4.77 — Traceability matrix**
+**Table 4.79 — Traceability matrix**
 
 | RQ | Arms needed | Estimand | Test | Possible headlines |
 |---|---|---|---|---|
@@ -2182,7 +2261,7 @@ timeline
 | RQ4 | All maintained arms, F | Areas between MCC and coverage trajectories | Estimation | Trajectories with joint uncertainty |
 | RQ5 | M-drift, N + factor arms | Δ₅; moderators | H5 (Holm) + estimation | Helped / no detectable difference / harmed, with moderators |
 
-**Figure 4.63 — From raw traffic to a headline: the full chain, and who may see what**
+**Figure 4.65 — From raw traffic to a headline: the full chain, and who may see what**
 
 ```mermaid
 flowchart TB
@@ -2203,7 +2282,7 @@ flowchart TB
 
 ## 4.16 Initial threats to validity
 
-**Table 4.78 — Threats identified before any data are seen (to be revisited in Chapter 7)**
+**Table 4.80 — Threats identified before any data are seen (to be revisited in Chapter 7)**
 
 | Type | Threat | Mitigation in the design |
 |---|---|---|
@@ -2219,7 +2298,9 @@ flowchart TB
 | External | CIC-IDS2017 streams are constructed, and share a network, a capture week and two attack families | SC6 and SC7 repeat two designs on a second dataset; SC5 is the only natural stream; synthesis read as a summary across these streams |
 | External | No natural stream with a large, lasting change was found; SC5 is calm | Stated with every result; claims about natural traffic need SC5's own test |
 | Internal | Attacks in the constructed streams are scripted and easy to recognise | Stated in advance (§4.9.5); the effects of interest are differences between arms after the change |
-| External | CIC-IDS2017 label and feature errors | Payload rule and choice of half-days (§4.9.1); planned sensitivity analysis on the corrected dataset |
+| External | CIC-IDS2017 label and feature errors | Payload rule and choice of half-days (§4.9.1); all tests repeated on the corrected dataset |
+| Statistical conclusion | One stream per scenario: seeds do not cover the choice of the traffic | Eight further streams for SC5, SC6 and SC7, with the stream as the unit; not possible for SC1–SC4, and said so |
+| External | The unseen attack is one family of many | Nine other families in SC4 and SC7 (§4.9.6) |
 | External | SC5's attacks were staged, from five machines | Addresses are not used as features; stated with every SC5 result |
 | Construct | SC5's labelling rule was inferred from the data, and the paper gives no labelling procedure | The author compared the rule with the paper: no contradiction (23 December 2026) |
 | Statistical conclusion | A test returns a number although no maintenance took place | "Not evaluable" fixed in advance (§4.12.3) |
@@ -2231,7 +2312,7 @@ flowchart TB
 | Interpretive | Definitional truths reported as findings | §3.5.8 lists them in advance |
 | Interpretive | Framing chosen after results | Pre-registered outcome-to-claim map |
 
-**Figure 4.64 — The main threats, grouped by what they endanger**
+**Figure 4.66 — The main threats, grouped by what they endanger**
 
 ```mermaid
 mindmap
@@ -2248,6 +2329,7 @@ mindmap
       Labelling of SC5
     Are the statistics sound?
       Few seeds
+      One stream per scenario
       Many hypotheses
       Tests without maintenance
     Does it hold elsewhere?
@@ -2264,7 +2346,7 @@ mindmap
 
 ## 4.17 Data, ethics and reproducibility
 
-**Table 4.79 — Data, ethics and reproducibility commitments**
+**Table 4.81 — Data, ethics and reproducibility commitments**
 
 | Topic | Commitment |
 |---|---|
@@ -2280,9 +2362,9 @@ mindmap
 
 ## 4.18 Chapter summary
 
-The solution to a lack of controlled evidence is a controlled study. One adaptive detector history per seed is shared by every arm, so that rule-maintenance policies can be compared with everything else held still. Four switchable groups of operations make recovery attributable, a common budget and evidence rule make trigger and schedule comparable, and an analysis plan written beforehand decides what each pattern of results will be allowed to mean. The arms, factors, estimands and integrity requirements are decided. The evidence rule, the operator mapping, the tests, the margins, the seed rule and all seven scenarios are specified in version 1.3 of the protocol, which is frozen. How the independent dataset was labelled has been checked against its paper. No independent person has reviewed the design, and none will; this is stated as a limitation. Nothing has been implemented or run.
+The solution to a lack of controlled evidence is a controlled study. One adaptive detector history per seed is shared by every arm, so that rule-maintenance policies can be compared with everything else held still. Four switchable groups of operations make recovery attributable, a common budget and evidence rule make trigger and schedule comparable, and an analysis plan written beforehand decides what each pattern of results will be allowed to mean. The arms, factors, estimands and integrity requirements are decided. The evidence rule, the operator mapping, the tests, the margins, the seed rule and all seven scenarios are specified in version 1.4 of the protocol, which is frozen. How the independent dataset was labelled has been checked against its paper. No independent person has reviewed the design, and none will; this is stated as a limitation. Nothing has been implemented or run.
 
-**Table 4.80 — The methodology on one page: what is fixed, and what the next stages add**
+**Table 4.82 — The methodology on one page: what is fixed, and what the next stages add**
 
 | Part of the methodology | Fixed in this chapter | Added later |
 |---|---|---|

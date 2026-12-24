@@ -457,7 +457,7 @@ def test_forest_and_rebuild_sentences():
     r = lambda lo, hi: {"mean": (lo + hi) / 2, "ci95": [lo, hi]}
     assert "better than" in claims.forest("N", r(0.01, 0.03)) and "worse than" in claims.forest("M-drift", r(-0.03, -0.01))
     assert "no difference was established" in claims.forest("N", r(-0.01, 0.01))
-    c = lambda m: {"pooled": {"ci95": [0.01, 0.02]}, "meets": m, "scenarios": ["SC2", "SC5", "SC6"]}
+    c = lambda m: {"pooled": {"mean": 0.015, "ci95": [0.01, 0.02]}, "meets": m, "scenarios": ["SC2", "SC5", "SC6"]}
     assert "on average across the pooled streams (CIC-IDS2017: SC2; APPRAISE: SC5; CSE-CIC-IDS2018: SC6)" in claims.rebuild(c(POSITIVE), {})
     assert "better than rebuilding" in claims.rebuild(c(POSITIVE), {}) and "not recommended" not in claims.rebuild(c(POSITIVE), {})
     assert "Rebuilding the whole" in claims.rebuild(c(NEGATIVE), {}) and "not recommended" in claims.rebuild(c(NEGATIVE), {"churn": "x"})
@@ -477,6 +477,17 @@ def test_corrected_data_stand_beside_the_same_seeds():
     same["M-drift"]["mcc post"][9] = np.nan  # the arm failed once on the corrected data: that seed leaves both sides
     r = analysis.corrected(four(same), four(t))["HR"]
     assert r["corrected"]["mean"] == r["original"]["mean"] and r["corrected"]["n"] == r["original"]["n"] == 9 and not r["sign_differs"]
+
+
+def test_small_values_keep_their_sign_and_size():
+    assert claims._ends([0.0002, 0.0801]) == "[+2e-04, +0.080]" and claims._ends([-0.00004, 0.0]) == "[-4e-05, 0]"
+
+
+def test_no_measurable_effect_does_not_hide_a_loss():
+    """Maintenance lowers rule coverage as much on either timing: equivalent, no gain, and a loss that is said."""
+    text = " ".join(claims.scenario("SC2", analysis.analyse(table(rng(81), stale=0.08, groups={"wd": 0.06}, mcsc={"wd": -0.10}, sd=0.02))))
+    assert "maintenance itself showed no measurable gain in it" in text and "no measurable effect" not in text
+    assert "Against frozen rules, signal-timed maintenance made it worse (-0." in text and "Against frozen rules, scheduled maintenance made it worse (-0." in text
 
 
 def test_values_of_every_seed_are_kept():

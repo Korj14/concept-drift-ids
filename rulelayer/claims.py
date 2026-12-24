@@ -33,14 +33,20 @@ LARGEST = {
 }
 
 
-def _ends(ends, digits=3) -> str:
-    return f"[{ends[0]:+.{digits}f}, {ends[1]:+.{digits}f}]"
+def _show(v) -> str:
+    """Three decimals. A value that would be shown as 0 without being 0 keeps its sign and size."""
+    text = f"{v:+.3f}"
+    return "0" if v == 0 else f"{v:+.0e}" if float(text) == 0 else text
+
+
+def _ends(ends) -> str:
+    return f"[{_show(ends[0])}, {_show(ends[1])}]"
 
 
 def _value(r) -> str:
     if r.get("ci95") is None or r.get("status") == "degenerate":
-        return f"{r['mean']:+.3f} in every seed" if r["mean"] is not None else "no value"
-    return f"{r['mean']:+.3f}, 95% interval {_ends(r['ci95'])}"
+        return f"{_show(r['mean'])} in every seed" if r["mean"] is not None else "no value"
+    return f"{_show(r['mean'])}, 95% interval {_ends(r['ci95'])}"
 
 
 # ------------------------------------------------------------------ core pattern
@@ -116,7 +122,7 @@ def timing(h, r, gains=None, where="") -> tuple:
     if h == "H3":
         text += ", in line with much of the model-retraining literature"
     if r.get("no_gain_anywhere") or gains and all(g["ci95"] is None and g["mean"] <= 0 or g["ci95"] is not None and g["ci95"][0] <= 0 for g in gains):
-        text += ", in streams where maintenance itself showed no measurable effect"
+        text += ", in streams where maintenance itself showed no measurable " + ("effect" if h == "H3" else "gain in it")
     more = ""
     if where:
         text += f", {where}."
@@ -124,6 +130,9 @@ def timing(h, r, gains=None, where="") -> tuple:
             more += f" In a pooled scenario without an outlying seed, up to {100 * r['unseen_share']:.1f}% of all seeds could behave differently without one having been seen."
         return text, more
     text += "."
+    for who, g in zip(("signal-timed", "scheduled"), gains or ()):  # "no measurable effect" also covers a loss (8.7)
+        if g["ci95"] is not None and g["ci95"][1] < 0:
+            more += f" Against frozen rules, {who} maintenance made it worse ({_value(g)})."
     if r["small_difference"]:
         arm = "signal-timed maintenance" if r["mean"] > 0 else "the fixed schedule"
         more += f" A small difference in favour of {arm} was detected, below the margin."
@@ -150,7 +159,7 @@ def rebuild(consistent, extra: dict, before=None) -> str:
     tail = "; ".join(f"{k}: {v}" for k, v in extra.items())
     note = " (an estimate, not adjusted, and outside the stated error rates)"
     advice = " Maintenance rule by rule is not recommended for its detection."
-    ends = f", {streams({'': consistent['scenarios']})}, 95% interval {_ends(pooled['ci95'])}" if pooled else ", with fewer than three evaluable scenarios"
+    ends = f", {streams({'': consistent['scenarios']})}, {_value(pooled)}" if pooled else ", with fewer than three evaluable scenarios"
     if meets and before is not None and before["meets"] != meets:
         ends += f"; {ONLY_WITH}"
     if meets == POSITIVE:
@@ -159,13 +168,13 @@ def rebuild(consistent, extra: dict, before=None) -> str:
         text = "Rebuilding the whole rule layer detected better than maintaining single rules"
     else:
         text = "The study did not distinguish the two"
-    return f"{text}{ends}{note}; {tail}.{advice}" if tail else f"{text}{ends}{note}.{advice}"
+    return f"Rule-by-rule maintenance against rebuilding the whole layer, MCC. {text}{ends}{note}{'; ' if tail else ''}{tail}.{advice}"
 
 
 def rebuild_extra(r) -> dict:
     """What the sentence on M-reb must also give: differences in MCSC, coverage and churn, and the
     share of rows on which the rebuilt layer was empty."""
-    value = lambda m: f"{r[m]['pooled']['mean']:+.3f} {_ends(r[m]['pooled']['ci95'])}" if r[m]["pooled"] else "no synthesis"
+    value = lambda m: f"{_show(r[m]['pooled']['mean'])} {_ends(r[m]['pooled']['ci95'])}" if r[m]["pooled"] else "no synthesis"
     out = {f"difference in {w}": value(m) for m, w in (("mcsc", "class-balanced correct rule coverage"), ("coverage", "coverage"), ("churn", "churn"))}
     if r["empty"]["mean"] is not None:
         out["share of post-region rows on which the rebuilt layer was empty"] = f"{100 * r['empty']['mean']:.1f}%"
@@ -205,8 +214,9 @@ def beside(e) -> list:
         f"Cost of rule authority after the change, the detector alone minus frozen rules, MCC: {_value(e['secondary']['N - F']['mcc'])}. "
         "Only the difference between after and before (H1) is the cost of staleness."
     )
-    gains = [f"{who} {_value(e['tests']['gains'][a]['mcc'])}" for a, who in (("M-drift", "timed by the signal"), ("M-per", "on a schedule"))]
-    out.append(f"Gain of maintenance over frozen rules, MCC: {'; '.join(gains)}.")
+    for m, what in (("mcc", "MCC"), ("mcsc", "class-balanced correct rule coverage")):
+        gains = [f"{who} {_value(e['tests']['gains'][a][m])}" for a, who in (("M-drift", "timed by the signal"), ("M-per", "on a schedule"))]
+        out.append(f"Gain of maintenance over frozen rules, {what}: {'; '.join(gains)}.")
     out.append(f"Withdrawal as the only group minus addition as the only group, MCC: {_value(e['tests']['attribution']['wd_minus_add_alone'])}.")
     r = e["secondary"]["M-drift - M-reb"]["mcc"]
     if NO_MAINTENANCE in e["tests"]["blocked"].values():

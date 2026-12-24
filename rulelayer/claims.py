@@ -1,5 +1,5 @@
 """From results to sentences (protocol 8.7). Every wording here was fixed before any result."""
-from .analysis import EQUIVALENCE, NATURAL, NEGATIVE, NO_RULES, NOT_SHOWN, OLD, POSITIVE, SECOND
+from .analysis import EQUIVALENCE, NATURAL, NEGATIVE, NO_MAINTENANCE, NO_RULES, NOT_SHOWN, OLD, POSITIVE, SECOND
 from .settings import MARGIN_MCC, MARGIN_MCSC
 
 DATASET = {**{s: "CIC-IDS2017" for s in ("SC1", "SC2", "SC3", "SC4")}, "SC5": "APPRAISE", "SC6": "CSE-CIC-IDS2018", "SC7": "CSE-CIC-IDS2018"}
@@ -7,6 +7,13 @@ SCOPE = (
     "Scope of every headline: labels that arrive late but complete, drift that is not adversarial, binary flow "
     "detection, and transparency understood as rule coverage."
 )
+RATES = (
+    "Chance of a false claim within one scenario: at most 0.05 in each family and 0.10 over both; counting the labels "
+    "superior and inferior, 0.06 for detection, 0.075 for explanation and 0.135 over both."
+)
+NO_INITIAL = "a detector with almost no initial rules"
+ONLY_WITH = "the rule is met with SC6 and SC7 but not without them"
+UNMAINTAINED = "H5 then describes rules that were not maintained after the boundary."
 SINGLE = (
     "The tests of a single scenario are not adjusted across scenarios: over six confirmatory scenarios the chance of at "
     "least one false claim could reach 0.81."
@@ -78,16 +85,22 @@ def attribution(a, base="frozen rules") -> str:
     return f"{GROUP[lead]} receives more Shapley credit than {GROUP['add' if lead == 'wd' else 'wd'].lower()}, but not robustly."
 
 
-def coverage_attribution(outcome) -> str:
+def coverage_attribution(outcome, tail="") -> str:
     start = "In terms of class-balanced correct rule coverage, "
     return start + {
-        NEGATIVE: "addition contributed more than withdrawal, partly by construction.",
-        POSITIVE: "withdrawal contributed more than addition.",
-    }.get(outcome, "no difference between withdrawal and addition was shown.")
+        NEGATIVE: "addition contributed more than withdrawal, partly by construction",
+        POSITIVE: "withdrawal contributed more than addition",
+    }.get(outcome, "no difference between withdrawal and addition was shown") + f"{tail}."
 
 
-def timing(h, r, gains=None) -> str:
-    """RQ3 for one scenario: the four outcomes, for MCC (H3) or MCSC (H3m)."""
+def hybrid_against_detector(outcome, value) -> str:
+    text = {POSITIVE: "better than", NEGATIVE: "worse than", NOT_SHOWN: "not measurably different from"}
+    return f"The maintained hybrid was {text[outcome]} the detector alone ({value})."
+
+
+def timing(h, r, gains=None, where="") -> str:
+    """RQ3: the four outcomes, for MCC (H3) or MCSC (H3m). `where` is the scope of a synthesis claim,
+    which has no single small difference and no single bound on unseen seeds."""
     what = "" if h == "H3" else " in class-balanced correct rule coverage"
     margin = f"{MARGIN_MCC:.2f} MCC" if h == "H3" else f"{MARGIN_MCSC:.2f} in class-balanced correct rule coverage"
     if r["outcome"] == "superior":
@@ -99,26 +112,35 @@ def timing(h, r, gains=None) -> str:
     text = f"Timing rule maintenance by the supervised drift signal gave no benefit as large as {margin} over a fixed schedule"
     if h == "H3":
         text += ", in line with much of the model-retraining literature"
-    if gains and all(g["ci95"] is None and g["mean"] <= 0 or g["ci95"] is not None and g["ci95"][0] <= 0 for g in gains):
+    if r.get("no_gain_anywhere") or gains and all(g["ci95"] is None and g["mean"] <= 0 or g["ci95"] is not None and g["ci95"][0] <= 0 for g in gains):
         text += ", in streams where maintenance itself showed no measurable effect"
+    if where:
+        text += f", {where}."
+        if r.get("unseen_share"):
+            text += f" In a pooled scenario without an outlying seed, up to {100 * r['unseen_share']:.1f}% of all seeds could behave differently without one having been seen."
+        return text
     text += "."
     if r["small_difference"]:
         arm = "signal-timed maintenance" if r["mean"] > 0 else "the fixed schedule"
         text += f" A small difference in favour of {arm} was detected, below the margin."
     if r["seed_dependent"]["label"]:
-        text += f" The two are equivalent on average, but seed-dependent ({r['seed_dependent']['outliers']} outlying seeds)."
-    else:
+        text += f" The two are equivalent on average, but seed-dependent ({r['seed_dependent']['outliers']} outlying seeds"
+        text += "; the test on trimmed means does not reject)." if r["seed_dependent"]["trimmed_test_fails"] else ")."
+    if not r["seed_dependent"]["outliers"]:
         text += f" Up to {100 * r['unseen_share']:.1f}% of all seeds could behave differently without one having been seen."
     return text
 
 
-def rebuild(consistent, extra: dict) -> str:
-    """M-reb, only at the synthesis level (8.7). `consistent` is conditions 1-3 of 8.4 on MCC."""
+def rebuild(consistent, extra: dict, before=None) -> str:
+    """M-reb, only at the synthesis level (8.7). `consistent` is conditions 1-3 of 8.4 on MCC;
+    `before` is the same for SC2 to SC5."""
     pooled, meets = consistent["pooled"], consistent["meets"]
     tail = "; ".join(f"{k}: {v}" for k, v in extra.items())
     note = " (an estimate, not adjusted, and outside the stated error rates)"
     advice = " Maintenance rule by rule is not recommended for its detection."
     ends = f", 95% interval {_ends(pooled['ci95'])}" if pooled else ", with fewer than three evaluable scenarios"
+    if meets and before is not None and before["meets"] != meets:
+        ends += f"; {ONLY_WITH}"
     if meets == POSITIVE:
         text, advice = "Maintaining single rules detected better than rebuilding the rule layer", ""
     elif meets == NEGATIVE:
@@ -138,15 +160,42 @@ def rebuild_extra(r) -> dict:
     return out
 
 
+def left_out(h, left: dict) -> list:
+    """Scenarios that did not enter a synthesis, each with its reason and value (8.2)."""
+    value = lambda why: "no value" if why["value"] is None else f"its value is {why['value']:+.3f}"
+    return [f"{h}: {s} is left out ({why['why'] or why['reason']}; {value(why)})." for s, why in left.items() if isinstance(why, dict)]
+
+
+def corrected(results: dict) -> list:
+    """The corrected data beside the original, on the same seeds (end of 11.5). Estimates only."""
+    out = []
+    for h, r in results.items():
+        text = f"Corrected data, {h}: {_value(r['corrected'])}; the same {r['original']['n']} seeds on the original data: {_value(r['original'])}."
+        out.append(text + (" The sign differs." if r["sign_differs"] else ""))
+    return out
+
+
+def early_check(verdict, values: dict) -> list:
+    """The early check beside the main results, whatever it said (10.1)."""
+    out = [f"The early check gave the verdict: {verdict}."]
+    for name, r in values.items():
+        out.append(f"{name}: extra loss after the change {_value(r['H1'])}, over {r['H1']['n']} seeds.")
+    return out
+
+
 def beside(e) -> list:
     """What stands beside the sentences of one scenario: coverage, rebuild, forest, power."""
     share = e["arms"]["M-drift"]["numbers"]["regions/post/coverage"]
     out = [f"With signal-timed maintenance, rules decided {100 * share['mean']:.1f}% of the rows after the change."]
     r = e["secondary"]["M-drift - M-reb"]["mcc"]
-    out.append(f"Single rules maintained against the whole layer rebuilt, MCC: {_value(r)} (an estimate, not adjusted).")
+    if NO_MAINTENANCE in e["tests"]["blocked"].values():
+        out.append(f"Single rules maintained against the whole layer rebuilt: not evaluable, {NO_MAINTENANCE}.")
+    else:
+        out.append(f"Single rules maintained against the whole layer rebuilt, MCC: {_value(r)} (an estimate, not adjusted).")
     if "forest" in e:
         out += [forest(a, e["forest"][f"{a} - ARF, post"]) for a in ("N", "M-drift")]
         out.append("Late labels are a known handicap for a forest with drift detectors.")
+    out += corrected(e.get("corrected", {}))
     if e["underpowered"]:
         out.append("H3 was declared underpowered before the results were opened.")
     if e["failed_seeds"]:
@@ -178,44 +227,49 @@ def scenario(name: str, a: dict) -> list:
             + core(a["pattern"], h["H1"]["outcome"], h["HR"]["outcome"], h["H5"]["outcome"], _value(h["H5"]))
         )
         if a["pattern"] in "CDE" and h["H5"]["outcome"]:
-            text = {POSITIVE: "better than", NEGATIVE: "worse than", NOT_SHOWN: "not measurably different from"}
-            out.append(f"The maintained hybrid was {text[h['H5']['outcome']]} the detector alone ({_value(h['H5'])}).")
+            out.append(hybrid_against_detector(h["H5"]["outcome"], _value(h["H5"])))
         if a["pattern"] == "E":
             out.append("The attribution then shows how the harm divides among the operator groups.")
-    else:
+    no_rules = NO_RULES in a["blocked"].values()
+    base = NO_INITIAL if no_rules else "frozen rules"
+    if not a["pattern"]:
         out.append("No core pattern is assigned: " + "; ".join(sorted({f"{x}" for x in a["blocked"].values()})) + ".")
         for k in ("H1", "HR", "H5"):
             if h[k]["outcome"]:
-                out.append(f"{k}: {h[k]['outcome']} ({_value(h[k])}).")
+                over = f", over {base}" if k == "HR" else ""
+                out.append(f"{k}: {h[k]['outcome']}{over} ({_value(h[k])}).")
     for k, r in h.items():
         if r["reason"]:
             out.append(f"{k} is not evaluable: {r['reason']}. The estimate is {_value(r)}, without a test.")
         elif r["status"] == "degenerate":
             out.append(f"{k} is degenerate: every seed gives {r['constant']:+.3f}.")
-    base = "a detector with almost no initial rules" if NO_RULES in a["blocked"].values() else "frozen rules"
     if h["H2"]["outcome"]:
-        out.append(attribution(a["attribution"], base))
-        out.append(coverage_attribution(h["H2m"]["outcome"]))
-    said = [timing(k, h[k], [a["gains"][x]["mcc"] for x in ("M-drift", "M-per")] if k == "H3" else None) for k in ("H3", "H3m") if h[k]["outcome"]]
+        tail = f", over {base}" if no_rules else ""
+        out.append(attribution(a["attribution"], base) + (f" (The comparison is{tail.replace(',', '')}.)" if no_rules and not a["attribution"]["dominance"] else ""))
+        out.append(coverage_attribution(h["H2m"]["outcome"], tail))
+    said = [timing(k, h[k], [a["gains"][x][m] for x in ("M-drift", "M-per")]) for k, m in (("H3", "mcc"), ("H3m", "mcsc")) if h[k]["outcome"]]
     if len(said) == 2 and h["H3"]["outcome"] != h["H3m"]["outcome"]:
         said = [f"{said[0].rstrip('.')}; but in the other measure: {said[1][0].lower()}{said[1][1:]}"]  # one sentence (8.7)
     out += said
-    return out + [SINGLE, SCOPE]
+    if NO_MAINTENANCE in a["blocked"].values() and h["H5"]["outcome"]:
+        out.append(UNMAINTAINED)
+    return out + [RATES, SINGLE, SCOPE]
 
 
 # ------------------------------------------------------------------ the synthesis
 def scope(claims, primary, before) -> str:
     """The narrowest scope that every claim of a sentence supports. `claims`: hypotheses."""
-    names = primary["scenarios"]
+    find = lambda syn, h: (syn["equivalence"] if h in EQUIVALENCE else syn["directions"] if h in syn["directions"] else {"dominance": syn["dominance"]})[h]
+    pools = [find(primary, "H2" if h == "dominance" else h)["scenarios"] for h in claims]
+    names = [s for s in pools[0] if all(s in p for p in pools)]  # what every claim of the sentence rests on
     by_data = {}
     for s in names:
         by_data.setdefault(DATASET[s], []).append(s)
     text = "on average across the pooled streams (" + "; ".join(f"{d}: {', '.join(v)}" for d, v in by_data.items()) + ")"
-    find = lambda syn, h: (syn["equivalence"] if h in EQUIVALENCE else syn["directions"] if h in syn["directions"] else {"dominance": syn["dominance"]})[h]
     wide = all(find(primary, h)["wider"].get("second dataset") for h in claims)
     natural = all(find(primary, h)["wider"].get("natural") for h in claims)
     agrees = lambda h: (
-        before["dominance"]["dominance"] and before["dominance"]["leader"] == primary["dominance"]["leader"]
+        all(before["dominance"][k] == primary["dominance"][k] for k in ("dominance", "leader", "most"))
         if h == "dominance" else find(before, h)["meets"] == find(primary, h)["meets"]
     )  # fmt: skip
     if wide:
@@ -223,12 +277,21 @@ def scope(claims, primary, before) -> str:
     if natural:
         text += f"; also in natural traffic from {DATASET[NATURAL]}"
     if not all(agrees(h) for h in claims):
-        text += "; the rule is met with SC6 and SC7 but not without them"
+        text += f"; {ONLY_WITH}"
     return text
 
 
+def alone(before) -> str:
+    """The synthesis of SC2 to SC5, which is always shown beside the primary one (8.4)."""
+    parts = []
+    for h, r in (before["directions"] | before["equivalence"]).items():
+        said = {True: "meets its rule", False: "misses its rule", None: "misses its rule"}.get(r["meets"], f"meets its rule ({r['meets']})")
+        parts.append(f"{h} {said}, {_value(r['pooled'])}" if r["pooled"] else f"{h}: no synthesis")
+    return f"SC2 to SC5 alone: pattern {before['pattern'] or 'none'}; " + "; ".join(parts) + "."
+
+
 def headline(primary, before, scenarios) -> list:
-    out = [f"Core patterns by scenario: " + ", ".join(f"{s} {a['pattern'] or 'none'}" for s, a in scenarios.items()) + "."]
+    out = ["Core patterns by scenario: " + ", ".join(f"{s} {a['pattern'] or 'none'}" for s, a in scenarios.items()) + "."]
     d = primary["directions"]
     meets = {h: d[h]["meets"] for h in d}
     pooled = lambda h: _value(d[h]["pooled"]) if d[h]["pooled"] else "no synthesis: fewer than three evaluable scenarios"
@@ -242,18 +305,29 @@ def headline(primary, before, scenarios) -> list:
         claims = ["H1", "HR"] + (["H5"] if meets["H5"] and primary["pattern"] in "AB" else [])
         text = core(primary["pattern"], meets["H1"], meets["HR"], meets["H5"], pooled("H5"), whole=True)
         out.append(f"Pattern {primary['pattern']}, {scope(claims, primary, before)}. {text}")
+        if primary["pattern"] in "CE":
+            if meets["H5"]:
+                out.append(f"{hybrid_against_detector(meets['H5'], pooled('H5'))} This holds {scope(['H5'], primary, before)}.")
+            else:
+                out.append(f"Whether the hybrid beats the detector alone is heterogeneous or inconclusive ({pooled('H5')}).")
+    without = [s for s in primary["scenarios"] if NO_RULES in scenarios[s]["blocked"].values()]
+    if without:
+        out.append(f"In {', '.join(without)}, the comparison with frozen rules is one with {NO_INITIAL}.")
     if meets["H2"]:
         dom = primary["dominance"]
         claims = ["HR", "H2", "dominance"] if dom["dominance"] else ["H2"]
         out.append(f"{attribution(dom)} This holds {scope(claims, primary, before)}.")
     else:
         out.append("The attribution to operator groups is reported as estimated.")
-    out.append(coverage_attribution(meets["H2m"]))
+    if meets["H2m"]:
+        out.append(f"{coverage_attribution(meets['H2m'])} This holds {scope(['H2m'], primary, before)}.")
+    else:
+        out.append(f"In terms of class-balanced correct rule coverage, withdrawal against addition is heterogeneous or inconclusive ({pooled('H2m')}).")
     for h in EQUIVALENCE:
         e = primary["equivalence"][h]
         margin = f"±{EQUIVALENCE[h][0]:.2f} {'MCC' if h == 'H3' else 'in class-balanced correct rule coverage'}"
         if e["meets"]:
-            text = f"Signal-timed and scheduled maintenance were equivalent within {margin}, {scope([h], primary, before)}."
+            text = timing(h, {"outcome": "equivalent"} | {k: e[k] for k in ("no_gain_anywhere", "unseen_share")}, where=scope([h], primary, before))
             for key, words in (("not_equivalent_alone", "Not equivalent on their own"), ("trivial", "Trivial, because maintenance showed no measurable gain there"),
                                ("seed_dependent", "Equivalent on average, but seed-dependent")):  # fmt: skip
                 if e[key]:
@@ -264,8 +338,8 @@ def headline(primary, before, scenarios) -> list:
     for h in d:
         for s in d[h]["wider"].get("same sign only", []):
             out.append(f"{h}: {s} pointed the same way but did not establish it.")
-        for s, why in d[h]["left_out"].items():
-            if isinstance(why, dict):
-                out.append(f"{h}: {s} is left out ({why['reason']}; its value is {why['value']:+.3f}).")
+    for h, r in (d | primary["equivalence"]).items():
+        out += left_out(h, r["left_out"])
+    out.append(alone(before))
     out.append("The intervals of the synthesis are not adjusted across estimands.")
     return out + [SCOPE]

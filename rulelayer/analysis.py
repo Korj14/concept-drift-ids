@@ -115,7 +115,8 @@ def analyse(table, planned: int | None = None) -> dict:
                 (_classify_equivalence if h in EQUIVALENCE else _classify_direction)(h, d[h], results[h])
     else:
         for r in results.values():
-            r |= {"status": VOID, "outcome": None}
+            r |= {"status": VOID, "outcome": None, "p": None}
+            _no_test(r)
     phi, pairs = shapley_values(table)
     out = {
         "n": n, "planned": planned, "excluded": planned - n, "void": void, "blocked": stop, "hypotheses": results,
@@ -143,7 +144,14 @@ def _one(h, d, reason) -> dict:
         out["sign_flip_p"] = stats.sign_flip_p(d, margin)
     if reason:  # takes precedence over degenerate; the estimate stays, the test does not
         out |= {"status": NOT_EVALUABLE, "p": 1.0}
+        _no_test(out)
     return out
+
+
+def _no_test(r):
+    r["sign_flip_p"] = None
+    if r["trimmed"]:
+        r["trimmed"]["p"] = None
 
 
 def _classify_direction(h, d, r):
@@ -234,10 +242,20 @@ def _pool(scenarios: dict, names, h, value=None):
 
 
 def _combine(used) -> dict | None:
-    if len(used) < 3 or any(not r["se"] for r in used.values()):
+    """The synthesis of some estimates. A scenario in which every seed gives the same value has no
+    variance to pool with; it is left out of this synthesis and named, as 8.2 says of a test."""
+    varies = {s: r for s, r in used.items() if r["se"]}
+    if len(varies) < 3:
         return None  # no synthesis from fewer than three evaluable scenarios
-    out = stats.synthesis([r["mean"] for r in used.values()], [r["se"] for r in used.values()])
-    return {k: _pair(v) if isinstance(v, tuple) else v for k, v in out.items()}
+    out = stats.synthesis([r["mean"] for r in varies.values()], [r["se"] for r in varies.values()])
+    out = {k: _pair(v) if isinstance(v, tuple) else v for k, v in out.items()}
+    return out | {"constant": {s: r["mean"] for s, r in used.items() if s not in varies}}
+
+
+def _point(used) -> float | None:
+    """The pooled estimate; where fewer than three scenarios vary, the plain mean over all of them."""
+    pooled = _combine(used)
+    return pooled["mean"] if pooled else float(np.mean([r["mean"] for r in used.values()])) if used else None
 
 
 def _most_agree(values, sign) -> bool:
@@ -297,6 +315,8 @@ def synthesise_equivalence(scenarios, h, names=POOLED) -> dict:
     out["not_equivalent_alone"] = [s for s in used if not same(s)]
     out["trivial"] = [s for s in used if same(s) and not gained(s)]
     out["seed_dependent"] = [s for s in used if same(s) and used[s]["seed_dependent"]["label"]]
+    out["no_gain_anywhere"] = not any(gained(s) for s in used)
+    out["unseen_share"] = max((used[s]["unseen_share"] for s in used if same(s) and not used[s]["seed_dependent"]["outliers"]), default=None)
     if out["meets"]:
         out["wider"] = {
             "second dataset": all(same(s) and gained(s) for s in SECOND), "natural": same(NATURAL) and gained(NATURAL),
@@ -315,23 +335,20 @@ def synthesise_dominance(scenarios, directions, names=POOLED) -> dict:
     alone = pick(lambda s: s["attribution"]["wd_minus_add_alone"])
     phi = {g: pick(lambda s, g=g: s["attribution"]["shapley"][g]) for g in GROUPS}
     leads = lambda s: max(GROUPS, key=lambda g: phi[g][s]["mean"]) == lead
-    pooled_phi = {g: _combine(phi[g]) for g in GROUPS}
-    pooled_alone = _combine(alone)
-    single = pooled_alone is not None and pooled_alone["mean"] * sign > 0
-    single = single and _most_agree([r["mean"] for r in alone.values()], sign)
-    known = all(pooled_phi.values())
-    largest = known and max(GROUPS, key=lambda g: pooled_phi[g]["mean"]) == lead
-    largest = largest and _most_agree([1 if leads(s) else -1 for s in alone], 1)
+    fits = lambda s: s in alone and alone[s]["mean"] * sign > 0 and leads(s)  # conditions 3 and 4 in one scenario
+    single = _point(alone) * sign > 0
+    largest = max(GROUPS, key=lambda g: _point(phi[g])) == lead
+    agree = _most_agree([1 if fits(s) else -1 for s in alone], 1)
     recovered = directions["HR"]["meets"] == POSITIVE
     half = _combine(pick(lambda s: s["attribution"]["above_half"][lead]))
     out |= {
         "leader": lead,
-        "conditions": {"recovery": recovered, "credit": True, "single_group": bool(single), "largest": bool(largest)},
-        "dominance": bool(recovered and single and largest),
-        "shapley": pooled_phi, "wd_minus_add_alone": pooled_alone, "above_half": half,
+        "conditions": {"recovery": recovered, "credit": True, "single_group": bool(single), "largest": bool(largest), "scenarios": bool(agree)},
+        "dominance": bool(recovered and single and largest and agree),
+        "shapley": {g: _combine(phi[g]) for g in GROUPS}, "wd_minus_add_alone": _combine(alone), "above_half": half,
+        "does_not_fit": [s for s in alone if not fits(s)],
     }  # fmt: skip
     out["most"] = bool(out["dominance"] and half and half["ci95"][0] > 0)
-    fits = lambda s: s in alone and alone[s]["mean"] * sign > 0 and leads(s)
     out["wider"] = {"second dataset": all(fits(s) for s in SECOND), "natural": fits(NATURAL)}
     return out
 
@@ -376,12 +393,12 @@ def synthesise_rebuild(each: dict, names=POOLED) -> dict:
             r = each[s]["secondary"]["M-drift - M-reb"][m]
             why = VOID if each[s]["tests"]["void"] else each[s]["tests"]["blocked"].get("HR")
             if why or not r["se"]:
-                left[s] = why or DEGENERATE
+                left[s] = {"reason": NOT_EVALUABLE if why and why != VOID else why or DEGENERATE, "why": why, "value": r["mean"]}
             else:
                 used[s] = r
         out[m] = consistent_direction(used) | {"left_out": left}
-    empty = [each[s]["secondary"]["M-reb, share of post rows with an empty layer"]["mean"] for s in names if s in each]
-    out["empty"] = {"mean": float(np.mean(empty)) if empty else None, "scenarios": empty}
+    empty = {s: each[s]["secondary"]["M-reb, share of post rows with an empty layer"]["mean"] for s in out["mcc"]["scenarios"]}
+    out["empty"] = {"mean": float(np.mean(list(empty.values()))) if empty else None, "scenarios": empty}
     return out
 
 
@@ -450,6 +467,33 @@ def factor(level: dict, base: dict) -> dict:
         h1 = lambda t: (t["N"]["mcc post"] - t["F"]["mcc post"]) - (t["N"]["mcc pre"] - t["F"]["mcc pre"])
         out["H1"] = {"level": estimate(h1(level)), "level minus reference": estimate(h1(level) - h1(base))}
     return out
+
+
+def corrected(level: dict, base: dict) -> dict:
+    """The same seeds on the corrected and on the original data (end of 11.5): RQ1, HR, RQ3 and RQ5."""
+    m = lambda t, arm, region="post": t[arm][f"mcc {region}"]
+    parts = {
+        "H1": lambda t: (m(t, "N") - m(t, "F")) - (m(t, "N", "pre") - m(t, "F", "pre")),
+        "HR": lambda t: m(t, "M-drift") - m(t, "F"),
+        "H3": lambda t: m(t, "M-drift") - m(t, "M-per"),
+        "H5": lambda t: m(t, "M-drift") - m(t, "N"),
+    }
+    out = {}
+    for h, f in parts.items():
+        a, b = estimate(f(level)), estimate(f(base))
+        out[h] = {"corrected": a, "original": b, "sign_differs": None not in (a["mean"], b["mean"]) and a["mean"] * b["mean"] < 0}
+    return out
+
+
+def by_seed(table, seeds) -> dict:
+    """The value of every seed, so that distributions can be shown and not only means (11.2)."""
+    plain = lambda v: [None if np.isnan(x) else float(x) for x in v]
+    keys = [f"{m} {g}" for m in ("mcc", "ap", "mcsc", "coverage", "changed") for g in ("pre", "post")]
+    return {
+        "seeds": list(seeds),
+        "estimands": {h: plain(d) for h, d in estimands(table).items()},
+        "arms": {a: {k: plain(c[k]) for k in keys} for a, c in table.items()},
+    }
 
 
 # ------------------------------------------------------------------ RQ4 and RQ5

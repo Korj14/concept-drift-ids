@@ -23,7 +23,7 @@ from . import analysis, blinded, claims, outcomes
 from .analysis import POOLED
 from .run import CORE_ARMS, ROOT, SHARED, design_of, frozen_code, many, role
 from .settings import CONFIRMATORY_ARMS, FIRST_SEEDS, MAX_SEEDS, REFERENCE_SEEDS, SCENARIOS
-from .store import Results, code_hash, read_arrays, write_json
+from .store import Results, code_hash, read_arrays, without_nan, write_json
 
 STUDY = ("SC1",) + POOLED
 CHECK = ("EC1", "EC2")
@@ -107,16 +107,15 @@ def _early_values(table):
     return gap("post") - gap("pre"), table["F"]["coverage pre"]
 
 
-def early_values(store) -> dict:
-    """After a no-go: the values, for the decision log."""
+def early_values(store, reason="early check, after a no-go") -> dict:
+    """The values of the early check: at once after a no-go, otherwise with the main results (10.1)."""
     name, out = names(store), {}
     for r in CHECK:
         good = [s for s in store.runs(name[r], "check") if s["state"] == "done" and not s["arms_failed"]]
-        table = _table([store.outcomes(s, "early check, after a no-go") for s in good])
+        table = _table([store.outcomes(s, reason) for s in good])
         out[r] = {"H1": analysis.estimate(_early_values(table)[0])} | {
             f"{a}, {k}": analysis.estimate(table[a][k]) for a in ("N", "F") for k in ("mcc pre", "mcc post", "coverage pre", "coverage post")
         }  # fmt: skip
-    write_json(store.root / "early-check-values.json", out)
     return out
 
 
@@ -155,14 +154,17 @@ def _usable(runs) -> list:
 
 
 # ------------------------------------------------------------------ Stage 5
-def run_everything(store, workers, n_max=MAX_SEEDS):
+def run_everything(store, workers, n_max=MAX_SEEDS, part="all"):
     """The first 40 seeds, the runs of 10 seeds, the seed rule, the remaining seeds. It can be stopped
-    at any time and started again. The second detector uses the graphics card, one run at a time."""
-    for again in range(2):  # the second time with the numbers of seeds known
+    at any time and started again. The second detector uses the graphics card, one run at a time: this
+    part may run beside the others ("graphics" and "processor")."""
+    for again in range(1 if part == "graphics" else 2):  # the second time with the numbers of seeds known
         for (scenario, job), seeds in planned(store).items():
-            if job != "check":
-                many(job, scenario, seeds, store.root, 1 if job == "detector-B2" else workers)
-        seed_numbers(store, n_max)
+            graphics = job == "detector-B2"
+            if job != "check" and part in ("all", "graphics" if graphics else "processor"):
+                many(job, scenario, seeds, store.root, 1 if graphics else workers)
+        if part != "graphics":
+            seed_numbers(store, n_max)
 
 
 # ------------------------------------------------------------------ Stage 6
@@ -267,7 +269,7 @@ def verify(store) -> dict:
             sc not in numbers or numbers[sc] != numbers[sc] | _number(store, _complete(store, sc, "primary", _seeds(sc, FIRST_SEEDS))[0], numbers[sc]["n_max"]))
     ]  # fmt: skip
     early = store.note("early-check")
-    order = [s for s in everything if s["job"] != "check" and early and s["finished"] < early["given"]]
+    order = [s for s in everything if s["job"] != "check" and early and s["finished"] and s["finished"] < early["given"]]
     checks["the early check came first"] = ["no verdict"] if not early else [f"{len(order)} runs are older"] if order else []
     if early and _sum([s for s in everything if s["job"] == "check"]) != early["sealed_sha256"]:
         checks["the early check came first"].append("its sealed files are not those of the verdict")
@@ -308,9 +310,11 @@ def describe(runs: list, arm: str) -> dict:
     keys = list(dict.fromkeys(k for r in rows for k in r))
     counts = lambda k: any(x in k for x in ("/occupancy/", "/moderator/", "/effects/"))  # an absent count is 0
     out = {"numbers": {k: analysis.estimate([r.get(k, 0.0 if counts("/" + k) else np.nan) for r in rows]) for k in keys}}
+    out["cost"] = {k: analysis.estimate([o["seconds"][k] for o in mine]) for k in (mine[0]["seconds"] if mine else ())}
     spells = [s for o in mine for s in o["staleness"]["spells"]]
     known = [s for s in spells if s["invalid_known"]]
-    lag = [s["withdrawn_at"] - s["first_invalid"] for s in known if s["withdrawn_at"] is not None]
+    # a rule with a twin in the rebuilt layer does not count as withdrawn (7)
+    lag = [s["withdrawn_at"] - s["first_invalid"] for s in known if s["withdrawn_at"] is not None and s["reason"] != "renewed"]
     ended = [s for s in spells if s["reason"]]
     middle = lambda v: {"n": len(v), "median": float(np.median(v)), "quartiles": np.percentile(v, [25, 75]).tolist()} if v else {"n": 0}
     out["rules"] = {
@@ -320,7 +324,10 @@ def describe(runs: list, arm: str) -> dict:
         "withdrawal lag": middle(lag),
         "invalid and never withdrawn": outcomes._share(len(known) - len(lag), len(known)),
         "reasons": {x: sum(s["reason"] == x for s in ended) for x in sorted({s["reason"] for s in ended})},
-        "withdrawn although valid in the window before": sum((s["state_before_withdrawal"] or "").startswith("valid") for s in ended if s["reason"] != "renewed"),
+        "withdrawn although valid in the window before": {
+            x: sum(s["reason"] == x and s["valid_before_withdrawal"] for s in ended)
+            for x in sorted({s["reason"] for s in ended} - {"renewed"})
+        },
     }  # fmt: skip
     return out
 
@@ -346,14 +353,20 @@ def one_scenario(store, scenario) -> dict:
         "tests": tests, "underpowered": n["underpowered"],
         "failed_seeds": [{"seed": s["seed"], "error": s["error"], "arms": s.get("arms_failed")} for s in runs if s["state"] == "failed" or s["arms_failed"]],
         "secondary": analysis.secondary(everyone),
-        "trade_off": {a: analysis.trade_off([r for r in core if a in r and "F" in r], a) for a in ("N", "M-drift", "M-per", "M-reb", "M-lag", "M-lf")},
-        "moderator": {a: analysis.moderator([r for r in core if a in r], a) for a in ("F", "M-drift", "M-per")},
+        "trade_off": {a: analysis.trade_off([r for r in core if a in r and "F" in r], a) for a in CORE_ARMS if a != "F"},
+        "moderator": {
+            m: {a: analysis.moderator([o[m] for o in opened.values() if a in o.get(m, {})], a) for a in ("F", "M-drift", "M-per")}
+            for m in ("core", "provenance-P1o", "provenance-P2")  # by origin of the rules
+        },
         "arms": {a: describe(core, a) for a in CORE_ARMS},
+        "by_seed": analysis.by_seed(table(counted), [s["seed"] for s in _usable(runs)]),
         "detector": {
             "updates": analysis.estimate([len(o["detector"]["updates"]) for o in opened.values()]),
             "initial rules": analysis.estimate([o["detector"]["admitted"] for o in opened.values()]),
             "first update after the boundary": analysis.estimate(
                 [next((u["after_boundary"] for u in o["detector"]["updates"] if u["after_boundary"] >= 0), np.nan) for o in opened.values()]),
+            "seconds": {k: analysis.estimate([o["detector"]["seconds"][k] for o in opened.values()]) for k in next(iter(opened.values()))["detector"]["seconds"]},
+            "whole run": {k: analysis.estimate([o["cost"][k] for o in opened.values()]) for k in ("wall_seconds", "cpu_seconds")},
         },
     }  # fmt: skip
     # factors: each against its reference on the same seeds (6)
@@ -371,6 +384,8 @@ def one_scenario(store, scenario) -> dict:
         level, base = _level(store, scenario, job, opened)
         if level:
             out["factors"][job] = analysis.factor(table(level), table(base))
+            if job == "corrected":
+                out["corrected"] = analysis.corrected(table(level), table(base))
     out["thresholds chosen again"] = {
         lam: {a: analysis.estimate([o["reselected"][lam][a]["post"] if o["reselected"][lam][a]["post"] is not None else np.nan for o in opened.values() if a in o["reselected"][lam]])
               for a in ("F", "M-drift", "M-per")}
@@ -392,13 +407,24 @@ def analyse_all(store) -> dict:
     each = {r: one_scenario(store, name[r]) for r in STUDY}
     tests = {r: e["tests"] for r, e in each.items()}
     pooled = analysis.programme(tests)
-    out = {"scenarios": each, "synthesis": pooled, "rebuild": analysis.synthesise_rebuild(each), "made": _now(), "code_sha256": code_hash()}
-    lines = ["# What the results say", "", "Written by the program, with the wordings of protocol 8.7.", "", "## Synthesis", ""]
+    rebuilt, rebuilt_before = analysis.synthesise_rebuild(each), analysis.synthesise_rebuild(each, analysis.POOLED_BEFORE)
+    early = {"verdict": store.note("early-check")["verdict"], "values": early_values(store, "analysis")}
+    out = {"scenarios": each, "synthesis": pooled, "rebuild": rebuilt, "rebuild without the second dataset": rebuilt_before,
+           "early check": early, "made": _now(), "code_sha256": code_hash()}  # fmt: skip
+    lines = ["# What the results say", "", "Written by the program, with the wordings of protocol 8.7.", ""]
+    if store.root.name.startswith("synthetic"):
+        lines += ["**Rehearsal on made-up streams. The names stand for made-up counterparts; nothing here is about a dataset.**", ""]
+    lines += ["## Synthesis", ""]
     lines += [f"- {x}" for x in claims.headline(pooled["primary"], pooled["without the second dataset"], tests)]
-    lines += [f"- {claims.rebuild(out['rebuild']['mcc'], claims.rebuild_extra(out['rebuild']))}"]
+    lines += [f"- {claims.rebuild(rebuilt['mcc'], claims.rebuild_extra(rebuilt), rebuilt_before['mcc'])}"]
+    lines += [f"- {x}" for x in claims.left_out("M-drift against M-reb", rebuilt["mcc"]["left_out"])]
+    ruled = [100 * each[s]["arms"]["M-drift"]["numbers"]["regions/post/coverage"]["mean"] for s in analysis.POOLED]
+    lines += [f"- Share of rows decided by rules after the change, with signal-timed maintenance: {min(ruled):.1f}% to {max(ruled):.1f}% by scenario."]
     for r, e in each.items():
         lines += ["", f"## {r}", ""] + [f"- {x}" for x in claims.scenario(r, e["tests"])] + [f"- {x}" for x in claims.beside(e)]
-    write_json(store.root / "results.json", out)
+    lines += ["", "## Early check", ""] + [f"- {x}" for x in claims.early_check(early["verdict"], early["values"])]
+    out, gaps = without_nan(out)
+    write_json(store.root / "results.json", out | {"values that could not be computed": gaps})
     (store.root / "claims.md").write_text("\n".join(lines) + "\n", "utf-8", newline="\n")
     return out
 
@@ -409,14 +435,17 @@ def main(argv=None):
     p.add_argument("--programme", default="study")
     p.add_argument("--n-max", type=int, default=MAX_SEEDS, help="only as fixed in Stage 4, never below 40")
     p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--part", choices=("all", "processor", "graphics"), default="all")
     a = p.parse_args(argv)
     store, n_max = Results(ROOT / "outputs" / a.programme), max(a.n_max, FIRST_SEEDS)
     if a.step == "run":
-        run_everything(store, a.workers, n_max)
+        run_everything(store, a.workers, n_max, a.part)
     elif a.step == "check":
         print("early check:", early_check(store)["verdict"])
     elif a.step == "values":
-        print(json.dumps(early_values(store), indent=1))
+        values = early_values(store)
+        write_json(store.root / "early-check-values.json", values)
+        print(json.dumps(values, indent=1))
     elif a.step == "seeds":
         for s, x in seed_numbers(store, n_max).items():
             print(f"{s}: {x['n_final']} seeds{', underpowered for equivalence' if x['underpowered'] else ''}")

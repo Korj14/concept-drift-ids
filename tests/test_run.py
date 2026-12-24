@@ -135,6 +135,60 @@ def test_an_interruption_from_outside_runs_again(tmp_path, monkeypatch, error):
     assert json.loads(kept.read_text())["state"] == "interrupted" and len(store.runs()) == 1
 
 
+def test_a_killed_worker_does_not_stop_the_programme(tmp_path, monkeypatch, capsys):
+    """The computer kills the process of seed 1002: its run and those not begun go on, with one worker fewer."""
+    from concurrent.futures import Future
+    from concurrent.futures.process import BrokenProcessPool
+
+    store, pools, begun = fresh(tmp_path), [], []
+
+    def compute(job, scenario, seed):
+        begun.append(seed)
+        if begun.count(1002) == 1 and seed == 1002:
+            raise KeyboardInterrupt  # nothing in the run can catch the end of its process
+        return fake({"core": {}})(job, scenario, seed)
+
+    class Pool:
+        def __init__(self, workers):
+            pools.append(workers)
+            self.broken = False
+
+        __enter__ = lambda self: self
+        __exit__ = lambda self, *a: None
+
+        def submit(self, do, *a):
+            f = Future()
+            try:
+                if self.broken:
+                    raise KeyboardInterrupt
+                f.set_result(do(*a))
+            except KeyboardInterrupt:
+                self.broken = True
+                f.set_exception(BrokenProcessPool("killed"))
+            return f
+
+    monkeypatch.setattr(run, "compute", compute)
+    monkeypatch.setattr(run, "ProcessPoolExecutor", Pool)
+    count = run.many("latency-0", SCENARIO, range(1000, 1006), store.root, workers=3)
+    assert count == {"done": 6, "failed": 0, "interrupted": 0} and pools == [3, 2]
+    assert sorted(begun) == [1000, 1001, 1002, 1002, 1003, 1004, 1005]  # a finished run is not repeated
+    left = store.status_path(SCENARIO, "latency-0", 1002).with_name("attempt-1-1002.json")
+    assert "cut off without an end" in json.loads(left.read_text())["error"] and "go on with 2" in capsys.readouterr().out
+
+
+def test_a_run_cut_off_by_a_power_failure_leaves_a_trace(tmp_path, monkeypatch):
+    store = fresh(tmp_path)
+
+    def off(*a):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(run, "compute", off)
+    with pytest.raises(KeyboardInterrupt):
+        run.many("latency-0", SCENARIO, [1000], store.root)
+    s = store.status(SCENARIO, "latency-0", 1000)
+    assert s["state"] == "interrupted" and s["finished"] is None and "interrupted, has to run again" in programme._sound(store, [s])[0]
+
+
 def test_one_failed_arm_does_not_stop_the_others(tmp_path, monkeypatch):
     from rulelayer.arms import Replay
 

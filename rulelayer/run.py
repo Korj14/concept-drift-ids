@@ -28,6 +28,7 @@ import sys
 import time
 import traceback
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures.process import BrokenProcessPool
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -212,9 +213,12 @@ def versions() -> dict:
 
 
 def one(job, scenario, seed, root) -> dict:
-    """A run from beginning to end. The status is written last, so a run without one has not ended."""
+    """A run from beginning to end. Until it ends it stands on record as interrupted, so that a run
+    that is cut off leaves a trace."""
     store, began = Results(root), time.perf_counter()
     status = {"scenario": scenario, "job": job, "seed": seed, "code_sha256": code_hash(), "versions": versions()}
+    begun = {"state": "interrupted", "error": "under way, or cut off without an end", "files": {}, "finished": None}
+    write_json(store.status_path(scenario, job, seed), status | begun)
     try:
         content, facts = compute(job, scenario, seed)
         folder = store.sealed_path(scenario, job, seed)
@@ -251,6 +255,23 @@ def pending(job, scenario, seeds, store) -> list:
     return out
 
 
+def _in_parallel(job, scenario, seeds, store, workers):
+    """Runs the seeds side by side. If the computer kills a worker, which happens when memory runs out,
+    the runs under way are cut off. They start again, with one worker fewer."""
+    while seeds:
+        with ProcessPoolExecutor(min(workers, len(seeds))) as pool:
+            try:
+                for f in as_completed([pool.submit(one, job, scenario, s, store.root) for s in seeds]):
+                    yield f.result()
+                return
+            except BrokenProcessPool:
+                if workers == 1:
+                    raise
+        workers -= 1
+        seeds = pending(job, scenario, seeds, store)
+        print(f"{scenario} {job}: the computer stopped a worker. {len(seeds)} runs go on with {workers}", flush=True)
+
+
 def many(job, scenario, seeds, root, workers=1, again=False) -> dict:
     store = Results(root)
     permitted(job, scenario, seeds, store)
@@ -266,12 +287,12 @@ def many(job, scenario, seeds, root, workers=1, again=False) -> dict:
     if workers == 1:
         results = (one(job, scenario, s, root) for s in todo)
     else:
-        pool = ProcessPoolExecutor(min(workers, len(todo)))
-        results = (f.result() for f in as_completed([pool.submit(one, job, scenario, s, root) for s in todo]))
+        results = _in_parallel(job, scenario, todo, store, workers)
     for r in results:
-        count[r["state"]] += 1
         arms = f", arms failed: {r['arms_failed']}" if r.get("arms_failed") else ""
         print(f"{r['finished']} {scenario} {job} {r['seed']}: {r['state']}{' (' + r['error'] + ')' if r['error'] else ''}{arms}", flush=True)
+    for seed in todo:
+        count[store.status(scenario, job, seed)["state"]] += 1
     return count
 
 

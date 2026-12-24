@@ -61,6 +61,14 @@ def test_states_of_a_rule():
     assert s(100, 100, 100, 0.98) == "indeterminate" and s(133, 133, 133, 0.98) == "valid-faithful"
 
 
+def test_validity_does_not_wait_for_fidelity():
+    """A rule known to be invalid counts as invalid although its fidelity cannot be told, and the reverse."""
+    axes = lambda n, correct, agree, bar=0.80: outcomes.rule_axes(n, correct, agree, bar, PRIMARY)
+    assert axes(1000, 600, 900) == ("invalid", "indeterminate") and rule_state(1000, 600, 900, 0.80, PRIMARY) == "indeterminate"
+    assert axes(1000, 990, 900) == ("valid", "indeterminate") and axes(100, 82, 50) == ("indeterminate", "unfaithful")
+    assert axes(24, 24, 24) == ("NA", "NA")
+
+
 def second_look(r, record, truth):
     """Row lists instead of arrays: who covers a row, who decides it, with what result."""
     y, n = truth.y, r.n
@@ -102,7 +110,7 @@ def test_outcomes_equal_a_plain_second_computation(run, arm):
         assert got["mcsc"] == pytest.approx(np.mean(share))
     # states of every rule in every window
     windows = windows_of(B, r.n, SMALL.window)
-    table, occupancy = [], {"pre": Counter(), "post": Counter()}
+    table, valid_in, occupancy = [], [], {"pre": Counter(), "post": Counter()}  # valid_in: V alone, whatever F is
     for a, b, g in windows:
         tally = {}
         for v in record.versions:  # a rule that is active for part of the window but covers nothing is NA
@@ -116,17 +124,20 @@ def test_outcomes_equal_a_plain_second_computation(run, arm):
                 tally[u][0] += 1
                 tally[u][1] += x["y"] == c
                 tally[u][2] += x["n"] == c
-        states = {}
+        states, by_itself = {}, {}
         for u, (n, good, agree, c) in tally.items():
             bar = 0.80 if c else 0.98
             if n < 25:
                 states[u] = "NA"
                 continue
+            by_itself[u] = True if lower(good, n) >= bar else False if upper(good, n) < bar else None
             valid = "valid" if lower(good, n) >= bar else "invalid" if upper(good, n) < bar else None
             faithful = "faithful" if lower(agree, n) >= 0.9 else "unfaithful" if upper(agree, n) < 0.9 else None
             states[u] = f"{valid}-{faithful}" if valid and faithful else "indeterminate"
         occupancy[g].update(states.values())
         table.append(states)
+        valid_in.append(by_itself)
+        assert out["staleness"]["evidence"][len(table) - 1] == {u: [c, n, good, agree] for u, (n, good, agree, c) in tally.items()}
     s = out["staleness"]
     for g in occupancy:
         assert {k: v for k, v in s["occupancy"][g].items() if v} == dict(occupancy[g])
@@ -138,7 +149,7 @@ def test_outcomes_equal_a_plain_second_computation(run, arm):
         for x in rows[a:b]:
             if x["by"]:
                 ruled += 1
-                bad += table[w][x["by"]].startswith("invalid")
+                bad += valid_in[w].get(x["by"]) is False
                 key = (table[w - 1].get(x["by"], "not active"), x["y"])
                 net[key] += (x["d"] == x["y"]) - (x["n"] == x["y"])
                 net[key + ("rows",)] += 1
@@ -150,9 +161,11 @@ def test_outcomes_equal_a_plain_second_computation(run, arm):
     # times of every active period
     for spell in s["spells"]:
         end = spell["stop"] or r.n
-        first = [b - 1 + L for (a, b, _), t in zip(windows, table)
-                 if a < end and b > spell["start"] and t.get(spell["rule"], "").startswith("invalid")]  # fmt: skip
+        first = [b - 1 + L for (a, b, _), t in zip(windows, valid_in) if a < end and b > spell["start"] and t.get(spell["rule"]) is False]
         assert spell["first_invalid"] == (first[0] if first else None)
+        if spell["withdrawn_at"] is not None:
+            whole = [w for w, (_, b, _) in enumerate(windows) if b <= spell["withdrawn_at"] + 1]
+            assert spell["valid_before_withdrawal"] == bool(whole and valid_in[whole[-1]].get(spell["rule"]))
         assert spell["withdrawn_at"] is None or spell["withdrawn_at"] in [t["completes"] for t in record.transactions]
     # stability
     for new, old, e in zip(record.versions[1:], record.versions, out["publications"]):
@@ -192,6 +205,20 @@ def test_lambda_is_rescoring_only(run):
     assert evaluate(r, records["F"], truth, lam=1.0)["regions"]["post"]["mcc"] == n  # all weight on the detector
     log = outcomes.detector_log(r, truth)
     assert log["admitted"] == len(r.initial()[0]) and all(u["after_boundary"] == u["clock"] - truth.boundary for u in log["updates"])
+
+
+def test_costs_and_events_are_reported(run):
+    _, truth, _, r, records = run
+    out = evaluate(r, records["M-drift"], truth)
+    done = [t for t in records["M-drift"].transactions if t["completed"]]
+    assert out["lifecycle"]["candidates_evaluated"] == sum(t["candidates"] for t in done)
+    assert out["lifecycle"]["detector_changed_during"] == sum(t["detector_changed"] for t in done)
+    assert set(out["seconds"]) == {"wall", "cpu", "evidence wall", "evidence cpu"} and out["seconds"]["evidence wall"] > 0
+    rebuilt = evaluate(r, records["M-reb"], truth)["lifecycle"]
+    assert rebuilt["published_empty"] == sum(n == 0 for n in rebuilt["active_rules"][1:])
+    events = outcomes.detector_log(r, truth)["input_monitor"]
+    opened = [t["clock"] for t in records["M-lf"].transactions]
+    assert set(opened) <= {e["clock"] for e in events}
 
 
 def test_evaluating_changes_nothing(run):

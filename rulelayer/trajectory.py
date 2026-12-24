@@ -72,7 +72,7 @@ class Trajectory:
 
 def record(stream: Stream, seed: int, d: Design) -> Trajectory:
     named = lambda name, clock=None: derive(stream.scenario, seed, name, clock)
-    began = time.perf_counter()
+    began, cpu = time.perf_counter(), time.process_time()
     pre = Preprocessor.fit(stream.train_x)
     train_x, dev_x, x = pre(stream.train_x), pre(stream.dev_x), pre(stream.x)
     detector, history = train(
@@ -81,7 +81,7 @@ def record(stream: Stream, seed: int, d: Design) -> Trajectory:
     )  # fmt: skip
     dev_logit = detector.logits(dev_x)
     tau = choose_threshold(probability(dev_logit), stream.dev_y)
-    trained = time.perf_counter()
+    trained, trained_cpu = time.perf_counter(), time.process_time()
 
     size = min(d.anchor_rows, len(train_x))
     anchor = np.sort(generator(named("anchor")).permutation(len(train_x))[:size])
@@ -127,7 +127,10 @@ def record(stream: Stream, seed: int, d: Design) -> Trajectory:
         "training": history,
         "development_mcc": _score(dev_logit, tau, stream.dev_y),
         "unused_detections": unused,
-        "seconds": {"training": trained - began, "stream": time.perf_counter() - trained},
+        "seconds": {
+            "training": trained - began, "stream": time.perf_counter() - trained,
+            "training cpu": trained_cpu - cpu, "stream cpu": time.process_time() - trained_cpu,
+        },
     }
     return Trajectory(stream.scenario, seed, d, pre, tau, detectors, starts, logit, dev_logit, updates, log)
 

@@ -40,7 +40,7 @@ def interval(mean, se, df, level):
 
 def _t(mean, se):
     with np.errstate(divide="ignore", invalid="ignore"):
-        return np.where(se > 0, mean / np.where(se > 0, se, 1), np.sign(mean) * np.inf)
+        return np.where(se > 0, mean / np.where(se > 0, se, 1), np.where(mean == 0, 0.0, np.copysign(np.inf, mean)))
 
 
 def two_sided_p(mean, se, df):

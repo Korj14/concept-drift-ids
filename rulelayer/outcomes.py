@@ -67,14 +67,25 @@ def _share(part, whole):
 
 
 # ------------------------------------------------------------------ states of a rule (7, RQ1)
-def rule_state(n: int, correct: int, agreeing: int, bar: float, d: Design) -> str:
+def rule_axes(n: int, correct: int, agreeing: int, bar: float, d: Design) -> tuple:
+    """(valid, invalid, indeterminate or NA; faithful, unfaithful, indeterminate or NA). Each is judged
+    by itself: a rule known to be invalid is invalid whether or not its fidelity can be told."""
     if n < d.min_cover:
-        return "NA"
+        return "NA", "NA"
     low, high = wilson([correct, agreeing], n)
-    parts = []
-    for k, level, names in ((0, bar, ("valid", "invalid")), (1, d.bar_fidelity, ("faithful", "unfaithful"))):
-        parts.append(names[0] if low[k] >= level else names[1] if high[k] < level else None)
-    return "indeterminate" if None in parts else "-".join(parts)
+    return tuple(
+        names[0] if low[k] >= level else names[1] if high[k] < level else "indeterminate"
+        for k, level, names in ((0, bar, ("valid", "invalid")), (1, d.bar_fidelity, ("faithful", "unfaithful")))
+    )
+
+
+def state_name(axes: tuple) -> str:
+    """One of STATES: the four determinate ones need both axes."""
+    return next((x for x in ("NA", "indeterminate") if x in axes), "-".join(axes))
+
+
+def rule_state(n: int, correct: int, agreeing: int, bar: float, d: Design) -> str:
+    return state_name(rule_axes(n, correct, agreeing, bar, d))
 
 
 def _spells(record: ArmRecord, n: int) -> list:
@@ -120,9 +131,10 @@ def staleness(r: Replay, record: ArmRecord, truth: Truth, windows, decision) -> 
     d, y, neural, n = r.d, truth.y, r.neural, r.n
     if any(t["completed"] and any(e.kind == REBUILT for e in t["effects"]) for t in record.transactions):
         mark_renewed(r, record)
-    table = []  # one entry per window: {rule: (state, rows decided)}
+    table, kept = [], []  # one entry per window: {rule: (validity, fidelity)}, {rule: class and counts}
     decided_by = _deciders(r, record)
     occupancy = {g: dict.fromkeys(STATES, 0) for g in ("pre", "post")}
+    validity = {g: dict.fromkeys(("valid", "invalid", "indeterminate", "NA"), 0) for g in ("pre", "post")}
     invalid_rows, ruled_rows = {"pre": 0, "post": 0}, {"pre": 0, "post": 0}
     moderator = {}
     for w, (a, b, region) in enumerate(windows):
@@ -139,23 +151,25 @@ def staleness(r: Replay, record: ArmRecord, truth: Truth, windows, decision) -> 
                     got[0] += int(m.sum())
                     got[1] += int((y[lo:hi][m] == e.rule.cls).sum())
                     got[2] += int((neural[lo:hi][m] == e.rule.cls).sum())
-        states = {u: rule_state(k, c, f, d.bar(cls), d) for u, (k, c, f, cls) in evidence.items()}
+        states = {u: rule_axes(k, c, f, d.bar(cls), d) for u, (k, c, f, cls) in evidence.items()}
         names, index = decided_by
         rows = index[a:b]
         for i in np.unique(rows[rows >= 0]):
             u, mine = names[i], np.flatnonzero(rows == i) + a
             ruled_rows[region] += len(mine)
-            invalid_rows[region] += len(mine) * states[u].startswith("invalid")
+            invalid_rows[region] += len(mine) * (states[u][0] == "invalid")
             if region == "post" and w > 0:
-                before = table[w - 1].get(u, ABSENT)
+                before = state_name(table[w - 1][u]) if u in table[w - 1] else ABSENT
                 gain = (decision[mine] == y[mine]).astype(int) - (neural[mine] == y[mine]).astype(int)
                 for c, label in ((BENIGN, "benign"), (ATTACK, "attack")):
                     cell = moderator.setdefault(before, {}).setdefault(label, {"rows": 0, "net": 0})
                     cell["rows"] += int((y[mine] == c).sum())
                     cell["net"] += int(gain[y[mine] == c].sum())
         for s in states.values():
-            occupancy[region][s] += 1
+            occupancy[region][state_name(s)] += 1
+            validity[region][s[0]] += 1
         table.append(states)
+        kept.append({u: [cls, k, c, f] for u, (k, c, f, cls) in evidence.items()})
 
     spells = _spells(record, n)
     ends = [b for _, b, _ in windows]
@@ -163,13 +177,17 @@ def staleness(r: Replay, record: ArmRecord, truth: Truth, windows, decision) -> 
         last = s["stop"] if s["stop"] is not None else n
         s["first_invalid"] = next(
             (b - 1 + d.latency for (a, b, _), states in zip(windows, table)
-             if b > s["start"] and a < last and states.get(s["rule"], "").startswith("invalid")), None,
+             if b > s["start"] and a < last and s["rule"] in states and states[s["rule"]][0] == "invalid"), None,
         )  # fmt: skip
         s["invalid_known"] = s["first_invalid"] is not None and s["first_invalid"] < n
         before = np.searchsorted(ends, s["withdrawn_at"] + 1, "right") - 1 if s["withdrawn_at"] is not None else -1
-        s["state_before_withdrawal"] = table[before].get(s["rule"], ABSENT) if before >= 0 else None
+        axes = table[before].get(s["rule"]) if before >= 0 else None
+        s["state_before_withdrawal"] = None if before < 0 else state_name(axes) if axes else ABSENT
+        s["valid_before_withdrawal"] = bool(axes and axes[0] == "valid")
     return {
         "occupancy": occupancy,
+        "validity": validity,
+        "evidence": kept,  # per window and rule: class, rows covered, correct, agreeing (V and F follow from these)
         "invalid_share": {g: _share(invalid_rows[g], ruled_rows[g]) for g in ruled_rows},
         "moderator": moderator,
         "spells": spells,
@@ -284,6 +302,11 @@ def lifecycle(record: ArmRecord, boundary: int) -> dict:
         "censored": len(transactions) - len(done),
         "published_nothing": sum(not t["effects"] for t in done),
         "opened_in_post_and_completed": sum(t["clock"] >= boundary for t in done),
+        "detector_changed_during": sum(bool(t["detector_changed"]) for t in done),
+        "rules_distilled": sum(t["leaves"] for t in transactions),
+        "candidates_evaluated": sum(t["candidates"] for t in done),
+        "rules_evaluated": sum(t["evaluated"] for t in done),
+        "published_empty": sum(not any(e.state == ACTIVE for e in v.base.values()) for v in record.versions[1:]),
         "clocks_dropped": record.clocks_dropped,
         "effects": kinds,
         "versions": len(record.versions),
@@ -323,8 +346,11 @@ def detector_log(r: Replay, truth: Truth) -> dict:
         "development_mcc": a.log.get("development_mcc"),
         "updates": [{"clock": u.clock, "cause": u.cause, "after_boundary": u.clock - truth.boundary} for u in a.updates],
         "unused_detections": a.log.get("unused_detections"),
+        "input_monitor": [  # M-lf: every signal of the monitor that uses no labels, whether or not it opened anything
+            {"clock": e.clock, "cause": e.cause, "after_boundary": e.clock - truth.boundary} for e in r._events.get("M-lf", [])
+        ],
         "training": a.log.get("training"),
-        "seconds": dict(a.log.get("seconds", {}), initial_rules=seconds),
+        "seconds": dict(a.log.get("seconds", {}), initial_rules=float(seconds[0]), **{"initial_rules cpu": float(seconds[1])}),
         "initial_rules": [
             {
                 "rule": rule.describe(r._stream.features, a.pre.original), "covered": ev.covered,

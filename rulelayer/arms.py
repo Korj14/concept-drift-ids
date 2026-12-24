@@ -77,7 +77,7 @@ class Opportunity:
     completes: int
     validation: Validation | None  # None: the stream ended first
     detector_changed: bool  # while the validation rows were being predicted
-    seconds: float
+    seconds: np.ndarray  # wall-clock and processor time
 
 
 @dataclass(frozen=True)
@@ -95,10 +95,14 @@ class ArmRecord:
     transactions: list = field(default_factory=list)
     versions: list = field(default_factory=list)
     clocks_dropped: int = 0  # M-lag: clocks beyond the stream
-    seconds: float = 0.0
+    seconds: dict = field(default_factory=dict)  # own work, and evidence as if no other arm had shared it
 
     def at(self, row: int) -> Version:
         return [v for v in self.versions if v.start <= row][-1]
+
+
+def clock() -> np.ndarray:
+    return np.array([time.perf_counter(), time.process_time()])
 
 
 class Replay:
@@ -123,19 +127,23 @@ class Replay:
     def _seed(self, name, clock=None):
         return derive(self.a.scenario, self.a.seed, name, clock)
 
-    def _distil(self, key, detector, x, decided, y, seeds) -> list:
-        if key not in self._leaves:
-            self._leaves[key] = distil(detector, x, decided, y, seeds, self.d)
-        return self._leaves[key]
+    def _distil(self, key, detector, x, decided, y, seeds) -> tuple:
+        """The leaves, and the time saved because another configuration had distilled them already."""
+        if key in self._leaves:
+            return self._leaves[key]
+        began = clock()
+        leaves = distil(detector, x, decided, y, seeds, self.d)
+        self._leaves[key] = leaves, clock() - began
+        return leaves, np.zeros(2)
 
     # -------------------------------------------------------------- the initial layer
     def initial(self) -> tuple:
         """R0: distilled on the training rows, admitted on the development rows (5.1)."""
         if self._r0 is None:
-            began, d, s, a = time.perf_counter(), self.d, self._stream, self.a
+            began, d, s, a = clock(), self.d, self._stream, self.a
             train_x, dev_x = a.pre(s.train_x), a.pre(s.dev_x)
             source = "r0-information" if d.provenance == "P2" else "r0-attribution"
-            leaves = self._distil(
+            leaves, shared = self._distil(
                 (source, None, len(train_x)), a.detectors[0], train_x, a.detectors[0].decisions(train_x, a.tau),
                 s.train_y, (self._seed(source), self._seed("r0-tree")),
             )  # fmt: skip
@@ -147,7 +155,7 @@ class Replay:
                 admission.append((rule, ev, verdict))
                 if verdict == PASSED:
                     base[f"r0:{i}"] = Entry(rule, ACTIVE, ev.precision_bounds[0])
-            self._r0 = base, admission, time.perf_counter() - began
+            self._r0 = base, admission, clock() - began + shared
         return self._r0
 
     # -------------------------------------------------------------- one opportunity
@@ -157,7 +165,7 @@ class Replay:
         return self._opportunities[t]
 
     def _build(self, t: int) -> Opportunity:
-        began, d, a = time.perf_counter(), self.d, self.a
+        began, d, a = clock(), self.d, self.a
         k = min(a.checkpoint(t + 1), len(a.detectors) - 1)
         stop = self.labels.matured(t)
         start = stop - d.generation_rows
@@ -165,7 +173,7 @@ class Replay:
         decided = a.detectors[k].decisions(x, a.tau)
         source = "candidate-information" if d.provenance == "P2" else "candidate-attribution"
         seeds = self._seed(source, t), self._seed("candidate-tree", t)
-        leaves = self._distil((source, t, d.generation_rows), a.detectors[k], x, decided, y, seeds)
+        leaves, shared = self._distil((source, t, d.generation_rows), a.detectors[k], x, decided, y, seeds)
         candidates = {
             f"{t}:{i}": rule for i, rule in enumerate(leaves) if screened(rule, weigh(rule, rule.covers(x), y, decided), d)
         }
@@ -175,7 +183,7 @@ class Replay:
             first, last = t + 1, t + 1 + d.validation_rows
             seen = Validation(self.rows.get(first, last, end), self.labels.get(first, last, end), self.neural[first:last])
         changed = any(t + 1 < s <= min(t + d.validation_rows, self.n - 1) for s in a.starts)
-        return Opportunity(t, k, len(leaves), candidates, end, seen, changed, time.perf_counter() - began)
+        return Opportunity(t, k, len(leaves), candidates, end, seen, changed, clock() - began + shared)
 
     # -------------------------------------------------------------- clocks
     def clocks(self, arm: str) -> tuple:
@@ -199,9 +207,10 @@ class Replay:
 
     # -------------------------------------------------------------- one arm
     def run(self, arm: str) -> ArmRecord:
-        began = time.perf_counter()
         base = {} if arm == "N" else self.initial()[0]
         opened, dropped = self.clocks(arm)
+        evidence = sum((self.opportunity(e.clock).seconds for e in opened), np.zeros(2))
+        began = clock()
         out = ArmRecord(arm, versions=[Version(0, base, -1)], clocks_dropped=dropped)
         for event in opened:
             o = self.opportunity(event.clock)
@@ -223,7 +232,8 @@ class Replay:
                 "verdicts": result.verdicts, "evidence": result.evidence,
             }  # fmt: skip
             out.versions.append(Version(o.completes + 1, base, len(out.transactions) - 1))
-        out.seconds = time.perf_counter() - began
+        own = clock() - began
+        out.seconds = {"wall": float(own[0]), "cpu": float(own[1]), "evidence wall": float(evidence[0]), "evidence cpu": float(evidence[1])}
         return out
 
     # -------------------------------------------------------------- the hybrid

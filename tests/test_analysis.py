@@ -116,7 +116,28 @@ def test_seed_dependent_label():
     d = spread(0.0, 0.01, 119)
     r = verdict(np.r_[d, 0.3])
     assert r["outcome"] == "equivalent" and r["seed_dependent"] == {"label": True, "outliers": 1, "trimmed_test_fails": False}
-    assert "seed-dependent (1 outlying" in claims.timing("H3", r)
+    assert "seed-dependent (1 outlying" in claims.timing("H3", r) and "without one having been seen" not in claims.timing("H3", r)
+
+
+def test_bound_on_unseen_seeds_stands_wherever_no_seed_is_an_outlier():
+    r = verdict(spread(0.0, 0.03))
+    r["seed_dependent"] = {"label": True, "outliers": 0, "trimmed_test_fails": True}
+    text = claims.timing("H3", r)
+    assert "0 outlying seeds; the test on trimmed means does not reject" in text and "Up to 7.2% of all seeds" in text
+
+
+def test_seeds_that_are_nearly_all_zero():
+    """The middle seeds are all 0: the trimmed mean has no spread, and every number must stay a number."""
+    d = np.zeros(40)
+    d[:5] = 0.05
+    t = {a: {k: v.copy() for k, v in table(rng(1))["F"].items()} for a in ARMS}
+    t["M-drift"]["mcc post"] = t["F"]["mcc post"] + d
+    t["M-drift"]["mcsc post"] = t["F"]["mcsc post"] + d
+    a = analysis.analyse(t)
+    assert a["hypotheses"]["HR"]["trimmed"]["p"] == 1 and a["hypotheses"]["H3"]["trimmed"]["p"] == 0
+    from rulelayer.store import without_nan
+
+    assert without_nan(a)[1] == [] and without_nan({"a": [1.0, float("nan")]}) == ({"a": [1.0, None]}, ["/a/1"])
 
 
 # ---------------------------------------------------------------- what cannot be evaluated
@@ -126,6 +147,8 @@ def test_rules_that_never_act():
     a = analysis.analyse(t)
     assert {h for h, r in a["hypotheses"].items() if r["status"] == "not evaluable"} == {"H1", "H5"}
     assert a["hypotheses"]["H1"]["p"] == 1 and a["pattern"] is None and a["hypotheses"]["HR"]["outcome"] == POSITIVE
+    assert a["hypotheses"]["H1"]["trimmed"]["p"] is None and a["hypotheses"]["H1"]["sign_flip_p"] is None  # estimates without a test
+    assert "HR: positive, over a detector with almost no initial rules" in " ".join(claims.scenario("SC3", a))
     text = " ".join(claims.scenario("SC3", a))
     assert "almost no initial rules" in text and "No core pattern" in text and "no effective initial rule layer" in text
     t["F"]["coverage pre"][20] = 0.5  # exactly half is not more than half
@@ -141,6 +164,15 @@ def test_signal_that_never_leads_to_maintenance():
     assert a["hypotheses"]["H1"]["holm"]["level"] in (0.05 / 5, 0.05 / 4)  # the family keeps its size of five
     pooled = analysis.synthesise({s: a for s in POOLED})
     assert pooled["directions"]["HR"]["pooled"] is None and pooled["directions"]["HR"]["left_out"]["SC2"]["value"] is not None
+    assert "H5 then describes rules that were not maintained" in " ".join(claims.scenario("SC2", a))
+    # one such scenario: it is named, and the sentences list only the streams that were pooled
+    s = world(dict.fromkeys(POOLED, 0.06), sd=0.03) | {"SC5": a}
+    p = analysis.programme(s)
+    text = claims.headline(p["primary"], p["without the second dataset"], s)
+    timing = next(x for x in text if x.startswith("Timing rule maintenance"))
+    assert "APPRAISE" not in timing and "CSE-CIC-IDS2018: SC6, SC7" in timing
+    for h in ("HR", "H2", "H2m", "H3", "H3m"):
+        assert any(x.startswith(f"{h}: SC5 is left out (the drift signal did not lead to maintenance; its value is") for x in text)
 
 
 def test_not_evaluable_comes_before_degenerate():
@@ -193,6 +225,44 @@ def test_scenarios_that_disagree_have_no_headline():
     assert p["primary"]["pattern"] is None
     text = " ".join(claims.headline(p["primary"], p["without the second dataset"], s))
     assert "Heterogeneous or inconclusive" in text and "not evidence of no effect" in text and "Pattern A," not in text
+
+
+def test_group_without_effect_does_not_block_dominance():
+    """Shapley credit of exactly 0 in every seed of one scenario leaves out that scenario for that group only."""
+    s = world(dict.fromkeys(POOLED, 0.06), sd=0.02)
+    assert analysis.synthesise(s)["dominance"]["dominance"]
+    zero = {"n": 40, "missing": 0, "mean": 0.0, "sd": 0.0, "se": 0.0, "ci95": [0.0, 0.0]}
+    s["SC5"]["attribution"]["shapley"]["re"] = zero
+    got = analysis.synthesise(s)["dominance"]
+    assert got["dominance"] and got["most"] and got["shapley"]["re"]["constant"] == {"SC5": 0.0}
+    for x in s.values():
+        x["attribution"]["shapley"]["re"] = zero
+    got = analysis.synthesise(s)["dominance"]
+    assert got["dominance"] and got["shapley"]["re"] is None
+
+
+def test_conditions_of_dominance_must_hold_in_the_same_scenarios():
+    s = world(dict.fromkeys(POOLED, 0.06), sd=0.02)
+    s["SC2"]["attribution"]["wd_minus_add_alone"]["mean"] = -0.001
+    assert analysis.synthesise(s)["dominance"]["does_not_fit"] == ["SC2"] and analysis.synthesise(s)["dominance"]["dominance"]
+    s["SC3"]["attribution"]["shapley"]["cr"]["mean"] = 0.5  # fails the other condition, in another scenario
+    assert not analysis.synthesise(s)["dominance"]["dominance"]
+
+
+def test_synthesis_never_says_not_shown():
+    s = world(dict(zip(POOLED, (0.08, -0.08, 0.08, -0.08, 0.08, -0.08))))
+    p = analysis.programme(s)
+    text = " ".join(claims.headline(p["primary"], p["without the second dataset"], s))
+    assert "was shown" not in text and "withdrawal against addition is heterogeneous or inconclusive" in text
+    assert "SC2 to SC5 alone: pattern" in text
+
+
+def test_h5_stands_beside_patterns_c_and_e():
+    s = {k: analysis.analyse(table(rng(i + 30), stale=0.05, groups={"wd": -0.05}, sd=0.02)) for i, k in enumerate(POOLED)}
+    p = analysis.programme(s)
+    assert p["primary"]["pattern"] == "E" and p["primary"]["directions"]["H5"]["meets"] == NEGATIVE
+    text = " ".join(claims.headline(p["primary"], p["without the second dataset"], s))
+    assert "The maintained hybrid was worse than the detector alone" in text
 
 
 def test_equivalence_across_scenarios():
@@ -251,6 +321,23 @@ def test_forest_and_rebuild_sentences():
     assert "better than rebuilding" in claims.rebuild(c(POSITIVE), {}) and "not recommended" not in claims.rebuild(c(POSITIVE), {})
     assert "Rebuilding the whole" in claims.rebuild(c(NEGATIVE), {}) and "not recommended" in claims.rebuild(c(NEGATIVE), {"churn": "x"})
     assert "did not distinguish" in claims.rebuild({"pooled": None, "meets": None}, {})
+    assert "but not without them" in claims.rebuild(c(POSITIVE), {}, {"meets": None})
+    assert "but not without them" not in claims.rebuild(c(POSITIVE), {}, {"meets": POSITIVE})
+
+
+def test_corrected_data_stand_beside_the_same_seeds():
+    t, other = table(rng(7), n=10, groups={"wd": 0.10}, stale=0.12), table(rng(8), n=10, groups={"wd": -0.10}, stale=0.12)
+    four = lambda x: {a: x[a] for a in ("N", "F", "M-drift", "M-per")}
+    r = analysis.corrected(four(other), four(t))
+    assert r["HR"]["sign_differs"] and not r["H1"]["sign_differs"] and r["HR"]["original"]["mean"] > 0.05
+    text = claims.corrected(r)
+    assert text[1].endswith("The sign differs.") and "the same 10 seeds on the original data" in text[0]
+
+
+def test_values_of_every_seed_are_kept():
+    t = table(rng(9))
+    r = analysis.by_seed(t, range(40))
+    assert r["estimands"]["HR"][3] == pytest.approx(t["M-drift"]["mcc post"][3] - t["F"]["mcc post"][3]) and len(r["arms"]) == len(ARMS)
 
 
 # ---------------------------------------------------------------- secondary estimates

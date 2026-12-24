@@ -34,7 +34,8 @@ def write_json(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
-    tmp.write_text(json.dumps(value, indent=1, sort_keys=True) + "\n", "utf-8", newline="\n")
+    text = json.dumps(value, indent=1, sort_keys=True, allow_nan=False, default=lambda v: v.item())  # NumPy numbers
+    tmp.write_text(text + "\n", "utf-8", newline="\n")
     os.replace(tmp, path)
 
 
@@ -44,6 +45,19 @@ def write_arrays(path, **arrays):
     tmp = path.with_name(path.name + f".{os.getpid()}.tmp.npz")
     np.savez_compressed(tmp, **arrays)
     os.replace(tmp, path)
+
+
+def without_nan(value, where="") -> tuple:
+    """The same data with None in place of values that are not finite, and where these were."""
+    if isinstance(value, dict):
+        parts = {k: without_nan(v, f"{where}/{k}") for k, v in value.items()}
+        return {k: v for k, (v, _) in parts.items()}, [p for _, found in parts.values() for p in found]
+    if isinstance(value, (list, tuple)):
+        parts = [without_nan(v, f"{where}/{i}") for i, v in enumerate(value)]
+        return [v for v, _ in parts], [p for _, found in parts for p in found]
+    if isinstance(value, (float, np.floating)) and not np.isfinite(value):
+        return None, [where]
+    return value, []
 
 
 def read_arrays(path) -> dict:

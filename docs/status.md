@@ -8,7 +8,7 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stages 1 and 2 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.3: version 1.0 with three dated amendments), without review by an independent person: the owner decided that the study does without one. The datasets are chosen: seven scenarios from CIC-IDS2017, CSE-CIC-IDS2018 and APPRAISE. Two comparisons and an early check were added on the owner's decision. No design question is open. Stage 3 (Implementation) is next. Nothing has been implemented or run.**
+**Stages 1 and 2 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.3: version 1.0 with three dated amendments), without review by an independent person: the owner decided that the study does without one. The datasets are chosen: seven scenarios from CIC-IDS2017, CSE-CIC-IDS2018 and APPRAISE. Two comparisons and an early check were added on the owner's decision. No design question is open; small implementation choices are listed in the [map](map.md), §4. Stage 3 (Implementation) is next. Nothing has been implemented or run.**
 
 The thesis is written alongside the work: when a stage finishes, its part of [`thesis/`](../thesis/00-front-matter.md) is written before the next stage goes on.
 

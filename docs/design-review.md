@@ -123,6 +123,8 @@ A check of the data before coding. It compares feature distributions with the Ko
 | APPRAISE (SC5) | 0.994 (bytes in) | **Almost none.** Weekly benign traffic against training: mean KS 0.02 to 0.03, largest feature 0.08 to 0.12. The two halves of the training week differ by 0.03 and 0.22. Reconnaissance: mean 0.02 to 0.03 |
 | LUFlow (seven days, June 2020 to February 2021) | 0.83 (port), 0.79 (entropy) | Moderate. Benign: mean KS 0.09 to 0.13 against a noise level of 0.01. Malicious: 0.09 to 0.15 |
 
+**GoldenEye, two counts.** Protocol §11.2 says 33 of 58 features differ by at least 0.3; the table says 32 of 66. Both are right (recomputed on 24 December 2026). The protocol counts the features that vary within GoldenEye, including the second copy of `Fwd Header Length`. The table counts those that vary in the six files read for this check, without that copy.
+
 **What this means for SC5.** The one new attack wave, DDoS, spans stream rows 90,264 to 97,487: about 7,200 rows. One maintenance transaction needs 15,000 rows at the primary latency. No rule built or validated on that wave can be published before it ends. The other new attack has 123 rows. SC5 can therefore show whether maintenance does *harm* in calm traffic, but it is unlikely to show that maintenance *helps*. The protocol already warned that its drift may be mild (§11.5); this measures it.
 
 **LUFlow's weaknesses.** Between 65% and 75% of the benign flows in the sampled days go to one port (9200). The label still largely says which machine was contacted. Malicious flows are 29% to 44% of a day, and "outlier" flows 6% to 26%.

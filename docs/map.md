@@ -20,7 +20,7 @@
 | Task | Read | Skip |
 |---|---|---|
 | **Any** | [`status.md`](status.md), this page, [`loose-ends.md`](loose-ends.md) §§1–4 | – |
-| **Stage 3, implementation** | [`study-protocol.md`](study-protocol.md) **in full** (about 15,000 words; it is the specification). Then [`research-gap.md`](research-gap.md) §§1–8 | Thesis Chapter 2 |
+| **Stage 3, implementation** | [`study-protocol.md`](study-protocol.md) **in full** (about 18,000 words; it is the specification). Then [`research-gap.md`](research-gap.md) §§1–8 | Thesis Chapter 2 |
 | Understand *why* a design choice was made | Thesis [Chapter 4](../thesis/04-proposed-solution.md), which explains the protocol with figures and worked examples; Chapter 3, [§3.5](../thesis/03-problem-statement.md), for exact formulas and for properties that make good unit tests; [`design-review.md`](design-review.md) for errors already found and fixed | – |
 | Write or defend the gap | [`research-gap.md`](research-gap.md); thesis [Chapter 3](../thesis/03-problem-statement.md) and [§2.13](../thesis/02-literature-review/2.13-synthesis.md) | – |
 | Look up one paper | Search its author in [`references.md`](../thesis/references.md). The entry gives how far it was read and the sections that use it | Reading Chapter 2 through (over 200,000 words) |

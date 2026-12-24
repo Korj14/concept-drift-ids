@@ -303,6 +303,18 @@ def test_a_tie_is_not_the_largest_share():
     assert dom["leader"] == "wd" and not dom["conditions"]["largest"] and not dom["dominance"]
 
 
+def test_a_hair_s_breadth_is_said_beside_the_largest_share():
+    """The rule of 8.1 asks for the largest value only. Withdrawal leads refresh by 0.000005 here."""
+    t = twins(9)
+    for c in COALITIONS:
+        if "wd" in c:
+            t[coalition_name(c)]["mcc post"] = t[coalition_name(c)]["mcc post"] + 5e-6
+    a = analysis.analyse(t)["attribution"]
+    text = claims.attribution(a)
+    assert a["dominance"] and "the next is confidence refresh with +0.02" in text and "a difference of +5e-06." in text
+    assert claims.four_shares(a).count("95% interval") == 2 and "reactivation 0 in every seed" in claims.four_shares(a)
+
+
 def test_rounding_noise_is_neither_an_effect_nor_variation():
     t, r = twins(5, "wd", "add"), rng(6)
     for c in COALITIONS:
@@ -443,6 +455,7 @@ def test_dominance_needs_all_four_conditions():
     leads = lambda **k: analysis.analyse(table(rng(6), stale=0.10, sd=0.02, **k))["attribution"]
     good = leads(groups={"wd": 0.08, "add": 0.01})
     assert good["dominance"] and good["most"] and "Most of the improvement over frozen rules" in claims.attribution(good)
+    assert "the next is " in claims.attribution(good) and "a difference of +0.0" in claims.attribution(good)
     third = leads(groups={"wd": 0.05, "add": 0.0, "cr": 0.08})  # another group has more credit
     assert third["leader"] == "wd" and not third["dominance"] and not third["conditions"]["largest"]
     assert claims.attribution(third) == "Withdrawal receives more Shapley credit than addition, but not robustly."
@@ -450,7 +463,7 @@ def test_dominance_needs_all_four_conditions():
     assert harm["leader"] == "wd" and not harm["conditions"]["recovery"] and not harm["dominance"]
     other = leads(groups={"wd": 0.03, "add": 0.06})
     assert other["leader"] == "add" and other["dominance"] and "adding and refining" in claims.attribution(other)
-    assert claims.attribution(other).endswith("the evidence is mixed.") and "prior ablations" not in claims.attribution(good)
+    assert "the evidence is mixed." in claims.attribution(other) and "prior ablations" not in claims.attribution(good)
 
 
 def test_forest_and_rebuild_sentences():

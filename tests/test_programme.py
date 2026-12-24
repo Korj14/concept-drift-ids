@@ -72,7 +72,7 @@ def test_an_undamaged_study_passes_and_is_analysed(copy):
     assert sum(share.values()) == pytest.approx(1)
     text = (copy.root / "claims.md").read_text("utf-8")
     assert text.index("## SC2") < text.index("## Synthesis") < text.index("## Early check")  # scenarios first (8.4)
-    for words in ("Rehearsal on made-up streams", "Cost of rule authority after the change", "Gain of maintenance over frozen rules, MCC", "Gain of maintenance over frozen rules, class-balanced", "Rule-by-rule maintenance against rebuilding", "Withdrawal as the only group",
+    for words in ("Rehearsal on made-up streams", "Cost of rule authority after the change", "Gain of maintenance over frozen rules, MCC", "Gain of maintenance over frozen rules, class-balanced", "Rule-by-rule maintenance against rebuilding", "Withdrawal as the only group", "Division of the gain over frozen rules",
                   "adaptive random forest", "Corrected data, H1", "H1 has no synthesis", "no verdict"):  # fmt: skip
         assert words in text, words
     assert "nan" not in text.lower().replace("maintenan", "")

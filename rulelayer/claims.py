@@ -21,6 +21,7 @@ SINGLE = (
     "least one false claim could reach 0.81."
 )
 GROUP = {"wd": "Withdrawal", "add": "Addition"}
+ALL_FOUR = {"add": "addition", "wd": "withdrawal", "re": "reactivation", "cr": "confidence refresh"}
 MOST = {
     "wd": "Most of the improvement over {base} comes from withdrawing rules that failed validation, which hands their "
     "rows back to the adaptive detector, and more than from learning new rules.",
@@ -44,7 +45,7 @@ def _ends(ends) -> str:
 
 
 def _value(r) -> str:
-    if r.get("ci95") is None or r.get("status") == "degenerate":
+    if r.get("ci95") is None or r["ci95"][0] == r["ci95"][1]:
         return f"{_show(r['mean'])} in every seed" if r["mean"] is not None else "no value"
     return f"{_show(r['mean'])}, 95% interval {_ends(r['ci95'])}"
 
@@ -89,8 +90,18 @@ def attribution(a, base="frozen rules") -> str:
     if lead is None:
         return "The attribution to operator groups is reported as estimated."
     if a["dominance"]:
-        return (MOST if a["most"] else LARGEST)[lead].format(base=base) + (PRIOR if lead == "add" else "")
+        # The rule asks for the largest value, however small its lead. So the runner-up is always named.
+        points = a.get("compared") or {g: r["mean"] for g, r in a["shapley"].items()}
+        second = max((g for g in points if g != lead), key=points.get)
+        text = (MOST if a["most"] else LARGEST)[lead].format(base=base) + (PRIOR if lead == "add" else "")
+        return f"{text} Its Shapley value is {_show(points[lead])} MCC; the next is {ALL_FOUR[second]} with {_show(points[second])}, a difference of {_show(points[lead] - points[second])}."
     return f"{GROUP[lead]} receives more Shapley credit than {GROUP['add' if lead == 'wd' else 'wd'].lower()}, but not robustly."
+
+
+def four_shares(a) -> str:
+    """The Shapley values of all four groups (8.1, 8.2), whatever the rule says."""
+    said = [f"{name} {_value(a['shapley'][g]) if a['shapley'][g] else 'no synthesis'}" for g, name in ALL_FOUR.items()]
+    return f"Division of the gain over frozen rules among the operator groups (Shapley values, MCC): {'; '.join(said)}."
 
 
 def coverage_attribution(outcome, tail="") -> str:
@@ -217,6 +228,7 @@ def beside(e) -> list:
     for m, what in (("mcc", "MCC"), ("mcsc", "class-balanced correct rule coverage")):
         gains = [f"{who} {_value(e['tests']['gains'][a][m])}" for a, who in (("M-drift", "timed by the signal"), ("M-per", "on a schedule"))]
         out.append(f"Gain of maintenance over frozen rules, {what}: {'; '.join(gains)}.")
+    out.append(four_shares(e["tests"]["attribution"]))
     out.append(f"Withdrawal as the only group minus addition as the only group, MCC: {_value(e['tests']['attribution']['wd_minus_add_alone'])}.")
     r = e["secondary"]["M-drift - M-reb"]["mcc"]
     if NO_MAINTENANCE in e["tests"]["blocked"].values():
@@ -372,6 +384,7 @@ def headline(primary, before, scenarios) -> list:
         dom = primary["dominance"]
         claims = ["HR", "H2", "dominance"] if dom["dominance"] else ["H2"]
         out.append(f"{attribution(dom)} This holds {scope(claims, primary, before)}.")
+        out.append(four_shares(dom))
     else:
         out.append("The attribution to operator groups is reported as estimated.")
     if meets["H2m"]:

@@ -33,7 +33,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 1.5 Amendment 2 (scope and definitions) | Done, 18 December 2026, decided by Claude on the owner's delegation | [`research-gap.md`](research-gap.md) §10 |
 | 1.5a Amendment 3 (when validity is measured) and Amendment 4 (what Round 7 changed) | Done, 22 December 2026, decided by Claude on the owner's instruction | [`research-gap.md`](research-gap.md) §§12–13 |
 | 1.5b Amendments 5 to 8 (CRISPR-AF, Delany & Bridge, 25 key IEEE and ACM papers, then 29 key works read in full; counts and evidence corrected) | Done, 23 December 2026, decided by Claude on the owner's instruction | [`research-gap.md`](research-gap.md) §§14–17 |
-| 1.5c Amendment 9 (one more concession in the gap wording: rules updated from threat intelligence, Utsha et al. 2025) | Done, 24 December 2026, decided by the owner on Claude's proposal | [`research-gap.md`](research-gap.md) §18; decision log |
+| 1.5c Amendment 9 (one more concession in the gap wording: rules updated from threat intelligence, Utsha et al. 2025) | Done, 24 December 2026, decided by the owner on Claude's proposal. The paper was read a second time the same day, by another chat, and the reading held | [`research-gap.md`](research-gap.md) §18; decision log |
 | 1.6 Stage 1 chapters of the thesis | Draft written, 22 December 2026. Chapters 1–4 read from start to finish and corrected by Claude and Claude agents, then read and accepted by the owner, 23 December 2026. Not reviewed by anyone outside the project | [`thesis/`](../thesis/00-front-matter.md): front matter with a provisional abstract, introduction, literature review, problem statement, references |
 
 **Checked on 19 December 2026:**

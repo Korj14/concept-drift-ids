@@ -1,6 +1,6 @@
 # Design checks: reviews by Claude agents, and datasets screened
 
-**Updated:** 23 December 2026. **Concerns:** [`study-protocol.md`](study-protocol.md), version 1.1.
+**Updated:** 24 December 2026. **Concerns:** [`study-protocol.md`](study-protocol.md), from its drafts to version 1.3.
 
 **No independent person has reviewed the design, and none will be asked to.** The owner decided on 23 December 2026 that the study does without an outside review (decision log). The positions in the protocol's §14 on questions 12–16 and 37–42 are therefore final. The reviews below were done by Claude agents. They found real errors, but they come from the same kind of system that wrote the design and may share its blind spots. The thesis states this as a limitation.
 

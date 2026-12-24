@@ -20,7 +20,7 @@ Everything from Stages 1 and 2 that could not be closed, as of 24 December 2026.
 | L9 | **Forward citations** of Visman and Oluwakemi et al. | Not in the index used. The other five were swept on 23 December | Repeated during the re-run (L6) | Claude | Submission |
 | L10 | **Works on which only an abstract could be read:** Olaymi, Qian et al. (O-EBRB), Pawlicki et al., Keinan et al., and the LNCS version of Simonetto et al. (the workshop version was read) | Tried again through the library on 23 December, which now works. These are outside its subscription | An author's copy; or the reading level stays stated | Claude | Submission |
 | L11 | **Watch list:** the QuickSign group, and new work on maintaining distilled rules | Continuing | Checked at each re-run | Claude | Each re-run |
-| L32 | **Works from the same reference list as Utsha et al., not read or read only in part:** Kalutharage et al. (2024 and 2025) and the survey by Acharya, not read; DynaFlow and NS-ZTFedIDS, abstract only; Guo et al. and the survey by Hakim, in part | Found on 24 December. Nothing read so far points to a kill condition | A reading of each, or a stated limitation | Claude | Submission |
+| L32 | **Works from the same reference list as Utsha et al., not read or read only in part:** Kalutharage et al. (2024 and 2025) and the survey by Acharya, not read; DynaFlow and NS-ZTFedIDS, abstract only; Guo et al. and the survey by Hakim, in part. Also two works that Utsha et al. cite for rule updates (Chen & Liu 2025; Yang & Kim 2025), not found by title in Crossref | Found on 24 December. Nothing read so far points to a kill condition | A reading of each, or a stated limitation | Claude | Submission |
 
 ## 3. Records and passages in the thesis
 

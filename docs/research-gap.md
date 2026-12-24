@@ -368,7 +368,7 @@ Items read only at abstract level, or transcribed from web pages, must be read i
 | §2, evidence claim | It now says that the search missed at least one relevant paper | See "How it was found" |
 
 **Against the conditions.**
-- **(a) is not met.** The autoencoder is not retrained when threats arrive. No arm keeps the rules fixed while the rest runs on, and rule quality is not followed over time.
+- **(a) is not met.** The autoencoder is not retrained when threats arrive. No arm keeps the rules fixed while the rest runs on, and rule quality is not followed over time. The paper does show detection over five updates, beside a deep network and a DeepProbLog detector (its Figure 4). It does not say whether the rules of the latter were fixed, all three systems improve, and no detector is shared between them.
 - **(b) is not met.** Updates follow the arrival of threat intelligence. There is no drift signal and no schedule.
 - **(c) is not met.** No rule operation is switched off against frozen rules.
 - **(d) is not met.** Pruning is optional and by low utility. No record of a removal and no way back is described.

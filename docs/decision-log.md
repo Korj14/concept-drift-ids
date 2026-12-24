@@ -488,3 +488,14 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Unchanged:** the qualifiers of the gap, the ten conceded components, the questions, the expected directions, the kill conditions and the design. The study protocol is not touched. Its text names Amendments 1 to 8, which was right on its date.
 - **SHA-256** of `docs/research-gap.md` as stored in Git: `8e515b70ff91b01e7d3092897c0dc6a7e9b244e98a51afd71954dba7dd7ad7d1`
 - **Replaces:** the hash of `research-gap.md` in the entry "Map and handoff to Stage 3".
+
+## 24 December 2026 — Utsha et al. read a second time
+
+- **Decided by:** Claude, on the owner's instruction to check the update.
+- **What was checked:** the paper on IEEE Xplore, against every sentence about it in the gap document and the thesis; its record and that of ReCDA on Crossref; all documents for agreement with each other.
+- **Result:** Amendment 9 holds. No kill condition is met, and the gap wording is unchanged.
+- **Added** to the gap (§18) and the thesis (§2.7.4.4): the paper follows detection over five updates (its Figure 4). The 85% it reports is the value before the first update, and the two systems beside it improve as well. The paper therefore does not show what its rule updates contribute.
+- **Also:** two works that it cites for similar updates were not found by title in Crossref (loose end L32). The header of [`design-review.md`](design-review.md) named version 1.1 and now names 1.3.
+- **Unchanged:** the questions, the kill conditions, the design and the study protocol.
+- **SHA-256** of `docs/research-gap.md` as stored in Git: `dc0e737586d1b58610480e45a9a8f0a9435f2f1395e9f4fedd1aeef958e52aa5`
+- **Replaces:** the hash of `research-gap.md` in the entry "One more concession in the gap wording (Amendment 9)".

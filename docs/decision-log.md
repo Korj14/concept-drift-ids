@@ -770,3 +770,15 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **How Stage 5 runs:** one run at a time, the processor part first and the graphics part after it. The owner chose the smallest load on the computer. The seeds and the results do not depend on the order.
 - **Replaces:** in the entry "Stage 4: the computing plan", three runs side by side on the processor with the graphics card beside them. The computing time becomes about 26 to 57 hours on the processor, then 15 on the graphics card.
 - **Unchanged:** the gap, the questions, the design, the protocol and the frozen code.
+
+## 25 December 2026 — Stage 5: the experiments start
+
+- **Decided by:** the owner said to start, one run at a time.
+- **Checked before the first run,** by reading only:
+  - the program and the list of streams are the frozen ones (`a97cae33…`), and nothing in them has changed since the tag `code-v1.0`;
+  - all 46 streams equal the frozen list: fingerprint, boundary and labels;
+  - the early check stands: 80 runs, verdict *go*;
+  - the computer is on mains power and does not go to sleep on it; the disk has 29 GB free, where the runs need about 2.
+- **Planned:** 1,010 runs, of which 80 ended with the early check. That leaves 860 on the processor and 70 on the graphics card. The rule of protocol §8.5 may add up to 560 on the processor.
+- **How it is run:** `rulelayer.programme run --part processor --workers 1`, and after it `--part graphics`. The program may be stopped and started again: a run that was cut off is repeated with the same seed, and a run that has ended is never repeated.
+- **What is looked at meanwhile:** the state of each run (done, failed, interrupted), computing time, memory and temperature. No outcome.

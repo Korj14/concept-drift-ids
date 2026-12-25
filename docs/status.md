@@ -8,9 +8,9 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stages 1 to 4 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.4: version 1.0 with four dated amendments), without review by an independent person: the owner decided that the study does without one. The code is written, tested on made-up traffic and frozen, and the data are audited. The computing plan is recorded, and the early check says *go*. The next step is Stage 5: the experiments. So far detectors have run on real data only for the early check. Its values are sealed, and there is no result.**
+**Stages 1 to 4 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.4: version 1.0 with four dated amendments), without review by an independent person: the owner decided that the study does without one. The code is written, tested on made-up traffic and frozen, and the data are audited. The computing plan is recorded, and the early check says *go*. Stage 5, the experiments, has begun on 25 December. All values are sealed, and there is no result.**
 
-**A preprint is written.** On 25 December the owner asked for one before the experiments start, to put the idea on record. It describes the problem, the design, the benchmark and the verified program, and says that the outcomes follow in a separate report: [`preprint/`](../preprint/README.md). It is public in this repository. It is not on arXiv or Zenodo yet; only the owner can submit it (loose end L34). Stage 5 will run one thing at a time, by the owner's decision of the same day.
+**A preprint is written.** On 25 December the owner asked for one before the experiments start, to put the idea on record. It describes the problem, the design, the benchmark and the verified program, and says that the outcomes follow in a separate report: [`preprint/`](../preprint/README.md). It is public in this repository. It is not on arXiv or Zenodo yet; only the owner can submit it (loose end L34). Stage 5 runs one thing at a time, by the owner's decision of the same day.
 
 **The datasets, once more.** On 24 December the owner asked whether every criticism of the datasets and the statistics had a real answer. It had not. No better public dataset was found. The study therefore takes more from the ones it has: SC5, SC6 and SC7 are repeated on 24 further streams, SC4 and SC7 with nine other new attacks, and the analysis on corrected labels covers every hypothesis (protocol 1.4). What stays open: SC1–SC4 rest on one stream each, because CIC-IDS2017 holds too few rows, and all attacks were staged by the makers of the datasets.
 
@@ -22,7 +22,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 2. Design | A complete, frozen study protocol and scenario specifications | **Complete**, frozen 22 December 2026; amended the same day and on 24 and 25 December |
 | 3. Implementation | Code, tested on synthetic data | **Complete**, 25 December 2026; code frozen |
 | 4. Compute planning and early check | A compute budget from synthetic timing; then a go or no-go from the early check (protocol §10.1) | **Complete**, 25 December 2026; verdict *go* |
-| 5. Experiments | All runs recorded | Not started |
+| 5. Experiments | All runs recorded | **Under way** since 25 December 2026 |
 | 6. Verification | Integrity and completeness checked before outcomes are read | Not started |
 | 7. Analysis and write-up | Results and manuscript | Not started |
 
@@ -100,7 +100,19 @@ The code is in [`rulelayer/`](../rulelayer/), its tests in [`tests/`](../tests/)
 
 **What the *go* does not mean:** it does not prove that stale rules change detection, and it says nothing about size, direction or maintenance.
 
-## Stages 5–7 — not started
+## Stage 5: Experiments — under way
+
+One run at a time: first the processor part, then the graphics part (decision log, 25 December 2026). Every run is kept, also a failed one. The outcomes stay sealed until Stage 6 has passed.
+
+| Step | State | Proof |
+|---|---|---|
+| 5.1 Checks before the first run: program, libraries, all 46 streams | **Done**, 25 December 2026. Nothing found | Decision log, "Stage 5: the experiments start" |
+| 5.2 Processor part: 860 runs, and more if the seed-number rule asks for them; about 26 to 57 hours | **Under way** | Records in `outputs/study/status/` (not in Git) |
+| 5.3 Numbers of seeds fixed by the rule (protocol §8.5) | Not started. The program does this itself after the first 40 seeds of each scenario | – |
+| 5.4 Graphics part: 70 runs with the second detector, about 15 hours | Not started | – |
+| 5.5 All runs ended; states and counts recorded | Not started | – |
+
+## Stages 6 and 7 — not started
 
 ## Earlier work (archived)
 

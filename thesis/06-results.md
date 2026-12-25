@@ -37,6 +37,8 @@ The left column is the smallest study that the protocol allows, the right one th
 
 **The plan is feasible, and nothing is cut.** All rule weights and all arms run on all seeds, and the upper limit stays at 120 seeds.
 
+**One change after the plan.** The plan foresaw three runs side by side on the processor, with the graphics card beside them. The author then chose the smallest load on the computer: one run at a time, the processor part first and the graphics part after it. That takes longer, as the line "one run after another" in Table 6.2 shows. It does not change a result, because every run draws its random numbers from its own scenario, seed and purpose, whatever runs before it or beside it.
+
 ---
 
 ## 6.3 The early check

@@ -8,7 +8,7 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stages 1, 2 and 3 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.4: version 1.0 with four dated amendments), without review by an independent person: the owner decided that the study does without one. The code is written, tested on made-up traffic and frozen, and the data are audited. The next step is Stage 4: the computing plan, then the early check. No detector has been trained on real data, and there is no result.**
+**Stages 1, 2 and 3 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.4: version 1.0 with four dated amendments), without review by an independent person: the owner decided that the study does without one. The code is written, tested on made-up traffic and frozen, and the data are audited. Stage 4 has begun: the computing plan is recorded, and the early check comes next. No detector has been trained on real data, and there is no result.**
 
 **The datasets, once more.** On 24 December the owner asked whether every criticism of the datasets and the statistics had a real answer. It had not. No better public dataset was found. The study therefore takes more from the ones it has: SC5, SC6 and SC7 are repeated on 24 further streams, SC4 and SC7 with nine other new attacks, and the analysis on corrected labels covers every hypothesis (protocol 1.4). What stays open: SC1–SC4 rest on one stream each, because CIC-IDS2017 holds too few rows, and all attacks were staged by the makers of the datasets.
 
@@ -19,7 +19,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 1. Research definition | Title, literature review, research gap and questions, scope | **Complete** (with the open literature items below) |
 | 2. Design | A complete, frozen study protocol and scenario specifications | **Complete**, frozen 22 December 2026; amended the same day and on 24 and 25 December |
 | 3. Implementation | Code, tested on synthetic data | **Complete**, 25 December 2026; code frozen |
-| 4. Compute planning and early check | A compute budget from synthetic timing; then a go or no-go from the early check (protocol §10.1) | Not started |
+| 4. Compute planning and early check | A compute budget from synthetic timing; then a go or no-go from the early check (protocol §10.1) | **In progress**, since 25 December 2026 |
 | 5. Experiments | All runs recorded | Not started |
 | 6. Verification | Integrity and completeness checked before outcomes are read | Not started |
 | 7. Analysis and write-up | Results and manuscript | Not started |
@@ -86,7 +86,17 @@ The code is in [`rulelayer/`](../rulelayer/), its tests in [`tests/`](../tests/)
 - No independent person has read the code. Program and tests were written by one AI assistant, and the cold readings were made by agents of the same kind.
 - Tests on made-up traffic show that the program follows the protocol. They do not show what will happen on real traffic.
 
-## Stages 4–7 — not started
+## Stage 4: Compute planning and early check — in progress
+
+| Step | State | Proof |
+|---|---|---|
+| 4.1 Computing plan, before any run on real data | **Done**, 25 December 2026. Feasible without cuts: about 9 processor hours with three runs side by side, and 15 on the graphics card; 19 and 15 if every scenario needs 120 seeds | Decision log, "Stage 4: the computing plan" |
+| 4.2 Checks before the first run: program, libraries, the two streams, no earlier run | **Done**, 25 December 2026. Nothing found | The same entry |
+| 4.3 Early check: 80 runs on EC1 and EC2 | Not started | |
+| 4.4 Verdict | Not started | |
+| 4.5 Part of the thesis | Not started | |
+
+## Stages 5–7 — not started
 
 ## Earlier work (archived)
 

@@ -725,3 +725,26 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **The streams are frozen with it:** 46, by their fingerprints in [`rulelayer/manifest.json`](../rulelayer/manifest.json).
 - **What it does not mean:** no independent person has read the code. No detector has been trained on real data, no rule made from it, and no score computed on it.
 - **Next:** Stage 4. The computing plan from the measured times (thesis §5.12), then the early check on EC1 and EC2.
+
+## 25 December 2026 — Stage 4: the computing plan, recorded before the early check
+
+- **Decided by:** the owner decided to start Stage 4 with this plan and the early check; Claude wrote the plan, on the owner's delegation.
+- **Basis:** 46 runs of every kind at full size on made-up traffic (thesis §5.12). No time was measured on real data.
+
+| | 40 seeds per scenario | All scenarios at the upper limit of 120 seeds |
+|---|---:|---:|
+| Runs | 1,010 | 1,570 |
+| Processor, one run after another | 26 hours | 57 hours |
+| Processor, three runs side by side | 9 hours | 19 hours |
+| Graphics card, one run after another, beside the processor | 15 hours | 15 hours |
+| Disk (27 GB are free) | about 1.6 GB | about 2.2 GB |
+
+- **Allowance:** real traffic can lead to more rules, and so to longer runs. With every time doubled, the longest case needs about 38 hours on the processor and 31 on the graphics card, side by side.
+- **Verdict on the plan:** feasible. The measure is the same as for the second detector: 168 hours, one week. **Nothing is cut:** the weights 0.7 and 0.9, M-lag and M-lf run on all seeds, and the upper limit of §8.5 stays at 120 seeds.
+- **How it is run:** three runs side by side on the processor and one on the graphics card. Memory is the limit: 14.5 GB, of which other programs hold most. The computer stays on mains power; on battery it goes to sleep after ten minutes, which would interrupt the runs but lose nothing that has ended.
+- **Order:** early check (80 runs, about 15 minutes three at a time). After a *go*: the processor part and the graphics part of Stage 5 side by side. The program computes the seed numbers itself.
+- **Checked before the first run, without training or scoring anything:**
+  - The program is the frozen one (`a97cae33…`), the protocol is version 1.4 (`a53358e4…`), and all installed libraries have the listed versions.
+  - EC1 and EC2 equal the frozen list: fingerprint, boundary and labels. Each has 200,000 different rows with no missing value, 10% attacks in every part, and none of the new kind in the stream before the boundary. After it, HTTPS makes up 25% of the benign rows in EC1, and FTP-Patator 25% of the attacks in EC2.
+  - Neither shares a row with the other or with SC1–SC4.
+  - No earlier run on real data exists (`outputs/study` is absent), and the clock of the computer agrees with that of GitHub.

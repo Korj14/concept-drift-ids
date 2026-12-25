@@ -808,3 +808,8 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Effect on results: none on any prediction or score.** The setting changes the speed of the processor, not what it computes.
 - **Effect on the measured times:** the processor part ran with turbo, and the graphics part runs without it, except for the first minutes of its first run. So computing times of the two parts are not comparable with each other, and the write-up says so.
 - **Unchanged:** the design, the protocol, the frozen program and its settings.
+
+## 25 December 2026 — Correction to the entry above (turbo)
+
+- **Two details were wrong.** The three heat pauses came within 21 minutes of the start of the graphics part, not within a quarter of an hour. And the first run (SC1, seed 1000) ran with turbo for almost all of its time, not only for its first minutes: it ended at 20:18 local time, under three minutes after the change, with most of that spent paused. It is the run whose wall-clock time also includes the three pauses. The other 69 runs start without turbo.
+- **Seen after the change:** in the first three minutes of steady work, the processor stayed at 81 °C or below, where it had reached 96 to 98 °C before. The graphics card holds itself at 86 °C, as before.

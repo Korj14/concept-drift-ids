@@ -800,3 +800,11 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Effect on results: none on any prediction or score.** A frozen run goes on where it stood. In a test, a small training on the graphics card was frozen four times and ended with exactly the same weights as without a pause.
 - **Effect on the measured times:** the wall-clock time of a frozen run includes the pause; its processor time does not. Every pause is logged (`outputs/stage5-heat.log`), and the write-up says so where it reports wall-clock times of the second detector.
 - **Unchanged:** the design, the protocol, the frozen program and its settings.
+
+## 25 December 2026 — Stage 5: the processor's turbo is off until the runs end
+
+- **Decided by:** the owner, on Claude's proposal, after three heat pauses in the first quarter of an hour of the graphics part.
+- **What:** the Windows setting "Processor performance boost mode" goes from *Aggressive* (2) to *Disabled* (0), on mains power only, from 20:15 local time. It is set back when the runs have ended.
+- **Effect on results: none on any prediction or score.** The setting changes the speed of the processor, not what it computes.
+- **Effect on the measured times:** the processor part ran with turbo, and the graphics part runs without it, except for the first minutes of its first run. So computing times of the two parts are not comparable with each other, and the write-up says so.
+- **Unchanged:** the design, the protocol, the frozen program and its settings.

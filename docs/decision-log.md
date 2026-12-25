@@ -704,12 +704,24 @@ The decisions in force, newest last. Each records its date, who decided, and why
 | Second detector, if the graphics card is lost on the way (§6) | The run counts as interrupted. Without a card, these runs are left out and the others go on | PyTorch goes on with the processor and says nothing. The verification would then have refused all results |
 | A stream file that cannot be read (§8.6) | An interruption: the run starts again when the file is right | It is no failure of the seed |
 | A program that is exchanged on the disk while an older one is at work | The older one writes no verdict, no number of seeds, no verification and no report | The note would bear the name of a program that did not make it |
-
 | An amendment of the scenarios, and later a repair (§10.1) | The report on the new set of runs still says that scenarios were amended with knowledge of the values | §10.1 asks for it in every report |
 | A finished run whose files are damaged on the disk | It runs again with the same seed and code. The verification accepts it only if the detector did exactly the same again. The damaged files and their record are kept | Nothing is drawn anew. Without this, one damaged file would have stopped the whole programme |
-
 | A run of the early check whose files were damaged after the verdict | The same. The verdict is computed again from the repeated run and has to stay the same | Before, nothing could have repaired it |
 | A status record that is damaged on the disk | The run counts as interrupted and runs again | Nothing is known of it any more, and the same seed gives the same result |
 
 - **A tenth reading,** of these corrections, found one more dead end: a verdict that is corrected before the owner has decided. It is closed. **An eleventh** found no way to a wrong result, one unlikely dead end (the last row but one) and six small points. The table gives the state after all three.
 - **Stopping rule for these readings:** the code is frozen after the first reading that finds nothing that could block or falsify a result.
+
+## 25 December 2026 — The code is frozen; Stage 3 is complete
+
+- **Decided by:** Claude, on the owner's delegation (handoff to Stage 3).
+- **What is frozen:** all files in `rulelayer/*.py`, the list of streams (`rulelayer/manifest.json`) and `requirements.txt`. SHA-256 over them: `a97cae33a2a64f3cf979976692fbc6548262b6dd0511007f042bd2a41d66ce30`, also in [`rulelayer/frozen.json`](../rulelayer/frozen.json). Git tag `code-v1.0`. It implements protocol 1.4 (tag `design-v1.4`).
+- **Proof that the condition of protocol §10 is met:** 534 automatic tests pass, among them those that protocol §10 demands: the null construction, the planted effects, the identities between arms, the refusal of effects outside the mapping, and the repeated error rates (thesis Table 5.33).
+- **When it was frozen:** after the twelfth cold reading, the first that found nothing that could block or falsify a result (the rule fixed in the entry before this one). It named five small points. Three are corrected, all in the part that only reads the runs: a repetition of the early check before its verdict is no longer called damage; a lost record of the check is made again; in a repeated run, an arm that had failed has to fail again. The part that makes the runs is unchanged since that reading (SHA-256 `34055120f6589b58de6eeb07c007a7208f34fc041b479ef250fcc392edd5148e`). Two points stay: a file that another program locks for a moment is taken for damaged, and its run is repeated; and the note of the early check is the only file whose loss would stop everything, so it is copied into the private repository right after the verdict and after every decision.
+- **Also run, on made-up traffic only:**
+  - The whole study at a tenth of the size, from the early check to the last sentence: 1,060 runs, none failed, with the frozen program. A rehearsal with an earlier version had given the same 1,060 recordings and the same results; only computing times differ.
+  - Every kind of run at full size: 46 runs, none failed. They were made with the last version before the freeze, which differs from the frozen one only in how interruptions and damaged files are handled.
+- **What it means:** a run on a real scenario starts only if the program has this fingerprint. A later correction needs an entry here that says what was wrong, which runs it touches, and whether anyone had seen a result. If the part of the program that makes the runs is changed, all runs are repeated (protocol §9).
+- **The streams are frozen with it:** 46, by their fingerprints in [`rulelayer/manifest.json`](../rulelayer/manifest.json).
+- **What it does not mean:** no independent person has read the code. No detector has been trained on real data, no rule made from it, and no score computed on it.
+- **Next:** Stage 4. The computing plan from the measured times (thesis §5.12), then the early check on EC1 and EC2.

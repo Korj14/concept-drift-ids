@@ -2,9 +2,9 @@
 
 **Author:** Mohammad Al-korj
 
-**Status:** working draft, 24 December 2026. Each chapter is written when the stage of work it reports is finished. Stage 1 (research definition) and Stage 2 (design) are finished, so Chapters 1 to 4 are written. The study protocol on which Chapter 4 rests is frozen, but has had no independent human review. **No experiment has been run, and this draft reports no results.**
+**Status:** working draft, 24 December 2026. Each chapter is written when the stage of work it reports is finished. Stages 1 to 3 (research definition, design, implementation) are finished, so Chapters 1 to 5 are written. The study protocol on which Chapter 4 rests is frozen, but has had no independent human review. The program is written, tested on made-up traffic and frozen. **No experiment has been run, and this draft reports no results.**
 
-**Use of AI.** The text of this draft, the literature searches behind it and the design review panel were produced with an AI assistant (Claude) under the author's direction. The review has had no independent human check, and the citations were checked by the AI assistant, not by a person. That check covered whether each work found by the search exists as cited and whether it supports the passages citing it; one work (HOIDS, named in 4 passages) could not be read, and for a few others only a part or a later description could be read (see [References](references.md)).
+**Use of AI.** The text of this draft, the literature searches behind it, the design review panel and the program of the study were produced with an AI assistant (Claude) under the author's direction. The review has had no independent human check, and the citations were checked by the AI assistant, not by a person. That check covered whether each work found by the search exists as cited and whether it supports the passages citing it; one work (HOIDS, named in 4 passages) could not be read, and for a few others only a part or a later description could be read (see [References](references.md)).
 
 ---
 
@@ -51,7 +51,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | [Chapter 2 — Literature review](02-literature-review/README.md) | Written (Stage 1) |
 | [Chapter 3 — Problem statement](03-problem-statement.md) | Written (Stage 1) |
 | [Chapter 4 — Proposed solution and methodology](04-proposed-solution.md) | Written (Stage 2), from the frozen protocol 1.4; not independently reviewed |
-| Chapter 5 — Implementation and verification | Not started (Stage 3) |
+| [Chapter 5 — Implementation and verification](05-implementation.md) | Written (Stage 3); tests on made-up traffic only, not independently reviewed |
 | Chapter 6 — Results | Not started (Stages 5–7) |
 | Chapter 7 — Discussion | Not started (Stage 7) |
 | Chapter 8 — Conclusion | Not started (Stage 7) |
@@ -353,6 +353,33 @@ flowchart TB
   - [4.16 Initial threats to validity](04-proposed-solution.md#416-initial-threats-to-validity)
   - [4.17 Data, ethics and reproducibility](04-proposed-solution.md#417-data-ethics-and-reproducibility)
   - [4.18 Chapter summary](04-proposed-solution.md#418-chapter-summary)
+- [Chapter 5 — Implementation and verification](05-implementation.md)
+  - [5.1 What this chapter answers](05-implementation.md#51-what-this-chapter-answers)
+  - [5.2 The program at a glance](05-implementation.md#52-the-program-at-a-glance)
+  - [5.3 Building the scenario streams](05-implementation.md#53-building-the-scenario-streams)
+    - [5.3.1 From raw files to a stream](05-implementation.md#531-from-raw-files-to-a-stream)
+    - [5.3.2 Can the streams be trusted?](05-implementation.md#532-can-the-streams-be-trusted)
+    - [5.3.3 One flaw in the published files](05-implementation.md#533-one-flaw-in-the-published-files)
+    - [5.3.4 What the data cannot do](05-implementation.md#534-what-the-data-cannot-do)
+    - [5.3.5 More streams, because one is not enough](05-implementation.md#535-more-streams-because-one-is-not-enough)
+  - [5.4 Made-up traffic for the tests](05-implementation.md#54-made-up-traffic-for-the-tests)
+  - [5.5 Phase A: the detector and its recording](05-implementation.md#55-phase-a-the-detector-and-its-recording)
+  - [5.6 Phase B: rules, gate, operator and arms](05-implementation.md#56-phase-b-rules-gate-operator-and-arms)
+  - [5.7 Factor modules, second detector, outside reference](05-implementation.md#57-factor-modules-second-detector-outside-reference)
+  - [5.8 Outcomes, statistics and the claim map](05-implementation.md#58-outcomes-statistics-and-the-claim-map)
+    - [5.8.1 The two constructions that the protocol demands](05-implementation.md#581-the-two-constructions-that-the-protocol-demands)
+    - [5.8.2 The claim map as a program](05-implementation.md#582-the-claim-map-as-a-program)
+  - [5.9 Error rates, simulated again](05-implementation.md#59-error-rates-simulated-again)
+  - [5.10 Records, interruptions and secrecy](05-implementation.md#510-records-interruptions-and-secrecy)
+    - [5.10.1 One run, one record](05-implementation.md#5101-one-run-one-record)
+    - [5.10.2 What may be read, and when](05-implementation.md#5102-what-may-be-read-and-when)
+  - [5.11 Rehearsal of the whole study on made-up traffic](05-implementation.md#511-rehearsal-of-the-whole-study-on-made-up-traffic)
+  - [5.12 Computing time](05-implementation.md#512-computing-time)
+  - [5.13 Choices that the protocol left open](05-implementation.md#513-choices-that-the-protocol-left-open)
+  - [5.14 Faults found on the way](05-implementation.md#514-faults-found-on-the-way)
+  - [5.15 What the checks cannot exclude](05-implementation.md#515-what-the-checks-cannot-exclude)
+  - [5.16 The freeze](05-implementation.md#516-the-freeze)
+  - [5.17 Summary](05-implementation.md#517-summary)
 - [References](references.md)
 - [Lists of tables and figures](lists-of-tables-and-figures.md)
 

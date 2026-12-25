@@ -1,6 +1,6 @@
 # Loose ends
 
-Everything from Stages 1 and 2 that could not be closed, as of 24 December 2026. The changes to the gap and the design that Round 7 called for have been made (decision log). An item leaves the list only with proof: a document, a commit or a recorded decision. Closed items move to the last section.
+Everything from Stages 1 to 3 that could not be closed, as of 25 December 2026. The changes to the gap and the design that Round 7 called for have been made (decision log). An item leaves the list only with proof: a document, a commit or a recorded decision. Closed items move to the last section.
 
 **Who** names the person who has to act. "Claude" items need no input, only time or access.
 
@@ -32,7 +32,7 @@ Everything from Stages 1 and 2 that could not be closed, as of 24 December 2026.
 
 | # | Item | What closes it | Who | Needed before |
 |---|---|---|---|---|
-| L23 | The abstract is provisional, Chapters 5–8 are unwritten, and Chapter 2 is long | Written with Stages 3–7; Chapter 2 is condensed at the end | Claude | Stage 7 |
+| L23 | The abstract is provisional, Chapters 6–8 are unwritten, and Chapter 2 is long | Written with Stages 4–7; Chapter 2 is condensed at the end | Claude | Stage 7 |
 
 ## Closed
 

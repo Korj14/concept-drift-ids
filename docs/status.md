@@ -8,7 +8,7 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stages 1 and 2 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.4: version 1.0 with four dated amendments), without review by an independent person: the owner decided that the study does without one. Stage 3 (implementation) is in progress: the code is written and tested on made-up traffic, but not yet frozen. No detector has been trained on real data, and there is no result.**
+**Stages 1, 2 and 3 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.4: version 1.0 with four dated amendments), without review by an independent person: the owner decided that the study does without one. The code is written, tested on made-up traffic and frozen, and the data are audited. The next step is Stage 4: the computing plan, then the early check. No detector has been trained on real data, and there is no result.**
 
 **The datasets, once more.** On 24 December the owner asked whether every criticism of the datasets and the statistics had a real answer. It had not. No better public dataset was found. The study therefore takes more from the ones it has: SC5, SC6 and SC7 are repeated on 24 further streams, SC4 and SC7 with nine other new attacks, and the analysis on corrected labels covers every hypothesis (protocol 1.4). What stays open: SC1–SC4 rest on one stream each, because CIC-IDS2017 holds too few rows, and all attacks were staged by the makers of the datasets.
 
@@ -18,7 +18,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 |---|---|---|
 | 1. Research definition | Title, literature review, research gap and questions, scope | **Complete** (with the open literature items below) |
 | 2. Design | A complete, frozen study protocol and scenario specifications | **Complete**, frozen 22 December 2026; amended the same day and on 24 and 25 December |
-| 3. Implementation | Code, tested on synthetic data | **In progress**, since 24 December 2026 |
+| 3. Implementation | Code, tested on synthetic data | **Complete**, 25 December 2026; code frozen |
 | 4. Compute planning and early check | A compute budget from synthetic timing; then a go or no-go from the early check (protocol §10.1) | Not started |
 | 5. Experiments | All runs recorded | Not started |
 | 6. Verification | Integrity and completeness checked before outcomes are read | Not started |
@@ -61,9 +61,9 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 2.3c More evidence from the same datasets, for the criticisms still open | **Done**, 25 December 2026, asked for by the owner on 24 December | [`study-protocol.md`](study-protocol.md) §§8.2–8.4, 11.5, 11.7, 11.8 (version 1.4); [`design-review.md`](design-review.md), Parts 1 and 2; decision log |
 | 2.4 Independent review of the design | **Dropped** by the owner, 23 December 2026. Not done | Decision log. The checks made by Claude agents are in [`design-review.md`](design-review.md); they are not an independent review |
 | 2.5 Design frozen, with a recorded hash | **Done**, 22 December 2026 | Decision log, entries "Design frozen" and "Changes after Round 7"; Git tags `design-v1.0`, `design-v1.1`, `design-v1.2`, `design-v1.3` and `design-v1.4` |
-| 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026; read and accepted by the owner, 23 December 2026. Expanded on 24 December 2026 to show the whole design of protocol 1.3, with two new sections (§§4.3.5 and 4.13.2); the owner has not read this part. The thesis now has 387 tables and 355 figures | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
+| 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026; read and accepted by the owner, 23 December 2026. Expanded on 24 and 25 December 2026 to show the whole design of protocol 1.4, with three new sections (§§4.3.5, 4.9.6 and 4.13.2); the owner has not read this part. With Chapter 5, the thesis has 424 tables and 371 figures | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
 
-## Stage 3: Implementation — in progress
+## Stage 3: Implementation — complete
 
 The code is in [`rulelayer/`](../rulelayer/), its tests in [`tests/`](../tests/). Real rows are used only to build, count and hash the scenario streams. Everything else runs on synthetic (made-up) traffic.
 
@@ -73,14 +73,18 @@ The code is in [`rulelayer/`](../rulelayer/), its tests in [`tests/`](../tests/)
 | 3.2 Choices that the protocol leaves open | **Done**, 24 December 2026 | Decision log, "Stage 3: the choices that the protocol leaves open" |
 | 3.3 The 46 scenario streams: SC1–SC7, EC1, EC2, SC1–SC4 on the corrected data, 24 further streams, nine versions with another new attack | **Done**, 24 and 25 December 2026. All row counts equal the protocol. Every stream was built twice with the same hashes. All were also rebuilt by separately written code: every value, label and position is equal | [`rulelayer/manifest.json`](../rulelayer/manifest.json); `private/tools/rebuild_2017.py`, `rebuild_sc5.py`, `rebuild_2018.py` |
 | 3.3a Audit of the data (integrity, reliability, validity), asked for by the owner | **Done**, 24 December 2026; repeated on 25 December with the added streams. The data can be used as they are. One new flaw found (large values rounded in seven files of CIC-IDS2017), too small to matter; five limits to state | [`design-review.md`](design-review.md), Part 4; `private/data-audit/` |
-| 3.4 Synthetic streams | In progress | |
-| 3.5 Detector and its recording (Phase A) | In progress | |
-| 3.6 Rules, gate, lifecycle operator, fusion | In progress | |
-| 3.7 All 21 arms on one recording (Phase B) | In progress | |
-| 3.8 Factor modules, second detector and its fallback, adaptive random forest | In progress | |
-| 3.9 Outcomes, analysis, claim map | In progress | |
-| 3.10 Records, restart after an interruption, sealing, seed-number rule, verdict of the early check | Not started | |
-| 3.11 Full run on synthetic data; code frozen; Chapter 5 of the thesis | Not started | |
+| 3.4 Synthetic streams | **Done**, 24 December 2026. Five kinds of made-up traffic, in three sizes | [`rulelayer/synthetic.py`](../rulelayer/synthetic.py) |
+| 3.5 Detector and its recording (Phase A) | **Done**, 24 December 2026 | [`tests/test_trajectory.py`](../tests/test_trajectory.py), [`test_detector.py`](../tests/test_detector.py), [`test_monitors.py`](../tests/test_monitors.py) |
+| 3.6 Rules, gate, lifecycle operator, fusion | **Done**, 24 December 2026 | [`tests/test_rules.py`](../tests/test_rules.py), [`test_lifecycle.py`](../tests/test_lifecycle.py) |
+| 3.7 All 21 arms on one recording (Phase B) | **Done**, 24 December 2026 | [`tests/test_arms.py`](../tests/test_arms.py) |
+| 3.8 Factor modules, second detector, adaptive random forest | **Done**, 24 December 2026. The second detector is feasible (1.9 of 4 GB of graphics memory, about 15 hours for its 70 runs), so its fallback is not needed | [`tests/test_arms.py`](../tests/test_arms.py), [`test_forest.py`](../tests/test_forest.py); decision log |
+| 3.9 Outcomes, analysis, claim map | **Done**, 25 December 2026. Twelve cold readings by Claude agents, one after the other, compared the program with the protocol. The faults they found are corrected, each with a test: [Chapter 5](../thesis/05-implementation.md), §5.14 | [`tests/test_outcomes.py`](../tests/test_outcomes.py), [`test_stats.py`](../tests/test_stats.py), [`test_analysis.py`](../tests/test_analysis.py) |
+| 3.10 Records, restart after an interruption, sealing, seed-number rule, verdict of the early check, verification | **Done**, 25 December 2026 | [`tests/test_run.py`](../tests/test_run.py), [`test_programme.py`](../tests/test_programme.py) |
+| 3.11 Full run on synthetic data; code frozen; Chapter 5 of the thesis | **Done**, 25 December 2026. 534 tests pass, among them all that protocol §10 demands. The whole study was rehearsed on made-up traffic at a tenth of the size, from the early check to the last sentence: 1,060 runs, none failed. Every kind of run was also made at full size, with the last version before the freeze: 46 runs, none failed | Git tag `code-v1.0`; hash in [`rulelayer/frozen.json`](../rulelayer/frozen.json) and the decision log; [Chapter 5](../thesis/05-implementation.md) |
+
+**What "complete" does not mean here:**
+- No independent person has read the code. Program and tests were written by one AI assistant, and the cold readings were made by agents of the same kind.
+- Tests on made-up traffic show that the program follows the protocol. They do not show what will happen on real traffic.
 
 ## Stages 4–7 — not started
 

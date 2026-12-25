@@ -13,14 +13,14 @@
 - **Main outcome:** MCC after the change. 40 to 120 seeds per scenario. What may be claimed for each pattern of results is fixed in advance (protocol §8.7).
 - **Known and conceded:** drift-triggered updates, evolving rules, versioned rules, and trigger against schedule for *models*. None of these is claimed as new.
 - **Expected:** stale rules cost something; trigger and schedule come out about equal. A null result is reported as such.
-- **No detector has been trained on real data, and there is no result.** The code is being written and tested on made-up traffic (Stage 3).
+- **No detector has been trained on real data, and there is no result.** The code is written, tested on made-up traffic and frozen (Stage 3).
 
 ## 2. What to read for which task
 
 | Task | Read | Skip |
 |---|---|---|
 | **Any** | [`status.md`](status.md), this page, [`loose-ends.md`](loose-ends.md) §§1–4 | – |
-| **Stage 3, implementation** | [`study-protocol.md`](study-protocol.md) **in full** (about 18,000 words; it is the specification). Then [`research-gap.md`](research-gap.md) §§1–8 | Thesis Chapter 2 |
+| **Stages 4 to 6, runs** | Thesis [Chapter 5](../thesis/05-implementation.md) for the program and its times; [`study-protocol.md`](study-protocol.md) §§8.5, 8.6, 9 and 10; the first lines of `rulelayer/run.py` and `rulelayer/programme.py`, which list the commands | Thesis Chapter 2 |
 | Understand *why* a design choice was made | Thesis [Chapter 4](../thesis/04-proposed-solution.md), which explains the protocol with figures and worked examples; Chapter 3, [§3.5](../thesis/03-problem-statement.md), for exact formulas and for properties that make good unit tests; [`design-review.md`](design-review.md) for errors already found and fixed | – |
 | Write or defend the gap | [`research-gap.md`](research-gap.md); thesis [Chapter 3](../thesis/03-problem-statement.md) and [§2.13](../thesis/02-literature-review/2.13-synthesis.md) | – |
 | Look up one paper | Search its author in [`references.md`](../thesis/references.md). The entry gives how far it was read and the sections that use it | Reading Chapter 2 through (over 200,000 words) |
@@ -33,8 +33,8 @@
 |---|---|
 | The specification, frozen; it changes only by a dated amendment | [`study-protocol.md`](study-protocol.md), Git tag `design-v1.4` |
 | The governing gap, questions and kill conditions, with Amendments 1–10 | [`research-gap.md`](research-gap.md) |
-| The thesis: introduction, review, problem, solution. Chapters 5–8 are written with Stages 3–7 | [`thesis/`](../thesis/00-front-matter.md) |
-| The code, its tests and the pinned versions | [`rulelayer/`](../rulelayer/), [`tests/`](../tests/), [`requirements.txt`](../requirements.txt) |
+| The thesis: introduction, review, problem, solution, implementation. Chapters 6–8 are written with Stages 4–7 | [`thesis/`](../thesis/00-front-matter.md) |
+| The code (frozen, tag `code-v1.0`), its tests and the pinned versions | [`rulelayer/`](../rulelayer/), [`tests/`](../tests/), [`requirements.txt`](../requirements.txt) |
 | Counts and hashes of the scenario streams | [`rulelayer/manifest.json`](../rulelayer/manifest.json); the streams themselves are in `data/streams/` |
 | Charts of the thesis, and the one script that draws them all | [`thesis/figures/`](../thesis/figures/make_figures.py) |
 | Notes of every search round, and 34 papers as PDF | `private/literature-review/` (a separate private repository) |
@@ -48,11 +48,12 @@
 
 `private/` and `data/` exist on the owner's computer only, or in the private repository. Neither may enter this public one.
 
-## 4. Stage 3: what to build, and where it is specified
+## 4. Stage 3: what was built, and where it is specified
 
 | Part | Protocol | Must be shown |
 |---|---|---|
 | Scenario builder, SC1–SC7: cleaning, pools, order, hashes | §11.1, §11.2, §11.5, §11.6 | Pool counts equal the protocol; rebuilt twice, same hashes. For SC6 and SC7 read the days one at a time: 63 million rows do not fit in memory |
+| Further streams of SC5, SC6 and SC7; SC4 and SC7 with other new attacks | §11.7, §11.8 | Same recipe; no row shared with the scenario or among them; with another attack, every other row keeps its place |
 | Corrected-data variant of SC1–SC4 | End of §11.5; feature list in the decision log, "Loose ends, second pass"; thesis §2.12.3 | Same recipe; a scenario that is too small is reported, not shrunk |
 | Preprocessing, detector B1 (MLP), one threshold τ | §5.1 | Fitted on training and development data only |
 | Detector B2 (FT-Transformer) and its fallback | §6 | The fallback is decided on synthetic timing, before experiments |
@@ -71,13 +72,19 @@
 | Seed-number rule | §8.5 | Simulated error rates, including effects carried by few seeds |
 | Records and sealing of outcomes | §9 | Nobody sees an outcome until the verification of Stage 6 has passed |
 
-**In Stage 3 the code is tested on synthetic data only.** Building the scenario streams uses real rows; training a detector on them does not belong to this stage. Timing for the compute plan (Stage 4) also uses synthetic data.
+**In Stage 3 the code was tested on synthetic data only.** Building the scenario streams used real rows; no detector was trained on them. The timing for the compute plan (Stage 4) also comes from synthetic data: thesis [Chapter 5](../thesis/05-implementation.md), §5.12.
 
 **Saves much computing:** all 14 knockouts, and M-reb, share M-drift's clocks and evidence, so candidates are generated and validated once per opportunity and reused. Only what each arm publishes differs.
 
 **Choices the protocol leaves open.** They were found by a cold reading on 23 December 2026. All were settled on 24 December 2026, with others found on the way: decision log, "Stage 3: the choices that the protocol leaves open".
 
 ## 5. Traps
+
+**When running**
+- **The code is frozen.** Any change to a program file, to the list of streams (`rulelayer/manifest.json`) or to `requirements.txt` changes the fingerprint, and every run on a real scenario is refused. A correction needs an entry in the decision log. If it touches the part that makes the runs, all runs are repeated (protocol §9).
+- **Memory, not the processor, is the limit** of the owner's computer (14 GB). Each worker needs about 1 GB, and the run on the graphics card about 6 GB of reserved memory. Three or four workers are safe beside a browser. If a worker is killed, its run starts again by itself, with one worker fewer.
+- **Commands, in order:** `python -m rulelayer.run check EC1 8000-8039` and the same for `EC2 9000-9039`; then `python -m rulelayer.programme check`, `run`, `verify`, `analyse`. Each goes on where it stopped. After a no-go, `decide "…"` records the owner's decision. Right after the verdict, and after every `decide`, copy `outputs/study/early-check.json` into `private/` and commit it: it holds no value, and it is the only file whose loss would stop the study. `run --part graphics` and `run --part processor` can go on side by side.
+- **Never print a sealed value.** Everything under `outputs/study/sealed/` stays closed until the verification has passed. The status records say all that may be known.
 
 **In the data:** SC7 with LOIC-UDP as the new attack has a flawed feature: the counter of header bytes ran over in 960 of 2,000 attack rows ([`design-review.md`](design-review.md), Part 4). SC5 hardly changes over time, so it is unlikely to show a benefit of maintenance ([`design-review.md`](design-review.md), Part 3). In CIC-IDS2017 and CSE-CIC-IDS2018 the attacks are scripted and nearly uniform, so scores close to perfect before the change are to be expected and are no sign of a bug by themselves. The 23 February 2018 file holds 2,609 flows dated 21 or 22 February, so a day is always taken from the file name. All raw files and streams were audited on 24 December 2026: [`design-review.md`](design-review.md), Part 4.
 

@@ -849,7 +849,7 @@ Found outside the search rounds (§2.1.11.1), and not part of the entries counte
 These works were not part of the six adversarial search rounds. They are standard references cited for background. Their details were checked on 22 December 2026 against publisher records (Crossref, arXiv, USENIX, JMLR, NeurIPS and the RFC Editor), which confirms that each work exists and is cited correctly.
 
 **Read** says what the AI assistant compared with the sentences citing the work:
-- **full text searched** (11 works): opened on 22 to 25 December 2026 and searched for the points used here.
+- **full text searched** (12 works): opened on 22 to 25 December 2026 and searched for the points used here.
 - **record only** (1 work): the paper could not be opened; it is named only as a dataset that could not be judged.
 - **read in full** (3 works): opened and read on 22 December 2026.
 - **abstract** (94 works): the abstract, or the opening of a standard, was read and is consistent with how the work is used here. This is weaker than reading the work.
@@ -858,6 +858,7 @@ These works were not part of the six adversarial search rounds. They are standar
 
 | Reference | Details | Read |
 |---|---|---|
+| Ahmim, A., Maglaras, L., Ferrag, M. A., Derdour, M. & Janicke, H. (2018). A novel hierarchical intrusion detection system based on decision tree and rules-based models. arXiv:1812.09059. | checked: arXiv | full text searched |
 | Alahmadi, B. A., Axon, L. & Martinovic, I. (2022). 99% false positives: A qualitative study of SOC analysts' perspectives on security alarms. *Proc. 31st USENIX Security Symposium*. | checked: USENIX | abstract |
 | Andresini, G., Pendlebury, F., Pierazzi, F., Loglisci, C., Appice, A. & Cavallaro, L. (2021). INSOMNIA: Towards concept-drift robustness in network intrusion detection. *Proc. 14th ACM Workshop on Artificial Intelligence and Security (AISec '21)*, 111–122. | checked: doi 10.1145/3474369.3486864 | read in full |
 | Andrews, R., Diederich, J. & Tickle, A. B. (1995). Survey and critique of techniques for extracting rules from trained artificial neural networks. *Knowledge-Based Systems* 8(6), 373–389. | checked: doi 10.1016/0950-7051(96)81920-4 | abstract |

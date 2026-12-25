@@ -87,7 +87,7 @@ It checked the counts of leftover rows, the seed blocks, the clocks of the rebui
 
 ### Version 1.4 (24 and 25 December 2026)
 
-Seven agents who had not seen the drafting attacked version 1.4: one its text, then six, one after the other, its code. It is not an independent review. None found a place where version 1.4 makes a claim easier. All findings were accepted, with one difference noted below.
+Eight agents who had not seen the drafting attacked version 1.4: one its text, then seven, one after the other, its code. It is not an independent review. None found a place where version 1.4 makes a claim easier. All findings were accepted, with one difference noted below.
 
 **The text:** 4 serious, 9 medium and 6 minor findings.
 
@@ -123,7 +123,7 @@ Seven agents who had not seen the drafting attacked version 1.4: one its text, t
 
 **The code, fourth reading, of the corrections only:** four of its eight points could have cost runs or blocked the results; all lay in what the third reading had led to, or beside it. All were accepted; decision log, entry "Stage 3: what the ninth to eleventh readings of the code settled". The most important: if the part that makes the runs had been corrected after the early check, the program would have noticed only at the very end that the check has to be repeated.
 
-**The code, fifth reading, of the corrections of the fourth:** one dead end (a verdict corrected before the owner has decided could not be continued by any route), three places where the program misled or let something through, five small points. All were accepted; same entry. **A sixth reading** found nothing that could falsify a result, one unlikely dead end (a file of the early check that is damaged after the verdict) and six small points; all accepted.
+**The code, fifth reading, of the corrections of the fourth:** one dead end (a verdict corrected before the owner has decided could not be continued by any route), three places where the program misled or let something through, five small points. All were accepted; same entry. **A sixth reading** found nothing that could falsify a result, one unlikely dead end (a file of the early check that is damaged after the verdict) and six small points; all accepted. **A seventh reading** found nothing that could block or falsify a result, and five small points: three corrected, two left with a reason (entry "The code is frozen; Stage 3 is complete"). After it the code was frozen.
 
 *The one difference.* The first agent proposed an interval for the spread between streams. The protocol gives instead the range that estimates from eight streams have for a known true value, because no simple interval is reliable after the seeds' share has been subtracted.
 

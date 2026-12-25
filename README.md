@@ -13,8 +13,8 @@ A study of a network intrusion detector in which a validated rule layer shares d
 | [`docs/study-protocol.md`](docs/study-protocol.md) | The study design (version 1.4, frozen) |
 | [`docs/design-review.md`](docs/design-review.md) | Record of the checks made on the design by Claude agents, of the datasets screened, and of the audit of the data |
 | [`docs/decision-log.md`](docs/decision-log.md) | Decisions in force, with dates and reasons |
-| [`docs/loose-ends.md`](docs/loose-ends.md) | What Stages 1 and 2 left open, who has to act, and by when |
-| [`rulelayer/`](rulelayer/), [`tests/`](tests/) | The code of the study and its tests |
+| [`docs/loose-ends.md`](docs/loose-ends.md) | What Stages 1 to 3 left open, who has to act, and by when |
+| [`rulelayer/`](rulelayer/), [`tests/`](tests/) | The code of the study (frozen, tag `code-v1.0`) and its tests |
 
 **To run the tests** (Python 3.12.10; they need no dataset):
 

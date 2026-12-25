@@ -392,7 +392,42 @@
 | [4.79](04-proposed-solution.md) | Traceability matrix |
 | [4.80](04-proposed-solution.md) | Threats identified before any data are seen (to be revisited in Chapter 7) |
 | [4.81](04-proposed-solution.md) | Data, ethics and reproducibility commitments |
-| [4.82](04-proposed-solution.md) | The methodology on one page: what is fixed, and what the next stages add |
+| [4.82](04-proposed-solution.md) | The methodology on one page: what is fixed here, and what other stages add |
+| [5.1](05-implementation.md) | The three questions of this chapter |
+| [5.2](05-implementation.md) | The parts of the program, in the order in which data pass through them |
+| [5.3](05-implementation.md) | The software environment (fixed versions) |
+| [5.4](05-implementation.md) | The streams that were built (counts of rows; no detector involved) |
+| [5.5](05-implementation.md) | The audit of the data (counts and distances of raw rows; no detector involved) |
+| [5.6](05-implementation.md) | Does the rounding matter? |
+| [5.7](05-implementation.md) | Limits of the streams that the audit found |
+| [5.8](05-implementation.md) | The 33 streams added by version 1.4 (counts of raw rows; no detector involved) |
+| [5.9](05-implementation.md) | The five kinds of made-up stream |
+| [5.10](05-implementation.md) | What Phase A records, and nothing else |
+| [5.11](05-implementation.md) | Tests of Phase A |
+| [5.12](05-implementation.md) | The effects and their groups, as coded |
+| [5.13](05-implementation.md) | Properties of Phase B that were tested |
+| [5.14](05-implementation.md) | What the 21 arms share, and what is their own |
+| [5.15](05-implementation.md) | The factor levels as implemented |
+| [5.16](05-implementation.md) | Timing of the second detector on made-up traffic (NVIDIA RTX 3050 graphics card) |
+| [5.17](05-implementation.md) | How the outcome code was tested |
+| [5.18](05-implementation.md) | How the statistics were tested |
+| [5.19](05-implementation.md) | Planted effects and what the analysis said (made-up numbers) |
+| [5.20](05-implementation.md) | What the program adds to the sentences of the claim map |
+| [5.21](05-implementation.md) | The seed-number rule: protocol and frozen program (simulation, no data) |
+| [5.22](05-implementation.md) | If only a few seeds carry the whole difference (simulation, no data; true mean difference 0.03) |
+| [5.23](05-implementation.md) | The early check: how often it says "no-go" (simulation, no data) |
+| [5.24](05-implementation.md) | What is written for every run, and who may see it |
+| [5.25](05-implementation.md) | The four doors to a sealed result |
+| [5.26](05-implementation.md) | What the verification of Stage 6 will check |
+| [5.27](05-implementation.md) | The rehearsal: what was run (made-up traffic, a tenth of the size) |
+| [5.28](05-implementation.md) | What the program concluded about the made-up streams (not about any dataset) |
+| [5.29](05-implementation.md) | Time for one run, and what the study would need (made-up traffic, full size) |
+| [5.30](05-implementation.md) | The most important choices made during implementation |
+| [5.31](05-implementation.md) | Faults found and corrected before the freeze |
+| [5.32](05-implementation.md) | Remaining risks of the implementation |
+| [5.33](05-implementation.md) | The tests that the protocol demands, and where they are |
+| [5.34](05-implementation.md) | All automatic tests, by file |
+| [5.35](05-implementation.md) | The frozen version |
 
 ## Figures
 
@@ -699,7 +734,7 @@
 | [4.8](04-proposed-solution.md) | Who decides a covered row, at a threshold of 0.5 and λ = 0.5 (calculated, not data) |
 | [4.9](04-proposed-solution.md) | How far a rule can overrule the detector, by weight λ (calculated for a threshold of 0.5; attack rule with confidence 0.80, benign rule with 0.98) |
 | [4.10](04-proposed-solution.md) | Parts of the experimental system and the data between them |
-| [4.11](04-proposed-solution.md) | The records the system will keep (logical view; details are settled in Stage 3) |
+| [4.11](04-proposed-solution.md) | The records the system will keep (logical view) |
 | [4.12](04-proposed-solution.md) | Phase A and Phase B |
 | [4.13](04-proposed-solution.md) | States of the adaptation process |
 | [4.14](04-proposed-solution.md) | Phase A as a procedure (protocol §5.2 in outline) |
@@ -755,3 +790,17 @@
 | [4.64](04-proposed-solution.md) | The design from first draft to version 1.4 |
 | [4.65](04-proposed-solution.md) | From raw traffic to a headline: the full chain, and who may see what |
 | [4.66](04-proposed-solution.md) | The main threats, grouped by what they endanger |
+| [5.1](05-implementation.md) | From the design to the frozen program |
+| [5.2](05-implementation.md) | The program in four layers |
+| [5.3](05-implementation.md) | The steps of the scenario builder |
+| [5.4](05-implementation.md) | What stays the same and what changes in the constructed streams of protocol 1.3 (raw rows, no detector) |
+| [5.5](05-implementation.md) | How large is the designed change on other days? (raw rows, no detector) |
+| [5.6](05-implementation.md) | What happens at one row, in this order |
+| [5.7](05-implementation.md) | One maintenance opportunity, shared by all arms that open at the same row |
+| [5.8](05-implementation.md) | From one run to a sentence |
+| [5.9](05-implementation.md) | How the program chooses the core pattern of one scenario |
+| [5.10](05-implementation.md) | False equivalence and power of the seed-number rule, protocol against program |
+| [5.11](05-implementation.md) | When a few seeds carry the whole difference |
+| [5.12](05-implementation.md) | The life of one run |
+| [5.13](05-implementation.md) | The order that the program enforces |
+| [5.14](05-implementation.md) | Minutes for one run, by kind of run (made-up traffic, full size, streams of 120,000 rows) |

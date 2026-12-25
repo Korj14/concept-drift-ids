@@ -4,7 +4,7 @@
 > - **[Decided]** — fixed in Stage 1 by the research gap's design requirements D1–D7 and Amendments 1 to 4 ([`docs/research-gap.md`](../docs/research-gap.md)). These do not change without a recorded amendment.
 > - **[Protocol]** — taken from the study protocol, version 1.4 ([`docs/study-protocol.md`](../docs/study-protocol.md)), frozen on 22 December 2026 and amended the same day and on 24 and 25 December 2026 (§4.14.2). Several reviews by AI agents have corrected it, but **no independent person has reviewed it**, and the author decided to do without such a review. Any later change is a recorded amendment.
 >
-> Where the two differ, the protocol decides. No component of the solution has been implemented or run. The numbers in this chapter are counts of raw data, calculations from the design, or invented examples, and each is labelled.
+> Where the two differ, the protocol decides. The program that carries out this design is described in [Chapter 5](05-implementation.md); it has not been run on real traffic. The numbers in this chapter are counts of raw data, calculations from the design, or invented examples, and each is labelled.
 
 ---
 
@@ -336,7 +336,7 @@ If rules of both classes cover a row, the rule layer abstains and the detector d
 
 ### 4.3.5 The parts of the system, their records, and who may read what
 
-The sections above describe the parts one by one. This section puts them together as one system. It shows the logical design only: programming interfaces and file formats are settled in Stage 3.
+The sections above describe the parts one by one. This section puts them together as one system. It shows the logical design; Chapter 5 describes the program.
 
 **Figure 4.10 — Parts of the experimental system and the data between them**
 
@@ -383,7 +383,7 @@ The upper half, up to the stored trajectory, is Phase A. The lower half is Phase
 
 Only the evaluator knows the boundary and sees all labels, and nothing it computes flows back into a run. Two automated results leave it early: the number of seeds and the verdict of the early check (§4.13).
 
-**Figure 4.11 — The records the system will keep (logical view; details are settled in Stage 3)**
+**Figure 4.11 — The records the system will keep (logical view)**
 
 ```mermaid
 classDiagram
@@ -2362,17 +2362,17 @@ mindmap
 
 ## 4.18 Chapter summary
 
-The solution to a lack of controlled evidence is a controlled study. One adaptive detector history per seed is shared by every arm, so that rule-maintenance policies can be compared with everything else held still. Four switchable groups of operations make recovery attributable, a common budget and evidence rule make trigger and schedule comparable, and an analysis plan written beforehand decides what each pattern of results will be allowed to mean. The arms, factors, estimands and integrity requirements are decided. The evidence rule, the operator mapping, the tests, the margins, the seed rule and all seven scenarios are specified in version 1.4 of the protocol, which is frozen. How the independent dataset was labelled has been checked against its paper. No independent person has reviewed the design, and none will; this is stated as a limitation. Nothing has been implemented or run.
+The solution to a lack of controlled evidence is a controlled study. One adaptive detector history per seed is shared by every arm, so that rule-maintenance policies can be compared with everything else held still. Four switchable groups of operations make recovery attributable, a common budget and evidence rule make trigger and schedule comparable, and an analysis plan written beforehand decides what each pattern of results will be allowed to mean. The arms, factors, estimands and integrity requirements are decided. The evidence rule, the operator mapping, the tests, the margins, the seed rule and all seven scenarios are specified in version 1.4 of the protocol, which is frozen. How the independent dataset was labelled has been checked against its paper. No independent person has reviewed the design, and none will; this is stated as a limitation. No experiment has been run.
 
-**Table 4.82 — The methodology on one page: what is fixed, and what the next stages add**
+**Table 4.82 — The methodology on one page: what is fixed here, and what other stages add**
 
-| Part of the methodology | Fixed in this chapter | Added later |
+| Part of the methodology | Fixed in this chapter | Added elsewhere |
 |---|---|---|
-| Data | Seven scenarios, down to the choice of every row | The built streams and their hashes (Stage 3) |
-| Detector and its adaptation | All settings | Pinned library versions (Stage 3) |
-| Rules and their lifecycle | Generation, gate, operator, order of steps | The tested code (Stage 3) |
-| Arms and factors | 21 arms, one external reference, seven factor modules | Whether the second detector B2 must be replaced by its fallback, decided from timing before the experiments (Stage 4) |
-| Outcomes and analysis | Measures, hypotheses, tests, margins, claim map | The frozen analysis code (Stage 3) |
+| Data | Seven scenarios, down to the choice of every row | The built streams, their hashes and their audit (Chapter 5) |
+| Detector and its adaptation | All settings | Pinned library versions (Chapter 5) |
+| Rules and their lifecycle | Generation, gate, operator, order of steps | The tested code (Chapter 5) |
+| Arms and factors | 21 arms, one external reference, seven factor modules | The second detector B2 is feasible and needs no fallback (Chapter 5) |
+| Outcomes and analysis | Measures, hypotheses, tests, margins, claim map | The frozen analysis code (Chapter 5) |
 | Number of seeds | The rule, between 40 and 120 | The number (Stage 5, blinded) |
 | Computing | The order of cuts, if needed | The plan and the early check (Stage 4) |
 | Results | None | Stages 5 to 7 |

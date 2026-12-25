@@ -3,6 +3,7 @@ import gzip
 import hashlib
 import json
 import os
+import time
 from pathlib import Path
 
 import numpy as np
@@ -29,6 +30,16 @@ def hash_arrays(*arrays) -> str:
     return h.hexdigest()
 
 
+def _replace(old, new):
+    """Windows refuses for a moment while another program has the file open, a virus scanner for example."""
+    for wait in (0.1, 0.4, 1, 3, 6):
+        try:
+            return os.replace(old, new)
+        except PermissionError:
+            time.sleep(wait)
+    os.replace(old, new)
+
+
 def write_json(path, value):
     """Written beside the target and moved, so that an interrupted run leaves no half file."""
     path = Path(path)
@@ -36,7 +47,7 @@ def write_json(path, value):
     tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
     text = json.dumps(value, indent=1, sort_keys=True, allow_nan=False, default=lambda v: v.item())  # NumPy numbers
     tmp.write_text(text + "\n", "utf-8", newline="\n")
-    os.replace(tmp, path)
+    _replace(tmp, path)
 
 
 def write_arrays(path, **arrays):
@@ -44,7 +55,7 @@ def write_arrays(path, **arrays):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + f".{os.getpid()}.tmp.npz")
     np.savez_compressed(tmp, **arrays)
-    os.replace(tmp, path)
+    _replace(tmp, path)
 
 
 def without_nan(value, where="") -> tuple:
@@ -105,7 +116,7 @@ def write_sealed(path, value):
     tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
     text = json.dumps(value, separators=(",", ":"), allow_nan=False).encode()
     tmp.write_bytes(gzip.compress(text, 6, mtime=0))
-    os.replace(tmp, path)
+    _replace(tmp, path)
 
 
 class Results:
@@ -125,18 +136,27 @@ class Results:
     def sealed_path(self, scenario, job, seed):
         return self.root / "sealed" / scenario / job / str(seed)
 
+    def _record(self, path) -> dict:
+        """A status record. If it was damaged on the disk, nothing is known of the run: it counts as interrupted,
+        and runs again with the same seed and code."""
+        try:
+            return json.loads(path.read_text("utf-8"))
+        except ValueError:
+            return {"scenario": path.parts[-3], "job": path.parts[-2], "seed": int(path.stem.split("-")[-1]), "state": "interrupted", "files": {},
+                    "error": "the record was damaged on the disk", "finished": None, "code_sha256": code_hash(), "run_sha256": run_hash(), "versions": {}}  # fmt: skip
+
     def status(self, scenario, job, seed):
         path = self.status_path(scenario, job, seed)
-        return json.loads(path.read_text("utf-8")) if path.exists() else None
+        return self._record(path) if path.exists() else None
 
     def runs(self, scenario=None, job=None):
         """All status records, in order."""
-        out = [json.loads(p.read_text("utf-8")) for p in self.root.glob(f"status/{scenario or '*'}/{job or '*'}/[0-9]*.json")]
+        out = [self._record(p) for p in self.root.glob(f"status/{scenario or '*'}/{job or '*'}/[0-9]*.json")]
         return sorted(out, key=lambda s: (s["scenario"], s["job"], s["seed"]))
 
     def attempts(self) -> list:
         """Records of runs that were set aside."""
-        return [json.loads(p.read_text("utf-8")) for p in sorted(self.root.glob("status/*/*/attempt-*.json"))]
+        return [self._record(p) for p in sorted(self.root.glob("status/*/*/attempt-*.json"))]
 
     def earlier(self) -> list:
         """Notes of the early check from earlier sets of runs, made before an error in the part that makes the
@@ -160,14 +180,24 @@ class Results:
         return h.hexdigest()
 
     def intact(self, status) -> bool:
-        """Every file of a finished run is there and unchanged."""
+        """Every file of a finished run is there, can be read and is unchanged."""
         folder = self.sealed_path(status["scenario"], status["job"], status["seed"])
-        return all((folder / f).exists() and sha256_file(folder / f) == h for f, h in status["files"].items())
+        try:
+            return all((folder / f).exists() and sha256_file(folder / f) == h for f, h in status["files"].items())
+        except OSError:
+            return False
+
+    def to_repeat(self, status) -> bool:
+        """Has a run to start again with the same seed: because it was interrupted, or because its files were damaged?"""
+        return status["state"] == "interrupted" or status["state"] == "done" and not self.intact(status)
 
     def note(self, name) -> dict | None:
         """early-check, seed-numbers or verification, if it has been written."""
         path = self.root / f"{name}.json"
-        return json.loads(path.read_text("utf-8")) if path.exists() else None
+        try:
+            return json.loads(path.read_text("utf-8")) if path.exists() else None
+        except ValueError:
+            raise SystemExit(f"{path} is damaged. Put back a copy of it. Without one: seed-numbers and verification are computed again if the file is deleted") from None
 
     def set_aside(self, scenario, job, seed):
         """Keeps the record of an attempt under another name, with its files, and frees the place."""
@@ -175,8 +205,8 @@ class Results:
         if old.exists():
             k = 1 + len(list(old.parent.glob(f"attempt-*-{seed}.json")))
             if files.exists():
-                os.replace(files, files.with_name(f"attempt-{k}-{seed}"))
-            os.replace(old, old.with_name(f"attempt-{k}-{seed}.json"))
+                _replace(files, files.with_name(f"attempt-{k}-{seed}"))
+            _replace(old, old.with_name(f"attempt-{k}-{seed}.json"))
 
     def outcomes(self, status, reason: str) -> dict:
         """The only way to a result. `reason` says under which exception of protocol 9 it is read."""

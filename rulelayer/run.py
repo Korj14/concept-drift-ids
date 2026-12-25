@@ -94,9 +94,10 @@ def permitted(job, scenario, seeds, store):
     limit, why = REFERENCE_SEEDS, f"{job} uses the first {REFERENCE_SEEDS} seeds"
     if job == "check":
         limit, why = SCENARIOS[name].seeds, "the early check has 40 seeds"
-        if store.note("early-check"):
-            raise SystemExit("the early check has given its verdict and is not repeated")
-        for note in store.earlier():
+        given = store.note("early-check")
+        if given and not all((s := store.status(scenario, job, x)) and store.to_repeat(s) for x in seeds):
+            raise SystemExit("the early check has given its verdict and is not repeated, except for runs whose files were damaged since")
+        for note in () if given else store.earlier():
             if note["run_sha256"] == run_hash():
                 raise SystemExit(f"this program has given the early check its verdict already, in {note['folder']}")
     elif job == "further":
@@ -266,12 +267,12 @@ def compute(job, scenario, seed) -> tuple:
 
 
 def from_outside(e) -> bool:
-    """The computer stopped the run, not the code or the data: no memory, no disk, a library that Windows could
+    """The computer stopped the run, not the code or the data: no memory (PyTorch says "bad allocation", too), no disk, a library that Windows could
     not load (it says so with an ImportError), or a graphics card that no longer answers. An assertion that
     fails on the card is an error of the code. (Every message of the card ends with a hint on assertions.)"""
     text = str(e).lower()
     card = any(x in text for x in ("cuda", "cudnn", "cublas")) and "assert triggered" not in text
-    return isinstance(e, (MemoryError, OSError, ImportError)) or (isinstance(e, RuntimeError) and ("memory" in text or card))
+    return isinstance(e, (MemoryError, OSError, ImportError)) or (isinstance(e, RuntimeError) and (card or any(x in text for x in ("memory", "bad allocation", "bad_alloc"))))
 
 
 def _message(e) -> str:
@@ -292,6 +293,8 @@ def one(job, scenario, seed, root) -> dict:
     store, began = Results(root), time.perf_counter()
     if scenario in SCENARIOS and frozen_code() != code_hash():  # also in a worker that starts later
         raise SystemExit("the code was changed after the freeze: no run on a real scenario")
+    if job != "check" and not store.note("early-check"):  # as if the folder was renamed while old workers go on
+        raise SystemExit("no run of the study without the verdict of the early check")
     status = {"scenario": scenario, "job": job, "seed": seed, "code_sha256": code_hash(), "run_sha256": run_hash(), "versions": versions()}
     begun = {"state": "interrupted", "error": "under way, or cut off without an end", "files": {}, "finished": None}
     write_json(store.status_path(scenario, job, seed), status | begun)

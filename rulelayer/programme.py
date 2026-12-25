@@ -80,7 +80,7 @@ def _write(path, value):
 
 def _made(status) -> str:
     """The fingerprint of what the detector did in a run."""
-    return status["files"].get("recording.npz") if status["job"] == "forest" else status["phase_a_sha256"]
+    return status["files"].get("recording.npz") if status["job"] == "forest" else status.get("phase_a_sha256")
 
 
 def _sound(store, statuses) -> list:
@@ -135,6 +135,8 @@ def _seeds(scenario, n):
 def early_check(store) -> dict:
     if store.note("early-check"):
         raise SystemExit("the early check has given its verdict and is not repeated")
+    if any(s["job"] != "check" for s in store.runs()):
+        raise SystemExit("the folder holds runs of the study already, and the early check comes before them")
     name, everything = names(store), []
     for r in CHECK:
         runs, missing = _complete(store, name[r], "check", _seeds(name[r], FIRST_SEEDS))
@@ -145,8 +147,18 @@ def early_check(store) -> dict:
     if wrong:
         raise SystemExit("no verdict: " + "; ".join(wrong[:5]))
     note = {"verdict": _verdict(store, everything), "sealed_sha256": _sum(everything), "code_sha256": code_hash(), "run_sha256": run_hash(), "given": _now()}
+    note["runs"] = {f"{s['scenario']}/{s['seed']}": [_sum([s]), _made(s)] for s in everything}  # fingerprints, no values
     _write(store.root / "early-check.json", note)
     return note
+
+
+def _of_verdict(store, early, runs) -> bool:
+    """Are these the runs that gave the verdict? A run that was damaged on the disk since then and was repeated
+    counts as the same if the detector did the same. Its outcomes hold other times, and nothing else is new."""
+    again = {(s["scenario"], s["seed"]) for s in store.attempts() if s["job"] == "check"}
+    known = lambda s: early["runs"].get(f"{s['scenario']}/{s['seed']}", ["", ""])
+    same = [_sum([s]) == known(s)[0] or (s["scenario"], s["seed"]) in again and s["state"] == "done" and _made(s) == known(s)[1] for s in runs]
+    return len(runs) == len(early["runs"]) and all(same)
 
 
 def verdict_now(store) -> str:
@@ -262,17 +274,22 @@ def run_everything(store, workers, n_max=MAX_SEEDS, part="all"):
     at any time and started again. The second detector uses the graphics card, one run at a time: this
     part may run beside the others ("graphics" and "processor")."""
     early = store.note("early-check")
+    for r in CHECK if early and part != "graphics" else ():  # a run of the check that was damaged on the disk since then
+        if hurt := [s["seed"] for s in store.runs(names(store)[r], "check") if store.to_repeat(s)]:
+            if amended(early):
+                raise SystemExit(f"{names(store)[r]}: files damaged in the runs {hurt}. Only the program before the amendment can repeat them: rulelayer.run check")
+            many("check", names(store)[r], hurt, store.root, workers)
     if early and (now := verdict_now(store)) != early["verdict"] and not decision(early, now):
         raise SystemExit(f"the corrected program gives the early check the verdict {now} in the place of {early['verdict']}: first the owner decides")
     for _ in range(6):  # again with the numbers of seeds known, and with what was interrupted, until nothing is left
-        ran = 0
-        for (scenario, job), seeds in planned(store).items():
+        plan, ran = planned(store), 0
+        for (scenario, job), seeds in plan.items():
             graphics = job == "detector-B2"
             if job != "check" and part in ("all", "graphics" if graphics else "processor"):
                 ran += sum(many(job, scenario, seeds, store.root, 1 if graphics else workers).values())
         if part != "graphics":
             seed_numbers(store, n_max)
-        if not ran:
+        if not ran and planned(store) == plan:
             break
 
 
@@ -418,7 +435,7 @@ def verify(store) -> dict:
     order = [s for s in everything if s["job"] != "check" and early and s["finished"] and s["finished"] < early["given"]]
     checks["the early check came first"] = ["no verdict"] if not early else [f"{len(order)} runs are older"] if order else []
     of_check = [s for s in everything if s["job"] == "check"]
-    if early and _sum(of_check) != early["sealed_sha256"]:
+    if early and not _of_verdict(store, early, of_check):
         checks["the early check came first"].append("its sealed files are not those of the verdict")
     if early and early["verdict"] != "go" and not decision(early, early["verdict"]):
         checks["the early check came first"].append(f"{early['verdict']}, and no decision of the owner on record")
@@ -599,12 +616,14 @@ def _history(store, record) -> list:
         out.append(f"The corrected program gives the early check the verdict {record['early_check_now']} in the place of {record['early_check']}.")
     sets = store.earlier()
     for note in sets:
-        out.append(f"An earlier set of runs is kept in {note['folder']}. Its early check, run by the program {note['code_sha256'][:8]}, gave the verdict {note['verdict']}. The part of the program that makes the runs was corrected afterwards, so all runs were repeated, and nothing else of that set is used here.")
+        out.append(f"An earlier set of runs is kept in {note['folder']}. Its early check, run by the program {note['code_sha256'][:8]}, gave the verdict {note['verdict']}. The part of the program that makes the runs was changed afterwards, so all runs were repeated, and nothing else of that set is used here.")
+        if note["verdict"] == "no-go":
+            out.append("After a no-go the values of the check may be read. What was changed in the program afterwards was changed with that possibility.")
         if any(d["scenarios_amended"] for d in note.get("owner_decisions", ())):
             out.append("After that verdict the scenarios were amended, with knowledge of its values.")
     for note in [*sets, store.note("early-check")]:
         out += [f"The owner decided on {d['given'][:10]}, on the verdict {' and the corrected verdict '.join(sorted(d['on_verdicts'], key=lambda v: v != note['verdict']))}: {d['text'].rstrip('.')}." for d in note.get("owner_decisions", ())]
-    if again := sum(s["state"] == "done" and s["job"] != "check" for s in record["set_aside"]):
+    if again := sum(s["state"] == "done" for s in record["set_aside"]):
         out.append(f"Finished runs repeated because their files had been damaged on the disk: {again}. The detector did the same again.")
     for s, x in sorted((store.note("seed-numbers") or {}).items()):
         n, asked = x["n_final"], []  # what each version of the rule asked for, the first one first

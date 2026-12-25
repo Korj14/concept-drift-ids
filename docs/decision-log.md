@@ -691,7 +691,7 @@ The decisions in force, newest last. Each records its date, who decided, and why
 | What the verification notices in addition | Two seeds with the same outcomes; one detector on two kinds of processor; a program that was changed on the disk while a run was under way | Each could have passed |
 | Second detector without a graphics card | The run is refused, not carried out on the processor | The numbers differ slightly between the two |
 
-## 25 December 2026 — Stage 3: what a ninth and a tenth reading of the code settled
+## 25 December 2026 — Stage 3: what the ninth to eleventh readings of the code settled
 
 - **Decided by:** Claude, on the owner's delegation. Another Claude agent read only the corrections of the eighth reading. Four of its eight points could have cost runs or blocked the results. All are corrected, each with a test. No change of the protocol.
 
@@ -708,5 +708,8 @@ The decisions in force, newest last. Each records its date, who decided, and why
 | An amendment of the scenarios, and later a repair (§10.1) | The report on the new set of runs still says that scenarios were amended with knowledge of the values | §10.1 asks for it in every report |
 | A finished run whose files are damaged on the disk | It runs again with the same seed and code. The verification accepts it only if the detector did exactly the same again. The damaged files and their record are kept | Nothing is drawn anew. Without this, one damaged file would have stopped the whole programme |
 
-- **A tenth reading,** of these corrections, found one more dead end: a verdict that is corrected before the owner has decided. It is closed, and the table above gives the state after it.
+| A run of the early check whose files were damaged after the verdict | The same. The verdict is computed again from the repeated run and has to stay the same | Before, nothing could have repaired it |
+| A status record that is damaged on the disk | The run counts as interrupted and runs again | Nothing is known of it any more, and the same seed gives the same result |
+
+- **A tenth reading,** of these corrections, found one more dead end: a verdict that is corrected before the owner has decided. It is closed. **An eleventh** found no way to a wrong result, one unlikely dead end (the last row but one) and six small points. The table gives the state after all three.
 - **Stopping rule for these readings:** the code is frozen after the first reading that finds nothing that could block or falsify a result.

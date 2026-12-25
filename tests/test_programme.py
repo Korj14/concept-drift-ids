@@ -388,6 +388,7 @@ def test_an_earlier_set_of_runs_is_named_with_its_verdict(copy):
     assert "An earlier set of runs is kept in synthetic-small-before-1. Its early check, run by the program 01234567, gave the verdict no-go." in text
     # every report says that scenarios were amended with knowledge of the values (10.1), also after a repair
     assert "After that verdict the scenarios were amended, with knowledge of its values." in text and "on the verdict no-go: SC8 is added." in text
+    assert "What was changed in the program afterwards was changed with that possibility." in text  # also if nobody recorded an amendment
 
 
 def test_a_report_never_bears_the_name_of_another_program(copy, monkeypatch):
@@ -408,6 +409,42 @@ def test_a_damaged_run_may_be_repeated_if_the_detector_does_the_same(copy):
     assert "Finished runs repeated because their files had been damaged on the disk: 1. The detector did the same again." in (copy.root / "claims.md").read_text("utf-8")
     write_json(path.with_name("attempt-1-4002.json"), now | {"phase_a_sha256": "another"})
     assert faults(copy) == {"nothing but interrupted runs was set aside": [f"{SC} primary 4002: done"]}
+
+
+def test_a_damaged_run_of_the_early_check_is_repeated_after_the_verdict(copy, monkeypatch):
+    assert faults(copy) == {}
+    hurt = copy.sealed_path(EC, "check", 8001) / "outcomes.json.gz"
+    hurt.write_bytes(bytes(hurt.stat().st_size))
+    assert faults(copy)[SOUND] == [f"{EC} check 8001: files missing or changed"]
+    with pytest.raises(SystemExit, match="not repeated, except"):
+        run.many("check", EC, [8000, 8001], copy.root)
+    programme.run_everything(copy, 1, 3)
+    assert faults(copy) == {} and [(s["seed"], s["state"]) for s in copy.attempts()] == [(8001, "done")]
+    programme.analyse_all(copy)
+    assert "Finished runs repeated because their files had been damaged on the disk: 1." in (copy.root / "claims.md").read_text("utf-8")
+    # another recording is another run, and so are changed outcomes without a repetition on record
+    path, now = copy.status_path(EC, "check", 8001), copy.status(EC, "check", 8001)
+    write_json(path, now | {"phase_a_sha256": "x", "phase_a_sha256_after": "x"})
+    assert faults(copy)["the early check came first"] == ["its sealed files are not those of the verdict"]
+    write_json(path, now)
+    reseal(copy, 8002, "outcomes", lambda v: v.update(more=1), "check", EC)
+    assert faults(copy) == {"the early check came first": ["its sealed files are not those of the verdict"]}
+
+
+def test_the_check_comes_before_the_runs_of_the_study(copy):
+    (copy.root / "early-check.json").unlink()
+    with pytest.raises(SystemExit, match="holds runs of the study already"):
+        programme.early_check(copy)
+
+
+def test_a_raised_number_of_seeds_is_run_at_once(copy, monkeypatch):
+    """Nothing is left to run when the program starts, but then the corrected rule asks for more."""
+    monkeypatch.setattr(programme, "code_hash", lambda: "corrected-later")
+    monkeypatch.setattr(programme, "_number", lambda *a: {"n_final": 4, "underpowered": False})
+    asked = []
+    monkeypatch.setattr(programme, "many", lambda job, scenario, seeds, *a: asked.append((job, max(seeds))) or {"done": 0})
+    programme.run_everything(copy, 1, 3)
+    assert ("primary", 4002) in asked and ("primary", 4003) in asked
 
 
 def test_a_night_with_an_interruption_goes_on_by_itself(copy, monkeypatch):

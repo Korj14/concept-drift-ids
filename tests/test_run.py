@@ -121,7 +121,7 @@ def test_a_failure_is_kept_and_not_repeated(tmp_path, monkeypatch, capsys):
 
 
 @pytest.mark.parametrize("error", [
-    MemoryError("x"), OSError(28, "No space left"), RuntimeError("CUDA out of memory"), RuntimeError("CUDA error: unknown error"),
+    MemoryError("x"), OSError(28, "No space left"), RuntimeError("CUDA out of memory"), RuntimeError("bad allocation"), RuntimeError("CUDA error: unknown error"),
     RuntimeError("cuDNN error: CUDNN_STATUS_INTERNAL_ERROR"), ImportError("DLL load failed while importing _ufuncs: The paging file is too small for this operation to complete."),
 ])  # fmt: skip
 def test_an_interruption_from_outside_runs_again(tmp_path, monkeypatch, error):
@@ -373,6 +373,46 @@ def test_no_name_of_a_folder_gives_the_study_a_second_check(tmp_path, monkeypatc
             run.permitted("check", "EC1", [8000], Results(tmp_path / name))
 
 
+def test_a_damaged_record_counts_as_an_interruption(tmp_path, monkeypatch):
+    store = fresh(tmp_path)
+    monkeypatch.setattr(run, "compute", fake({"core": {}}))
+    run.many("latency-0", SCENARIO, [1000, 1001], store.root)
+    path = store.status_path(SCENARIO, "latency-0", 1000)
+    path.write_bytes(bytes(500))
+    assert store.status(SCENARIO, "latency-0", 1000)["state"] == "interrupted" and len(store.runs()) == 2
+    assert run.many("latency-0", SCENARIO, [1000, 1001], store.root)["done"] == 1
+    assert [(s["seed"], s["state"], s["job"]) for s in store.attempts()] == [(1000, "interrupted", "latency-0")]
+    (store.root / "seed-numbers.json").write_bytes(bytes(9))
+    with pytest.raises(SystemExit, match="seed-numbers.json is damaged. Put back a copy"):
+        store.note("seed-numbers")
+
+
+def test_a_file_that_is_open_elsewhere_stops_nothing(tmp_path, monkeypatch):
+    import os
+
+    from rulelayer import store as st
+
+    real, calls = os.replace, []
+
+    def busy(old, new):
+        calls.append(new)
+        if len(calls) < 4:
+            raise PermissionError(5, "Access is denied")
+        real(old, new)
+
+    monkeypatch.setattr(st.os, "replace", busy), monkeypatch.setattr(st.time, "sleep", lambda s: None)
+    write_json(tmp_path / "x.json", {"a": 1})
+    assert json.loads((tmp_path / "x.json").read_text()) == {"a": 1} and len(calls) == 4
+    monkeypatch.setattr(st.os, "replace", lambda *a: calls.clear() or busy(*a))
+    with pytest.raises(PermissionError):
+        write_json(tmp_path / "x.json", {"a": 2})
+
+
+def test_no_worker_writes_into_a_folder_without_a_verdict(tmp_path):
+    with pytest.raises(SystemExit, match="without the verdict"):
+        run.one("latency-0", SCENARIO, 1000, tmp_path / "synthetic-new")
+
+
 def test_a_finished_run_with_a_damaged_file_runs_again(tmp_path, monkeypatch, capsys):
     store = fresh(tmp_path)
     monkeypatch.setattr(run, "compute", fake({"core": {}}))
@@ -471,7 +511,7 @@ def test_early_check(tmp_path, capsys, monkeypatch):
     store = checked(tmp_path / "outputs", 0.0)
     programme.main(["check", "--programme", "synthetic-check"])
     assert capsys.readouterr().out == "early check: no-go\n"  # one word, nothing else
-    assert set(store.note("early-check")) == {"verdict", "sealed_sha256", "code_sha256", "run_sha256", "given"}
+    assert set(store.note("early-check")) == {"verdict", "sealed_sha256", "code_sha256", "run_sha256", "given", "runs"}
     with pytest.raises(SystemExit, match="not repeated"):
         programme.early_check(store)
     assert abs(programme.early_values(store)["EC1"]["H1"]["mean"]) < 0.02

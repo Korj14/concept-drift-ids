@@ -109,7 +109,7 @@ One run at a time: first the processor part, then the graphics part (decision lo
 | 5.1 Checks before the first run: program, libraries, all 46 streams | **Done**, 25 December 2026. Nothing found | Decision log, "Stage 5: the experiments start" |
 | 5.2 Processor part: 860 runs | **Done**, 25 December 2026, in just under 11 hours. All 860 ended; none failed, none was interrupted, and no arm failed in any of them | Records in `outputs/study/status/` (not in Git); decision log, "Stage 5: the processor part has ended" |
 | 5.3 Numbers of seeds fixed by the rule (protocol §8.5) | **Done**, 25 December 2026, by the program: 40 in each of the seven scenarios, none labelled underpowered. So no further runs are added | The same entry; `private/seed-numbers.json` |
-| 5.4 Graphics part: 70 runs with the second detector, about 15 hours | **Under way** since 25 December 2026, only while the computer is on mains power. The first run was stopped after about two minutes, because the computer was on battery; it is repeated with the same seed | Records in `outputs/study/status/` (not in Git) |
+| 5.4 Graphics part: 70 runs with the second detector, about 15 hours | **Under way** since 25 December 2026, only while the computer is on mains power. The first run was stopped after about two minutes, because the computer was on battery; it is repeated with the same seed. Between the two parts, Windows was updated (build 26200 to 26300); the program and the graphics driver are the same as before | Records in `outputs/study/status/` (not in Git) |
 | 5.5 All runs ended; states and counts recorded | Not started | – |
 
 ## Stages 6 and 7 — not started

@@ -2,12 +2,15 @@
 
 A study of a network intrusion detector in which a validated rule layer shares decisions with an adaptive neural detector. It asks how those rules go stale as traffic changes, and what maintaining them is worth.
 
+**The paper:** [preprint, version 1, 25 December 2026 (PDF)](preprint/rule-layer-maintenance-preprint.pdf). It sets out the problem, the design, the benchmark and the verified implementation. [How to cite it](preprint/README.md).
+
 **Where the project stands:** [`docs/status.md`](docs/status.md).
 
 | Document | What it is |
 |---|---|
 | [`docs/status.md`](docs/status.md) | Stages and steps: what is done, what is not |
 | [`docs/map.md`](docs/map.md) | Where everything is, what to read for which task, and known traps |
+| [`preprint/`](preprint/README.md) | The preprint: PDF, citation and source |
 | [`thesis/`](thesis/00-front-matter.md) | The thesis, written stage by stage alongside the work. Chapter 2 is the literature review behind the gap |
 | [`docs/research-gap.md`](docs/research-gap.md) | The research gap, research questions, claim rules and design requirements (governing) |
 | [`docs/study-protocol.md`](docs/study-protocol.md) | The study design (version 1.4, frozen) |

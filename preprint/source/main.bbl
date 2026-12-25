@@ -1,0 +1,630 @@
+\begin{thebibliography}{79}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Ahmim et~al.(2018)Ahmim, Maglaras, Ferrag, Derdour, and
+  Janicke]{ahmim2018}
+Ahmed Ahmim, Leandros Maglaras, Mohamed~Amine Ferrag, Makhlouf Derdour, and
+  Helge Janicke.
+\newblock {A Novel Hierarchical Intrusion Detection System based on Decision
+  Tree and Rules-based Models}.
+\newblock arXiv:1812.09059, 2018.
+\newblock URL \url{https://arxiv.org/abs/1812.09059}.
+
+\bibitem[Alayed et~al.(2026)Alayed, Tahir, and Hassan]{alayed2026}
+Walaa Alayed, Hassam~Ahmed Tahir, and Waqar~Ul Hassan.
+\newblock {A Lifelong Neuro-Symbolic Explainable AI Twin for Zero-Touch 6G IoE
+  Management Under Non-Stationary Network Dynamics}.
+\newblock \emph{Electronics}, 15\penalty0 (20):\penalty0 4776, 2026.
+\newblock \doi{10.3390/electronics15204776}.
+
+\bibitem[Andresini et~al.(2021)Andresini, Pendlebury, Pierazzi, Loglisci,
+  Appice, and Cavallaro]{andresini2021}
+Giuseppina Andresini, Feargus Pendlebury, Fabio Pierazzi, Corrado Loglisci,
+  Annalisa Appice, and Lorenzo Cavallaro.
+\newblock {INSOMNIA: Towards Concept-Drift Robustness in Network Intrusion
+  Detection}.
+\newblock In \emph{Proc. 14th ACM Workshop on Artificial Intelligence and
+  Security (AISec)}, pages 111--122, 2021.
+\newblock \doi{10.1145/3474369.3486864}.
+
+\bibitem[Anser et~al.(2026)Anser, Ekstedt, and Johnson]{anser2026}
+Yacine Anser, Mathias Ekstedt, and Pontus Johnson.
+\newblock {RuleGuild: Continuous Intrusion Detection Rule Generation and
+  Refinement}.
+\newblock In \emph{Proc. 22nd International Conference on Network and Service
+  Management (CNSM)}, pages 480--486, 2026.
+\newblock \doi{10.23919/cnsm71600.2026.11814947}.
+
+\bibitem[Bansal et~al.(2019)Bansal, Nushi, Kamar, Weld, Lasecki, and
+  Horvitz]{bansal2019}
+Gagan Bansal, Besmira Nushi, Ece Kamar, Daniel~S. Weld, Walter~S. Lasecki, and
+  Eric Horvitz.
+\newblock {Updates in Human-AI Teams: Understanding and Addressing the
+  Performance/Compatibility Tradeoff}.
+\newblock In \emph{Proc. AAAI Conference on Artificial Intelligence},
+  volume~33, pages 2429--2437, 2019.
+\newblock \doi{10.1609/aaai.v33i01.33012429}.
+
+\bibitem[Bifet and Gavaldà(2007)]{bifet2007}
+Albert Bifet and Ricard Gavaldà.
+\newblock {Learning from Time-Changing Data with Adaptive Windowing}.
+\newblock In \emph{Proc. SIAM International Conference on Data Mining (SDM)},
+  pages 443--448, 2007.
+\newblock \doi{10.1137/1.9781611972771.42}.
+
+\bibitem[Bouthillier et~al.(2021)Bouthillier, Delaunay, Bronzi, Trofimov,
+  Nichyporuk, Szeto, et~al.]{bouthillier2021}
+Xavier Bouthillier, Pierre Delaunay, Mirko Bronzi, Assya Trofimov, Brennan
+  Nichyporuk, Justin Szeto, et~al.
+\newblock {Accounting for Variance in Machine Learning Benchmarks}.
+\newblock In \emph{Proc. Machine Learning and Systems 3 (MLSys)}, 2021.
+\newblock arXiv:2103.03098.
+
+\bibitem[Ceschin et~al.(2024)Ceschin, Botacin, Bifet, Pfahringer, Oliveira,
+  Gomes, and Grégio]{ceschin2024}
+Fabrício Ceschin, Marcus Botacin, Albert Bifet, Bernhard Pfahringer, Luiz~S.
+  Oliveira, Heitor~Murilo Gomes, and André Grégio.
+\newblock {Machine Learning (In) Security: A Stream of Problems}.
+\newblock \emph{Digital Threats: Research and Practice}, 5\penalty0
+  (1):\penalty0 1--32, 2024.
+\newblock \doi{10.1145/3617897}.
+
+\bibitem[Chicco and Jurman(2020)]{chicco2020}
+Davide Chicco and Giuseppe Jurman.
+\newblock {The advantages of the Matthews correlation coefficient (MCC) over F1
+  score and accuracy in binary classification evaluation}.
+\newblock \emph{BMC Genomics}, 21\penalty0 (1):\penalty0 6, 2020.
+\newblock \doi{10.1186/s12864-019-6413-7}.
+
+\bibitem[Cormack and Lynam(2007)]{cormack2007}
+Gordon~V. Cormack and Thomas~R. Lynam.
+\newblock {Online supervised spam filter evaluation}.
+\newblock \emph{ACM Transactions on Information Systems}, 25\penalty0
+  (3):\penalty0 11, 2007.
+\newblock \doi{10.1145/1247715.1247717}.
+
+\bibitem[Cossu et~al.(2024)Cossu, Spinnato, Guidotti, and Bacciu]{cossu2024}
+Andrea Cossu, Francesco Spinnato, Riccardo Guidotti, and Davide Bacciu.
+\newblock {Drifting explanations in continual learning}.
+\newblock \emph{Neurocomputing}, 597:\penalty0 127960, 2024.
+\newblock \doi{10.1016/j.neucom.2024.127960}.
+
+\bibitem[Dasari(2026)]{dasari2026}
+Sawan Dasari.
+\newblock {When to Retrain: An Empirical Study of Retraining Policies for
+  Streaming ML Under Concept Drift, Budget, and Latency Constraints}.
+\newblock arXiv:2608.19488, 2026.
+\newblock URL \url{https://arxiv.org/abs/2608.19488}.
+
+\bibitem[De~Paola et~al.(2026)De~Paola, Drago, Ferraro, and Lo~Re]{hoids}
+Alessandra De~Paola, Salvatore Drago, Pierluca Ferraro, and Giuseppe Lo~Re.
+\newblock {HOIDS: Concept drift aware hybrid online intrusion detection
+  system}.
+\newblock \emph{Journal of Network and Computer Applications}, 254:\penalty0
+  104556, 2026.
+\newblock \doi{10.1016/j.jnca.2026.104556}.
+
+\bibitem[Dhananjeyan and U.(2026)]{dhananjeyan2026}
+Sudaroli Dhananjeyan and Kumaran U.
+\newblock {The Exclusion Ratchet: False-Positive Suppression Accumulates and
+  Persists in Detection Rule Repositories}.
+\newblock arXiv:2608.31062, 2026.
+\newblock URL \url{https://arxiv.org/abs/2608.31062}.
+
+\bibitem[Duarte et~al.(2016)Duarte, Gama, and Bifet]{duarte2016}
+João Duarte, João Gama, and Albert Bifet.
+\newblock {Adaptive Model Rules From High-Speed Data Streams}.
+\newblock \emph{ACM Transactions on Knowledge Discovery from Data}, 10\penalty0
+  (3):\penalty0 1--22, 2016.
+\newblock \doi{10.1145/2829955}.
+
+\bibitem[Engelen et~al.(2021)Engelen, Rimmer, and Joosen]{engelen2021}
+Gints Engelen, Vera Rimmer, and Wouter Joosen.
+\newblock {Troubleshooting an Intrusion Detection Dataset: the CICIDS2017 Case
+  Study}.
+\newblock In \emph{Proc. IEEE Security and Privacy Workshops (SPW)}, pages
+  7--12, 2021.
+\newblock \doi{10.1109/spw53761.2021.00009}.
+
+\bibitem[Fan et~al.(2026)Fan, Fang, Xia, Wei, and Zhang]{fan2026meid}
+Chunyang Fan, Shuoshuo Fang, Chang Xia, Lu~Wei, and Jing Zhang.
+\newblock {MEID: A Model-Agnostic Explanation Method for Deep Learning-Based
+  Network Intrusion Detection System}.
+\newblock \emph{Journal of Networking and Network Applications}, 6\penalty0
+  (4):\penalty0 249--263, 2026.
+\newblock \doi{10.33969/j-nana.2026.060405}.
+
+\bibitem[Firouzi and Ghorbani(2026)]{firouzi2026}
+Amir Firouzi and Ali~A. Ghorbani.
+\newblock {DeepSense: An Adaptive Scalable Ensemble Framework for Industrial
+  IoT Anomaly Detection}.
+\newblock \emph{Sensors}, 26\penalty0 (9):\penalty0 2662, 2026.
+\newblock \doi{10.3390/s26092662}.
+
+\bibitem[Frost et~al.(2024)Frost, Lipton, Mansour, and Moshkovitz]{frost2024}
+Nave Frost, Zachary Lipton, Yishay Mansour, and Michal Moshkovitz.
+\newblock {Partially Interpretable Models with Guarantees on Coverage and
+  Accuracy}.
+\newblock In \emph{Proc. 35th International Conference on Algorithmic Learning
+  Theory (ALT), PMLR 237}, pages 590--613, 2024.
+
+\bibitem[Fu et~al.(2026)Fu, Wei, Wei, Long, Sun, and Gao]{fu2026}
+Hao Fu, Jinxia Wei, Wan Wei, Chun Long, Degang Sun, and Peng Gao.
+\newblock {IDSForge: Self-Explaining Network Intrusion Detection Through Neural
+  Behavioral Rule Learning}.
+\newblock arXiv:2610.38890, 2026.
+\newblock URL \url{https://arxiv.org/abs/2610.38890}.
+
+\bibitem[Gama et~al.(2014)Gama, Žliobaitė, Bifet, Pechenizkiy, and
+  Bouchachia]{gama2014}
+João Gama, Indrė Žliobaitė, Albert Bifet, Mykola Pechenizkiy, and
+  Abdelhamid Bouchachia.
+\newblock {A survey on concept drift adaptation}.
+\newblock \emph{ACM Computing Surveys}, 46\penalty0 (4):\penalty0 1--37, 2014.
+\newblock \doi{10.1145/2523813}.
+
+\bibitem[Gil et~al.(2026)Gil, Pereira, Guerra, Correia, and Vitorino]{gil2026}
+A.~Gil, B.~Pereira, J.~Guerra, P.~Correia, and V.~Vitorino.
+\newblock {dsm-t14: Drift-Triggered Structural Adaptation}.
+\newblock Student project repository, NOVA IMS, 2026.
+\newblock URL \url{https://github.com/pedrocorreia-lab/dsm-t14}.
+
+\bibitem[Golchin et~al.(2024)Golchin, Zhou, Liu, Scheuermann, Kundel, and
+  Meuser]{golchin2024}
+Pegah Golchin, Chengbo Zhou, Hengyu Liu, Björn Scheuermann, Ralf Kundel, and
+  Tobias Meuser.
+\newblock {Integrating Online Learning with Collaborative Machine Learning for
+  Continuous Intrusion Detection in SDN}.
+\newblock In \emph{Proc. IEEE Conference on Network Function Virtualization and
+  Software Defined Networks (NFV-SDN)}, pages 1--6, 2024.
+\newblock \doi{10.1109/nfv-sdn61811.2024.10807482}.
+
+\bibitem[Gomes et~al.(2017)Gomes, Bifet, Read, Barddal, Enembreck, Pfahringer,
+  Holmes, and Abdessalem]{gomes2017}
+Heitor~M. Gomes, Albert Bifet, Jesse Read, Jean~Paul Barddal, Fabr{\'i}cio
+  Enembreck, Bernhard Pfahringer, Geoff Holmes, and Talel Abdessalem.
+\newblock {Adaptive random forests for evolving data stream classification}.
+\newblock \emph{Machine Learning}, 106\penalty0 (9--10):\penalty0 1469--1495,
+  2017.
+\newblock \doi{10.1007/s10994-017-5642-8}.
+
+\bibitem[Gorishniy et~al.(2021)Gorishniy, Rubachev, Khrulkov, and
+  Babenko]{gorishniy2021}
+Yury Gorishniy, Ivan Rubachev, Valentin Khrulkov, and Artem Babenko.
+\newblock {Revisiting Deep Learning Models for Tabular Data}.
+\newblock In \emph{Advances in Neural Information Processing Systems 34
+  (NeurIPS)}, 2021.
+
+\bibitem[Grzenda et~al.(2020)Grzenda, Gomes, and Bifet]{grzenda2020}
+Maciej Grzenda, Heitor~Murilo Gomes, and Albert Bifet.
+\newblock {Delayed labelling evaluation for data streams}.
+\newblock \emph{Data Mining and Knowledge Discovery}, 34\penalty0 (5):\penalty0
+  1237--1266, 2020.
+\newblock \doi{10.1007/s10618-019-00654-y}.
+
+\bibitem[Gu et~al.(2025)Gu, Howells, and Yuan]{gu2025}
+Xiaowei Gu, Gareth Howells, and Haiyue Yuan.
+\newblock {A semi-supervised soft prototype-based autonomous fuzzy ensemble
+  system for network intrusion detection}.
+\newblock \emph{Applied Soft Computing}, 170:\penalty0 112719, 2025.
+\newblock \doi{10.1016/j.asoc.2025.112719}.
+
+\bibitem[Guidotti et~al.(2019)Guidotti, Monreale, Ruggieri, Turini, Giannotti,
+  and Pedreschi]{guidotti2018}
+Riccardo Guidotti, Anna Monreale, Salvatore Ruggieri, Franco Turini, Fosca
+  Giannotti, and Dino Pedreschi.
+\newblock {A Survey of Methods for Explaining Black Box Models}.
+\newblock \emph{ACM Computing Surveys}, 51\penalty0 (5):\penalty0 1--42, 2019.
+\newblock \doi{10.1145/3236009}.
+
+\bibitem[Guo et~al.(2026)Guo, Apruzzese, Cavallaro, Maffeis, and
+  Pierazzi]{guo2026}
+Xin~Fan Guo, Giovanni Apruzzese, Lorenzo Cavallaro, Sergio Maffeis, and Fabio
+  Pierazzi.
+\newblock {QuickSign: Translating Network Intrusion Detection Models into
+  Signature Rules}.
+\newblock arXiv:2612.02701, 2026.
+\newblock URL \url{https://arxiv.org/abs/2612.02701}.
+
+\bibitem[Hartung and Knapp(2001)]{hartung2001}
+Joachim Hartung and Guido Knapp.
+\newblock {A refined method for the meta-analysis of controlled clinical trials
+  with binary outcome}.
+\newblock \emph{Statistics in Medicine}, 20\penalty0 (24):\penalty0 3875--3889,
+  2001.
+\newblock \doi{10.1002/sim.1009}.
+
+\bibitem[Holm(1979)]{holm1979}
+Sture Holm.
+\newblock {A Simple Sequentially Rejective Multiple Test Procedure}.
+\newblock \emph{Scandinavian Journal of Statistics}, 6\penalty0 (2):\penalty0
+  65--70, 1979.
+
+\bibitem[IntHout et~al.(2014)IntHout, Ioannidis, and Borm]{inthout2014}
+Joanna IntHout, John~PA Ioannidis, and George~F Borm.
+\newblock {The Hartung-Knapp-Sidik-Jonkman method for random effects
+  meta-analysis is straightforward and considerably outperforms the standard
+  DerSimonian-Laird method}.
+\newblock \emph{BMC Medical Research Methodology}, 14\penalty0 (1):\penalty0
+  25, 2014.
+\newblock \doi{10.1186/1471-2288-14-25}.
+
+\bibitem[K.~S. et~al.(2026)K.~S., K., S., and K.]{shanthini2026}
+Shanthini K.~S., Ajayanand K., Vivek S., and Arjun K.
+\newblock {Intelligent Anomaly Detection and Prevention Through Adaptive
+  Firewall Optimization Using Reinforcement Learning}.
+\newblock In \emph{Proc. 9th International Conference on Intelligent Computing
+  and Control Systems (ICICCS)}, pages 1370--1376, 2026.
+\newblock \doi{10.1109/iciccs67901.2026.11502823}.
+
+\bibitem[Katz and Livshits(2018)]{katz2018}
+Omer Katz and Benjamin Livshits.
+\newblock {Security: Doing Whatever is Needed... and Not a Thing More!}
+\newblock arXiv:1802.08915, 2018.
+\newblock URL \url{https://arxiv.org/abs/1802.08915}.
+
+\bibitem[Keinan et~al.(2004)Keinan, Sandbank, Hilgetag, Meilijson, and
+  Ruppin]{keinan2004}
+Alon Keinan, Ben Sandbank, Claus~C. Hilgetag, Isaac Meilijson, and Eytan
+  Ruppin.
+\newblock {Fair Attribution of Functional Contribution in Artificial and
+  Biological Networks}.
+\newblock \emph{Neural Computation}, 16\penalty0 (9):\penalty0 1887--1915,
+  2004.
+\newblock \doi{10.1162/0899766041336387}.
+
+\bibitem[Kieser and Friede(2003)]{kieser2003}
+Meinhard Kieser and Tim Friede.
+\newblock {Simple procedures for blinded sample size adjustment that do not
+  affect the type I error rate}.
+\newblock \emph{Statistics in Medicine}, 22\penalty0 (23):\penalty0 3571--3581,
+  2003.
+\newblock \doi{10.1002/sim.1585}.
+
+\bibitem[Komisarek et~al.(2023)Komisarek, Pawlicki, Simic, Kavcnik, Kozik, and
+  Choraś]{komisarek2023}
+Mikołaj Komisarek, Marek Pawlicki, Tomi Simic, David Kavcnik, Rafał Kozik,
+  and Michał Choraś.
+\newblock {Modern NetFlow network dataset with labeled attacks and detection
+  methods}.
+\newblock In \emph{Proc. 18th International Conference on Availability,
+  Reliability and Security (ARES)}, pages 1--8, 2023.
+\newblock \doi{10.1145/3600160.3605094}.
+
+\bibitem[Kosina and Gama(2015)]{kosina2015}
+Petr Kosina and João Gama.
+\newblock {Very fast decision rules for classification in data streams}.
+\newblock \emph{Data Mining and Knowledge Discovery}, 29\penalty0 (1):\penalty0
+  168--202, 2015.
+\newblock \doi{10.1007/s10618-013-0340-z}.
+
+\bibitem[Kothandaraman(2026)]{kothandaraman2026}
+Balaji Kothandaraman.
+\newblock {Resource-Bounded Adaptive AI for Fraud Detection: Prevalence-Aware
+  Retraining under Delayed Supervision}.
+\newblock arXiv:2612.19729, 2026.
+\newblock URL \url{https://arxiv.org/abs/2612.19729}.
+
+\bibitem[Lanvin et~al.(2023)Lanvin, Gimenez, Han, Majorczyk, Mé, and
+  Totel]{lanvin2023}
+Maxime Lanvin, Pierre-François Gimenez, Yufei Han, Frédéric Majorczyk,
+  Ludovic Mé, and Éric Totel.
+\newblock {Errors in the CICIDS2017 Dataset and the Significant Differences in
+  Detection Performances It Makes}.
+\newblock In \emph{Risks and Security of Internet and Systems (CRiSIS 2022),
+  LNCS 13857}, pages 18--33, 2023.
+\newblock \doi{10.1007/978-3-031-31108-6_2}.
+
+\bibitem[Ledoit and Wolf(2004)]{ledoit2004}
+Olivier Ledoit and Michael Wolf.
+\newblock {A well-conditioned estimator for large-dimensional covariance
+  matrices}.
+\newblock \emph{Journal of Multivariate Analysis}, 88\penalty0 (2):\penalty0
+  365--411, 2004.
+\newblock \doi{10.1016/s0047-259x(03)00096-4}.
+
+\bibitem[Lee et~al.(2026)Lee, Kim, Bae, and Pack]{lee2026lucid}
+Sanghoon Lee, Heewon Kim, Chanbin Bae, and Sangheon Pack.
+\newblock {LUCID: Lightweight Unsupervised In-Network Drift Detection and
+  Selective Update Framework}.
+\newblock In \emph{Proc. IEEE International Conference on Sensing,
+  Communication, and Networking (SECON)}, pages 406--414, 2026.
+\newblock \doi{10.1109/secon68281.2026.11579067}.
+
+\bibitem[Li et~al.(2022)Li, Zhao, Wang, Chen, Liew, and Ding]{li2022}
+Fang-Qi Li, Rui-Jie Zhao, Shi-Lin Wang, Li-Bo Chen, Alan Wee-Chung Liew, and
+  Weiping Ding.
+\newblock {Online Intrusion Detection for Internet of Things Systems With Full
+  Bayesian Possibilistic Clustering and Ensembled Fuzzy Classifiers}.
+\newblock \emph{IEEE Transactions on Fuzzy Systems}, 30\penalty0 (11):\penalty0
+  4605--4617, 2022.
+\newblock \doi{10.1109/tfuzz.2022.3165390}.
+
+\bibitem[Liu et~al.(2022)Liu, Engelen, Lynar, Essam, and Joosen]{liu2022}
+Lisa Liu, Gints Engelen, Timothy Lynar, Daryl Essam, and Wouter Joosen.
+\newblock {Error Prevalence in NIDS datasets: A Case Study on CIC-IDS-2017 and
+  CSE-CIC-IDS-2018}.
+\newblock In \emph{Proc. IEEE Conference on Communications and Network Security
+  (CNS)}, pages 254--262, 2022.
+\newblock \doi{10.1109/cns56114.2022.9947235}.
+
+\bibitem[Long and Evans(2026)]{long2026}
+Minjun Long and David Evans.
+\newblock {Evolution of Log-Based Detection Rules in Public Repositories}.
+\newblock arXiv:2605.05383, 2026.
+\newblock URL \url{https://arxiv.org/abs/2605.05383}.
+
+\bibitem[Lundberg and Lee(2017)]{lundberg2017}
+Scott~M. Lundberg and Su-In Lee.
+\newblock {A Unified Approach to Interpreting Model Predictions}.
+\newblock In \emph{Advances in Neural Information Processing Systems 30
+  (NIPS)}, 2017.
+
+\bibitem[Mahadevan and Mathioudakis(2023)]{mahadevan2023}
+Ananth Mahadevan and Michael Mathioudakis.
+\newblock {Cost-Effective Retraining of Machine Learning Models}.
+\newblock arXiv:2310.04216, 2023.
+\newblock URL \url{https://arxiv.org/abs/2310.04216}.
+
+\bibitem[Manimekalai and Lavanya(2025)]{manimekalai2025}
+M.~Manimekalai and R.~Lavanya.
+\newblock {MARTO: A Modular Multi-Agent Framework for Adaptive Botnet
+  Detection, Reinforcement-Based Mitigation, Autonomous Rule Generation with
+  Embedded Software Testing}.
+\newblock In \emph{Proc. International Conference on Transformative Computing
+  Technologies (ICTCT)}, pages 260--266, 2025.
+\newblock \doi{10.1109/ictct69201.2025.00057}.
+
+\bibitem[Matsuno(2024)]{matsuno2024}
+Ryuta Matsuno.
+\newblock {Backward Compatibility in Attributive Explanation and Enhanced Model
+  Training Method}.
+\newblock In \emph{Proc. 27th European Conference on Artificial Intelligence
+  (ECAI)}, 2024.
+\newblock \doi{10.3233/faia240591}.
+
+\bibitem[Milani~Fard et~al.(2016)Milani~Fard, Cormier, Canini, and
+  Gupta]{fard2016}
+Mahdi Milani~Fard, Quentin Cormier, Kevin Canini, and Maya Gupta.
+\newblock {Launch and Iterate: Reducing Prediction Churn}.
+\newblock In \emph{Advances in Neural Information Processing Systems 29
+  (NIPS)}, 2016.
+
+\bibitem[Muruganandham et~al.(2026)Muruganandham, Vijayanand, Jayabalan,
+  Balakrishna, and William]{muruganandham2026}
+S.K. Muruganandham, S~Vijayanand, S~Jayabalan, R~Balakrishna, and A~Richard
+  William.
+\newblock {CRISPR-AF: A Bio-Inspired Adaptive Firewall with Self-Curating
+  Signature Memory for Network Intrusion Detection}.
+\newblock \emph{Procedia Computer Science}, 289:\penalty0 1181--1190, 2026.
+\newblock \doi{10.1016/j.procs.2026.08.338}.
+
+\bibitem[Nosek et~al.(2018)Nosek, Ebersole, DeHaven, and Mellor]{nosek2018}
+Brian~A. Nosek, Charles~R. Ebersole, Alexander~C. DeHaven, and David~T. Mellor.
+\newblock {The preregistration revolution}.
+\newblock \emph{Proceedings of the National Academy of Sciences}, 115\penalty0
+  (11):\penalty0 2600--2606, 2018.
+\newblock \doi{10.1073/pnas.1708274114}.
+
+\bibitem[Pacheco and Pedroso(2026)]{pacheco2026}
+Edson~José Pacheco and Carlos~Marcelo Pedroso.
+\newblock {Operational lifecycle of interpretable multi-plane intrusion
+  detection in 5G networks}.
+\newblock \emph{Computer Networks}, 289:\penalty0 112672, 2026.
+\newblock \doi{10.1016/j.comnet.2026.112672}.
+
+\bibitem[Pietikäinen(2026)]{pietikainen2026}
+Pekka Pietikäinen.
+\newblock {flowlint: Auditing network intrusion detection datasets from the
+  feature table alone}.
+\newblock arXiv:2612.12931, 2026.
+\newblock URL \url{https://arxiv.org/abs/2612.12931}.
+
+\bibitem[Pratama et~al.(2016)Pratama, Lu, and Zhang]{pratama2016}
+Mahardhika Pratama, Jie Lu, and Guangquan Zhang.
+\newblock {Evolving Type-2 Fuzzy Classifier}.
+\newblock \emph{IEEE Transactions on Fuzzy Systems}, 24\penalty0 (3):\penalty0
+  574--589, 2016.
+\newblock \doi{10.1109/tfuzz.2015.2463732}.
+
+\bibitem[Pratama et~al.(2017)Pratama, Lu, Lughofer, Zhang, and Er]{pratama2017}
+Mahardhika Pratama, Jie Lu, Edwin Lughofer, Guangquan Zhang, and Meng~Joo Er.
+\newblock {An Incremental Learning of Concept Drifts Using Evolving Type-2
+  Recurrent Fuzzy Neural Networks}.
+\newblock \emph{IEEE Transactions on Fuzzy Systems}, 25\penalty0 (5):\penalty0
+  1175--1192, 2017.
+\newblock \doi{10.1109/tfuzz.2016.2599855}.
+
+\bibitem[Qi et~al.(2026)Qi, Tian, Ruan, Gao, Xu, and Liu]{qi2026}
+Qinglei Qi, Xiao Tian, Chengqi Ruan, Junchao Gao, Donglai Xu, and Jinjiang Liu.
+\newblock {Trade-off between rule compression and detection error in SDN
+  anomaly detection}.
+\newblock \emph{Journal of King Saud University -- Computer and Information
+  Sciences}, 38\penalty0 (10):\penalty0 1077, 2026.
+\newblock \doi{10.1007/s44443-026-01474-z}.
+
+\bibitem[Saad et~al.(2026)Saad, Bardhi, Agiollo, and Kuipers]{saad2026}
+Raoul Saad, Enkeleda Bardhi, Andrea Agiollo, and Fernando Kuipers.
+\newblock {DeepWeave: Weaving Neural and Symbolic Evidence for ML-Based Network
+  Intrusion Detection System}.
+\newblock arXiv:2610.41541, 2026.
+\newblock URL \url{https://arxiv.org/abs/2610.41541}.
+
+\bibitem[Sadeghian et~al.(2026)Sadeghian, Shafaei, Hadibeik, and
+  Khalaj]{sadeghian2026}
+Ali Sadeghian, Alireza Shafaei, Hamid Hadibeik, and Babak~Hossein Khalaj.
+\newblock {Retrain, Alert, or Rollback? A Three-Response Decision Framework for
+  Production ML Under Concept Drift}.
+\newblock arXiv:2611.02251, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.02251}.
+
+\bibitem[Saqib et~al.(2025)Saqib, Elbiaze, and Glitho]{saqib2025}
+Muhammad Saqib, Halima Elbiaze, and Roch~H. Glitho.
+\newblock {A Data-Driven Approach to Mitigate Evolving Volumetric Attacks in
+  Programmable Networks}.
+\newblock \emph{IEEE Transactions on Machine Learning in Communications and
+  Networking}, 3:\penalty0 883--902, 2025.
+\newblock \doi{10.1109/tmlcn.2025.3594659}.
+
+\bibitem[Sarhan et~al.(2023)Sarhan, Layeghy, Gallagher, and
+  Portmann]{sarhan2023}
+Mohanad Sarhan, Siamak Layeghy, Marcus Gallagher, and Marius Portmann.
+\newblock {From zero-shot machine learning to zero-day attack detection}.
+\newblock \emph{International Journal of Information Security}, 22\penalty0
+  (4):\penalty0 947--959, 2023.
+\newblock \doi{10.1007/s10207-023-00676-0}.
+
+\bibitem[Schuirmann(1987)]{schuirmann1987}
+Donald~J. Schuirmann.
+\newblock {A comparison of the Two One-Sided Tests Procedure and the Power
+  Approach for assessing the equivalence of average bioavailability}.
+\newblock \emph{Journal of Pharmacokinetics and Biopharmaceutics}, 15\penalty0
+  (6):\penalty0 657--680, 1987.
+\newblock \doi{10.1007/bf01068419}.
+
+\bibitem[Shahzad(2026)]{shahzad2026}
+Muhammad~Ahmad Shahzad.
+\newblock {Forgetting as Intelligence in Neurosymbolic AI: A Temporal Symbol
+  Decay, Half-Life, and Renewal Framework}.
+\newblock Research Square preprint, 2026.
+
+\bibitem[Shapley(1953)]{shapley1953}
+L.~S. Shapley.
+\newblock {A Value for n-Person Games}.
+\newblock In \emph{Contributions to the Theory of Games II, Annals of
+  Mathematics Studies 28}, pages 307--318. Princeton University Press, 1953.
+\newblock \doi{10.1515/9781400881970-018}.
+
+\bibitem[Sharafaldin et~al.(2018)Sharafaldin, Habibi~Lashkari, and
+  Ghorbani]{sharafaldin2018}
+Iman Sharafaldin, Arash Habibi~Lashkari, and Ali~A. Ghorbani.
+\newblock {Toward Generating a New Intrusion Detection Dataset and Intrusion
+  Traffic Characterization}.
+\newblock In \emph{Proc. 4th International Conference on Information Systems
+  Security and Privacy (ICISSP)}, pages 108--116, 2018.
+\newblock \doi{10.5220/0006639801080116}.
+
+\bibitem[Simonetto et~al.(2025)Simonetto, Cordy, Ghamizi, Le~Traon, Lefebvre,
+  Boystov, and Goujon]{simonetto2025}
+Thibault Simonetto, Maxime Cordy, Salah Ghamizi, Yves Le~Traon, Cl{\'e}ment
+  Lefebvre, Andrey Boystov, and Anne Goujon.
+\newblock {On the Impact of Industrial Delays when Mitigating Distribution
+  Drifts: An Empirical Study on Real-World Financial Systems}.
+\newblock In \emph{Discovering Drift Phenomena in Evolving Landscapes, Lecture
+  Notes in Computer Science}, pages 57--73. Springer, 2025.
+\newblock \doi{10.1007/978-3-031-82346-6_4}.
+
+\bibitem[Sommer and Paxson(2010)]{sommer2010}
+Robin Sommer and Vern Paxson.
+\newblock {Outside the Closed World: On Using Machine Learning for Network
+  Intrusion Detection}.
+\newblock In \emph{Proc. IEEE Symposium on Security and Privacy}, pages
+  305--316, 2010.
+\newblock \doi{10.1109/sp.2010.25}.
+
+\bibitem[Suzuki(2026)]{suzuki2026}
+Hirofumi Suzuki.
+\newblock {Backward Compatibility in Tree-Based Explanations and Enhanced CART
+  Algorithm}.
+\newblock In \emph{Proc. 32nd ACM SIGKDD Conference on Knowledge Discovery and
+  Data Mining (KDD)}, pages 4556--4567, 2026.
+\newblock \doi{10.1145/3770855.3817736}.
+
+\bibitem[Tandon and Chan(2007)]{tandon2007}
+Gaurav Tandon and Philip~K. Chan.
+\newblock {Weighting versus pruning in rule validation for detecting network
+  and host anomalies}.
+\newblock In \emph{Proc. 13th ACM SIGKDD International Conference on Knowledge
+  Discovery and Data Mining (KDD)}, pages 697--706, 2007.
+\newblock \doi{10.1145/1281192.1281267}.
+
+\bibitem[Utsha et~al.(2025)Utsha, Rafiq, Aurna, Patwary, Choudhury, and
+  Hoque]{utsha2025}
+Md. Awinul~Hoque Utsha, Farshid Rafiq, Fabiha~Nawal Aurna, Mynuddin Patwary,
+  Anuradha Choudhury, and Mohammad~Akidul Hoque.
+\newblock {Neuro-Symbolic AI for Transparent and Adaptive Intrusion Detection
+  Systems}.
+\newblock In \emph{Proc. 28th International Conference on Computer and
+  Information Technology (ICCIT)}, pages 2348--2353, 2025.
+\newblock \doi{10.1109/iccit68739.2025.11491212}.
+
+\bibitem[Vermeer et~al.(2022)Vermeer, van Eeten, and Gañán]{vermeer2022}
+Mathew Vermeer, Michel van Eeten, and Carlos Gañán.
+\newblock {Ruling the Rules: Quantifying the Evolution of Rulesets, Alerts and
+  Incidents in Network Intrusion Detection}.
+\newblock In \emph{Proc. ACM Asia Conference on Computer and Communications
+  Security (ASIA CCS)}, pages 799--814, 2022.
+\newblock \doi{10.1145/3488932.3517412}.
+
+\bibitem[Wang and Lin(2021)]{wang2021}
+Tong Wang and Qihang Lin.
+\newblock {Hybrid Predictive Models: When an Interpretable Model Collaborates
+  with a Black-box Model}.
+\newblock \emph{Journal of Machine Learning Research}, 22\penalty0
+  (137):\penalty0 1--38, 2021.
+
+\bibitem[Wilson(1927)]{wilson1927}
+Edwin~B. Wilson.
+\newblock {Probable Inference, the Law of Succession, and Statistical
+  Inference}.
+\newblock \emph{Journal of the American Statistical Association}, 22\penalty0
+  (158):\penalty0 209--212, 1927.
+\newblock \doi{10.1080/01621459.1927.10502953}.
+
+\bibitem[Xavier et~al.(2024)Xavier, Martinello, Trois, Alenca, and
+  Rios]{xavier2024}
+Bruno~Missi Xavier, Magnos Martinello, Celio Trois, Brenno~M. Alenca, and
+  Ricardo~A. Rios.
+\newblock {Fast Learning Enabled by In-Network Drift Detection}.
+\newblock In \emph{Proc. 8th Asia-Pacific Workshop on Networking (APNet)},
+  pages 129--134, 2024.
+\newblock \doi{10.1145/3663408.3663427}.
+
+\bibitem[Young and Ji(2025)]{young2025}
+Palmer Young and Soo-Yeon Ji.
+\newblock {Adaptive Symbolic Reasoning and Reinforcement Learning for Dynamic
+  Network Traffic Classification}.
+\newblock In \emph{Proc. 8th International Conference on Advanced Communication
+  Technologies and Networking (CommNet)}, pages 1--7, 2025.
+\newblock \doi{10.1109/commnet68224.2025.11288861}.
+
+\bibitem[Zaganjori et~al.(2026)Zaganjori, Dema, Froschauer, and
+  Kassler]{zaganjori2026}
+Juled Zaganjori, Elmer Dema, Lukas Froschauer, and Andreas Kassler.
+\newblock {Adaptive In-Network Random Forests: A Deployable Lifecycle for
+  Programmable Switches}.
+\newblock In \emph{Proc. 8th European P4 Workshop (EuroP4)}, pages 48--53,
+  2026.
+\newblock \doi{10.1145/3843192.3856165}.
+
+\bibitem[Zhang et~al.(2024)Zhang, Imran, Bardhi, Swamy, Zhang, Shahbaz, and
+  Olukotun]{zhang2024caravan}
+Qizheng Zhang, Ali Imran, Enkeleda Bardhi, Tushar Swamy, Nathan Zhang, Muhammad
+  Shahbaz, and Kunle Olukotun.
+\newblock {Caravan: Practical Online Learning of In-Network ML Models with
+  Labeling Agents}.
+\newblock In \emph{Proc. 18th USENIX Symposium on Operating Systems Design and
+  Implementation (OSDI)}, pages 325--345, 2024.
+
+\bibitem[Zhang et~al.(2025)Zhang, Zhao, Jiang, Chen, Ding, Ngai, and
+  Yang]{zhang2025ssf}
+Xinchen Zhang, Running Zhao, Zhihan Jiang, Handi Chen, Yulong Ding, Edith~C.H.
+  Ngai, and Shuang-Hua Yang.
+\newblock {Continual Learning with Strategic Selection and Forgetting for
+  Network Intrusion Detection}.
+\newblock In \emph{Proc. IEEE Conference on Computer Communications (INFOCOM)},
+  pages 1--10, 2025.
+\newblock \doi{10.1109/infocom55648.2025.11044615}.
+
+\bibitem[{\v{Z}}liobait{\.e}(2010)]{zliobaite2010}
+Indr{\.e} {\v{Z}}liobait{\.e}.
+\newblock {Change with Delayed Labeling: When is it Detectable?}
+\newblock In \emph{Proc. IEEE International Conference on Data Mining
+  Workshops}, pages 843--850, 2010.
+\newblock \doi{10.1109/icdmw.2010.49}.
+
+\end{thebibliography}

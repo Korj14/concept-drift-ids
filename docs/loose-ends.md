@@ -32,6 +32,7 @@ Everything from Stages 1 to 3 that could not be closed, as of 25 December 2026. 
 
 | # | Item | What closes it | Who | Needed before |
 |---|---|---|---|---|
+| L34 | **The preprint is in this repository only.** arXiv needs the owner's account and, for a first submission, an endorsement; Zenodo needs an account and gives a DOI at once | A submission by the owner; then the number or DOI is added to `preprint/README.md` and `README.md` | Owner, then Claude | As soon as possible: a date in an outside archive is harder to dispute than one in a repository |
 | L23 | The abstract is provisional, most of Chapter 6 and all of Chapters 7 and 8 are unwritten, and Chapter 2 is long | Written with Stages 5–7; Chapter 2 is condensed at the end | Claude | Stage 7 |
 
 ## Closed

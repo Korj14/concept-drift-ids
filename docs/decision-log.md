@@ -757,3 +757,16 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **What follows:** nothing in the design changes. Stage 5 may start. The check is not repeated.
 - **Proof:** SHA-256 over the sealed files `c1ad17575c5030a9f1fd4e31e87ca87e904084c18e49848b25e7aa65f98cc6a6`. The note with the fingerprints of all runs (SHA-256 `fbabb7f18b115785a2999901598ef13e4d5c817a1343f8f8dc9bd164fabd5932`) is copied to `private/early-check.json`. It holds no value.
 - **Stage 4 is complete.** Its part of the thesis is written: [Chapter 6](../thesis/06-results.md), §§6.1–6.3.
+
+## 25 December 2026 — A preprint before the experiments; Stage 5 runs one thing at a time
+
+- **Decided by:** the owner asked for the preprint, to put the idea on record before anyone publishes in the same gap. How it is written is Claude's decision.
+- **What:** version 1, 18 pages: [`preprint/`](../preprint/README.md), Git tag `preprint-v1`. SHA-256 of the PDF: `17de02f77ff84fa533d5b8aa4ba0031f794ec8c0a5b0e341bde54e0f600d476e`.
+- **What it claims:** the problem, a formal model with five propositions, the controlled design, the 46 streams with their audit, the analysis plan and the verified program. It lists extensions of the design as described, not carried out.
+- **What it does not claim:** a result on RQ1 to RQ5, or to be the first of anything beyond the gap wording, which it quotes in full. The abstract says that the outcomes follow in a separate report. Leaving this out would mislead readers. It could also cost the paper its place in an archive, and with it the date that protects the idea.
+- **New in it:** a closed form for how far a rule can overrule the detector (Proposition 1). It follows from the fusion rule of the protocol and was checked on 40,000 random cases in exact arithmetic. It changes nothing in the design.
+- **Checked:** the sentences about single papers against the reading notes; the main numbers, the hashes and the gap wording by script; every page by eye. Bibliographic details come from Crossref and arXiv where a record exists. All of this was done by Claude; no person has read the paper yet.
+- **Declared in it:** that an archived earlier implementation had produced results on CIC-IDS2017 which were known when the design was made; that nothing of it is used; how AI was used; that nobody outside the project has reviewed design or code.
+- **How Stage 5 runs:** one run at a time, the processor part first and the graphics part after it. The owner chose the smallest load on the computer. The seeds and the results do not depend on the order.
+- **Replaces:** in the entry "Stage 4: the computing plan", three runs side by side on the processor with the graphics card beside them. The computing time becomes about 26 to 57 hours on the processor, then 15 on the graphics card.
+- **Unchanged:** the gap, the questions, the design, the protocol and the frozen code.

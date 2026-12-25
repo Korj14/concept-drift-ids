@@ -91,13 +91,14 @@ def permitted(job, scenario, seeds, store):
         raise SystemExit(f"{name} has no version with this attack")
     if real and frozen_code() != code_hash():
         raise SystemExit("the code is not frozen, or it differs from the frozen code: no run on a real scenario")
-    if real and job == "detector-B2" and not has_card():
-        raise SystemExit("the second detector runs on the graphics card, and there is none at the moment")
     limit, why = REFERENCE_SEEDS, f"{job} uses the first {REFERENCE_SEEDS} seeds"
     if job == "check":
         limit, why = SCENARIOS[name].seeds, "the early check has 40 seeds"
         if store.note("early-check"):
             raise SystemExit("the early check has given its verdict and is not repeated")
+        for note in store.earlier():
+            if note["run_sha256"] == run_hash():
+                raise SystemExit(f"this program has given the early check its verdict already, in {note['folder']}")
     elif job == "further":
         limit, why = SCENARIOS[name].seeds, f"a further stream has {SCENARIOS[name].seeds} seeds"
     elif job == "corrected":
@@ -108,11 +109,25 @@ def permitted(job, scenario, seeds, store):
         why = "set by the seed rule" if known else "more only after the seed rule (rulelayer.programme seeds)"
     if job != "check":
         check = store.note("early-check")
-        if not check or (check["verdict"] != "go" and not check.get("owner_decision")):
+        if not check or (check["verdict"] != "go" and not decision(check, check["verdict"])):
             raise SystemExit("before any run of the study comes the early check, and it must say go or the owner decide")
+        if check["run_sha256"] != run_hash() and not amended(check):
+            raise SystemExit("the early check was run by another version of the part that makes the runs. " + OTHER_VERSION)
     first = first_seed(scenario)
     if not (first <= min(seeds) and max(seeds) < first + limit):
         raise SystemExit(f"{job} of {scenario} has the seeds {first} to {first + limit - 1}: {why}")
+
+
+def decision(check, verdict):
+    """The owner's latest decision that covers this verdict of the early check, if there is one."""
+    return next((d for d in reversed(check.get("owner_decisions", ())) if verdict in d["on_verdicts"]), None)
+
+
+def amended(check) -> bool:
+    """Did the owner amend the scenarios after a no-go (10.1), and is this the program with that amendment?
+    A repair of the program later on is something else: then the check is repeated as well (9)."""
+    said = [d for d in check.get("owner_decisions", ()) if d["scenarios_amended"] and d["run_sha256"] == run_hash()]
+    return check["verdict"] == "no-go" and bool(said) and check["run_sha256"] != run_hash()
 
 
 def has_card() -> bool:
@@ -130,7 +145,10 @@ def load(scenario, version=""):
         return replace(stream, scenario=scenario), truth
     from . import scenarios
 
-    return scenarios.load(scenario, version), scenarios.load_truth(scenario, version)
+    try:
+        return scenarios.load(scenario, version), scenarios.load_truth(scenario, version)
+    except Exception as e:  # the archive is damaged: no fault of the run, which can start again when the file is right
+        raise OSError(f"the files of {scenario} cannot be read: {type(e).__name__}: {e}") from e
 
 
 def same_data(scenario, version, facts, labels_agree):
@@ -141,6 +159,13 @@ def same_data(scenario, version, facts, labels_agree):
     wanted = recorded(scenario, version) if scenario in SCENARIOS else facts
     if not labels_agree or any(facts[k] != wanted[k] for k in ("stream_sha256", "boundary")):
         raise OSError(f"the files of {scenario} are not those of the manifest")
+
+
+def right_processor(job, scenario, used):
+    """The second detector runs on the graphics card from the beginning to the end (6). If the card is lost,
+    PyTorch goes on with the processor and says nothing; such a run counts as interrupted."""
+    if len(set(used)) > 1 or scenario in SCENARIOS and (job == "detector-B2") != (set(used) == {"cuda"}):
+        raise OSError(f"{job} of {scenario} did not run on its processor: {sorted(set(used))}")
 
 
 def design_of(scenario, module="core"):
@@ -198,7 +223,10 @@ def compute(job, scenario, seed) -> tuple:
     truth = replace(truth, repeated=outcomes.repeated_rows(stream))
     module = job if job in MODULES else "core"
     d = design_of(scenario, module)
+    if job == "detector-B2" and scenario in SCENARIOS and not has_card():  # known before hours are lost
+        raise OSError("the second detector needs the graphics card, and there is none at the moment")
     a = record(stream, seed, d)
+    right_processor(job, scenario, [x.device for x in a.detectors])
     before = a.digest()
     leaves, failed = {}, {}
     core = Replay(stream, a, d, leaves)
@@ -239,10 +267,10 @@ def compute(job, scenario, seed) -> tuple:
 
 def from_outside(e) -> bool:
     """The computer stopped the run, not the code or the data: no memory, no disk, a library that Windows could
-    not load (it says so with an ImportError), or a graphics card that no longer answers. An assertion on the
-    card is an error of the code."""
+    not load (it says so with an ImportError), or a graphics card that no longer answers. An assertion that
+    fails on the card is an error of the code. (Every message of the card ends with a hint on assertions.)"""
     text = str(e).lower()
-    card = any(x in text for x in ("cuda", "cudnn", "cublas")) and "assert" not in text
+    card = any(x in text for x in ("cuda", "cudnn", "cublas")) and "assert triggered" not in text
     return isinstance(e, (MemoryError, OSError, ImportError)) or (isinstance(e, RuntimeError) and ("memory" in text or card))
 
 
@@ -287,16 +315,22 @@ def one(job, scenario, seed, root) -> dict:
 
 
 # ------------------------------------------------------------------ many runs
+ALL_AGAIN = "After a correction all runs are repeated, the early check included (protocol 9): rename this folder, for example study to study-before-1, and begin anew"
+OTHER_VERSION = "If the owner amended the scenarios after a no-go, record it: programme decide \"...\" --amended. " + ALL_AGAIN
+
+
 def pending(job, scenario, seeds, store) -> list:
-    """Seeds that still have to run. A finished run whose files are gone or changed is an error."""
+    """Seeds that still have to run. A finished run whose files were damaged on the disk runs again: the same
+    seed and code give the same recording, and the verification demands that they did."""
     out = []
     for seed in seeds:
         s = store.status(scenario, job, seed)
         if s and s["run_sha256"] != run_hash():
-            raise SystemExit(f"{scenario} {job} {seed} was made by other code. Results of two versions are not mixed. "
-                             "After a correction all runs are repeated (protocol 9): keep this folder under another name and begin a new one")
+            raise SystemExit(f"{scenario} {job} {seed} was made by other code. Results of two versions are not mixed. " + ALL_AGAIN)
         if s and s["state"] == "done" and not store.intact(s):
-            raise SystemExit(f"{scenario} {job} {seed}: finished, but its files are missing or changed")
+            print(f"{scenario} {job} {seed}: finished, but its files are missing or damaged. It runs again and has to give the same recording")
+            store.set_aside(scenario, job, seed)
+            s = None
         if s and s["state"] == "failed":
             print(f"{scenario} {job} {seed}: failed, and is kept as failed ({s['error']})")
         if s and s["state"] == "interrupted":
@@ -335,6 +369,9 @@ def many(job, scenario, seeds, root, workers=1, again=False) -> dict:
             store.set_aside(scenario, job, seed)
     todo, count = pending(job, scenario, seeds, store), {"done": 0, "failed": 0, "interrupted": 0}
     print(f"{scenario} {job}: {len(seeds)} seeds, {len(todo)} to run", flush=True)
+    if todo and job == "detector-B2" and scenario in SCENARIOS and not has_card():
+        print(f"{scenario} {job}: left out. The second detector runs on the graphics card, and there is none at the moment", flush=True)
+        return count
     if not todo:
         return count
     if workers == 1 and job != "detector-B2":

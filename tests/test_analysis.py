@@ -667,6 +667,10 @@ def test_streams_that_speak_against_a_result_are_not_called_too_few():
     # one result contradicted, another one only not confirmed: the remark names the second
     mixed = claims.further("SC6", a | {"further": repeated("SC6", stale=0.0, groups={"wd": -0.06}, sd=0.02)})
     assert any(x.startswith("HR, positive, was shown") and "They point the other way" in x for x in mixed)
+    # two arms further apart than the margin are not "trivially equivalent", also if neither gains
+    lost = analysis.further({x: table(rng(400 + k), n=5, stale=0.08, groups={"wd": 0.0}, per=-0.14, sd=0.02) for k, x in enumerate(FURTHER["SC6"])})
+    said = next(x for x in claims.further("SC6", a | {"further": lost}) if x.startswith("H3, equivalent"))
+    assert lost["hypotheses"]["H3"]["ci90"][0] > 0.03 and said.endswith("wholly outside the margin.") and "trivial" not in said
     remark = next(x for x in mixed if "Not confirmed is not refuted" in x)
     assert "HR" not in remark.split(":")[0] and "H3" in remark.split(":")[0]
     # no usable further run at all: said for every result that needed them (8.4)
@@ -740,8 +744,6 @@ def test_further_streams_confirm_only_the_same_comparison():
     own = " ".join(claims.scenario("SC6", a))
     assert "The further streams cannot confirm it, because there the comparison is not with frozen rules, but with a detector with almost no initial rules" in own
     assert "On the further streams, H1: not evaluable (no effective initial rule layer)." in own and "confirm the outcome of H3" in own
-    # "few streams" is said only of a result that was tested there on the same comparison
-    assert next(x for x in claims.further("SC6", a) if "few streams often miss" in x).startswith("H3m: ")
     primary, _, text = headline(s)
     assert primary["directions"]["HR"]["meets"] == POSITIVE and not primary["directions"]["HR"]["wider"]["second dataset"]
     assert any(x.startswith("HR: SC6 showed it on its own stream, but its further streams cannot confirm it, because there the comparison") for x in text)
@@ -768,7 +770,7 @@ def test_streams_without_maintenance_neither_confirm_nor_contradict_h5():
     assert b["hypotheses"]["H5"]["outcome"] == NEGATIVE and not analysis.confirmed(b, "H5", NEGATIVE)
     said = claims.further("SC6", b)
     assert "cannot confirm it, because on its own stream the rules were mostly not maintained" in " ".join(said)
-    assert not any("few streams often miss" in x and "H5" in x for x in said)  # the number of streams is not the reason
+    assert "Not confirmed is not refuted." in said
 
 
 def test_one_further_stream_gives_no_interval_and_no_word_on_gains():

@@ -388,15 +388,17 @@ def further(name: str, a: dict) -> list:
         text += f"cannot confirm it, because {why} ({value})." if why else f"did not confirm it ({value})."
         if reversed_by_further(a, h, claimed[h]):
             text += " They point the other way, with an interval that leaves out 0."
-        elif claimed[h] == "equivalent" and x["status"] == TESTED and not any((e := g[m]["ci95"]) and e[0] > 0 for g in r["gains"].values() for m in ("mcc" if h == "H3" else "mcsc",)):
-            text += " Maintenance showed no measurable gain there, so equivalence would be trivial."
-        if against(a, h, claimed[h]) and claimed[h] == "equivalent":
-            text += " Their 90% interval lies wholly outside the margin."
+        elif claimed[h] == "equivalent" and x["status"] == TESTED:
+            if against(a, h, claimed[h]):
+                text += " Their 90% interval lies wholly outside the margin."
+            elif not x["se"]:
+                text += " The value is the same in every stream there, so nothing could be tested."
+            elif not any((e := g[m]["ci95"]) and e[0] > 0 for g in r["gains"].values() for m in ("mcc" if h == "H3" else "mcsc",)):
+                text += " Maintenance showed no measurable gain there, so equivalence would be trivial."
         out.append(text)
-    # a result that was tested there and fell short; for the others the reason has been given above
-    open_ = [h for h in no if r["hypotheses"][h]["status"] == TESTED and not against(a, h, claimed[h]) and not other_question(a, h)]
+    open_ = [h for h in no if not against(a, h, claimed[h])]
     if open_:
-        out.append(f"{'' if len(open_) == len(no) else ', '.join(open_) + ': '}Not confirmed is not refuted: few streams often miss a small effect.")
+        out.append(f"{'' if len(open_) == len(no) else ', '.join(open_) + ': '}Not confirmed is not refuted.")
     spread = [f"{h} {x['sd between streams']:.3f} and {x['sd between seeds']:.3f}" for h, x in known.items() if "sd between seeds" in x]
     if spread:
         out.append(f"Standard deviation between streams, and between the seeds of one stream: {'; '.join(spread)}. The first is a rough value, from {len(r['streams'])} streams.")

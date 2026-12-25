@@ -87,7 +87,7 @@ It checked the counts of leftover rows, the seed blocks, the clocks of the rebui
 
 ### Version 1.4 (24 and 25 December 2026)
 
-Four agents who had not seen the drafting attacked version 1.4: one its text, then three, one after the other, its code. It is not an independent review. None found a place where version 1.4 makes a claim easier. All findings were accepted, with one difference noted below.
+Six agents who had not seen the drafting attacked version 1.4: one its text, then five, one after the other, its code. It is not an independent review. None found a place where version 1.4 makes a claim easier. All findings were accepted, with one difference noted below.
 
 **The text:** 4 serious, 9 medium and 6 minor findings.
 
@@ -120,6 +120,10 @@ Four agents who had not seen the drafting attacked version 1.4: one its text, th
 **The code, third reading, after version 1.4 had been fixed and before the freeze of the code:** no wrong number; three ways in which results could have been lost or blocked, five gaps in what the verification notices, seven misleading or missing sentences. All were accepted. How each was settled stands in the [decision log](decision-log.md), entry "Stage 3: what an eighth reading of the code settled". The two that matter most:
 - *"Confirmed" said too much.* A claim that withdrawal has the largest share could read "confirmed on further streams", although those streams are asked only for the recovery and for the order of withdrawal and addition. The sentence now says so, and the shares on the further streams stand beside it.
 - *An amendment after a no-go of the early check,* which §10.1 allows, would have made the verification refuse everything that came after it.
+
+**The code, fourth reading, of the corrections only:** four of its eight points could have cost runs or blocked the results; all lay in what the third reading had led to, or beside it. All were accepted; decision log, entry "Stage 3: what a ninth and a tenth reading of the code settled". The most important: if the part that makes the runs had been corrected after the early check, the program would have noticed only at the very end that the check has to be repeated.
+
+**The code, fifth reading, of the corrections of the fourth:** one dead end (a verdict corrected before the owner has decided could not be continued by any route), three places where the program misled or let something through, five small points. All were accepted; same entry.
 
 *The one difference.* The first agent proposed an interval for the spread between streams. The protocol gives instead the range that estimates from eight streams have for a known true value, because no simple interval is reliable after the seeds' share has been subtracted.
 

@@ -84,12 +84,13 @@ def run_hash() -> str:
     return code_hash(READING)
 
 
-AT_START = run_hash()
+AT_START = {READING: code_hash(READING), (): code_hash()}
 
 
-def unchanged() -> bool:
-    """Is the program on the disk still the one that this process has loaded?"""
-    return run_hash() == AT_START
+def unchanged(without=READING) -> bool:
+    """Is the program on the disk still the one that this process has loaded? By default only the part that
+    makes the runs counts; with () all of it."""
+    return code_hash(without) == AT_START[without]
 
 
 # ------------------------------------------------------------------ sealed results (protocol 9)
@@ -136,6 +137,19 @@ class Results:
     def attempts(self) -> list:
         """Records of runs that were set aside."""
         return [json.loads(p.read_text("utf-8")) for p in sorted(self.root.glob("status/*/*/attempt-*.json"))]
+
+    def earlier(self) -> list:
+        """Notes of the early check from earlier sets of runs, made before an error in the part that makes the
+        runs was corrected (9). They are kept in folders beside this one, under any name. A programme with
+        made-up streams looks only at folders whose names begin with its own."""
+        own, me, out = self.note("early-check"), self.root.name, []
+        for p in self.root.parent.glob("*/early-check.json"):
+            made_up = p.parent.name.startswith("synthetic")
+            if p.parent.name != me and made_up == me.startswith("synthetic") and (not made_up or p.parent.name.startswith(me)):
+                note = json.loads(p.read_text("utf-8"))
+                if not own or note["run_sha256"] != own["run_sha256"] and note["given"] < own["given"]:  # no copy, and no later one
+                    out.append(note | {"folder": p.parent.name})
+        return sorted(out, key=lambda n: n["given"])
 
     def fingerprint(self) -> str:
         """One hash over every record and note that the analysis relies on, except the verification."""

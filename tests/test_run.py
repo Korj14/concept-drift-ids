@@ -11,7 +11,7 @@ from rulelayer.settings import CONFIRMATORY_ARMS, CORE_ARMS
 from rulelayer.store import Results, Sealed, code_hash, run_hash, write_json, write_sealed
 
 SCENARIO, SEED = "SYN-SC1-small", 1000
-GO = {"verdict": "go", "given": "2000-01-01T00:00:00+00:00", "sealed_sha256": "", "code_sha256": ""}
+GO = {"verdict": "go", "given": "2000-01-01T00:00:00+00:00", "sealed_sha256": "", "code_sha256": "", "run_sha256": run_hash()}
 
 
 def fresh(path, name="synthetic-test"):
@@ -139,7 +139,11 @@ def test_an_interruption_from_outside_runs_again(tmp_path, monkeypatch, error):
 
 
 def test_an_assertion_on_the_graphics_card_is_an_error_of_the_code():
-    assert not run.from_outside(RuntimeError("CUDA error: device-side assert triggered")) and not run.from_outside(ValueError("cuda"))
+    """The full texts of PyTorch 2.11. Every one ends with the same hint on assertions."""
+    hint = ("\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect."
+            "\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\n")  # fmt: skip
+    assert not run.from_outside(RuntimeError("CUDA error: device-side assert triggered" + hint)) and not run.from_outside(ValueError("cuda"))
+    assert run.from_outside(RuntimeError("CUDA error: unknown error" + hint)) and run.from_outside(RuntimeError("CUDA error: invalid device ordinal" + hint))
 
 
 def test_the_second_detector_has_a_process_for_every_run(tmp_path, monkeypatch):
@@ -289,6 +293,9 @@ def test_results_of_other_code_are_not_mixed_in(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "compute", fake({"core": {}}))
     run.many("latency-0", SCENARIO, [1000], store.root)
     monkeypatch.setattr(run, "run_hash", lambda: "other")
+    with pytest.raises(SystemExit, match="another version of the part that makes the runs"):
+        run.many("latency-0", SCENARIO, [1000, 1001], store.root)
+    write_json(store.root / "early-check.json", GO | {"run_sha256": "other"})  # and even if the check were of the new version
     with pytest.raises(SystemExit, match="other code"):
         run.many("latency-0", SCENARIO, [1000, 1001], store.root)
 
@@ -314,17 +321,101 @@ def test_what_is_refused(tmp_path, monkeypatch):
     stop = fresh(tmp_path, "synthetic-stop")
     write_json(stop.root / "early-check.json", GO | {"verdict": "no-go"})
     no("primary", SCENARIO, [1000], stop)
-    write_json(stop.root / "early-check.json", GO | {"verdict": "no-go", "owner_decision": "decision log, date"})
+    said = {"on_verdicts": ["no-go"], "scenarios_amended": False, "text": "as it is", "run_sha256": run_hash()}
+    write_json(stop.root / "early-check.json", GO | {"verdict": "no-go", "owner_decisions": [said | {"on_verdicts": ["no verdict"]}]})
+    no("primary", SCENARIO, [1000], stop)  # a decision on another verdict
+    write_json(stop.root / "early-check.json", GO | {"verdict": "no-go", "owner_decisions": [said]})
     run.permitted("primary", SCENARIO, [1000], stop)
     study = fresh(tmp_path, "study")
     monkeypatch.setattr(run, "frozen_code", lambda: None)
     no("primary", "SC1", [1000], study)
     monkeypatch.setattr(run, "frozen_code", lambda: code_hash())
-    monkeypatch.setattr(run, "has_card", lambda: False)
-    no("detector-B2", "SC1", [1000], study)
-    monkeypatch.setattr(run, "has_card", lambda: True)
-    run.permitted("detector-B2", "SC1", [1000], study)
     run.permitted("primary", "SC1", [1000], study), no("primary", SCENARIO, [1000], study)
+
+
+def test_a_check_by_another_version_of_the_runs_holds_for_nothing(tmp_path):
+    """After a repair of the part that makes the runs, the check is repeated too (9): said before the first run,
+    not after the last. An amendment after a no-go is no repair, but a repair after the amendment is one."""
+    store = fresh(tmp_path)
+    said = {"on_verdicts": ["no-go"], "text": "x", "scenarios_amended": True, "run_sha256": run_hash()}
+    other = GO | {"run_sha256": "before"}
+    for note in (other, other | {"verdict": "no-go", "owner_decisions": [said | {"scenarios_amended": False}]},
+                 other | {"verdict": "no-go", "owner_decisions": [said | {"run_sha256": "the amended program, repaired since"}]},
+                 other | {"owner_decisions": [said]}):  # fmt: skip
+        write_json(store.root / "early-check.json", note)
+        with pytest.raises(SystemExit, match="another version of the part that makes the runs"):
+            run.permitted("primary", SCENARIO, [1000], store)
+    for more in ([], [said | {"scenarios_amended": False, "text": "a remark later on"}]):  # it takes nothing back
+        write_json(store.root / "early-check.json", other | {"verdict": "no-go", "owner_decisions": [said, *more]})
+        run.permitted("primary", SCENARIO, [1000], store)
+
+
+def test_the_same_program_gets_no_second_check_in_another_folder(tmp_path):
+    fresh(tmp_path, "synthetic-a-before-1")
+    new = Results(tmp_path / "synthetic-a")
+    with pytest.raises(SystemExit, match="in synthetic-a-before-1"):
+        run.permitted("check", "SYN-EC1-small", [8000], new)
+    write_json(tmp_path / "synthetic-a-before-1" / "early-check.json", GO | {"run_sha256": "before the repair"})
+    run.permitted("check", "SYN-EC1-small", [8000], new)
+    assert [n["folder"] for n in new.earlier()] == ["synthetic-a-before-1"]
+    write_json(new.root / "early-check.json", GO | {"run_sha256": "before the repair"})  # then the other folder is a copy
+    assert new.earlier() == []
+    write_json(new.root / "early-check.json", GO | {"given": "1999-01-01T00:00:00+00:00"})  # or a later set
+    assert new.earlier() == []
+
+
+def test_no_name_of_a_folder_gives_the_study_a_second_check(tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "frozen_code", lambda: code_hash())
+    fresh(tmp_path, "old-study"), fresh(tmp_path, "synthetic-full")
+    for name in ("study", "study2", "second"):
+        assert [n["folder"] for n in Results(tmp_path / name).earlier()] == ["old-study"]  # a rehearsal is no set of runs
+        with pytest.raises(SystemExit, match="in old-study"):
+            run.permitted("check", "EC1", [8000], Results(tmp_path / name))
+
+
+def test_a_finished_run_with_a_damaged_file_runs_again(tmp_path, monkeypatch, capsys):
+    store = fresh(tmp_path)
+    monkeypatch.setattr(run, "compute", fake({"core": {}}))
+    run.many("latency-0", SCENARIO, [1000, 1001], store.root)
+    path = store.sealed_path(SCENARIO, "latency-0", 1000) / "outcomes.json.gz"
+    path.write_bytes(bytes(len(path.read_bytes())))  # what a power failure can leave
+    assert run.many("latency-0", SCENARIO, [1000, 1001], store.root)["done"] == 1 and "has to give the same recording" in capsys.readouterr().out
+    old = store.attempts()
+    assert [(s["seed"], s["state"]) for s in old] == [(1000, "done")] and store.intact(store.status(SCENARIO, "latency-0", 1000))
+
+
+def test_the_second_detector_never_runs_on_the_processor(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(run, "frozen_code", lambda: code_hash())
+    study = fresh(tmp_path, "study")
+    monkeypatch.setattr(run, "has_card", lambda: False)
+    monkeypatch.setattr(run, "one", lambda *a: pytest.fail("no run without the card"))
+    assert run.many("detector-B2", "SC1", [1000], study.root) == {"done": 0, "failed": 0, "interrupted": 0}  # the others can go on
+    assert "left out" in capsys.readouterr().out and study.runs() == []
+    # the card is lost between two runs, or in the middle of one
+    stream, truth = run.load(SCENARIO)
+    monkeypatch.setattr(run, "load", lambda *a: (stream, truth)), monkeypatch.setattr(run, "same_data", lambda *a: None)
+    with pytest.raises(OSError, match="needs the graphics card"):
+        run.compute("detector-B2", "SC1", 1000)
+    run.right_processor("detector-B2", "SC1", ["cuda", "cuda"]), run.right_processor("primary", "SC1", ["cpu"]), run.right_processor("detector-B2", SCENARIO, ["cpu"])
+    for job, scenario, used in (("detector-B2", "SC1", ["cuda", "cpu"]), ("detector-B2", "SC1", ["cpu"]), ("primary", "SC1", ["cuda"]), ("detector-B2", SCENARIO, ["cuda", "cpu"])):
+        with pytest.raises(OSError):
+            run.right_processor(job, scenario, used)
+
+
+def test_a_damaged_stream_file_is_no_failure_of_the_run(monkeypatch):
+    """The stream files are archives with check sums: a flipped bit ends in an error of the archive."""
+    from zipfile import BadZipFile
+
+    from rulelayer import scenarios
+
+    for error in (BadZipFile("Bad CRC-32"), ValueError("cannot load"), EOFError("no data left"), KeyError("x")):
+        def damaged(*a, e=error):
+            raise e
+
+        monkeypatch.setattr(scenarios, "load", damaged)
+        with pytest.raises(OSError, match="cannot be read") as e:
+            run.compute("primary", "SC1", 1000)
+        assert run.from_outside(e.value)
 
 
 def test_other_versions_and_further_streams_run_all_confirmatory_arms(tmp_path):

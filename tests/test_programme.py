@@ -39,7 +39,7 @@ def study(tmp_path_factory):
         assert note["verdict"] == "no verdict"  # 3 of 40 seeds
         with pytest.raises(SystemExit, match="the owner decide"):
             programme.run_everything(store, 1, 3)
-        write_json(store.root / "early-check.json", note | {"owner_decision": "a test"})
+        programme.decide(store, "a test")
         programme.run_everything(store, 1, 3)
         yield store
 
@@ -291,7 +291,7 @@ def test_verdict_and_seed_numbers_are_computed_again(copy):
     early, numbers = copy.note("early-check"), copy.note("seed-numbers")
     write_json(copy.root / "early-check.json", early | {"verdict": "go"})
     assert faults(copy) == {"the verdict of the early check follows from its runs": ["another verdict"]}
-    write_json(copy.root / "early-check.json", {k: v for k, v in early.items() if k != "owner_decision"})
+    write_json(copy.root / "early-check.json", {k: v for k, v in early.items() if k != "owner_decisions"})
     assert faults(copy) == {"the early check came first": ["no verdict, and no decision of the owner on record"]}
     write_json(copy.root / "early-check.json", early)
     write_json(copy.root / "seed-numbers.json", {SC: numbers[SC] | {"underpowered": not numbers[SC]["underpowered"]}})
@@ -332,16 +332,108 @@ def test_scenarios_may_be_amended_after_a_no_go(copy, monkeypatch):
             write_json(copy.status_path(s["scenario"], "check", s["seed"]), s | {"run_sha256": "before", "code_sha256": "before the amendment"})
     checked = [s for s in copy.runs() if s["job"] == "check"]
     monkeypatch.setattr(programme, "_verdict", lambda *a: "no-go")
-    amended = early | {"verdict": "no-go", "run_sha256": "before", "code_sha256": "before the amendment", "sealed_sha256": programme._sum(sorted(checked, key=lambda s: s["seed"]))}
+    said = early["owner_decisions"][0] | {"on_verdicts": ["no-go"], "scenarios_amended": True, "text": "SC8 is added."}
+    amended = {k: v for k, v in early.items() if k != "owner_decisions"} | {
+        "verdict": "no-go", "run_sha256": "before", "code_sha256": "before the amendment", "sealed_sha256": programme._sum(sorted(checked, key=lambda s: s["seed"]))}  # fmt: skip
     write_json(copy.root / "early-check.json", amended)
+    assert "the runs were made by more than one version of the code" in faults(copy)[SOUND]
+    with pytest.raises(SystemExit, match="record it: programme decide"):  # the flag was forgotten
+        programme.decide(copy, "SC8 is added.")
+    programme.decide(copy, "SC8 is added.", scenarios_amended=True)
+    programme.decide(copy, "It is reported as exploratory.")  # a remark takes nothing back
     assert faults(copy) == {}
     programme.analyse_all(copy)
     text = (copy.root / "claims.md").read_text("utf-8")
     assert "After its verdict the scenarios were amended, with knowledge of its values." in text and "The runs were made by" not in text
-    # not without the decision, not after a "go", and not if the note names another version
-    for change in ({"owner_decision": None}, {"verdict": "go"}, {"run_sha256": "another"}):
-        write_json(copy.root / "early-check.json", amended | change)
+    assert "on the verdict no-go: SC8 is added." in text and "on the verdict no-go: It is reported as exploratory." in text
+    # not without this decision, not after a "go", not if the note names another version, not after a later repair
+    for change in ({"owner_decisions": []}, {"owner_decisions": [said | {"scenarios_amended": False}]}, {"verdict": "go"}, {"run_sha256": "another"},
+                   {"owner_decisions": [said | {"run_sha256": "the amended program, repaired since"}]}):  # fmt: skip
+        write_json(copy.root / "early-check.json", amended | {"owner_decisions": [said]} | change)
         assert "the runs were made by more than one version of the code" in faults(copy)[SOUND]
+
+
+def test_what_the_owner_can_decide(copy, monkeypatch):
+    early = copy.note("early-check")
+    refused = lambda *a, **k: pytest.raises(SystemExit, programme.decide, copy, *a, **k)
+    refused(""), refused("x", scenarios_amended=True)  # no words; no no-go
+    write_json(copy.root / "early-check.json", early | {"verdict": "go"})
+    refused("x")
+    write_json(copy.root / "early-check.json", early | {"verdict": "no-go"})
+    refused("x", scenarios_amended=True)  # the program is still the one that ran the check
+    assert "no-go" in programme.decide(copy, "as it is")["on_verdicts"]
+    monkeypatch.setattr(programme, "run_hash", lambda: "repaired after runs of the study")
+    refused("x", scenarios_amended=True)
+    assert [d["text"] for d in copy.note("early-check")["owner_decisions"]] == ["a test", "as it is"]
+
+
+def test_a_note_never_bears_the_name_of_another_program(copy, monkeypatch):
+    """The program is exchanged on the disk while an old process is still at work."""
+    before = copy.note("seed-numbers")
+    monkeypatch.setattr(programme, "unchanged", lambda *a: False), monkeypatch.setattr(programme, "code_hash", lambda: "new on the disk")
+    for step in (lambda: programme.seed_numbers(copy, 3), lambda: programme.verify(copy), lambda: programme.decide(copy, "x")):
+        with pytest.raises(SystemExit, match="start it again"):
+            step()
+    assert copy.note("seed-numbers") == before and not copy.note("verification")["passed"]
+
+
+def test_an_earlier_set_of_runs_is_named_with_its_verdict(copy):
+    assert faults(copy) == {}
+    old = copy.note("early-check") | {"verdict": "go", "run_sha256": "with the error", "code_sha256": "0123456789"}
+    said = {"on_verdicts": ["no-go"], "scenarios_amended": True, "text": "SC8 is added", "given": "2026-12-26"}
+    old |= {"verdict": "no-go", "given": "2026-12-25T01:00:00", "owner_decisions": [said]}
+    write_json(copy.root.with_name(copy.root.name + "-before-1") / "early-check.json", old)
+    programme.analyse_all(copy)
+    text = (copy.root / "claims.md").read_text("utf-8")
+    assert "An earlier set of runs is kept in synthetic-small-before-1. Its early check, run by the program 01234567, gave the verdict no-go." in text
+    # every report says that scenarios were amended with knowledge of the values (10.1), also after a repair
+    assert "After that verdict the scenarios were amended, with knowledge of its values." in text and "on the verdict no-go: SC8 is added." in text
+
+
+def test_a_report_never_bears_the_name_of_another_program(copy, monkeypatch):
+    assert faults(copy) == {}
+    programme.analyse_all(copy)
+    before = (copy.root / "claims.md").read_text("utf-8")
+    monkeypatch.setattr(programme, "unchanged", lambda *a: False)
+    with pytest.raises(SystemExit, match="start it again"):
+        programme.analyse_all(copy)
+    assert (copy.root / "claims.md").read_text("utf-8") == before and not list(copy.root.glob("earlier-*"))
+
+
+def test_a_damaged_run_may_be_repeated_if_the_detector_does_the_same(copy):
+    path, now = copy.status_path(SC, "primary", 4002), copy.status(SC, "primary", 4002)
+    write_json(path.with_name("attempt-1-4002.json"), now)
+    assert faults(copy) == {}
+    programme.analyse_all(copy)
+    assert "Finished runs repeated because their files had been damaged on the disk: 1. The detector did the same again." in (copy.root / "claims.md").read_text("utf-8")
+    write_json(path.with_name("attempt-1-4002.json"), now | {"phase_a_sha256": "another"})
+    assert faults(copy) == {"nothing but interrupted runs was set aside": [f"{SC} primary 4002: done"]}
+
+
+def test_a_night_with_an_interruption_goes_on_by_itself(copy, monkeypatch):
+    """One of the first seeds is interrupted: the other scenarios go on, it runs again, and then gets its number."""
+    path, now, calls = copy.status_path(SC, "primary", 4001), copy.status(SC, "primary", 4001), []
+    write_json(path, now | {"state": "interrupted"})
+    (copy.root / "seed-numbers.json").unlink()
+
+    def many(job, scenario, seeds, root, workers):
+        s = copy.status(scenario, job, 4001) if (scenario, job) == (SC, "primary") else None
+        again = bool(s) and s["state"] == "interrupted" and len(calls) > 0
+        calls.append((scenario, job))
+        if again:
+            write_json(path, now)
+        return {"done": int(again), "failed": 0, "interrupted": int(bool(s) and s["state"] == "interrupted" and not again)}
+
+    monkeypatch.setattr(programme, "many", many)
+    programme.run_everything(copy, 1, 3)
+    assert copy.note("seed-numbers")[SC]["n_final"] == 3 and faults(copy) == {}
+
+
+def test_a_stray_word_on_the_command_line_is_refused(monkeypatch):
+    monkeypatch.setattr(programme, "run_everything", lambda *a: pytest.fail("the wrong folder"))
+    for line in (["run", "synthetic-rehearsal"], ["run", "--amended"]):
+        with pytest.raises(SystemExit):
+            programme.main(line)
 
 
 def test_a_corrected_seed_rule_never_loses_a_run(copy, monkeypatch):
@@ -354,7 +446,13 @@ def test_a_corrected_seed_rule_never_loses_a_run(copy, monkeypatch):
     kept = programme.seed_numbers(copy, 3)[SC]
     assert (kept["n_final"], kept["by the corrected rule"], kept["earlier"]) == (3, 2, note[SC]) and faults(copy) == {}
     programme.analyse_all(copy)
-    assert f"{SC}: the corrected rule asks for 2 seeds, the earlier one for 3; 3 were run." in (copy.root / "claims.md").read_text("utf-8")
+    said = f"{SC}: the seed rule was corrected. Its versions asked, one after the other, for 3, 2 seeds; 3 were run."
+    assert said in (copy.root / "claims.md").read_text("utf-8")
+    monkeypatch.setattr(programme, "code_hash", lambda: "one more word corrected")  # the sentence must not get lost
+    programme.seed_numbers(copy, 3)
+    assert faults(copy) == {}
+    programme.analyse_all(copy)
+    assert "for 3, 2, 2 seeds; 3 were run." in (copy.root / "claims.md").read_text("utf-8")
     write_json(copy.root / "seed-numbers.json", {SC: kept | {"n_final": 4}})
     assert "the numbers of seeds follow the rule" in faults(copy)  # nobody may add seeds in this way
     write_json(copy.root / "seed-numbers.json", note)
@@ -368,11 +466,19 @@ def test_a_corrected_verdict_needs_the_decision_of_the_owner(copy, monkeypatch):
     monkeypatch.setattr(programme, "_verdict", lambda *a: "go")
     assert faults(copy) == {"the verdict of the early check follows from its runs": ["another verdict"]}  # the same program cannot say two things
     monkeypatch.setattr(programme, "code_hash", lambda: "corrected-later")
+    # the decision on the first verdict does not cover the second one, and it is asked for before more is run
+    assert faults(copy) == {"the verdict of the early check follows from its runs": ["another verdict"]}
+    with pytest.raises(SystemExit, match="first the owner decides"):
+        programme.run_everything(copy, 1, 3)
+    assert programme.decide(copy, "The runs go on")["on_verdicts"] == ["go", "no verdict"]
+    assert faults(copy) == {}
+    # corrected before the owner had decided anything: one decision covers both
+    write_json(copy.root / "early-check.json", {k: v for k, v in early.items() if k != "owner_decisions"})
+    programme.decide(copy, "The runs go on")
     assert faults(copy) == {}
     programme.analyse_all(copy)
-    assert "The corrected program gives the early check the verdict go in the place of no verdict." in (copy.root / "claims.md").read_text("utf-8")
-    write_json(copy.root / "early-check.json", {k: v for k, v in early.items() if k != "owner_decision"})
-    assert "the verdict of the early check follows from its runs" in faults(copy)
+    text = (copy.root / "claims.md").read_text("utf-8")
+    assert "The corrected program gives the early check the verdict go in the place of no verdict." in text and "on the verdict no verdict and the corrected verdict go: The runs go on." in text
 
 
 def test_a_failed_run_that_was_replaced_is_found(copy):

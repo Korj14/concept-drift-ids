@@ -690,3 +690,23 @@ The decisions in force, newest last. Each records its date, who decided, and why
 | What every run checks before it computes | The hash of the stream, the boundary and the labels of the evaluator, against that list | The hash of the stream does not cover the file with the boundary |
 | What the verification notices in addition | Two seeds with the same outcomes; one detector on two kinds of processor; a program that was changed on the disk while a run was under way | Each could have passed |
 | Second detector without a graphics card | The run is refused, not carried out on the processor | The numbers differ slightly between the two |
+
+## 25 December 2026 — Stage 3: what a ninth and a tenth reading of the code settled
+
+- **Decided by:** Claude, on the owner's delegation. Another Claude agent read only the corrections of the eighth reading. Four of its eight points could have cost runs or blocked the results. All are corrected, each with a test. No change of the protocol.
+
+| Question | Settled | Why |
+|---|---|---|
+| An early check made by another version of the part that makes the runs (§9, §10.1) | No run of the study starts on it. The folder of the earlier runs is renamed and kept, and everything begins anew, the check first. The report names the earlier set and its verdict | Before, this was noticed only when all runs had been made |
+| The same program in another folder (§10.1) | It gets no second check, whatever the name of the folder | A new folder must not be a way to a second verdict |
+| How the owner's decision on a verdict is recorded (§10.1) | With its words, the verdict it is about, the program that goes on, and whether scenarios were amended. The report quotes it. A decision covers the verdicts that were known when it was made, and no later one | Before, one word on record covered everything that came later, also a repair that was no amendment |
+| An error found after an amendment | A repair like any other: all runs are repeated, the check included | The check would otherwise come from a program with the error |
+| Second detector, if the graphics card is lost on the way (§6) | The run counts as interrupted. Without a card, these runs are left out and the others go on | PyTorch goes on with the processor and says nothing. The verification would then have refused all results |
+| A stream file that cannot be read (§8.6) | An interruption: the run starts again when the file is right | It is no failure of the seed |
+| A program that is exchanged on the disk while an older one is at work | The older one writes no verdict, no number of seeds, no verification and no report | The note would bear the name of a program that did not make it |
+
+| An amendment of the scenarios, and later a repair (§10.1) | The report on the new set of runs still says that scenarios were amended with knowledge of the values | §10.1 asks for it in every report |
+| A finished run whose files are damaged on the disk | It runs again with the same seed and code. The verification accepts it only if the detector did exactly the same again. The damaged files and their record are kept | Nothing is drawn anew. Without this, one damaged file would have stopped the whole programme |
+
+- **A tenth reading,** of these corrections, found one more dead end: a verdict that is corrected before the owner has decided. It is closed, and the table above gives the state after it.
+- **Stopping rule for these readings:** the code is frozen after the first reading that finds nothing that could block or falsify a result.

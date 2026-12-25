@@ -8,7 +8,7 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stages 1 to 4 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.4: version 1.0 with four dated amendments), without review by an independent person: the owner decided that the study does without one. The code is written, tested on made-up traffic and frozen, and the data are audited. The computing plan is recorded, and the early check says *go*. Stage 5, the experiments, has begun on 25 December. All values are sealed, and there is no result.**
+**Stages 1 to 4 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.4: version 1.0 with four dated amendments), without review by an independent person: the owner decided that the study does without one. The code is written, tested on made-up traffic and frozen, and the data are audited. The computing plan is recorded, and the early check says *go*. Stage 5, the experiments, began on 25 December. Its processor part, 860 runs, ended the same day without a failed run; the 70 runs on the graphics card are under way. All values are sealed, and there is no result.**
 
 **A preprint is written.** On 25 December the owner asked for one before the experiments start, to put the idea on record. It describes the problem, the design, the benchmark and the verified program, and says that the outcomes follow in a separate report: [`preprint/`](../preprint/README.md). It is public in this repository. It is not on arXiv or Zenodo yet; only the owner can submit it (loose end L34). Stage 5 runs one thing at a time, by the owner's decision of the same day.
 
@@ -107,9 +107,9 @@ One run at a time: first the processor part, then the graphics part (decision lo
 | Step | State | Proof |
 |---|---|---|
 | 5.1 Checks before the first run: program, libraries, all 46 streams | **Done**, 25 December 2026. Nothing found | Decision log, "Stage 5: the experiments start" |
-| 5.2 Processor part: 860 runs, and more if the seed-number rule asks for them; about 26 to 57 hours | **Under way** | Records in `outputs/study/status/` (not in Git) |
-| 5.3 Numbers of seeds fixed by the rule (protocol §8.5) | Not started. The program does this itself after the first 40 seeds of each scenario | – |
-| 5.4 Graphics part: 70 runs with the second detector, about 15 hours | Not started | – |
+| 5.2 Processor part: 860 runs | **Done**, 25 December 2026, in just under 11 hours. All 860 ended; none failed, none was interrupted, and no arm failed in any of them | Records in `outputs/study/status/` (not in Git); decision log, "Stage 5: the processor part has ended" |
+| 5.3 Numbers of seeds fixed by the rule (protocol §8.5) | **Done**, 25 December 2026, by the program: 40 in each of the seven scenarios, none labelled underpowered. So no further runs are added | The same entry; `private/seed-numbers.json` |
+| 5.4 Graphics part: 70 runs with the second detector, about 15 hours | **Under way** since 25 December 2026 | Records in `outputs/study/status/` (not in Git) |
 | 5.5 All runs ended; states and counts recorded | Not started | – |
 
 ## Stages 6 and 7 — not started

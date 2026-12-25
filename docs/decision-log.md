@@ -782,3 +782,13 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Planned:** 1,010 runs, of which 80 ended with the early check. That leaves 860 on the processor and 70 on the graphics card. The rule of protocol §8.5 may add up to 560 on the processor.
 - **How it is run:** `rulelayer.programme run --part processor --workers 1`, and after it `--part graphics`. The program may be stopped and started again: a run that was cut off is repeated with the same seed, and a run that has ended is never repeated.
 - **What is looked at meanwhile:** the state of each run (done, failed, interrupted), computing time, memory and temperature. No outcome.
+
+## 25 December 2026 — Stage 5: the processor part has ended
+
+- **Decided by:** the program, by the rule of protocol §8.5. Nobody has seen an outcome.
+- **Runs:** 860 planned, 860 ended, from about 05:35 to 16:17 UTC, one at a time. None failed, none was interrupted, and no arm failed in any run. With the early check, 940 of the 1,010 runs are made.
+- **Numbers of seeds:** 40 in each of the seven scenarios, which is the smallest number the rule allows. No scenario is labelled underpowered. No further runs are added.
+- **What these numbers give away:** a little about H3, namely that the differences from seed to seed are small enough for 40 seeds. Protocol §8.5 (step 5) accepts this in advance. It is not a result, and the direction and size of any effect are not known.
+- **Computing time:** just under 11 hours, where the plan expected about 26 for one run after another.
+- **What follows:** the 70 runs with the second detector on the graphics card, alone. Nothing in the design or the program changes.
+- **Proof:** `outputs/study/seed-numbers.json`, SHA-256 `a058dd390e45769c3de59d73efbbe789fc4d1b10c209fa04c329a368578c9c31`, copied to `private/seed-numbers.json`. It holds only the numbers, the label, the time and the hash of the program.

@@ -431,6 +431,31 @@ def test_a_damaged_run_of_the_early_check_is_repeated_after_the_verdict(copy, mo
     assert faults(copy) == {"the early check came first": ["its sealed files are not those of the verdict"]}
 
 
+def test_a_lost_record_of_the_early_check_is_made_again(copy):
+    copy.status_path(EC, "check", 8001).unlink()
+    assert faults(copy)["every planned run has a record"] == [f"{EC} check: 1 of 3 missing"]
+    programme.run_everything(copy, 1, 3)
+    assert faults(copy) == {} and [(s["seed"], s["state"]) for s in copy.attempts()] == [(8001, "interrupted")]
+
+
+def test_a_repetition_of_the_check_before_its_verdict_is_not_called_damage(copy):
+    for seed, change in ((8001, {}), (8002, {"state": "failed", "error": "an error since corrected"})):
+        s = copy.status(EC, "check", seed)
+        write_json(copy.status_path(EC, "check", seed).with_name(f"attempt-1-{seed}.json"), s | change | {"files": {"outcomes.json.gz": "other"}})
+    assert faults(copy) == {}
+    programme.analyse_all(copy)
+    text = (copy.root / "claims.md").read_text("utf-8")
+    assert "set aside and run again before it gave its verdict: 2, of which 1 had failed." in text and "damaged on the disk" not in text
+
+
+def test_a_repeated_run_must_fail_where_it_failed_before(copy):
+    s = copy.status(SC, "primary", 4001)
+    write_json(copy.status_path(SC, "primary", 4001).with_name("attempt-1-4001.json"), s)
+    assert faults(copy) == {}
+    write_json(copy.status_path(SC, "primary", 4001).with_name("attempt-1-4001.json"), s | {"arms_failed": {"core/F": "an error"}})
+    assert faults(copy) == {"nothing but interrupted runs was set aside": [f"{SC} primary 4001: done"]}
+
+
 def test_the_check_comes_before_the_runs_of_the_study(copy):
     (copy.root / "early-check.json").unlink()
     with pytest.raises(SystemExit, match="holds runs of the study already"):

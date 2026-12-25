@@ -275,6 +275,10 @@ def run_everything(store, workers, n_max=MAX_SEEDS, part="all"):
     part may run beside the others ("graphics" and "processor")."""
     early = store.note("early-check")
     for r in CHECK if early and part != "graphics" else ():  # a run of the check that was damaged on the disk since then
+        for lost in (store.status_path(names(store)[r], "check", key.split("/")[1]) for key in early["runs"] if key.startswith(names(store)[r] + "/")):
+            if not lost.exists():  # its record is gone. An empty one counts as damaged, and the run is repeated
+                lost.parent.mkdir(parents=True, exist_ok=True)
+                lost.touch()
         if hurt := [s["seed"] for s in store.runs(names(store)[r], "check") if store.to_repeat(s)]:
             if amended(early):
                 raise SystemExit(f"{names(store)[r]}: files damaged in the runs {hurt}. Only the program before the amendment can repeat them: rulelayer.run check")
@@ -396,9 +400,10 @@ def _streams(store, scenario, jobs) -> list:
 
 
 def _same_again(store, old) -> bool:
-    """A finished run whose files were damaged on the disk was repeated, and the detector did the same again."""
+    """A finished run whose files were damaged on the disk was repeated, and the detector did the same again.
+    An arm that had failed has to fail again: otherwise a failed run would have been replaced (8.6)."""
     now = store.status(old["scenario"], old["job"], old["seed"])
-    return old["state"] == "done" and bool(now) and now["state"] == "done" and _made(now) == _made(old)
+    return old["state"] == "done" and bool(now) and now["state"] == "done" and _made(now) == _made(old) and set(now["arms_failed"]) == set(old["arms_failed"])
 
 
 def verify(store) -> dict:
@@ -623,7 +628,11 @@ def _history(store, record) -> list:
             out.append("After that verdict the scenarios were amended, with knowledge of its values.")
     for note in [*sets, store.note("early-check")]:
         out += [f"The owner decided on {d['given'][:10]}, on the verdict {' and the corrected verdict '.join(sorted(d['on_verdicts'], key=lambda v: v != note['verdict']))}: {d['text'].rstrip('.')}." for d in note.get("owner_decisions", ())]
-    if again := sum(s["state"] == "done" for s in record["set_aside"]):
+    aside, of_verdict = store.attempts(), {x[0] for x in store.note("early-check")["runs"].values()}
+    before = [s for s in aside if s["job"] == "check" and s["state"] != "interrupted" and _sum([s]) not in of_verdict]
+    if before:
+        out.append(f"Runs of the early check that were set aside and run again before it gave its verdict: {len(before)}, of which {sum(s['state'] == 'failed' for s in before)} had failed.")
+    if again := sum(s["state"] == "done" for s in aside) - sum(s["state"] == "done" for s in before):
         out.append(f"Finished runs repeated because their files had been damaged on the disk: {again}. The detector did the same again.")
     for s, x in sorted((store.note("seed-numbers") or {}).items()):
         n, asked = x["n_final"], []  # what each version of the rule asked for, the first one first

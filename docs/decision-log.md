@@ -792,3 +792,11 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Computing time:** just under 11 hours, where the plan expected about 26 for one run after another.
 - **What follows:** the 70 runs with the second detector on the graphics card, alone. Nothing in the design or the program changes.
 - **Proof:** `outputs/study/seed-numbers.json`, SHA-256 `a058dd390e45769c3de59d73efbbe789fc4d1b10c209fa04c329a368578c9c31`, copied to `private/seed-numbers.json`. It holds only the numbers, the label, the time and the hash of the program.
+
+## 25 December 2026 — Stage 5: a pause when the computer gets too hot
+
+- **Decided by:** the owner asked for it; the limits are Claude's choice.
+- **What:** two small helpers beside the study, not in Git (`outputs/run-on-mains.py`, `outputs/heat-guard.py`). The first lets the graphics part run only on mains power. The second freezes the run if the graphics card is above 90 °C or the processor above 95 °C for 30 seconds, or at once at 95 °C and 100 °C. It goes on when the card is at 70 °C and the processor at 75 °C, after three minutes at the earliest. The makers' limits are higher: the card slows itself down at 97 °C and switches off at 100 °C, and the processor is rated up to 105 °C.
+- **Effect on results: none on any prediction or score.** A frozen run goes on where it stood. In a test, a small training on the graphics card was frozen four times and ended with exactly the same weights as without a pause.
+- **Effect on the measured times:** the wall-clock time of a frozen run includes the pause; its processor time does not. Every pause is logged (`outputs/stage5-heat.log`), and the write-up says so where it reports wall-clock times of the second detector.
+- **Unchanged:** the design, the protocol, the frozen program and its settings.

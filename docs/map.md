@@ -13,7 +13,7 @@
 - **Main outcome:** MCC after the change. 40 to 120 seeds per scenario. What may be claimed for each pattern of results is fixed in advance (protocol §8.7).
 - **Known and conceded:** drift-triggered updates, evolving rules, versioned rules, and trigger against schedule for *models*. None of these is claimed as new.
 - **Expected:** stale rules cost something; trigger and schedule come out about equal. A null result is reported as such.
-- **No detector has been trained on real data, and there is no result.** The code is written, tested on made-up traffic and frozen (Stage 3).
+- **There is no result yet.** The code is frozen (Stage 3). Detectors have run on real data only for the early check, which says *go* (Stage 4); its values are sealed.
 
 ## 2. What to read for which task
 
@@ -33,7 +33,7 @@
 |---|---|
 | The specification, frozen; it changes only by a dated amendment | [`study-protocol.md`](study-protocol.md), Git tag `design-v1.4` |
 | The governing gap, questions and kill conditions, with Amendments 1–10 | [`research-gap.md`](research-gap.md) |
-| The thesis: introduction, review, problem, solution, implementation. Chapters 6–8 are written with Stages 4–7 | [`thesis/`](../thesis/00-front-matter.md) |
+| The thesis: introduction, review, problem, solution, implementation, and the start of the results. The rest is written with Stages 5–7 | [`thesis/`](../thesis/00-front-matter.md) |
 | The code (frozen, tag `code-v1.0`), its tests and the pinned versions | [`rulelayer/`](../rulelayer/), [`tests/`](../tests/), [`requirements.txt`](../requirements.txt) |
 | Counts and hashes of the scenario streams | [`rulelayer/manifest.json`](../rulelayer/manifest.json); the streams themselves are in `data/streams/` |
 | Charts of the thesis, and the one script that draws them all | [`thesis/figures/`](../thesis/figures/make_figures.py) |
@@ -65,7 +65,7 @@
 | Lifecycle operator, four groups, fusion score | §3, §5.6 | All groups off equals F; all on equals M-drift; an effect without a group makes the test fail |
 | Rebuild arm M-reb | §3, §4 | Same clocks, evidence and candidates as M-drift; its only effect is `rebuilt`; an empty layer equals N |
 | Adaptive random forest (reference) | §4.1 | Same features, same label latency; library defaults |
-| Early check: streams EC1 and EC2, verdict code, sealing | §10.1 | Built in Stage 3, **run in Stage 4**. Gives out one word. Its error rates are simulated again |
+| Early check: streams EC1 and EC2, verdict code, sealing | §10.1 | Built in Stage 3, **run in Stage 4: *go***. Gives out one word. Its error rates are simulated again |
 | Factor modules: P2 rules, λ, accept-all, latency, horizon, B2 | §6 | None may be dropped |
 | Outcomes per window, region, rule and arm | §7 | Undefined scores follow the stated rules |
 | Tests, Holm, equivalence, synthesis, claim map | §8 | A null stream gives nulls; a planted effect is found |

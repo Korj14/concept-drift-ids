@@ -2,7 +2,7 @@
 
 **Author:** Mohammad Al-korj
 
-**Status:** working draft, 24 December 2026. Each chapter is written when the stage of work it reports is finished. Stages 1 to 3 (research definition, design, implementation) are finished, so Chapters 1 to 5 are written. The study protocol on which Chapter 4 rests is frozen, but has had no independent human review. The program is written, tested on made-up traffic and frozen. **No experiment has been run, and this draft reports no results.**
+**Status:** working draft, 25 December 2026. Each chapter is written when the stage of work it reports is finished. Stages 1 to 4 (research definition, design, implementation, computing plan and early check) are finished, so Chapters 1 to 5 and the start of Chapter 6 are written. The study protocol on which Chapter 4 rests is frozen, but has had no independent human review. The program is written, tested on made-up traffic and frozen. An early check on real traffic says that the experiments may start; its values are sealed. **The experiments have not been run, and this draft reports no results.**
 
 **Use of AI.** The text of this draft, the literature searches behind it, the design review panel and the program of the study were produced with an AI assistant (Claude) under the author's direction. The review has had no independent human check, and the citations were checked by the AI assistant, not by a person. That check covered whether each work found by the search exists as cited and whether it supports the passages citing it; one work (HOIDS, named in 4 passages) could not be read, and for a few others only a part or a later description could be read (see [References](references.md)).
 
@@ -52,7 +52,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | [Chapter 3 — Problem statement](03-problem-statement.md) | Written (Stage 1) |
 | [Chapter 4 — Proposed solution and methodology](04-proposed-solution.md) | Written (Stage 2), from the frozen protocol 1.4; not independently reviewed |
 | [Chapter 5 — Implementation and verification](05-implementation.md) | Written (Stage 3); tests on made-up traffic only, not independently reviewed |
-| Chapter 6 — Results | Not started (Stages 5–7) |
+| [Chapter 6 — Results](06-results.md) | Begun (Stage 4): computing plan and early check. No result yet (Stages 5–7) |
 | Chapter 7 — Discussion | Not started (Stage 7) |
 | Chapter 8 — Conclusion | Not started (Stage 7) |
 | [References](references.md) | Checked against sources; no work left without a record; one work, HOIDS, still unread |
@@ -70,7 +70,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | What is not known? | What stale rule authority costs, which maintenance operations recover the cost, whether a drift signal beats a schedule for rules, how the trade-off moves, and when rule authority helps | §3.3 |
 | How will it be answered? | By a controlled, paired experiment in which every rule-layer arm runs on the same detector history | Chapter 4 |
 | What would be a disappointing but valid answer? | That a schedule does as well as the drift signal, that maintenance recovers nothing, or that rules harm the detector | §3.7 |
-| What has been found so far? | **Nothing empirical. No experiment has been run** | Status, above |
+| What has been found so far? | **No result yet.** An early check found no reason to stop; its values are sealed | Status, above |
 
 **Figure 0.1 — How the chapters depend on each other**
 
@@ -88,9 +88,9 @@ flowchart TB
     classDef done fill:#e6f4ea,stroke:#137333,color:#202124
     classDef part fill:#fef7e0,stroke:#b06000,color:#202124
     classDef todo fill:#f1f3f4,stroke:#80868b,color:#202124
-    class C1,C2,C3 done
-    class C4 part
-    class C5,C6,C7,C8 todo
+    class C1,C2,C3,C4,C5 done
+    class C6 part
+    class C7,C8 todo
 ```
 
 *Green: written in draft. Yellow: written in full, from a design that no independent person has reviewed. Grey: not started.*
@@ -380,6 +380,13 @@ flowchart TB
   - [5.15 What the checks cannot exclude](05-implementation.md#515-what-the-checks-cannot-exclude)
   - [5.16 The freeze](05-implementation.md#516-the-freeze)
   - [5.17 Summary](05-implementation.md#517-summary)
+- [Chapter 6 — Results](06-results.md)
+  - [6.1 What is known at this point](06-results.md#61-what-is-known-at-this-point)
+  - [6.2 The computing plan](06-results.md#62-the-computing-plan)
+  - [6.3 The early check](06-results.md#63-the-early-check)
+    - [6.3.1 What was run](06-results.md#631-what-was-run)
+    - [6.3.2 The verdict](06-results.md#632-the-verdict)
+  - [6.4 What comes next](06-results.md#64-what-comes-next)
 - [References](references.md)
 - [Lists of tables and figures](lists-of-tables-and-figures.md)
 

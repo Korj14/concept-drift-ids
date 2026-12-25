@@ -32,7 +32,7 @@ Everything from Stages 1 to 3 that could not be closed, as of 25 December 2026. 
 
 | # | Item | What closes it | Who | Needed before |
 |---|---|---|---|---|
-| L23 | The abstract is provisional, Chapters 6–8 are unwritten, and Chapter 2 is long | Written with Stages 4–7; Chapter 2 is condensed at the end | Claude | Stage 7 |
+| L23 | The abstract is provisional, most of Chapter 6 and all of Chapters 7 and 8 are unwritten, and Chapter 2 is long | Written with Stages 5–7; Chapter 2 is condensed at the end | Claude | Stage 7 |
 
 ## Closed
 
@@ -41,7 +41,7 @@ Closed between 22 and 24 December 2026. The proof is in the commits "Close loose
 | # | Item | Result |
 |---|---|---|
 | L28 | Two comparisons that reviewers are likely to ask for | Closed on 24 December: the owner decided to add both. M-reb rebuilds the whole rule layer; an adaptive random forest is the outside reference (protocol 1.3, §§4, 4.1) |
-| L30 | No early check that an effect can appear | Closed on 24 December: the owner decided to add it. Protocol 1.3, §10.1. It is run in Stage 4 |
+| L30 | No early check that an effect can appear | Closed on 24 December: the owner decided to add it. Protocol 1.3, §10.1. Run on 25 December 2026: *go* |
 | – | Utsha et al. (2025), a relevant paper that the search missed | Read in full on 24 December. It meets no kill condition. The gap wording concedes what it does (gap, Amendment 9; thesis §2.7.4.4) |
 | L33 | One stream per scenario, one new attack, labels checked on ten seeds only, 42 tests without a common adjustment | Closed on 25 December, as far as the public data allow: protocol 1.4 (§§8.2–8.4, 11.5, 11.7, 11.8). What stays is stated there as a limit: SC1–SC4 have one stream each, and all attacks are staged |
 | L29 | APPRAISE (SC5) hardly changes over time | Closed on 24 December. LUFlow and CSE-CIC-IDS2018 were measured in full against a rule written first, and neither passed as a stream in natural order. SC5 stays as the calm case. SC6 and SC7, which repeat SC3 and SC4 on CSE-CIC-IDS2018, were added (protocol 1.2, §11.6). What remains is a stated limit: no natural stream with a large, lasting change |

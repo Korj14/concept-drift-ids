@@ -1,6 +1,6 @@
 # Chapter 1 — Introduction
 
-> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. This chapter states the motivation, the problem, the research questions and the intended contributions as they were adopted in Stage 1. It does not report any result, because no experiment has been run. Wherever a later stage could change a statement, the text says so. Numbers in worked examples are invented for illustration and are labelled as such.
+> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. This chapter states the motivation, the problem, the research questions and the intended contributions as they were adopted in Stage 1. It does not report any result. Wherever a later stage could change a statement, the text says so. Numbers in worked examples are invented for illustration and are labelled as such.
 
 **The chapter in brief.** Network intrusion detectors that learn from data are opaque, and the traffic they classify keeps changing. One practical answer to opacity is to let a small set of readable rules share decisions with the learned detector. One practical answer to change is to keep adapting that detector. This thesis is about what happens when both answers are used together: the detector moves, the rules may not, and the rules keep their share of the decision. The chapter explains why this matters (§§1.1–1.5), why existing research does not settle it (§1.6), and what the thesis asks, covers, contributes and declines to claim (§§1.7–1.12).
 
@@ -776,7 +776,7 @@ The wider point concerns maintenance as such. Sculley et al. (2015) argued that 
 | 3 Problem statement | The exact gap, decomposed and formalised | **Written (Stage 1)** |
 | 4 Proposed solution | The study design that answers the research questions | **Written in full (Stage 2)**, from the frozen protocol 1.4; not independently reviewed |
 | 5 Implementation and verification | The program, the audit of the data, and the tests on made-up traffic | **Written (Stage 3)**; not independently reviewed |
-| 6 Results | The pre-registered analyses | Not started (Stages 5–7) |
+| 6 Results | The computing plan, the early check, and the pre-registered analyses | **Begun (Stage 4)**; no result yet (Stages 5–7) |
 | 7 Discussion | Interpretation, threats to validity, implications | Not started (Stage 7) |
 | 8 Conclusion | Answers to RQ1–RQ5, limitations, future work | Not started (Stage 7) |
 | References | All works cited, with their verification status | **Started** |

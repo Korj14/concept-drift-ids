@@ -748,3 +748,12 @@ The decisions in force, newest last. Each records its date, who decided, and why
   - EC1 and EC2 equal the frozen list: fingerprint, boundary and labels. Each has 200,000 different rows with no missing value, 10% attacks in every part, and none of the new kind in the stream before the boundary. After it, HTTPS makes up 25% of the benign rows in EC1, and FTP-Patator 25% of the attacks in EC2.
   - Neither shares a row with the other or with SC1–SC4.
   - No earlier run on real data exists (`outputs/study` is absent), and the clock of the computer agrees with that of GitHub.
+
+## 25 December 2026 — Stage 4: the early check says go
+
+- **Decided by:** the program, by the rule of protocol §10.1. Nobody has seen a value.
+- **Verdict: go.** Given at 04:49:02 UTC, after 80 runs on EC1 and EC2 (seeds 8000–8039 and 9000–9039). None failed, none was interrupted. The computing plan had been committed before the first run.
+- **What it means:** in at least one of the two streams, the rules took part in the decisions, and the effect of stale rules on detection is not shown to be smaller than 0.03 MCC. The size and the direction are not known, and an effect is not proved.
+- **What follows:** nothing in the design changes. Stage 5 may start. The check is not repeated.
+- **Proof:** SHA-256 over the sealed files `c1ad17575c5030a9f1fd4e31e87ca87e904084c18e49848b25e7aa65f98cc6a6`. The note with the fingerprints of all runs (SHA-256 `fbabb7f18b115785a2999901598ef13e4d5c817a1343f8f8dc9bd164fabd5932`) is copied to `private/early-check.json`. It holds no value.
+- **Stage 4 is complete.** Its part of the thesis is written: [Chapter 6](../thesis/06-results.md), §§6.1–6.3.

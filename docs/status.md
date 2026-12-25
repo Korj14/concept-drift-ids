@@ -8,7 +8,7 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stages 1, 2 and 3 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.4: version 1.0 with four dated amendments), without review by an independent person: the owner decided that the study does without one. The code is written, tested on made-up traffic and frozen, and the data are audited. Stage 4 has begun: the computing plan is recorded, and the early check comes next. No detector has been trained on real data, and there is no result.**
+**Stages 1 to 4 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.4: version 1.0 with four dated amendments), without review by an independent person: the owner decided that the study does without one. The code is written, tested on made-up traffic and frozen, and the data are audited. The computing plan is recorded, and the early check says *go*. The next step is Stage 5: the experiments. So far detectors have run on real data only for the early check. Its values are sealed, and there is no result.**
 
 **The datasets, once more.** On 24 December the owner asked whether every criticism of the datasets and the statistics had a real answer. It had not. No better public dataset was found. The study therefore takes more from the ones it has: SC5, SC6 and SC7 are repeated on 24 further streams, SC4 and SC7 with nine other new attacks, and the analysis on corrected labels covers every hypothesis (protocol 1.4). What stays open: SC1–SC4 rest on one stream each, because CIC-IDS2017 holds too few rows, and all attacks were staged by the makers of the datasets.
 
@@ -19,7 +19,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 1. Research definition | Title, literature review, research gap and questions, scope | **Complete** (with the open literature items below) |
 | 2. Design | A complete, frozen study protocol and scenario specifications | **Complete**, frozen 22 December 2026; amended the same day and on 24 and 25 December |
 | 3. Implementation | Code, tested on synthetic data | **Complete**, 25 December 2026; code frozen |
-| 4. Compute planning and early check | A compute budget from synthetic timing; then a go or no-go from the early check (protocol §10.1) | **In progress**, since 25 December 2026 |
+| 4. Compute planning and early check | A compute budget from synthetic timing; then a go or no-go from the early check (protocol §10.1) | **Complete**, 25 December 2026; verdict *go* |
 | 5. Experiments | All runs recorded | Not started |
 | 6. Verification | Integrity and completeness checked before outcomes are read | Not started |
 | 7. Analysis and write-up | Results and manuscript | Not started |
@@ -61,7 +61,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 2.3c More evidence from the same datasets, for the criticisms still open | **Done**, 25 December 2026, asked for by the owner on 24 December | [`study-protocol.md`](study-protocol.md) §§8.2–8.4, 11.5, 11.7, 11.8 (version 1.4); [`design-review.md`](design-review.md), Parts 1 and 2; decision log |
 | 2.4 Independent review of the design | **Dropped** by the owner, 23 December 2026. Not done | Decision log. The checks made by Claude agents are in [`design-review.md`](design-review.md); they are not an independent review |
 | 2.5 Design frozen, with a recorded hash | **Done**, 22 December 2026 | Decision log, entries "Design frozen" and "Changes after Round 7"; Git tags `design-v1.0`, `design-v1.1`, `design-v1.2`, `design-v1.3` and `design-v1.4` |
-| 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026; read and accepted by the owner, 23 December 2026. Expanded on 24 and 25 December 2026 to show the whole design of protocol 1.4, with three new sections (§§4.3.5, 4.9.6 and 4.13.2); the owner has not read this part. With Chapter 5, the thesis has 424 tables and 372 figures | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
+| 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026; read and accepted by the owner, 23 December 2026. Expanded on 24 and 25 December 2026 to show the whole design of protocol 1.4, with three new sections (§§4.3.5, 4.9.6 and 4.13.2); the owner has not read this part. With Chapters 5 and 6, the thesis has 428 tables and 373 figures | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
 
 ## Stage 3: Implementation — complete
 
@@ -86,15 +86,17 @@ The code is in [`rulelayer/`](../rulelayer/), its tests in [`tests/`](../tests/)
 - No independent person has read the code. Program and tests were written by one AI assistant, and the cold readings were made by agents of the same kind.
 - Tests on made-up traffic show that the program follows the protocol. They do not show what will happen on real traffic.
 
-## Stage 4: Compute planning and early check — in progress
+## Stage 4: Compute planning and early check — complete
 
 | Step | State | Proof |
 |---|---|---|
 | 4.1 Computing plan, before any run on real data | **Done**, 25 December 2026. Feasible without cuts: about 9 processor hours with three runs side by side, and 15 on the graphics card; 19 and 15 if every scenario needs 120 seeds | Decision log, "Stage 4: the computing plan" |
 | 4.2 Checks before the first run: program, libraries, the two streams, no earlier run | **Done**, 25 December 2026. Nothing found | The same entry |
-| 4.3 Early check: 80 runs on EC1 and EC2 | Not started | |
-| 4.4 Verdict | Not started | |
-| 4.5 Part of the thesis | Not started | |
+| 4.3 Early check: 80 runs on EC1 and EC2 | **Done**, 25 December 2026. 80 ended, none failed or interrupted | Records in `outputs/study/status/` (not in Git); their fingerprints in `private/early-check.json` |
+| 4.4 Verdict | **Done**, 25 December 2026: ***go*** | Decision log, "Stage 4: the early check says go" |
+| 4.5 Part of the thesis | **Done**, 25 December 2026; not read by the owner yet | [Chapter 6](../thesis/06-results.md), §§6.1–6.3 |
+
+**What the *go* does not mean:** it does not prove that stale rules change detection, and it says nothing about size, direction or maintenance.
 
 ## Stages 5–7 — not started
 

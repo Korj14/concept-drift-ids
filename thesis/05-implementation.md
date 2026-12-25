@@ -1,6 +1,6 @@
 # Chapter 5 — Implementation and verification
 
-> **Manuscript status.** Written on 24 and 25 December 2026, at the close of Stage 3 (implementation). It describes the program that carries out the design of Chapter 4, and how it was checked. **It holds no result of the study.** Every number in it is one of four things, and each table or figure says which: a count of raw data rows, a setting, a measurement on **made-up traffic**, or a simulation with invented numbers. No detector has been trained on real traffic, no rule has been made from it, and no score has been computed on it. The program was written and tested by an AI assistant (Claude) under the author's direction. Twelve cold readings by other AI agents compared it with the protocol. No independent person has reviewed it.
+> **Manuscript status.** Written on 24 and 25 December 2026, at the close of Stage 3 (implementation). It describes the program that carries out the design of Chapter 4, and how it was checked. **It holds no result of the study.** Every number in it is one of four things, and each table or figure says which: a count of raw data rows, a setting, a measurement on **made-up traffic**, or a simulation with invented numbers. When Stage 3 ended, no detector had been trained on real traffic, no rule had been made from it, and no score had been computed on it. The program was written and tested by an AI assistant (Claude) under the author's direction. Twelve cold readings by other AI agents compared it with the protocol. No independent person has reviewed it.
 
 ---
 
@@ -844,4 +844,4 @@ If an error is found later, it is corrected in the open: a dated entry in the de
 
 The design of Chapter 4 now exists as a program. All 46 streams are built, counted and fingerprinted: the nine of the study, the four corrected versions, 24 further streams and nine versions with another new attack. All were also rebuilt by separate code, value by value. The detector, its updates, the rule layer, the 21 arms, the factor modules, the outside reference, the outcomes, the tests and the claim map are coded, and 534 tests pass. The null construction gives no finding, the planted effect is found, and the simulated error rates of the protocol are reproduced. The whole study was rehearsed on made-up traffic, from the first run to the last sentence. The code is frozen.
 
-Nothing is known yet about the research questions. The next step is Stage 4: a computing plan from the times measured here, and then the early check.
+Nothing is known yet about the research questions. The next step is Stage 4: a computing plan from the times measured here, and then the early check. Both are reported in [Chapter 6](06-results.md).

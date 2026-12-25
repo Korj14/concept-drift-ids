@@ -803,4 +803,5 @@
 | [5.11](05-implementation.md) | When a few seeds carry the whole difference |
 | [5.12](05-implementation.md) | The life of one run |
 | [5.13](05-implementation.md) | The order that the program enforces |
-| [5.14](05-implementation.md) | Minutes for one run, by kind of run (made-up traffic, full size, streams of 120,000 rows) |
+| [5.14](05-implementation.md) | One run on each of two made-up streams (full size, one seed each; no result of the study) |
+| [5.15](05-implementation.md) | Minutes for one run, by kind of run (made-up traffic, full size, streams of 120,000 rows) |

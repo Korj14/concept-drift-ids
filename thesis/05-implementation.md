@@ -85,7 +85,7 @@ flowchart TB
     A3 --> B1
     B4 --> C1
     L4 -. "decides what runs<br/>and what may be read" .-> L2
-    L4 -. .-> L3
+    L4 -.-> L3
 ```
 
 Layer 2 never reads anything from layer 3. The place of the designed change (the *boundary*) is stored apart from the stream, in an object that only layer 3 loads. A test searches the program text of the monitors, the recording, the rules, the operator and the arms for any mention of it.
@@ -665,6 +665,14 @@ Single parts can all be right and still not work together. So the whole study wa
 
 **These lines say nothing about real traffic.** They show that the program reaches a conclusion for every stream, that the conclusions differ where the streams differ, and that the calm stream is recognised as such: signal-timed maintenance changed nothing in any of its 40 seeds, so there was nothing to claim about it.
 
+**What one run looks like.** Figure 5.14 shows two single runs at full size (§5.12). In the left stream, a new benign service appears at the boundary. The detector fails, learns the service at its first update and recovers in part, to an MCC of about 0.78. The frozen rules do not: they still decide 95% of the rows and hold the hybrid at an MCC of about 0.54. The maintained rules return to the level of the detector as soon as the first transaction takes effect. In the right stream, an attack family changes its appearance, and all three recover, the frozen rules least. Both runs show the mechanism that the study is about. They do not show that it exists in real traffic: the made-up streams were built to contain it.
+
+**Figure 5.14 — One run on each of two made-up streams (full size, one seed each; no result of the study)**
+
+![Two columns of line charts. Left, a new benign service: MCC falls from 1 to about 0.48 at the boundary for all three arms; the detector alone and the maintained rules return to about 0.73 to 0.79 after row 60,000, the frozen rules stay at about 0.54 and still decide 95 percent of the rows, the maintained rules about 70 percent. Right, a changed attack family: MCC falls to 0.96 for the detector and 0.87 with rules, and returns to about 0.98 to 1.00](figures/impl-example-run.svg)
+
+*Top: MCC per window of 5,000 rows. Bottom: share of rows decided by rules. Dotted lines: a maintenance transaction takes effect.*
+
 **What the rehearsals taught.** The first rehearsal, with 730 runs and an unfinished version of the program, had led to six changes in wording. The most important: where maintenance had *lowered* the class-balanced correct rule coverage, the text spoke of "no measurable effect", because the protocol then used that phrase for "no gain or a loss". The program now names the loss, with its interval. In the last rehearsal this sentence was needed again: maintenance lowered that coverage in six of the seven made-up streams, by 0.02 to 0.28.
 
 The rehearsals also showed three things to expect. All follow from the design and are no faults:
@@ -692,7 +700,7 @@ Every kind of run was made at full size on made-up traffic: 46 runs, none failed
 | Adaptive random forest | 7 | 0.8 | 1.3 | 70 | 1.0 |
 | Second detector (4 arms), on the graphics card | 3 | 14.3 | 6.5 | 70 | 15.4 |
 
-**Figure 5.14 — Minutes for one run, by kind of run (made-up traffic, full size, streams of 120,000 rows)**
+**Figure 5.15 — Minutes for one run, by kind of run (made-up traffic, full size, streams of 120,000 rows)**
 
 ![Horizontal bars with the minutes that one run takes, for each kind of run; the second detector on the graphics card takes by far the longest](figures/impl-times.svg)
 

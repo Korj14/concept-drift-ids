@@ -740,6 +740,8 @@ def test_further_streams_confirm_only_the_same_comparison():
     own = " ".join(claims.scenario("SC6", a))
     assert "The further streams cannot confirm it, because there the comparison is not with frozen rules, but with a detector with almost no initial rules" in own
     assert "On the further streams, H1: not evaluable (no effective initial rule layer)." in own and "confirm the outcome of H3" in own
+    # "few streams" is said only of a result that was tested there on the same comparison
+    assert next(x for x in claims.further("SC6", a) if "few streams often miss" in x).startswith("H3m: ")
     primary, _, text = headline(s)
     assert primary["directions"]["HR"]["meets"] == POSITIVE and not primary["directions"]["HR"]["wider"]["second dataset"]
     assert any(x.startswith("HR: SC6 showed it on its own stream, but its further streams cannot confirm it, because there the comparison") for x in text)
@@ -764,7 +766,9 @@ def test_streams_without_maintenance_neither_confirm_nor_contradict_h5():
     t["M-drift"]["maintained"][:] = 0
     b = analysis.analyse(t) | {"further": repeated("SC6", groups={"wd": 0.06}, neural=0.10, sd=0.02)}
     assert b["hypotheses"]["H5"]["outcome"] == NEGATIVE and not analysis.confirmed(b, "H5", NEGATIVE)
-    assert "cannot confirm it, because on its own stream the rules were mostly not maintained" in " ".join(claims.further("SC6", b))
+    said = claims.further("SC6", b)
+    assert "cannot confirm it, because on its own stream the rules were mostly not maintained" in " ".join(said)
+    assert not any("few streams often miss" in x and "H5" in x for x in said)  # the number of streams is not the reason
 
 
 def test_one_further_stream_gives_no_interval_and_no_word_on_gains():

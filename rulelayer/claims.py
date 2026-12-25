@@ -393,7 +393,8 @@ def further(name: str, a: dict) -> list:
         if against(a, h, claimed[h]) and claimed[h] == "equivalent":
             text += " Their 90% interval lies wholly outside the margin."
         out.append(text)
-    open_ = [h for h in no if not against(a, h, claimed[h])]
+    # a result that was tested there and fell short; for the others the reason has been given above
+    open_ = [h for h in no if r["hypotheses"][h]["status"] == TESTED and not against(a, h, claimed[h]) and not other_question(a, h)]
     if open_:
         out.append(f"{'' if len(open_) == len(no) else ', '.join(open_) + ': '}Not confirmed is not refuted: few streams often miss a small effect.")
     spread = [f"{h} {x['sd between streams']:.3f} and {x['sd between seeds']:.3f}" for h, x in known.items() if "sd between seeds" in x]

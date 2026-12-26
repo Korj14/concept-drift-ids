@@ -677,9 +677,9 @@ The project follows a **sequential, stage-gated (waterfall) lifecycle**. Each st
 ```mermaid
 flowchart LR
     S1["Stage 1<br/>Research definition<br/>✅ complete"] --> S2["Stage 2<br/>Design<br/>✅ complete"]
-    S2 --> S3["Stage 3<br/>Implementation<br/>(synthetic tests)"]
-    S3 --> S4["Stage 4<br/>Compute planning<br/>and early check"]
-    S4 --> S5["Stage 5<br/>Experiments"]
+    S2 --> S3["Stage 3<br/>Implementation<br/>(synthetic tests)<br/>✅ complete"]
+    S3 --> S4["Stage 4<br/>Compute planning<br/>and early check<br/>✅ complete"]
+    S4 --> S5["Stage 5<br/>Experiments<br/>✅ complete"]
     S5 --> S6["Stage 6<br/>Verification"]
     S6 --> S7["Stage 7<br/>Analysis and write-up"]
     S1 -. writes .-> C1["Ch. 1 Introduction<br/>Ch. 2 Literature review<br/>Ch. 3 Problem statement<br/>Ch. 4 Proposed solution (first outline)<br/>Abstract (provisional)"]
@@ -776,7 +776,7 @@ The wider point concerns maintenance as such. Sculley et al. (2015) argued that 
 | 3 Problem statement | The exact gap, decomposed and formalised | **Written (Stage 1)** |
 | 4 Proposed solution | The study design that answers the research questions | **Written in full (Stage 2)**, from the frozen protocol 1.4; not independently reviewed |
 | 5 Implementation and verification | The program, the audit of the data, and the tests on made-up traffic | **Written (Stage 3)**; not independently reviewed |
-| 6 Results | The computing plan, the early check, and the pre-registered analyses | **Begun (Stage 4)**; no result yet (Stages 5–7) |
+| 6 Results | The computing plan, the early check, and the pre-registered analyses | **Begun (Stages 4 and 5)**; no result yet (Stages 6 and 7) |
 | 7 Discussion | Interpretation, threats to validity, implications | Not started (Stage 7) |
 | 8 Conclusion | Answers to RQ1–RQ5, limitations, future work | Not started (Stage 7) |
 | References | All works cited, with their verification status | **Started** |

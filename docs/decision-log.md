@@ -813,3 +813,17 @@ The decisions in force, newest last. Each records its date, who decided, and why
 
 - **Two details were wrong.** The three heat pauses came within 21 minutes of the start of the graphics part, not within a quarter of an hour. And the first run (SC1, seed 1000) ran with turbo for almost all of its time, not only for its first minutes: it ended at 20:18 local time, under three minutes after the change, with most of that spent paused. It is the run whose wall-clock time also includes the three pauses. The other 69 runs start without turbo.
 - **Seen after the change:** in the first three minutes of steady work, the processor stayed at 81 °C or below, where it had reached 96 to 98 °C before. The graphics card holds itself at 86 °C, as before.
+
+## 26 December 2026 — Stage 5 is complete: all 1,010 runs have ended
+
+- **Decided by:** nobody; this records what happened. Nobody has seen an outcome.
+- **Graphics part:** 70 planned, 70 ended, from 16:53 UTC on 25 December to 09:07 UTC on 26 December, one at a time. None failed, and no arm failed in any run. One earlier attempt (SC1, seed 1000) had been cut off when the computer was on battery; it is set aside and was repeated with the same seed.
+- **The whole stage:** 1,010 runs planned with the early check, 1,010 ended, none missing, none outside the plan. All were made by the frozen program (`a97cae33…`) with the same versions of all libraries.
+- **What could touch the measured times, and no outcome:**
+  - The three heat pauses, 12 minutes together, all lie in the first run of the graphics part.
+  - The turbo of the processor was off from 17:16 UTC on 25 December until the runs ended. No pause was needed after that: from 20:31 local time on, the processor stayed at 91 °C or below and the graphics card at 87 °C or below. The turbo was set back to its old value (2) on 26 December.
+  - The owner's computer was not idle beside the study. During the processor part, a sound service of the computer was found using about two processor cores; after the restart between the two parts it used none. So wall-clock times are those of a computer in daily use; the processor time of the runs is the cleaner measure.
+- **Something seen in the open records:** in 19 of the 70 combinations of scenario and seed that ran with three label delays, the recording of the detector is identical under all three. By the design of the program this happens when the detector never updated itself, so that the delay had nothing to act on. All identical recordings belong to the same scenario and seed, so none is a mistake. Which combinations these are was not looked up. The thesis reports this (§6.4.5).
+- **Fingerprints before the verification:** `private/stage5-runs.json` holds one for each of the 1,010 runs, and no value. SHA-256 of the note: `9a539b56bddf9b4f7ab702457f0869bed99b5fc36735002c57ff156157a7e972`. The 80 of the early check are the same as those committed on 25 December.
+- **What follows:** Stage 6, the verification. Outcomes stay sealed until it has passed.
+- **Unchanged:** the gap, the questions, the design, the protocol and the frozen code.

@@ -1,19 +1,21 @@
 # Chapter 6 — Results
 
-> **Manuscript status.** Begun on 25 December 2026, at the close of Stage 4 (computing plan and early check). **It holds no result on any research question yet.** So far it reports what the study will cost in computing time, and one word: the verdict of the early check. The experiments of Stage 5, their verification and their analysis follow. The numbers are times measured on made-up traffic, counts of runs, and moments in time; each table says which. No independent person has reviewed it.
+> **Manuscript status.** Begun on 25 December 2026, at the close of Stage 4 (computing plan and early check), and continued on 26 December, at the close of Stage 5 (experiments). **It holds no result on any research question yet.** So far it reports the computing plan, the one-word verdict of the early check, and how the 1,010 runs were made. All runs have ended; their outcomes are sealed, and nobody has read them. The verification and the analysis follow. The numbers are computing times, counts of runs, and moments in time; each table says which. No independent person has reviewed it.
 
 ---
 
 ## 6.1 What is known at this point
 
-**Table 6.1 — What Stage 4 has settled, and what it has not**
+**Table 6.1 — What Stages 4 and 5 have settled, and what they have not**
 
-| Question | Answer after Stage 4 | Where |
+| Question | Answer after Stage 5 | Where |
 |---|---|---|
 | Can the study be computed on the computer at hand? | Yes, without cutting anything | §6.2 |
 | Is there a reason to stop before the experiments? | No. The early check says *go* | §6.3 |
-| Do stale rules cost anything, and how much? | Not known. The values of the early check are sealed | Stage 7 |
-| Does maintenance help, and which kind? | Not known. No maintained rule layer has run on real traffic | Stage 7 |
+| Have all planned runs been made? | Yes: 1,010 of 1,010, and none failed | §6.4.1 |
+| How many seeds does each scenario need? | 40, the smallest number that the rule allows, in all seven | §6.4.3 |
+| Do stale rules cost anything, and how much? | Not known. All outcomes are sealed | Stage 7 |
+| Does maintenance help, and which kind? | Not known. The maintained rule layers have run on real traffic, and their outcomes are sealed | Stage 7 |
 
 ---
 
@@ -88,6 +90,88 @@ The check is not repeated. Its two streams are not scenarios of the study, and t
 
 ---
 
-## 6.4 What comes next
+## 6.4 The experiments
 
-Stage 5 makes the remaining 930 runs, and more if the seed-number rule asks for them. Stage 6 verifies them before any outcome is read. Only then are the results opened, and this chapter goes on.
+### 6.4.1 What was run
+
+Before the first run, the program, the libraries and all 46 streams were compared with the frozen versions; nothing differed. The 930 runs that follow the early check then went one at a time, on 25 and 26 December 2026.
+
+**Table 6.5 — The runs of the study (counts; real traffic)**
+
+| Kind of run | Streams | Seeds on each | Planned | Ended | Failed | Cut off, then repeated |
+|---|---:|---:|---:|---:|---:|---:|
+| Early check (§6.3) | 2 | 40 | 80 | 80 | 0 | 0 |
+| Core design: the recording and 21 arms, with the factor modules that share the recording in the first 10 seeds | 7 | 40 | 280 | 280 | 0 | 0 |
+| Label delay 0 | 7 | 10 | 70 | 70 | 0 | 0 |
+| Label delay 10,000 | 7 | 10 | 70 | 70 | 0 | 0 |
+| Corrected data | 4 | 40 | 160 | 160 | 0 | 0 |
+| Further streams | 24 | 5 | 120 | 120 | 0 | 0 |
+| Other new attacks | 9 | 10 | 90 | 90 | 0 | 0 |
+| Adaptive random forest | 7 | 10 | 70 | 70 | 0 | 0 |
+| Second detector, on the graphics card | 7 | 10 | 70 | 70 | 0 | 1 |
+| **All** | | | **1,010** | **1,010** | **0** | **1** |
+
+No arm failed inside any run, so no seed is missing from any comparison. All runs were made by the same frozen program with the same versions of all libraries.
+
+### 6.4.2 What happened on the way
+
+**Figure 6.2 — The course of Stage 5 (time in UTC)**
+
+```mermaid
+flowchart LR
+    A["25 December, 05:35<br/>Processor part starts"] --> B["16:17<br/>860 runs ended,<br/>seed numbers fixed"]
+    B --> C["16:53<br/>Graphics part starts,<br/>after a restart of<br/>the computer"]
+    C --> D["17:16<br/>Processor's turbo<br/>switched off"]
+    D --> E["26 December, 09:07<br/>70 runs ended"]
+```
+
+The study ran on an ordinary laptop, and four things happened that a reader should know of. None of them can change a prediction or a score, because every run draws its random numbers from its own scenario, seed and purpose. Some of them change how long a run took.
+
+**Table 6.6 — Events during the runs, and what they touch**
+
+| Event | What was done | Outcomes touched | Times touched |
+|---|---|---|---|
+| The computer was found on battery two minutes into the graphics part | The run (SC1, second detector, seed 1000) was stopped, set aside, and repeated from the start with the same seed. From then on the program ran on mains power only | No | No; the repeated run is timed anew |
+| Windows was updated between the two parts (build 26200 to 26300) | Nothing. The program, the libraries and the driver of the graphics card stayed the same | No difference is expected. The second detector ran only after the update, so all its arms share the same system | Possibly |
+| The processor overheated three times during the first graphics run | The run was frozen for 3, 6 and 3 minutes, and went on where it stood. In a test beforehand, a small training that was frozen four times ended with exactly the same weights | No | Wall-clock time of this one run includes the pauses; its processor time does not |
+| The processor's turbo was switched off for the rest of the graphics part | A setting of Windows. It lowers the speed of the processor, not what it computes. No pause was needed afterwards | No | Yes: 69 runs without turbo, one almost wholly with it, and the whole processor part with it |
+
+For the cost outcome (§4.11), this means two things. Computing times of the two detectors are not compared with each other. And wall-clock times are those of a computer in daily use, with other programs beside the study; the processor time is the cleaner measure. Arms within one run are timed under the same conditions.
+
+### 6.4.3 The number of seeds
+
+After the first 40 seeds, the program computed how many each scenario needs (§4.12.6). **The answer is 40 in all seven, the smallest number that the rule allows.** No scenario is labelled underpowered, and no run was added.
+
+This gives a little away: the differences between signal-driven and scheduled maintenance vary little enough from seed to seed for 40 seeds to suffice for H3. The protocol accepts this in advance [protocol §8.5]. It says nothing about the direction or the size of any effect.
+
+### 6.4.4 Computing time
+
+**Figure 6.3 — Hours of computing, planned and needed, one run after another (plan: made-up traffic; needed: real traffic)**
+
+![Paired horizontal bars for eight kinds of run. On the processor every kind needed between about a third and three fifths of the planned time; the second detector on the graphics card needed about 16 hours where 15 were planned](figures/run-hours.svg)
+
+The processor part took just under 11 hours, where the plan had about 26. The planned times had been measured with several runs side by side, which slows each of them down. Whether the rule layers on real traffic were also smaller is not known, since the numbers of rules are sealed. The graphics part took 16.2 hours, where the plan had 15.4. Leaving out the paused first run, a run took between 9 and 11 minutes in SC5, and between 10 and 21 in the other scenarios.
+
+### 6.4.5 What is known before the seal is opened
+
+A blinded study should say what its authors could see. During the runs, only the following was looked at.
+
+**Table 6.7 — What has been seen of the runs so far, and what it gives away**
+
+| Seen | Gives away |
+|---|---|
+| State of each run, error messages (there were none), time at which it ended | How long a run took |
+| Temperatures and load of the computer | Nothing about the study |
+| Verdict of the early check | One word (§6.3.2) |
+| Numbers of seeds | The spread behind H3 is small enough for 40 seeds |
+| Fingerprints of the files | In 19 of the 70 combinations of scenario and seed that ran with three label delays, the recording of the detector is identical under all three. By the design of the program, this happens when the detector never updated itself, because the delay then has nothing to act on. Which combinations these are was not looked up |
+
+The last row came up in a check that no two runs are alike by mistake. All identical recordings belong to the same scenario and seed, so none is a mistake.
+
+At the end of the stage, the fingerprints of the sealed files of all 1,010 runs were written into a note and stored in a second repository, before the verification began. A later change of any of these files would show.
+
+---
+
+## 6.5 What comes next
+
+Stage 6 verifies the runs before any outcome is read. Only then are the results opened, and this chapter goes on.

@@ -1,6 +1,6 @@
 # Project status
 
-**Updated:** 25 December 2026. This page is the only statement of where the project stands. Read it first, then the [map](map.md).
+**Updated:** 26 December 2026. This page is the only statement of where the project stands. Read it first, then the [map](map.md).
 
 **Title:** *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*
 
@@ -8,7 +8,7 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stages 1 to 4 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.4: version 1.0 with four dated amendments), without review by an independent person: the owner decided that the study does without one. The code is written, tested on made-up traffic and frozen, and the data are audited. The computing plan is recorded, and the early check says *go*. Stage 5, the experiments, began on 25 December. Its processor part, 860 runs, ended the same day without a failed run; the 70 runs on the graphics card are under way. All values are sealed, and there is no result.**
+**Stages 1 to 5 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.4: version 1.0 with four dated amendments), without review by an independent person: the owner decided that the study does without one. The code is written, tested on made-up traffic and frozen, and the data are audited. The computing plan is recorded, and the early check says *go*. Stage 5, the experiments, ended on 26 December: all 1,010 planned runs are made, and none failed. All outcomes are sealed, nobody has read them, and there is no result. Next is Stage 6, the verification.**
 
 **A preprint is written.** On 25 December the owner asked for one before the experiments start, to put the idea on record. It describes the problem, the design, the benchmark and the verified program, and says that the outcomes follow in a separate report: [`preprint/`](../preprint/README.md). It is public in this repository. It is not on arXiv or Zenodo yet; only the owner can submit it (loose end L34). Stage 5 runs one thing at a time, by the owner's decision of the same day.
 
@@ -22,7 +22,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 2. Design | A complete, frozen study protocol and scenario specifications | **Complete**, frozen 22 December 2026; amended the same day and on 24 and 25 December |
 | 3. Implementation | Code, tested on synthetic data | **Complete**, 25 December 2026; code frozen |
 | 4. Compute planning and early check | A compute budget from synthetic timing; then a go or no-go from the early check (protocol §10.1) | **Complete**, 25 December 2026; verdict *go* |
-| 5. Experiments | All runs recorded | **Under way** since 25 December 2026 |
+| 5. Experiments | All runs recorded | **Complete**, 26 December 2026; 1,010 runs, none failed, outcomes sealed |
 | 6. Verification | Integrity and completeness checked before outcomes are read | Not started |
 | 7. Analysis and write-up | Results and manuscript | Not started |
 
@@ -63,7 +63,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 2.3c More evidence from the same datasets, for the criticisms still open | **Done**, 25 December 2026, asked for by the owner on 24 December | [`study-protocol.md`](study-protocol.md) §§8.2–8.4, 11.5, 11.7, 11.8 (version 1.4); [`design-review.md`](design-review.md), Parts 1 and 2; decision log |
 | 2.4 Independent review of the design | **Dropped** by the owner, 23 December 2026. Not done | Decision log. The checks made by Claude agents are in [`design-review.md`](design-review.md); they are not an independent review |
 | 2.5 Design frozen, with a recorded hash | **Done**, 22 December 2026 | Decision log, entries "Design frozen" and "Changes after Round 7"; Git tags `design-v1.0`, `design-v1.1`, `design-v1.2`, `design-v1.3` and `design-v1.4` |
-| 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026; read and accepted by the owner, 23 December 2026. Expanded on 24 and 25 December 2026 to show the whole design of protocol 1.4, with three new sections (§§4.3.5, 4.9.6 and 4.13.2); the owner has not read this part. With Chapters 5 and 6, the thesis has 428 tables and 373 figures | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
+| 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026; read and accepted by the owner, 23 December 2026. Expanded on 24 and 25 December 2026 to show the whole design of protocol 1.4, with three new sections (§§4.3.5, 4.9.6 and 4.13.2); the owner has not read this part. With Chapters 5 and 6, the thesis has 431 tables and 375 figures | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
 
 ## Stage 3: Implementation — complete
 
@@ -100,7 +100,7 @@ The code is in [`rulelayer/`](../rulelayer/), its tests in [`tests/`](../tests/)
 
 **What the *go* does not mean:** it does not prove that stale rules change detection, and it says nothing about size, direction or maintenance.
 
-## Stage 5: Experiments — under way
+## Stage 5: Experiments — complete
 
 One run at a time: first the processor part, then the graphics part (decision log, 25 December 2026). Every run is kept, also a failed one. The outcomes stay sealed until Stage 6 has passed.
 
@@ -109,8 +109,9 @@ One run at a time: first the processor part, then the graphics part (decision lo
 | 5.1 Checks before the first run: program, libraries, all 46 streams | **Done**, 25 December 2026. Nothing found | Decision log, "Stage 5: the experiments start" |
 | 5.2 Processor part: 860 runs | **Done**, 25 December 2026, in just under 11 hours. All 860 ended; none failed, none was interrupted, and no arm failed in any of them | Records in `outputs/study/status/` (not in Git); decision log, "Stage 5: the processor part has ended" |
 | 5.3 Numbers of seeds fixed by the rule (protocol §8.5) | **Done**, 25 December 2026, by the program: 40 in each of the seven scenarios, none labelled underpowered. So no further runs are added | The same entry; `private/seed-numbers.json` |
-| 5.4 Graphics part: 70 runs with the second detector, about 15 hours | **Under way** since 25 December 2026, only while the computer is on mains power. The first run was stopped after about two minutes, because the computer was on battery; it is repeated with the same seed. Between the two parts, Windows was updated (build 26200 to 26300); the program and the graphics driver are the same as before | Records in `outputs/study/status/` (not in Git) |
-| 5.5 All runs ended; states and counts recorded | Not started | – |
+| 5.4 Graphics part: 70 runs with the second detector | **Done**, 26 December 2026, in 16.2 hours. All 70 ended; none failed, and no arm failed in any of them. The first run was cut off once, because the computer was on battery, and was repeated with the same seed. Between the two parts, Windows was updated (build 26200 to 26300); the program and the graphics driver stayed the same. The first run was paused three times for heat; after that the processor's turbo was off until the runs ended | Records in `outputs/study/status/` (not in Git); decision log, 25 and 26 December |
+| 5.5 All runs ended; states and counts recorded | **Done**, 26 December 2026. 1,010 planned, 1,010 ended, none missing, none outside the plan | Decision log, "Stage 5 is complete"; fingerprints of all runs, without values, in `private/stage5-runs.json` |
+| 5.6 Part of the thesis | **Done**, 26 December 2026; not read by the owner yet | [Chapter 6](../thesis/06-results.md), §6.4 |
 
 ## Stages 6 and 7 — not started
 

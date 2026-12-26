@@ -428,10 +428,13 @@
 | [5.33](05-implementation.md) | The tests that the protocol demands, and where they are |
 | [5.34](05-implementation.md) | All automatic tests, by file |
 | [5.35](05-implementation.md) | The frozen version |
-| [6.1](06-results.md) | What Stage 4 has settled, and what it has not |
+| [6.1](06-results.md) | What Stages 4 and 5 have settled, and what they have not |
 | [6.2](06-results.md) | The computing plan (calculated from 46 full-size runs on made-up traffic, §5.12) |
 | [6.3](06-results.md) | The runs of the early check (counts; real traffic) |
 | [6.4](06-results.md) | What the verdict means, and what it does not |
+| [6.5](06-results.md) | The runs of the study (counts; real traffic) |
+| [6.6](06-results.md) | Events during the runs, and what they touch |
+| [6.7](06-results.md) | What has been seen of the runs so far, and what it gives away |
 
 ## Figures
 
@@ -810,3 +813,5 @@
 | [5.14](05-implementation.md) | One run on each of two made-up streams (full size, one seed each; no result of the study) |
 | [5.15](05-implementation.md) | Minutes for one run, by kind of run (made-up traffic, full size, streams of 120,000 rows) |
 | [6.1](06-results.md) | The order of events on 25 December 2026 (time in UTC) |
+| [6.2](06-results.md) | The course of Stage 5 (time in UTC) |
+| [6.3](06-results.md) | Hours of computing, planned and needed, one run after another (plan: made-up traffic; needed: real traffic) |

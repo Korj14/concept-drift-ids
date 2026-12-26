@@ -1,9 +1,9 @@
-"""Draws the SVG charts of the thesis in this folder (lit-…: Chapter 2; impl-…: Chapter 5; most others: Chapter 4).
+"""Draws the SVG charts of the thesis in this folder (lit-…: Chapter 2; impl-…: Chapter 5; run-hours: Chapter 6; most others: Chapter 4).
 
 Run:  python make_figures.py        (needs numpy, scipy, matplotlib)
 
 No chart shows a result of the study. Each one shows a calculation from the design, an invented example,
-a count of raw data rows, values published in a cited work, or a measurement on made-up traffic; its caption in the thesis says which.
+a count of raw data rows, values published in a cited work, a measurement on made-up traffic, or computing times; its caption in the thesis says which.
 Sources: docs/study-protocol.md, version 1.4; for Chapter 2, the works named in the captions.
 """
 import json, os
@@ -517,8 +517,20 @@ def implementation():
     level_bars("impl-times", [n for n, _ in have], [m for _, m in have], "Minutes for one run (made-up traffic, full size)", max(m for _, m in have) * 1.15, ".1f", width=9)
 
 
+def run_hours():
+    """Planned: thesis, Table 5.29. Needed: times between the ends of the runs, one after another, 25 and 26 December 2026."""
+    rows = (("Second detector (graphics card)", 15.4, 16.2), ("Core design with the factor modules\nthat share its recording", 15.1, 5.4), ("Corrected data", 2.8, 1.4), ("Further streams", 2.6, 1.3),
+            ("Other new attacks", 1.4, .8), ("Label delay 0", 1.4, .7), ("Label delay 10,000", 1.3, .6), ("Adaptive random forest", 1.0, .5))
+    fig, ax = plt.subplots(figsize=(9, 4.4)); y = np.arange(len(rows))[::-1]
+    for k, (c, t) in enumerate(((ORANGE, "planned"), (BLUE, "needed"))):
+        v = [r[k + 1] for r in rows]; ax.barh(y + (.5 - k) * .4, v, .36, color=c, label=t)
+        for a, b in zip(y, v): ax.text(b + .15, a + (.5 - k) * .4, f"{b:.1f}", va="center", fontsize=8.5)
+    ax.set(yticks=y, yticklabels=[r[0] for r in rows], xlim=(0, 18), xlabel="Hours for all runs of the kind, one after another"); ax.tick_params(axis="y", length=0, colors=INK)
+    ax.grid(axis="y", visible=False); ax.legend(loc="lower right"); save(fig, "run-hours")
+
+
 if __name__ == "__main__":
     for f in (fusion_regions, lambda_band, wilson_support, verdict_zones, stream_composition, timing_example, evidence_share, coalitions, shapley_example, tost_power, reestimation_simulation,
               early_check, run_counts, further_streams, equivalence_examples, change_sizes, supply, margin_meaning, scenario_anatomy, sc5_windows, sc5_raw_days,
-              lit_pruning, lit_removal, lit_lucid, lit_marto, lit_grouped, lit_levels, intro_cases, implementation):
+              lit_pruning, lit_removal, lit_lucid, lit_marto, lit_grouped, lit_levels, intro_cases, implementation, run_hours):
         f()

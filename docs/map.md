@@ -13,7 +13,7 @@
 - **Main outcome:** MCC after the change. 40 to 120 seeds per scenario. What may be claimed for each pattern of results is fixed in advance (protocol §8.7).
 - **Known and conceded:** drift-triggered updates, evolving rules, versioned rules, and trigger against schedule for *models*. None of these is claimed as new.
 - **Expected:** stale rules cost something; trigger and schedule come out about equal. A null result is reported as such.
-- **There is no result yet.** The code is frozen (Stage 3). Detectors have run on real data only for the early check, which says *go* (Stage 4); its values are sealed.
+- **There is no result yet.** The code is frozen (Stage 3), the early check says *go* (Stage 4), and all 1,010 runs are made (Stage 5). Their outcomes are sealed until the verification of Stage 6 has passed.
 
 ## 2. What to read for which task
 
@@ -33,7 +33,7 @@
 |---|---|
 | The specification, frozen; it changes only by a dated amendment | [`study-protocol.md`](study-protocol.md), Git tag `design-v1.4` |
 | The governing gap, questions and kill conditions, with Amendments 1–10 | [`research-gap.md`](research-gap.md) |
-| The thesis: introduction, review, problem, solution, implementation, and the start of the results. The rest is written with Stages 5–7 | [`thesis/`](../thesis/00-front-matter.md) |
+| The thesis: introduction, review, problem, solution, implementation, and the start of the results. The rest is written with Stages 6 and 7 | [`thesis/`](../thesis/00-front-matter.md) |
 | The preprint, version 1 (Git tag `preprint-v1`): PDF, source, charts. A published version is not edited; a change becomes version 2 | [`preprint/`](../preprint/README.md); the package for arXiv and the steps to submit it are in `private/preprint/` |
 | The code (frozen, tag `code-v1.0`), its tests and the pinned versions | [`rulelayer/`](../rulelayer/), [`tests/`](../tests/), [`requirements.txt`](../requirements.txt) |
 | Counts and hashes of the scenario streams | [`rulelayer/manifest.json`](../rulelayer/manifest.json); the streams themselves are in `data/streams/` |

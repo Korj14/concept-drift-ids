@@ -2,15 +2,13 @@
 
 **Author:** Mohammad Al-korj
 
-**Status:** working draft, 26 December 2026. Each chapter is written when the stage of work it reports is finished. Stages 1 to 6 (research definition, design, implementation, computing plan and early check, experiments, verification) are finished, so Chapters 1 to 5 and the start of Chapter 6 are written. The study protocol on which Chapter 4 rests is frozen, but has had no independent human review. The program is written, tested on made-up traffic and frozen. An early check on real traffic said that the experiments may start. **All experiments have been run, and their verification has passed. The outcomes are still sealed, nobody has read them, and this draft reports no results.**
+**Status:** complete draft, 26 December 2026. All eight chapters are written. The study protocol, the program and the analysis were frozen before any outcome was seen, and all 1,010 runs passed their verification. The results are reported in [Chapter 6](06-results.md) and published in [`results/`](../results/README.md). No independent person has reviewed the design, the program or this text.
 
 **Use of AI.** The text of this draft, the literature searches behind it, the design review panel and the program of the study were produced with an AI assistant (Claude) under the author's direction. The review has had no independent human check, and the citations were checked by the AI assistant, not by a person. That check covered whether each work found by the search exists as cited and whether it supports the passages citing it; one work (HOIDS, named in 4 passages) could not be read, and for a few others only a part or a later description could be read (see [References](references.md)).
 
 ---
 
-## Abstract (provisional)
-
-> **Status: PROVISIONAL.** Written at the close of Stage 1 and revised between 22 and 24 December 2026. The background, gap, aim and method sentences reflect decisions already adopted. The sentences marked **[to be completed]** depend on experiments whose outcomes are still sealed; they will be written in Stage 7 from the pre-registered analysis. No result is stated or implied here.
+## Abstract
 
 **Background.** Machine-learning network intrusion detectors face two persistent problems: their decisions are opaque, and the traffic they classify changes over time (concept drift). A pragmatic response to opacity is a **hybrid** detector, in which a small layer of human-readable rules shares decision authority with a neural detector. When the neural detector is adapted to drift but its rules are not, the rules may become wrong about the traffic (invalid), and out of step with the detector they were meant to explain (unfaithful), while still influencing decisions.
 
@@ -34,9 +32,16 @@ The review found no controlled empirical evidence on how a validated rule layer 
 4. **Scenarios.** Four controlled drift scenarios on CIC-IDS2017, two of them repeated on CSE-CIC-IDS2018, and one stream in natural time order from an independent dataset, APPRAISE. Further streams with other traffic and other attacks show how far each result depends on the choice of the data.
 5. **Analysis.** Hypotheses, equivalence margins, multiplicity control, a blinded sample-size re-estimation and the mapping from result patterns to headline claims are all fixed before any outcome is seen.
 
-**Results.** **[to be completed in Stage 7]**: the cost of stale rule authority (RQ1); the attribution of recovery to operator groups (RQ2); drift-triggered against scheduled maintenance (RQ3); the accuracy–transparency trajectories (RQ4); and the sign and moderators of rule authority's effect (RQ5).
+**Results.** Labels were assumed complete and correct, and released after a fixed delay. Forty training runs were made per scenario.
+1. *Cost of stale rules.* Shown in two of six confirmatory scenarios: 0.024 MCC when a known attack changed, and 0.062 when a new attack appeared. In both, an old rule covered the changed attack and called it benign. In the other four, no cost was shown.
+2. *Repair.* Adding rules contributed most in the first case, withdrawing them in the second. The second result holds when adjusted over all scenarios, but nearly vanishes on a corrected version of the data.
+3. *Occasion.* A drift signal was not better for detection than a fixed schedule. Any difference was smaller than 0.03 MCC wherever it could be tested.
+4. *Trade-off.* The repair lowered rule coverage by 5 and 15 percentage points on average, and by about 70 for a short time.
+5. *Sign.* Maintained rules stayed behind the detector alone in three scenarios. They were ahead on the natural stream (+0.005), which eight further samples did not confirm.
 
-**Conclusions.** **[to be completed in Stage 7]**, within the pre-registered scope: binary flow-level detection; complete labels released after a fixed delay; non-adversarial drift; conjunctive rules fused convexly; transparency meaning rule coverage.
+There is no general result over all scenarios. Within one scenario, the chance of at least one false claim is at most 0.05 per family of tests and 0.10 over both (0.06, 0.075 and 0.135 with the direction labels); over six scenarios it could reach 0.81. Results over all scenarios together are not adjusted.
+
+**Conclusions.** A stale rule does harm where it still has the last word about something that has changed. Analyses made after the results had been seen suggest when that is so: with equal weights for detector and rules, the decision threshold gives one kind of rule a veto. This can be calculated for a given system in advance. It should be, because the usual measure of transparency, rule coverage, does not show whether rules decide or only comment. The conclusions hold within the scope that was fixed in advance: binary flow-level detection, delayed but complete labels, drift that is not aimed at the detector, conjunctive rules in a weighted average, and transparency understood as rule coverage. Six of the seven streams were constructed, and all attacks were staged.
 
 **Keywords.** network intrusion detection; concept drift; neuro-symbolic AI; hybrid models; rule maintenance; delayed labels; interpretability; controlled experiment.
 
@@ -46,15 +51,15 @@ The review found no controlled empirical evidence on how a validated rule layer 
 
 | Part | Status |
 |---|---|
-| [Front matter](00-front-matter.md) | Written; abstract provisional |
+| [Front matter](00-front-matter.md) | Written |
 | [Chapter 1 — Introduction](01-introduction.md) | Written (Stage 1) |
 | [Chapter 2 — Literature review](02-literature-review/README.md) | Written (Stage 1) |
 | [Chapter 3 — Problem statement](03-problem-statement.md) | Written (Stage 1) |
 | [Chapter 4 — Proposed solution and methodology](04-proposed-solution.md) | Written (Stage 2), from the frozen protocol 1.4; not independently reviewed |
 | [Chapter 5 — Implementation and verification](05-implementation.md) | Written (Stage 3); tests on made-up traffic only, not independently reviewed |
-| [Chapter 6 — Results](06-results.md) | Begun (Stages 4 to 6): computing plan, early check, how the runs were made, verification. No result yet (Stage 7) |
-| Chapter 7 — Discussion | Not started (Stage 7) |
-| Chapter 8 — Conclusion | Not started (Stage 7) |
+| [Chapter 6 — Results](06-results.md) | Written (Stages 4 to 7): computing plan, early check, runs, verification, and all results; not independently reviewed |
+| [Chapter 7 — Discussion](07-discussion.md) | Written (Stage 7) |
+| [Chapter 8 — Conclusion](08-conclusion.md) | Written (Stage 7) |
 | [References](references.md) | Checked against sources; no work left without a record; one work, HOIDS, still unread |
 | [Lists of tables and figures](lists-of-tables-and-figures.md) | Up to date with this draft |
 
@@ -70,7 +75,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | What is not known? | What stale rule authority costs, which maintenance operations recover the cost, whether a drift signal beats a schedule for rules, how the trade-off moves, and when rule authority helps | §3.3 |
 | How will it be answered? | By a controlled, paired experiment in which every rule-layer arm runs on the same detector history | Chapter 4 |
 | What would be a disappointing but valid answer? | That a schedule does as well as the drift signal, that maintenance recovers nothing, or that rules harm the detector | §3.7 |
-| What has been found so far? | **No result yet.** All 1,010 runs have ended without a failure and passed the verification; their outcomes are still sealed | Status, above |
+| What was found? | Stale rules cost detection in two of six confirmatory scenarios, where an old rule covered a new or changed attack and called it benign. Maintenance repaired most of it, on a schedule as well as by a signal. Rules rarely made the detector better | Chapter 6, §8.2 |
 
 **Figure 0.1 — How the chapters depend on each other**
 
@@ -86,19 +91,15 @@ flowchart TB
     C2 -. "expected directions" .-> C6
     C3 -. "what counts as an answer" .-> C7
     classDef done fill:#e6f4ea,stroke:#137333,color:#202124
-    classDef part fill:#fef7e0,stroke:#b06000,color:#202124
-    classDef todo fill:#f1f3f4,stroke:#80868b,color:#202124
-    class C1,C2,C3,C4,C5 done
-    class C6 part
-    class C7,C8 todo
+    class C1,C2,C3,C4,C5,C6,C7,C8 done
 ```
 
-*Green: written in draft. Yellow: written in full, from a design that no independent person has reviewed. Grey: not started.*
+*All chapters are written in draft. No independent person has reviewed them.*
 
 ### Detailed contents
 
 - Front matter
-  - [Abstract (provisional)](#abstract-provisional)
+  - [Abstract](#abstract)
   - [Abbreviations](#abbreviations)
   - [Glossary](#glossary)
 - [Chapter 1 — Introduction](01-introduction.md)
@@ -381,7 +382,7 @@ flowchart TB
   - [5.16 The freeze](05-implementation.md#516-the-freeze)
   - [5.17 Summary](05-implementation.md#517-summary)
 - [Chapter 6 — Results](06-results.md)
-  - [6.1 What is known at this point](06-results.md#61-what-is-known-at-this-point)
+  - [6.1 What was known before the results were opened](06-results.md#61-what-was-known-before-the-results-were-opened)
   - [6.2 The computing plan](06-results.md#62-the-computing-plan)
   - [6.3 The early check](06-results.md#63-the-early-check)
     - [6.3.1 What was run](06-results.md#631-what-was-run)
@@ -391,9 +392,99 @@ flowchart TB
     - [6.4.2 What happened on the way](06-results.md#642-what-happened-on-the-way)
     - [6.4.3 The number of seeds](06-results.md#643-the-number-of-seeds)
     - [6.4.4 Computing time](06-results.md#644-computing-time)
-    - [6.4.5 What is known before the seal is opened](06-results.md#645-what-is-known-before-the-seal-is-opened)
+    - [6.4.5 What was known before the seal was opened](06-results.md#645-what-was-known-before-the-seal-was-opened)
   - [6.5 The verification](06-results.md#65-the-verification)
-  - [6.6 What comes next](06-results.md#66-what-comes-next)
+  - [6.6 The results are opened and checked](06-results.md#66-the-results-are-opened-and-checked)
+    - [6.6.1 How they were opened](06-results.md#661-how-they-were-opened)
+    - [6.6.2 What could not be evaluated](06-results.md#662-what-could-not-be-evaluated)
+  - [6.7 How to read the results](06-results.md#67-how-to-read-the-results)
+    - [6.7.1 The comparisons](06-results.md#671-the-comparisons)
+    - [6.7.2 The words for an outcome](06-results.md#672-the-words-for-an-outcome)
+    - [6.7.3 Error rates and assumptions, for everything that follows](06-results.md#673-error-rates-and-assumptions-for-everything-that-follows)
+  - [6.8 The results of each scenario](06-results.md#68-the-results-of-each-scenario)
+    - [6.8.1 SC1: a new kind of benign traffic, at once (exploratory)](06-results.md#681-sc1-a-new-kind-of-benign-traffic-at-once-exploratory)
+    - [6.8.2 SC2: a known attack changes](06-results.md#682-sc2-a-known-attack-changes)
+    - [6.8.3 SC3: a new kind of benign traffic, slowly](06-results.md#683-sc3-a-new-kind-of-benign-traffic-slowly)
+    - [6.8.4 SC4: a new attack](06-results.md#684-sc4-a-new-attack)
+    - [6.8.5 SC5: natural traffic](06-results.md#685-sc5-natural-traffic)
+    - [6.8.6 SC6: the design of SC3 on a second dataset](06-results.md#686-sc6-the-design-of-sc3-on-a-second-dataset)
+    - [6.8.7 SC7: the design of SC4 on a second dataset](06-results.md#687-sc7-the-design-of-sc4-on-a-second-dataset)
+  - [6.9 All scenarios side by side](06-results.md#69-all-scenarios-side-by-side)
+  - [6.10 The synthesis over the scenarios](06-results.md#610-the-synthesis-over-the-scenarios)
+    - [6.10.1 Does the choice of scenarios matter?](06-results.md#6101-does-the-choice-of-scenarios-matter)
+  - [6.11 Secondary results](06-results.md#611-secondary-results)
+    - [6.11.1 What happened to the rules (RQ1)](06-results.md#6111-what-happened-to-the-rules-rq1)
+    - [6.11.2 Which errors change](06-results.md#6112-which-errors-change)
+    - [6.11.3 A measure without a threshold](06-results.md#6113-a-measure-without-a-threshold)
+    - [6.11.4 The total cost of letting rules decide](06-results.md#6114-the-total-cost-of-letting-rules-decide)
+    - [6.11.5 Which operation does the work (RQ2)](06-results.md#6115-which-operation-does-the-work-rq2)
+    - [6.11.6 Other occasions for maintenance (RQ3)](06-results.md#6116-other-occasions-for-maintenance-rq3)
+    - [6.11.7 Maintaining single rules, or building the layer anew](06-results.md#6117-maintaining-single-rules-or-building-the-layer-anew)
+  - [6.12 Detection against transparency (RQ4)](06-results.md#612-detection-against-transparency-rq4)
+  - [6.13 When do rules help the detector? (RQ5)](06-results.md#613-when-do-rules-help-the-detector-rq5)
+  - [6.14 Would other choices have changed the result?](06-results.md#614-would-other-choices-have-changed-the-result)
+    - [6.14.1 How much say the rules have](06-results.md#6141-how-much-say-the-rules-have)
+    - [6.14.2 Another detector](06-results.md#6142-another-detector)
+    - [6.14.3 Where the rules come from](06-results.md#6143-where-the-rules-come-from)
+    - [6.14.4 Without a test for new rules](06-results.md#6144-without-a-test-for-new-rules)
+    - [6.14.5 When the labels arrive](06-results.md#6145-when-the-labels-arrive)
+    - [6.14.6 How much evidence is collected](06-results.md#6146-how-much-evidence-is-collected)
+  - [6.15 Would other data have changed the result?](06-results.md#615-would-other-data-have-changed-the-result)
+    - [6.15.1 The corrected data](06-results.md#6151-the-corrected-data)
+    - [6.15.2 Further streams](06-results.md#6152-further-streams)
+    - [6.15.3 Other new attacks](06-results.md#6153-other-new-attacks)
+    - [6.15.4 Rows that a detector could simply recognise](06-results.md#6154-rows-that-a-detector-could-simply-recognise)
+  - [6.16 Against a method from outside](06-results.md#616-against-a-method-from-outside)
+  - [6.17 The cost in computing time](06-results.md#617-the-cost-in-computing-time)
+  - [6.18 The values of the early check](06-results.md#618-the-values-of-the-early-check)
+  - [6.19 Exploratory: where does the cost come from?](06-results.md#619-exploratory-where-does-the-cost-come-from)
+    - [6.19.1 Which new attacks do the old rules call benign?](06-results.md#6191-which-new-attacks-do-the-old-rules-call-benign)
+    - [6.19.2 Why does it hit some seeds and not others?](06-results.md#6192-why-does-it-hit-some-seeds-and-not-others)
+    - [6.19.3 How much of the advantage in SC5 is one event?](06-results.md#6193-how-much-of-the-advantage-in-sc5-is-one-event)
+    - [6.19.4 A weak spot of the synthesis](06-results.md#6194-a-weak-spot-of-the-synthesis)
+  - [6.20 What the results say, and what they do not](06-results.md#620-what-the-results-say-and-what-they-do-not)
+- [Chapter 7 — Discussion](07-discussion.md)
+  - [7.1 The findings in brief](07-discussion.md#71-the-findings-in-brief)
+  - [7.2 RQ1: What does staleness cost?](07-discussion.md#72-rq1-what-does-staleness-cost)
+    - [7.2.1 The answer](07-discussion.md#721-the-answer)
+    - [7.2.2 Who has the last word (exploratory)](07-discussion.md#722-who-has-the-last-word-exploratory)
+    - [7.2.3 Agreement with the detector did not reveal the bad rule](07-discussion.md#723-agreement-with-the-detector-did-not-reveal-the-bad-rule)
+    - [7.2.4 How this fits what is known](07-discussion.md#724-how-this-fits-what-is-known)
+  - [7.3 RQ2: Which operations recover the cost?](07-discussion.md#73-rq2-which-operations-recover-the-cost)
+    - [7.3.1 The answer](07-discussion.md#731-the-answer)
+    - [7.3.2 Two ways to the same repair](07-discussion.md#732-two-ways-to-the-same-repair)
+    - [7.3.3 How this fits what is known](07-discussion.md#733-how-this-fits-what-is-known)
+    - [7.3.4 Is the whole apparatus worth it?](07-discussion.md#734-is-the-whole-apparatus-worth-it)
+  - [7.4 RQ3: Is a drift signal worth more than a schedule?](07-discussion.md#74-rq3-is-a-drift-signal-worth-more-than-a-schedule)
+    - [7.4.1 The answer](07-discussion.md#741-the-answer)
+    - [7.4.2 How this fits what is known](07-discussion.md#742-how-this-fits-what-is-known)
+    - [7.4.3 Not every signal will do](07-discussion.md#743-not-every-signal-will-do)
+  - [7.5 RQ4: What does maintenance do to transparency?](07-discussion.md#75-rq4-what-does-maintenance-do-to-transparency)
+    - [7.5.1 The answer](07-discussion.md#751-the-answer)
+    - [7.5.2 Coverage does not say who decided](07-discussion.md#752-coverage-does-not-say-who-decided)
+    - [7.5.3 What was not measured](07-discussion.md#753-what-was-not-measured)
+  - [7.6 RQ5: When do rules help rather than harm?](07-discussion.md#76-rq5-when-do-rules-help-rather-than-harm)
+    - [7.6.1 The answer](07-discussion.md#761-the-answer)
+    - [7.6.2 The one time when rules helped (exploratory)](07-discussion.md#762-the-one-time-when-rules-helped-exploratory)
+    - [7.6.3 The weight matters more than anything else](07-discussion.md#763-the-weight-matters-more-than-anything-else)
+    - [7.6.4 The expectation about the states of rules](07-discussion.md#764-the-expectation-about-the-states-of-rules)
+    - [7.6.5 How this fits what is known](07-discussion.md#765-how-this-fits-what-is-known)
+  - [7.7 What was not expected](07-discussion.md#77-what-was-not-expected)
+  - [7.8 What it means for practice](07-discussion.md#78-what-it-means-for-practice)
+  - [7.9 What it means for research](07-discussion.md#79-what-it-means-for-research)
+  - [7.10 Threats to validity, revisited](07-discussion.md#710-threats-to-validity-revisited)
+  - [7.11 What would be done differently](07-discussion.md#711-what-would-be-done-differently)
+  - [7.12 Summary](07-discussion.md#712-summary)
+- [Chapter 8 — Conclusion](08-conclusion.md)
+  - [8.1 The problem, and what was done](08-conclusion.md#81-the-problem-and-what-was-done)
+  - [8.2 The answers](08-conclusion.md#82-the-answers)
+  - [8.3 The conclusion in one paragraph](08-conclusion.md#83-the-conclusion-in-one-paragraph)
+  - [8.4 Were the objectives reached?](08-conclusion.md#84-were-the-objectives-reached)
+  - [8.5 What the thesis contributes](08-conclusion.md#85-what-the-thesis-contributes)
+  - [8.6 Limits](08-conclusion.md#86-limits)
+  - [8.7 What should come next](08-conclusion.md#87-what-should-come-next)
+  - [8.8 Where everything is](08-conclusion.md#88-where-everything-is)
+  - [8.9 Closing words](08-conclusion.md#89-closing-words)
 - [References](references.md)
 - [Lists of tables and figures](lists-of-tables-and-figures.md)
 

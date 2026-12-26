@@ -1,6 +1,6 @@
 # Chapter 1 — Introduction
 
-> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. This chapter states the motivation, the problem, the research questions and the intended contributions as they were adopted in Stage 1. It does not report any result. Wherever a later stage could change a statement, the text says so. Numbers in worked examples are invented for illustration and are labelled as such.
+> **Manuscript status.** Written at the close of Stage 1 (Research definition) and expanded on 22 December 2026. This chapter states the motivation, the problem, the research questions and the intended contributions as they were adopted in Stage 1. It does not report any result; for those, see [Chapter 6](06-results.md) and [Chapter 8](08-conclusion.md). Wherever a later stage could change a statement, the text says so. Numbers in worked examples are invented for illustration and are labelled as such.
 
 **The chapter in brief.** Network intrusion detectors that learn from data are opaque, and the traffic they classify keeps changing. One practical answer to opacity is to let a small set of readable rules share decisions with the learned detector. One practical answer to change is to keep adapting that detector. This thesis is about what happens when both answers are used together: the detector moves, the rules may not, and the rules keep their share of the decision. The chapter explains why this matters (§§1.1–1.5), why existing research does not settle it (§1.6), and what the thesis asks, covers, contributes and declines to claim (§§1.7–1.12).
 
@@ -520,10 +520,10 @@ The common obstacle is **isolation**. To say what *the rule layer* costs or gain
 | O1 | Establish, by an adversarial literature review, exactly which parts of the problem prior work occupies and which remain open | 1 Research definition (**complete**, with listed open items) | 2 |
 | O2 | State the research gap, research questions, constructs, claim rules and scope without ambiguity | 1 Research definition (**complete**) | 3 |
 | O3 | Specify a controlled experimental design that isolates the rule layer's contribution on a shared adaptive neural trajectory | 2 Design (complete; frozen 22 December 2026, last amended 24 December) | 4 |
-| O4 | Implement the hybrid detector, the rule-maintenance operator and the evaluation harness, and verify them on synthetic data | 3 Implementation | 5 (to be written) |
-| O5 | Run the pre-registered experiments on seven scenarios: four controlled CIC-IDS2017 streams, two of them repeated on CSE-CIC-IDS2018, and one independent dataset | 5 Experiments | 6 (to be written) |
-| O6 | Analyse the results exactly as pre-registered and report them, including null and unfavourable results | 7 Analysis and write-up | 6–7 (to be written) |
-| O7 | Interpret the findings for researchers and practitioners and state their limits | 7 Analysis and write-up | 7–8 (to be written) |
+| O4 | Implement the hybrid detector, the rule-maintenance operator and the evaluation harness, and verify them on synthetic data | 3 Implementation (complete) | 5 |
+| O5 | Run the pre-registered experiments on seven scenarios: four controlled CIC-IDS2017 streams, two of them repeated on CSE-CIC-IDS2018, and one independent dataset | 5 Experiments (complete) | 6 |
+| O6 | Analyse the results exactly as pre-registered and report them, including null and unfavourable results | 7 Analysis and write-up | 6–7 |
+| O7 | Interpret the findings for researchers and practitioners and state their limits | 7 Analysis and write-up | 7–8 |
 
 ### 1.7.3 Research questions
 
@@ -751,7 +751,7 @@ The wider point concerns maintenance as such. Sculley et al. (2015) argued that 
 
 **Every outcome is useful.** The study does not need a favourable result to matter. Table 1.22 sets out what each main outcome would suggest to someone running such a detector, within the scope of §1.8.
 
-**Table 1.22 — What each outcome would suggest in practice (conditional on the results; none exist yet)**
+**Table 1.22 — What each outcome would suggest in practice (written before any result existed; §8.2 says what was found)**
 
 | If the study finds… | …then, within scope, it would suggest |
 |---|---|
@@ -768,17 +768,17 @@ The wider point concerns maintenance as such. Sculley et al. (2015) argued that 
 
 **Table 1.23 — Chapters, their content and their status**
 
-| Chapter | Content | Status (24 Dec 2026) |
+| Chapter | Content | Status (26 Dec 2026) |
 |---|---|---|
-| Front matter | Title, abstract, contents, abbreviations, notation, glossary | Abstract **provisional**; completed at the end |
+| Front matter | Title, abstract, contents, abbreviations, notation, glossary | **Written** |
 | 1 Introduction | Motivation, problem, aim, research questions, scope, contributions | **Written (Stage 1)** |
 | 2 Literature review | Background and an adversarial review of prior work, organised in strands | **Written (Stage 1)** |
 | 3 Problem statement | The exact gap, decomposed and formalised | **Written (Stage 1)** |
 | 4 Proposed solution | The study design that answers the research questions | **Written in full (Stage 2)**, from the frozen protocol 1.4; not independently reviewed |
 | 5 Implementation and verification | The program, the audit of the data, and the tests on made-up traffic | **Written (Stage 3)**; not independently reviewed |
-| 6 Results | The computing plan, the early check, and the pre-registered analyses | **Begun (Stages 4 to 6)**; no result yet (Stage 7) |
-| 7 Discussion | Interpretation, threats to validity, implications | Not started (Stage 7) |
-| 8 Conclusion | Answers to RQ1–RQ5, limitations, future work | Not started (Stage 7) |
+| 6 Results | The computing plan, the early check, the runs, their verification, and all results | **Written (Stages 4 to 7)**; not independently reviewed |
+| [7 Discussion](07-discussion.md) | Interpretation, threats to validity, implications | **Written (Stage 7)** |
+| [8 Conclusion](08-conclusion.md) | Answers to RQ1–RQ5, limitations, future work | **Written (Stage 7)** |
 | References | All works cited, with their verification status | **Started** |
 
 The thesis is long, and few readers need all of it. Table 1.24 suggests routes.
@@ -788,6 +788,7 @@ The thesis is long, and few readers need all of it. Table 1.24 suggests routes.
 | Reader | Route |
 |---|---|
 | Wants the idea in ten minutes | Abstract; §1.4.2; §1.5; Table 1.15 |
+| Wants the result in ten minutes | Abstract; §§8.2–8.3; §6.20 |
 | Wants the exact claim | §3.2; §3.3; Table 3.4 |
 | Doubts the novelty | §2.1.16; §2.13; §3.9 |
 | Doubts the design | §3.8; §4.4; §4.12; §4.16 |

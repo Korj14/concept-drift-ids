@@ -945,3 +945,16 @@ A detector or hybrid that is worse than the adaptive random forest also stands a
 - **How the tables were made:** all 54 tables of results are generated from the files in `results/` by `private/tools/chapter6_tables.py`. Its command `check` compares them with the chapter: all are there unchanged.
 - **Proof:** `private/tools/explore_cost.py`, `private/tools/explore_pooling.py`; values in `results/exploratory.json`, new SHA-256 `1a21566a2b5250381ac3dd79f46cc25e2b98aa953dd903fba1b68a3afded3b2e`.
 - **Unchanged:** the gap, the questions, the design, the protocol, the frozen code, `results.json` and `claims.md`.
+
+## 26 December 2026 — Stage 7: Chapters 7 and 8 are written; two more exploratory calculations
+
+- **Decided by:** Claude. This adds to the two entries on exploratory analyses of the same day.
+- **Written:** Chapter 7 (discussion), Chapter 8 (conclusion) and the final abstract. The questions RQ1 to RQ5 are answered one by one. Every threat of Table 4.80 is taken up again, with what became of it (Table 7.8). Six more came up later (Table 7.9).
+- **Two calculations added, both exploratory, made after the results were seen:**
+  1. *The dividing line at a threshold of 0.50, applied to every stream with a new or changed attack* (Table 6.64). It had been drawn on the main streams. In SC4 it holds with all three other attacks and on the corrected data, where 4 instead of 22 seeds lie above it and the cost is a third as large. In SC7 it cannot be tested, because all seeds have a threshold of 0.50.
+  2. *Which rules helped in SC5, and when* (§6.19.3). Asked because a draft of Chapter 7 assumed that they were benign rules; the check showed that this was wrong. All 13 cases with frozen rules are one event: a wave of 6,245 DDoS flows right after the boundary, an attack in no training row. In 13 seeds the detector caught 80.5% of the attacks in the first window. In all 40, the old rules called every flow of the wave an attack.
+- **Added to Chapter 6 without a new calculation:** on the corrected data, the lead of withdrawing over adding in SC4 shrinks from 0.015 to 0.0001. The table had shown it, the text had not said it.
+- **A weakness of the design, found while writing:** one bar for fidelity (90%) serves both classes of rules. For a benign rule that hides an attack of 2.5% of the traffic, agreement with a perfect detector is still about 97%, so this bar cannot find the fault. Validity has a bar for each class, and found it. No result changes. Said in §7.2.3.
+- **Figures of Chapter 7:** two charts drawn from the result files, by `thesis/figures/make_figures.py`.
+- **Proof:** `private/tools/explore_helpful_rules.py`, `private/tools/chapter6_tables.py` (now 55 tables; `check` finds all unchanged); values in `results/exploratory.json`, new SHA-256 `4125492f720e80cb44605954b2c4b2f08dae9e22c6452465d50a757349843d63`.
+- **Unchanged:** the gap, the questions, the design, the protocol, the frozen code, `results.json` and `claims.md`.

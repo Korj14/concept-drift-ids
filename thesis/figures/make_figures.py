@@ -1,8 +1,8 @@
-"""Draws the SVG charts of the thesis in this folder (lit-…: Chapter 2; impl-…: Chapter 5; run-hours and res-…: Chapter 6; most others: Chapter 4).
+"""Draws the SVG charts of the thesis in this folder (lit-…: Chapter 2; impl-…: Chapter 5; run-hours and res-…: Chapter 6; disc-…: Chapter 7; most others: Chapter 4).
 
 Run:  python make_figures.py        (needs numpy, scipy, matplotlib)
 
-The charts res-… show the results of the study, read from results/*.json. Every other chart shows a calculation from the design, an invented example,
+The charts res-… and disc-… show the results of the study, read from results/*.json (one half of disc-last-word is a calculation). Every other chart shows a calculation from the design, an invented example,
 a count of raw data rows, values published in a cited work, a measurement on made-up traffic, or computing times; its caption in the thesis says which.
 Sources: docs/study-protocol.md, version 1.4; for Chapter 2, the works named in the captions.
 """
@@ -691,8 +691,37 @@ def res_arf():
 RESULTS = (res_windows, res_hypotheses, res_seeds, res_sensitivity, res_shapley, res_rule_states, res_tradeoff, res_coverage, res_factors, res_robustness, res_arf)
 
 
+def disc_last_word():
+    X = json.load(open(os.path.join(OUT, "..", "..", "results", "exploratory.json"), encoding="utf-8")); t = np.linspace(.02, .98, 400)
+    fig, axs = plt.subplots(1, 2, figsize=(9.6, 4))
+    for lam, c, m, dy in ((.5, ORANGE, "0.5", 0), (.7, BLUE, "0.7", 0), (.9, AQUA, "0.9", 0)):
+        x = t[t <= lam]; axs[0].plot(x, x / lam, color=c, label=m); axs[0].scatter([lam], [1], color=c, s=44, zorder=5, edgecolor="white", linewidth=1.5, clip_on=False)
+        axs[0].plot([lam, 1], [1, 1], color=c, lw=2, ls=(0, (2, 2)), clip_on=False)
+    axs[0].text(.03, .97, "dashed: no probability\nis high enough (veto)", ha="left", va="top", fontsize=8.5, color=INK)
+    axs[0].set(xlabel="Decision threshold τ", ylabel="Probability the detector needs", xlim=(0, 1), ylim=(0, 1.03)); axs[0].legend(title="Weight of the detector", loc="lower right", fontsize=9, title_fontsize=9)
+    axs[0].set_title("To overrule a fully confident benign rule", fontsize=9.5)
+    for k, c, mk, n in (("SC4", BLUE, "o", "SC4"), ("SC4-corrected", ORANGE, "D", "SC4, corrected data")):
+        z = X[k + ", new attack"]; axs[1].scatter([q["tau"] for q in z], [100 * q["caught late, frozen rules"] for q in z], s=30, color=c, marker=mk, alpha=.75, edgecolor="white", linewidth=.7, label=n, clip_on=False, zorder=4)
+    axs[1].axvline(.5, color=MUTED, lw=1.5, ls=(0, (6, 4))); axs[1].set(xlabel="Decision threshold τ of the seed", ylabel="New attack caught late, %", xlim=(0, 1), ylim=(-3, 103)); axs[1].legend(loc="center right", fontsize=9)
+    axs[1].set_title("With frozen rules at equal weight, one mark per seed", fontsize=9.5); fig.tight_layout(w_pad=2.5); save(fig, "disc-last-word")
+
+
+def disc_weight():
+    S = results()["scenarios"]; fig, axs = plt.subplots(1, 2, figsize=(9.2, 3.7))
+    for sc, c, mk in (("SC2", ORANGE, "D"), ("SC4", BLUE, "o")):
+        f = S[sc]["factors"]; h = S[sc]["tests"]["hypotheses"]["H1"]; lv = [f["lambda-0.7"], f["lambda-0.9"]]
+        est = [h] + [q["H1"]["level"] for q in lv]; cov = [S[sc]["arms"]["F"]["numbers"]["regions/post/coverage"]] + [q["coverage"]["F, level"] for q in lv]
+        dx = -.05 if sc == "SC2" else .05; x = np.arange(3) + dx
+        axs[0].errorbar(x, [e["mean"] for e in est], yerr=[[e["mean"] - e["ci95"][0] for e in est], [e["ci95"][1] - e["mean"] for e in est]], color=c, marker=mk, ms=7, lw=2, elinewidth=1.4, capsize=3, label=sc)
+        axs[1].plot(x, [100 * e["mean"] for e in cov], color=c, marker=mk, ms=7, label=sc)
+    axs[0].axhline(0, color=INK, lw=.8)
+    for ax, t, y in zip(axs, ("What stale rules cost", "What the coverage shows"), ("H1, difference in MCC", "Rows decided by frozen rules, %")):
+        ax.set(xticks=range(3), xticklabels=["0.5", "0.7", "0.9"], xlabel="Weight of the detector", ylabel=y, xlim=(-.35, 2.35)); ax.set_title(t, fontsize=9.5); ax.grid(axis="x", visible=False)
+    axs[1].set_ylim(0, 103); axs[0].legend(loc="upper right"); axs[1].legend(loc="lower right"); fig.tight_layout(w_pad=2.5); save(fig, "disc-weight")
+
+
 if __name__ == "__main__":
     for f in (fusion_regions, lambda_band, wilson_support, verdict_zones, stream_composition, timing_example, evidence_share, coalitions, shapley_example, tost_power, reestimation_simulation,
               early_check, run_counts, further_streams, equivalence_examples, change_sizes, supply, margin_meaning, scenario_anatomy, sc5_windows, sc5_raw_days,
-              lit_pruning, lit_removal, lit_lucid, lit_marto, lit_grouped, lit_levels, intro_cases, implementation, run_hours) + RESULTS:
+              lit_pruning, lit_removal, lit_lucid, lit_marto, lit_grouped, lit_levels, intro_cases, implementation, run_hours) + RESULTS + (disc_last_word, disc_weight):
         f()

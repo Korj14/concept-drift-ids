@@ -1,6 +1,6 @@
 # Loose ends
 
-Everything from Stages 1 to 3 that could not be closed, as of 25 December 2026. The changes to the gap and the design that Round 7 called for have been made (decision log). An item leaves the list only with proof: a document, a commit or a recorded decision. Closed items move to the last section.
+Everything that could not be closed, as of 26 December 2026. The changes to the gap and the design that Round 7 called for have been made (decision log). An item leaves the list only with proof: a document, a commit or a recorded decision. Closed items move to the last section.
 
 **Who** names the person who has to act. "Claude" items need no input, only time or access.
 
@@ -33,7 +33,7 @@ Everything from Stages 1 to 3 that could not be closed, as of 25 December 2026. 
 | # | Item | What closes it | Who | Needed before |
 |---|---|---|---|---|
 | L34 | **The preprint is in this repository only.** arXiv needs the owner's account and, for a first submission, an endorsement; Zenodo needs an account and gives a DOI at once | A submission by the owner; then the number or DOI is added to `preprint/README.md` and `README.md` | Owner, then Claude | As soon as possible: a date in an outside archive is harder to dispute than one in a repository |
-| L23 | The abstract is provisional, Chapters 7 and 8 are unwritten, and Chapter 2 is long | Written with Stage 7; Chapter 2 is condensed at the end | Claude | Stage 7 |
+| L23 | **Chapter 2 is long** (about 260,000 words). The other two parts of this item are closed: the abstract is final, and Chapters 7 and 8 are written | Condensing at the end of Stage 7 | Claude | Stage 7 |
 
 ## Closed
 

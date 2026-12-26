@@ -134,9 +134,9 @@ One run at a time: first the processor part, then the graphics part (decision lo
 | 7.3 Output secured before it is interpreted | **Done**, 26 December 2026. Fingerprints recorded before a number was read | The same entry |
 | 7.4 Numbers recomputed and checked for signs of a fault; evidence published | **Done**, 26 December 2026. No fault in any of the three layers | Decision log, "Stage 7: the numbers have been checked"; [`results/`](../results/README.md) |
 | 7.5 Owner told the result | **Done**, 26 December 2026, in the chat | – |
-| 7.6 Results in the thesis (Chapter 6) | **Done**, 26 December 2026; not read by the owner yet. 58 new tables and 18 new figures; the 54 tables of results are generated from the result files | [Chapter 6](../thesis/06-results.md), §§6.6–6.20; decision log, "Stage 7: Chapter 6 is written" |
-| 7.7 Discussion, conclusion and final abstract (Chapters 7 and 8) | In progress | |
-| 7.8 Whole thesis checked against the results; form and venue of the paper proposed | Not started | |
+| 7.6 Results in the thesis (Chapter 6) | **Done**, 26 December 2026; not read by the owner yet. 59 new tables and 18 new figures; the 55 tables of results are generated from the result files | [Chapter 6](../thesis/06-results.md), §§6.6–6.20; decision log, "Stage 7: Chapter 6 is written" |
+| 7.7 Discussion, conclusion and final abstract (Chapters 7 and 8) | **Done**, 26 December 2026; not read by the owner yet | [Chapter 7](../thesis/07-discussion.md), [Chapter 8](../thesis/08-conclusion.md), [abstract](../thesis/00-front-matter.md); decision log, "Stage 7: Chapters 7 and 8 are written" |
+| 7.8 Chapter 2 condensed; whole thesis checked against the results; form and venue of the paper proposed | In progress | |
 
 ## Earlier work (archived)
 

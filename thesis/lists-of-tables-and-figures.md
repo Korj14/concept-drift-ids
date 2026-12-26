@@ -29,7 +29,7 @@
 | [1.19](01-introduction.md) | Claims this thesis will not make (binding) |
 | [1.20](01-introduction.md) | Ways to be misled, and the guard adopted |
 | [1.21](01-introduction.md) | Who benefits from the answers, and how |
-| [1.22](01-introduction.md) | What each outcome would suggest in practice (conditional on the results; none exist yet) |
+| [1.22](01-introduction.md) | What each outcome would suggest in practice (written before any result existed; §8.2 says what was found) |
 | [1.23](01-introduction.md) | Chapters, their content and their status |
 | [1.24](01-introduction.md) | Reading routes |
 | [2.1](02-literature-review/2.00-introduction.md) | What each section answers, and who can skip it |
@@ -491,9 +491,23 @@
 | [6.61](06-results.md) | The two streams of the early check (40 seeds; MCC and coverage with half of the 95% interval) |
 | [6.62](06-results.md) | Exploratory: what the frozen rules say about the rows of the new attack, and how many of them are caught from 20,000 rows after the change |
 | [6.63](06-results.md) | Exploratory: the threshold τ of a seed, and what frozen rules add to the errors of the detector after the change (means) |
-| [6.64](06-results.md) | Exploratory: SC5 without the first windows after the change (differences in MCC with 95% intervals, 40 seeds) |
-| [6.65](06-results.md) | Diagnostic: syntheses in which the spread between scenarios has two almost equally likely values |
-| [6.66](06-results.md) | The five research questions, and what the results answer |
+| [6.64](06-results.md) | Exploratory: the same dividing line in every stream with a new or changed attack: the share caught from 20,000 rows after the change |
+| [6.65](06-results.md) | Exploratory: SC5 without the first windows after the change (differences in MCC with 95% intervals, 40 seeds) |
+| [6.66](06-results.md) | Diagnostic: syntheses in which the spread between scenarios has two almost equally likely values |
+| [6.67](06-results.md) | The five research questions, and what the results answer |
+| [7.1](07-discussion.md) | What was expected, and what was found |
+| [7.2](07-discussion.md) | How far the answer to RQ2 carries |
+| [7.3](07-discussion.md) | Conditions under which rules helped or harmed (summary of §§6.13–6.15, 6.19) |
+| [7.4](07-discussion.md) | Two attacks that nobody had seen, and two old rules that covered them (exploratory) |
+| [7.5](07-discussion.md) | Why frozen rules helped a spam filter and not this detector: possible reasons |
+| [7.6](07-discussion.md) | Surprises, and what became of them |
+| [7.7](07-discussion.md) | Lessons for the study of hybrid detectors and of drift |
+| [7.8](07-discussion.md) | The threats of Table 4.80 after the results |
+| [7.9](07-discussion.md) | Threats that came up later |
+| [8.1](08-conclusion.md) | The seven objectives of §1.7.2 |
+| [8.2](08-conclusion.md) | Intended contributions, and what came of them |
+| [8.3](08-conclusion.md) | Open questions, in the order in which they should be taken up |
+| [8.4](08-conclusion.md) | What can be checked, and where |
 
 ## Figures
 
@@ -892,3 +906,11 @@
 | [6.19](06-results.md) | The gain of maintenance under every other choice (M-drift minus F in MCC, 95% interval; black and shaded: the main configuration) |
 | [6.20](06-results.md) | The cost of stale rules (H1) as planned, and with other data (95% intervals) |
 | [6.21](06-results.md) | The arms of the study minus the adaptive random forest after the change (MCC, 10 seeds, 95% intervals, no tests) |
+| [7.1](07-discussion.md) | How a stale rule comes to cost detection (the two conditions are exploratory) |
+| [7.2](07-discussion.md) | The last word: what the detector needs to overrule a rule, and what happened in SC4 (left: calculated; right: exploratory, 40 seeds for each version of the data) |
+| [7.3](07-discussion.md) | What each operation is good for, according to SC2 and SC4 |
+| [7.4](07-discussion.md) | What stale rules cost, and what the coverage shows, by the weight of the detector (after the change; 40 seeds; left with 95% intervals) |
+| [7.5](07-discussion.md) | Questions to ask about a hybrid detector before trusting its rules |
+| [7.6](07-discussion.md) | The threats that remain, by what they limit (author's judgement) |
+| [8.1](08-conclusion.md) | The conclusion as a chain of questions |
+| [8.2](08-conclusion.md) | How the open questions build on this thesis |

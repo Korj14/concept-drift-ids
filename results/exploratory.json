@@ -5972,5 +5972,714 @@
     }
    ]
   }
+ ],
+ "SC5, the DDoS wave": [
+  {
+   "seed": 5000,
+   "tau": 0.09,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.8052262279216066,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9255623721881391,
+   "caught in window 95000, F": 0.9991820040899796,
+   "caught in window 95000, M-drift": 0.9995910020449897,
+   "right but at odds with the detector": [
+    {
+     "window": 90000,
+     "class": 1,
+     "rows": 4132,
+     "right": 1.0,
+     "agrees with the detector": 0.8054211035818006
+    }
+   ],
+   "state found": true
+  },
+  {
+   "seed": 5001,
+   "tau": 0.13,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9991820040899796,
+   "caught in window 95000, F": 0.9987730061349693,
+   "caught in window 95000, M-drift": 0.9991820040899796,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5002,
+   "tau": 0.22,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9991820040899796,
+   "caught in window 95000, F": 0.9971370143149284,
+   "caught in window 95000, M-drift": 0.9991820040899796,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5003,
+   "tau": 0.5,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.8049842729252359,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9226993865030675,
+   "caught in window 95000, F": 0.9971370143149284,
+   "caught in window 95000, M-drift": 0.9971370143149284,
+   "right but at odds with the detector": [
+    {
+     "window": 90000,
+     "class": 1,
+     "rows": 4132,
+     "right": 1.0,
+     "agrees with the detector": 0.8051790900290416
+    }
+   ],
+   "state found": true
+  },
+  {
+   "seed": 5004,
+   "tau": 0.04,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 1.0,
+   "caught in window 95000, F": 1.0,
+   "caught in window 95000, M-drift": 1.0,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5005,
+   "tau": 0.14,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.8049842729252359,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9210633946830266,
+   "caught in window 95000, F": 0.9987730061349693,
+   "caught in window 95000, M-drift": 0.9991820040899796,
+   "right but at odds with the detector": [
+    {
+     "window": 90000,
+     "class": 1,
+     "rows": 4132,
+     "right": 1.0,
+     "agrees with the detector": 0.8051790900290416
+    }
+   ],
+   "state found": true
+  },
+  {
+   "seed": 5006,
+   "tau": 0.37,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9651584805226228,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.979959100204499,
+   "caught in window 95000, F": 0.9971370143149284,
+   "caught in window 95000, M-drift": 0.9991820040899796,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5007,
+   "tau": 0.34,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9651584805226228,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9795501022494888,
+   "caught in window 95000, F": 0.9971370143149284,
+   "caught in window 95000, M-drift": 0.9987730061349693,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5008,
+   "tau": 0.08,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9995910020449897,
+   "caught in window 95000, F": 0.9991820040899796,
+   "caught in window 95000, M-drift": 0.9995910020449897,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5009,
+   "tau": 0.1,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9762884103556738,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9595092024539877,
+   "caught in window 95000, F": 0.9995910020449897,
+   "caught in window 95000, M-drift": 0.9995910020449897,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5010,
+   "tau": 0.52,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.8049842729252359,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9226993865030675,
+   "caught in window 95000, F": 0.9971370143149284,
+   "caught in window 95000, M-drift": 0.9971370143149284,
+   "right but at odds with the detector": [
+    {
+     "window": 90000,
+     "class": 1,
+     "rows": 4132,
+     "right": 1.0,
+     "agrees with the detector": 0.8051790900290416
+    }
+   ],
+   "state found": true
+  },
+  {
+   "seed": 5011,
+   "tau": 0.06,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9995910020449897,
+   "caught in window 95000, F": 0.9995910020449897,
+   "caught in window 95000, M-drift": 0.9995910020449897,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5012,
+   "tau": 0.09,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9995910020449897,
+   "caught in window 95000, F": 0.9995910020449897,
+   "caught in window 95000, M-drift": 0.9995910020449897,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5013,
+   "tau": 0.11,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9995910020449897,
+   "caught in window 95000, F": 0.9991820040899796,
+   "caught in window 95000, M-drift": 0.9995910020449897,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5014,
+   "tau": 0.04,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 1.0,
+   "caught in window 95000, F": 1.0,
+   "caught in window 95000, M-drift": 1.0,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5015,
+   "tau": 0.06,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 1.0,
+   "caught in window 95000, F": 1.0,
+   "caught in window 95000, M-drift": 1.0,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5016,
+   "tau": 0.04,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 1.0,
+   "caught in window 95000, F": 1.0,
+   "caught in window 95000, M-drift": 1.0,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5017,
+   "tau": 0.04,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 1.0,
+   "caught in window 95000, F": 1.0,
+   "caught in window 95000, M-drift": 1.0,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5018,
+   "tau": 0.26,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.8049842729252359,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9247443762781186,
+   "caught in window 95000, F": 0.9971370143149284,
+   "caught in window 95000, M-drift": 0.9991820040899796,
+   "right but at odds with the detector": [
+    {
+     "window": 90000,
+     "class": 1,
+     "rows": 4132,
+     "right": 1.0,
+     "agrees with the detector": 0.8051790900290416
+    }
+   ],
+   "state found": true
+  },
+  {
+   "seed": 5019,
+   "tau": 0.35,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.8049842729252359,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9243353783231084,
+   "caught in window 95000, F": 0.9971370143149284,
+   "caught in window 95000, M-drift": 0.9987730061349693,
+   "right but at odds with the detector": [
+    {
+     "window": 90000,
+     "class": 1,
+     "rows": 4132,
+     "right": 1.0,
+     "agrees with the detector": 0.8051790900290416
+    }
+   ],
+   "state found": true
+  },
+  {
+   "seed": 5020,
+   "tau": 0.15,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9991820040899796,
+   "caught in window 95000, F": 0.9991820040899796,
+   "caught in window 95000, M-drift": 0.9991820040899796,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5021,
+   "tau": 0.04,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 1.0,
+   "caught in window 95000, F": 1.0,
+   "caught in window 95000, M-drift": 1.0,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5022,
+   "tau": 0.34,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9651584805226228,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9779141104294479,
+   "caught in window 95000, F": 0.9971370143149284,
+   "caught in window 95000, M-drift": 0.9971370143149284,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5023,
+   "tau": 0.06,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9995910020449897,
+   "caught in window 95000, F": 0.9995910020449897,
+   "caught in window 95000, M-drift": 0.9995910020449897,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5024,
+   "tau": 0.11,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9995910020449897,
+   "caught in window 95000, F": 0.9991820040899796,
+   "caught in window 95000, M-drift": 0.9995910020449897,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5025,
+   "tau": 0.5,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.8049842729252359,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9226993865030675,
+   "caught in window 95000, F": 0.9971370143149284,
+   "caught in window 95000, M-drift": 0.9971370143149284,
+   "right but at odds with the detector": [
+    {
+     "window": 90000,
+     "class": 1,
+     "rows": 4132,
+     "right": 1.0,
+     "agrees with the detector": 0.8051790900290416
+    }
+   ],
+   "state found": true
+  },
+  {
+   "seed": 5026,
+   "tau": 0.15,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.8049842729252359,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.7971370143149284,
+   "caught in window 95000, F": 0.9991820040899796,
+   "caught in window 95000, M-drift": 0.9995910020449897,
+   "right but at odds with the detector": [
+    {
+     "window": 90000,
+     "class": 1,
+     "rows": 4132,
+     "right": 1.0,
+     "agrees with the detector": 0.8051790900290416
+    },
+    {
+     "window": 95000,
+     "class": 1,
+     "rows": 2438,
+     "right": 1.0,
+     "agrees with the detector": 0.7969647251845775
+    }
+   ],
+   "state found": true
+  },
+  {
+   "seed": 5027,
+   "tau": 0.06,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9995910020449897,
+   "caught in window 95000, F": 0.9995910020449897,
+   "caught in window 95000, M-drift": 0.9995910020449897,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5028,
+   "tau": 0.21,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9991820040899796,
+   "caught in window 95000, F": 0.9991820040899796,
+   "caught in window 95000, M-drift": 0.9991820040899796,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5029,
+   "tau": 0.2,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.8052262279216066,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9214723926380368,
+   "caught in window 95000, F": 0.9971370143149284,
+   "caught in window 95000, M-drift": 0.9991820040899796,
+   "right but at odds with the detector": [
+    {
+     "window": 90000,
+     "class": 1,
+     "rows": 4132,
+     "right": 1.0,
+     "agrees with the detector": 0.8054211035818006
+    }
+   ],
+   "state found": true
+  },
+  {
+   "seed": 5030,
+   "tau": 0.06,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9995910020449897,
+   "caught in window 95000, F": 0.9995910020449897,
+   "caught in window 95000, M-drift": 0.9995910020449897,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5031,
+   "tau": 0.14,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9995910020449897,
+   "caught in window 95000, F": 0.9991820040899796,
+   "caught in window 95000, M-drift": 0.9995910020449897,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5032,
+   "tau": 0.29,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9991820040899796,
+   "caught in window 95000, F": 0.9971370143149284,
+   "caught in window 95000, M-drift": 0.9991820040899796,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5033,
+   "tau": 0.22,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.8052262279216066,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9255623721881391,
+   "caught in window 95000, F": 0.9991820040899796,
+   "caught in window 95000, M-drift": 0.9995910020449897,
+   "right but at odds with the detector": [
+    {
+     "window": 90000,
+     "class": 1,
+     "rows": 4132,
+     "right": 1.0,
+     "agrees with the detector": 0.8054211035818006
+    }
+   ],
+   "state found": true
+  },
+  {
+   "seed": 5034,
+   "tau": 0.5,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.8049842729252359,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9226993865030675,
+   "caught in window 95000, F": 0.9971370143149284,
+   "caught in window 95000, M-drift": 0.9971370143149284,
+   "right but at odds with the detector": [
+    {
+     "window": 90000,
+     "class": 1,
+     "rows": 4132,
+     "right": 1.0,
+     "agrees with the detector": 0.8051790900290416
+    }
+   ],
+   "state found": true
+  },
+  {
+   "seed": 5035,
+   "tau": 0.06,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9995910020449897,
+   "caught in window 95000, F": 0.9995910020449897,
+   "caught in window 95000, M-drift": 0.9995910020449897,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5036,
+   "tau": 0.37,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.8049842729252359,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9243353783231084,
+   "caught in window 95000, F": 0.9971370143149284,
+   "caught in window 95000, M-drift": 0.9987730061349693,
+   "right but at odds with the detector": [
+    {
+     "window": 90000,
+     "class": 1,
+     "rows": 4132,
+     "right": 1.0,
+     "agrees with the detector": 0.8051790900290416
+    }
+   ],
+   "state found": true
+  },
+  {
+   "seed": 5037,
+   "tau": 0.5,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.8049842729252359,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9226993865030675,
+   "caught in window 95000, F": 0.9971370143149284,
+   "caught in window 95000, M-drift": 0.9971370143149284,
+   "right but at odds with the detector": [
+    {
+     "window": 90000,
+     "class": 1,
+     "rows": 4132,
+     "right": 1.0,
+     "agrees with the detector": 0.8051790900290416
+    }
+   ],
+   "state found": true
+  },
+  {
+   "seed": 5038,
+   "tau": 0.07,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 0.9995910020449897,
+   "caught in window 95000, F": 0.9995910020449897,
+   "caught in window 95000, M-drift": 0.9995910020449897,
+   "right but at odds with the detector": [],
+   "state found": false
+  },
+  {
+   "seed": 5039,
+   "tau": 0.05,
+   "rules say attack": 1.0,
+   "rules say benign": 0.0,
+   "caught in window 90000, N": 0.9997580450036293,
+   "caught in window 90000, F": 0.9997580450036293,
+   "caught in window 90000, M-drift": 0.9997580450036293,
+   "caught in window 95000, N": 1.0,
+   "caught in window 95000, F": 0.9995910020449897,
+   "caught in window 95000, M-drift": 1.0,
+   "right but at odds with the detector": [
+    {
+     "window": 55000,
+     "class": 0,
+     "rows": 28,
+     "right": 1.0,
+     "agrees with the detector": 0.8928571428571429
+    },
+    {
+     "window": 125000,
+     "class": 0,
+     "rows": 38,
+     "right": 1.0,
+     "agrees with the detector": 0.8947368421052632
+    },
+    {
+     "window": 130000,
+     "class": 0,
+     "rows": 30,
+     "right": 1.0,
+     "agrees with the detector": 0.8666666666666667
+    },
+    {
+     "window": 140000,
+     "class": 0,
+     "rows": 28,
+     "right": 1.0,
+     "agrees with the detector": 0.8928571428571429
+    },
+    {
+     "window": 280000,
+     "class": 0,
+     "rows": 40,
+     "right": 1.0,
+     "agrees with the detector": 0.875
+    }
+   ],
+   "state found": false
+  }
  ]
 }

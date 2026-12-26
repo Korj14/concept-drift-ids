@@ -25,7 +25,7 @@
 | Write or defend the gap | [`research-gap.md`](research-gap.md); thesis [Chapter 3](../thesis/03-problem-statement.md) and [§2.13](../thesis/02-literature-review/2.13-synthesis.md) | – |
 | Look up one paper | Search its author in [`references.md`](../thesis/references.md). The entry gives how far it was read and the sections that use it | Reading Chapter 2 through (over 200,000 words) |
 | Look up a past decision | [`decision-log.md`](decision-log.md), newest last | – |
-| Interpret results (Stage 7) | Thesis [Chapter 6](../thesis/06-results.md), §§6.7 and 6.20 first; protocol §8, above all §8.7; thesis §§2.8–2.11 | – |
+| Interpret results (Stage 7) | Thesis [Chapter 8](../thesis/08-conclusion.md) for the short version, [Chapter 7](../thesis/07-discussion.md) for the meaning, [Chapter 6](../thesis/06-results.md), §§6.7 and 6.20 first, for the numbers; protocol §8, above all §8.7; thesis §§2.8–2.11 | – |
 
 ## 3. Where things are
 
@@ -33,7 +33,7 @@
 |---|---|
 | The specification, frozen; it changes only by a dated amendment | [`study-protocol.md`](study-protocol.md), Git tag `design-v1.4` |
 | The governing gap, questions and kill conditions, with Amendments 1–10 | [`research-gap.md`](research-gap.md) |
-| The thesis: introduction, review, problem, solution, implementation and results. The rest is written with Stage 7 | [`thesis/`](../thesis/00-front-matter.md) |
+| The thesis: introduction, review, problem, solution, implementation, results, discussion and conclusion | [`thesis/`](../thesis/00-front-matter.md) |
 | The preprint, version 1 (Git tag `preprint-v1`): PDF, source, charts. A published version is not edited; a change becomes version 2 | [`preprint/`](../preprint/README.md); the package for arXiv and the steps to submit it are in `private/preprint/` |
 | The code (frozen, tag `code-v1.0`), its tests and the pinned versions | [`rulelayer/`](../rulelayer/), [`tests/`](../tests/), [`requirements.txt`](../requirements.txt) |
 | Counts and hashes of the scenario streams | [`rulelayer/manifest.json`](../rulelayer/manifest.json); the streams themselves are in `data/streams/` |

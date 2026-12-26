@@ -6,7 +6,7 @@ The outputs of the frozen program (tag `code-v1.0`), made once on 26 December 20
 |---|---|
 | [`claims.md`](claims.md) | The statements for each scenario and for the synthesis, in the wording fixed before any result existed (protocol §8.7) |
 | [`results.json`](results.json) | All numbers: estimates, intervals and tests, all secondary results, and the main values of every seed (`by_seed`) |
-| [`exploratory.json`](exploratory.json) | Values of the analyses that were **not planned** and were made after the results were seen: why the cost differs between seeds, what old rules say about new attacks, the first windows of SC5, and a diagnostic of the synthesis (decision log, 26 December 2026, two entries) |
+| [`exploratory.json`](exploratory.json) | Values of the analyses that were **not planned** and were made after the results were seen: why the cost differs between seeds, what old rules say about new attacks, the first windows of SC5 and the attack that begins there, and a diagnostic of the synthesis (decision log, 26 December 2026, three entries) |
 | [`by-window.json`](by-window.json) | MCC, coverage and class-balanced correct rule coverage per window of the stream, for N, F, M-drift and M-per (mean over the 40 seeds, 5th and 95th percentile), and the state of the rules. Collected afterwards from the outcomes of the runs, for the charts |
 
 SHA-256, recorded in the decision log before the files were read:

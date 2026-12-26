@@ -128,9 +128,9 @@ One run at a time: first the processor part, then the graphics part (decision lo
 | Step | State | Proof |
 |---|---|---|
 | 7.1 Checks before the opening; script for an independent recomputation written and tested; display of the results fixed | **Done**, 26 December 2026, before the opening | Decision log, "Stage 7: how the results will be checked and shown" |
-| 7.2 Results opened, once, with the frozen program | Not started | |
-| 7.3 Output secured before it is interpreted | Not started | |
-| 7.4 Numbers recomputed and checked for signs of a fault; evidence published | Not started | |
+| 7.2 Results opened, once, with the frozen program | **Done**, 26 December 2026, 10:54 UTC, without an error | Decision log, "Stage 7: the results have been opened" |
+| 7.3 Output secured before it is interpreted | **Done**, 26 December 2026. Fingerprints recorded before a number was read | The same entry |
+| 7.4 Numbers recomputed and checked for signs of a fault; evidence published | **Done**, 26 December 2026. No fault in any of the three layers | Decision log, "Stage 7: the numbers have been checked"; [`results/`](../results/README.md) |
 | 7.5 Owner told the result | Not started | |
 | 7.6 Results in the thesis (Chapter 6) | Not started | |
 | 7.7 Discussion, conclusion and final abstract (Chapters 7 and 8) | Not started | |

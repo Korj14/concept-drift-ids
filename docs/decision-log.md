@@ -895,3 +895,24 @@ A detector or hybrid that is worse than the adaptive random forest also stands a
 - **Fingerprints (SHA-256), recorded before anyone read a number:** `results.json` `e68822c2533ba6744d85d428cacdb01f7bde27090007f089bfe7ab5dbb552b68`; `claims.md` `de29ac9275778f666039f19c289aaa31ef52670b64ea18c7f46fb3589ac4ec60`. Both are copied to `private/results/`.
 - **What follows:** the independent recomputation and the search for signs of a fault. The files become public after that, so that no unchecked result is published; the fingerprints above already fix what they say.
 - **Unchanged:** the gap, the questions, the design, the protocol and the frozen code.
+
+## 26 December 2026 — Stage 7: the numbers have been checked; the evidence is public
+
+- **Decided by:** Claude, by the limits fixed before the opening. The script is unchanged since then.
+- **Recomputation: no fault in any layer.**
+
+| Layer | What was compared | Largest difference |
+|---|---|---|
+| 1. Statistics | All 49 hypotheses (seven in each scenario), the Shapley values, the patterns and nine syntheses, from the values per seed | 0.00000002, in a pooled value; estimates and intervals of single scenarios agree to the last digits |
+| 2. Outcomes | 58,800 values per seed, from the files of all 280 main runs; the corrected data, the further streams, the other new attacks and the forest | none in the values per seed |
+| 3. Raw traffic | 52 runs: about 2,100 values of MCC, and as many of each other score; 18,600 counts of evidence; 13,725 verdicts of the gate; the detector's outputs from its stored weights | none in the scores; 0.00002 in the outputs of the detector, and no decision differs |
+
+- **Signs of a fault: none found.** What looked odd, and why it is no fault:
+  - *SC6 and SC7: detection before the change is perfect or almost, and rules change almost no decision.* The protocol expected this (§11.6): the attacks of that dataset are scripted and vary little. The scores of 40 seeds take only two to four values in SC6, because at most a handful of the 80,000 rows are wrong.
+  - *The drift signal never fired in SC6, and in 38 of 40 seeds of SC3.* There the detector had almost no errors to signal. This also explains the 19 of 70 cases noted on 26 December. By the rules of §8.2, five hypotheses are not evaluable in each of these two scenarios. The scheduled maintenance ran in both.
+  - *The input-shift monitor never fired in SC2 and SC4.* Only attacks change there, and they are 10% of the traffic.
+  - *In SC5 the drift signal fired 7 to 14 times,* although few or none had been expected.
+  - *The cost of stale rules comes in steps, not as a bell curve:* in SC4 it is about 0.11 in 22 seeds, near 0 in 14, and between in 4; in SC2 the values gather near 0, 0.02, 0.04 and 0.12. The protocol foresaw this (§11.2) and asks for the distribution over seeds to be shown.
+- **One addition to the display fixed before the opening:** a chart of the values of all seeds for H1 and HR in every scenario. Reason: §11.2 of the protocol asks for it, and the plan of this morning had missed it.
+- **Published:** `results/`, with `results.json`, `claims.md` and `by-window.json` (values per window for the charts, collected from the sealed files by `private/tools/results_by_window.py`; SHA-256 `0c98a6e81adf9d2f398b4c597224495226c6df8582706846072a11fe1277820a`).
+- **Unchanged:** the gap, the questions, the design, the protocol and the frozen code.

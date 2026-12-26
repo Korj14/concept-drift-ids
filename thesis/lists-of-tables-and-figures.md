@@ -436,6 +436,64 @@
 | [6.6](06-results.md) | Events during the runs, and what they touch |
 | [6.7](06-results.md) | What has been seen of the runs so far, and what it gives away |
 | [6.8](06-results.md) | What the verification checked, and what it found (1,010 runs) |
+| [6.9](06-results.md) | The second calculation, and what it found |
+| [6.10](06-results.md) | Hypotheses that could not be evaluated, and why (estimates in MCC, for H2m and H3m in MCSC; no test) |
+| [6.11](06-results.md) | The seven hypotheses in plain words |
+| [6.12](06-results.md) | What the words for an outcome mean |
+| [6.13](06-results.md) | SC1: detection and coverage before and after the change (mean of 40 seeds ± half of the 95% interval) |
+| [6.14](06-results.md) | SC1: the seven hypotheses (exploratory scenario) |
+| [6.15](06-results.md) | SC2: detection and coverage before and after the change (mean of 40 seeds ± half of the 95% interval) |
+| [6.16](06-results.md) | SC2: the seven hypotheses |
+| [6.17](06-results.md) | SC3: detection and coverage before and after the change (mean of 40 seeds ± half of the 95% interval) |
+| [6.18](06-results.md) | SC3: the seven hypotheses |
+| [6.19](06-results.md) | SC4: detection and coverage before and after the change (mean of 40 seeds ± half of the 95% interval) |
+| [6.20](06-results.md) | SC4: the seven hypotheses |
+| [6.21](06-results.md) | SC5: detection and coverage before and after the change (mean of 40 seeds ± half of the 95% interval) |
+| [6.22](06-results.md) | SC5: the seven hypotheses |
+| [6.23](06-results.md) | SC6: detection and coverage before and after the change (mean of 40 seeds ± half of the 95% interval) |
+| [6.24](06-results.md) | SC6: the seven hypotheses |
+| [6.25](06-results.md) | SC7: detection and coverage before and after the change (mean of 40 seeds ± half of the 95% interval) |
+| [6.26](06-results.md) | SC7: the seven hypotheses |
+| [6.27](06-results.md) | Outcome of every hypothesis in every scenario (estimate in MCC; H2m and H3m in MCSC) |
+| [6.28](06-results.md) | The synthesis over SC2 to SC7 (not adjusted) |
+| [6.29](06-results.md) | The same over SC2 to SC5 alone (not adjusted) |
+| [6.30](06-results.md) | Every synthesis: pooled estimate with 95% interval (not adjusted; three decimals) |
+| [6.31](06-results.md) | States of the rules: share of all pairs of rule and window, and share of the rules' decisions that invalid rules made |
+| [6.32](06-results.md) | The life of the rules, all 40 seeds together (medians, with the number of cases in brackets) |
+| [6.33](06-results.md) | The detector: updates in the whole stream, and rules at the start (means of 40 seeds) |
+| [6.34](06-results.md) | What maintenance did (mean number per seed over the whole stream) |
+| [6.35](06-results.md) | Kinds of error after the change (means of 40 seeds) |
+| [6.36](06-results.md) | The estimands of the hypotheses on PR-AUC instead of MCC (estimates with 95% intervals, no tests) |
+| [6.37](06-results.md) | The total cost of rule authority after the change, and what maintenance changes (differences in MCC with 95% intervals) |
+| [6.38](06-results.md) | How the difference between maintained and frozen rules divides among the operator groups: Shapley values in MCC |
+| [6.39](06-results.md) | How the difference between maintained and frozen rules divides among the operator groups: Shapley values in class-balanced correct rule coverage (MCSC) |
+| [6.40](06-results.md) | Each operator group alone (gain over frozen rules), and what is lost when it is taken out of all four (MCC) |
+| [6.41](06-results.md) | Shapley interactions of the operator groups in MCC (positive: together more than the sum) |
+| [6.42](06-results.md) | Two other triggers of maintenance, each minus M-drift (after the change, with 95% intervals) |
+| [6.43](06-results.md) | Signal minus schedule in the seeds in which both completed equally many maintenance steps (a description, no test) |
+| [6.44](06-results.md) | Single rules maintained (M-drift) minus the whole layer rebuilt (M-reb), after the change (estimates, not adjusted) |
+| [6.45](06-results.md) | What each arm trades against frozen rules after the change (95% intervals; the areas add up the differences of all rows) |
+| [6.46](06-results.md) | Net corrected decisions per 1,000 rows that rules decided, by the state of the rule in the window before |
+| [6.47](06-results.md) | The same by the origin of the rules (10 seeds) |
+| [6.48](06-results.md) | The weight of the detector in a shared decision: 0.7 and 0.9 instead of 0.5 (MCC, 40 seeds) |
+| [6.49](06-results.md) | The threshold chosen again for each arm and weight (MCC after the change, 40 seeds) |
+| [6.50](06-results.md) | The second detector, an FT-Transformer (MCC, 10 seeds) |
+| [6.51](06-results.md) | Where the rules come from (MCC, 10 seeds; the reference of the second level is the first) |
+| [6.52](06-results.md) | Every new rule accepted without a test (MCC, 10 seeds) |
+| [6.53](06-results.md) | Labels at once, or after 10,000 rows instead of 5,000 (MCC, 10 seeds) |
+| [6.54](06-results.md) | Evidence from 5,000 or 15,000 rows instead of 10,000 (MCC, 10 seeds) |
+| [6.55](06-results.md) | The four scenarios from CIC-IDS2017 repeated on the corrected version of the data (40 seeds; another outcome in bold) |
+| [6.56](06-results.md) | SC5 to SC7 on eight further streams each (five seeds per stream; intervals over the streams) |
+| [6.57](06-results.md) | SC4 and SC7 with another new attack (10 seeds, estimates with 95% intervals) |
+| [6.58](06-results.md) | Only rows that equal no training row in the features that do not measure time (estimates with 95% intervals) |
+| [6.59](06-results.md) | The adaptive random forest, and the three arms minus it (MCC, 10 seeds, estimates without tests) |
+| [6.60](06-results.md) | Computing time per seed on one processor core: the detector, the first rules, and maintenance (decisions about rules + collecting their evidence; first detector) |
+| [6.61](06-results.md) | The two streams of the early check (40 seeds; MCC and coverage with half of the 95% interval) |
+| [6.62](06-results.md) | Exploratory: what the frozen rules say about the rows of the new attack, and how many of them are caught from 20,000 rows after the change |
+| [6.63](06-results.md) | Exploratory: the threshold τ of a seed, and what frozen rules add to the errors of the detector after the change (means) |
+| [6.64](06-results.md) | Exploratory: SC5 without the first windows after the change (differences in MCC with 95% intervals, 40 seeds) |
+| [6.65](06-results.md) | Diagnostic: syntheses in which the spread between scenarios has two almost equally likely values |
+| [6.66](06-results.md) | The five research questions, and what the results answer |
 
 ## Figures
 
@@ -816,3 +874,21 @@
 | [6.1](06-results.md) | The order of events on 25 December 2026 (time in UTC) |
 | [6.2](06-results.md) | The course of Stage 5 (time in UTC) |
 | [6.3](06-results.md) | Hours of computing, planned and needed, one run after another (plan: made-up traffic; needed: real traffic) |
+| [6.4](06-results.md) | SC1: detection along the stream (MCC per window of 5,000 rows; lines: means of 40 seeds; shaded for N and F: the middle 90% of the seeds) |
+| [6.5](06-results.md) | SC2: detection along the stream (as Figure 6.4) |
+| [6.6](06-results.md) | SC3: detection along the stream (as Figure 6.4) |
+| [6.7](06-results.md) | SC4: detection along the stream (as Figure 6.4) |
+| [6.8](06-results.md) | SC5: detection along the stream (as Figure 6.4) |
+| [6.9](06-results.md) | SC6: detection along the stream (as Figure 6.4) |
+| [6.10](06-results.md) | SC7: detection along the stream (as Figure 6.4) |
+| [6.11](06-results.md) | The five hypotheses on detection, all scenarios and both syntheses (difference in MCC with 95% interval; hollow: not evaluable; light blue: exploratory; grey band: margin of equivalence; the syntheses are not adjusted) |
+| [6.12](06-results.md) | The two hypotheses on correct rule coverage (as Figure 6.11, difference in MCSC) |
+| [6.13](06-results.md) | The values of all 40 seeds for H1 and HR in every scenario (difference in MCC; line: mean) |
+| [6.14](06-results.md) | Every synthesis beside the primary one (pooled difference in MCC with 95% interval, not adjusted; black: primary; grey band: margin of H3) |
+| [6.15](06-results.md) | States of the rules along the stream (share of the active rules; means of 40 seeds; above: frozen; below: maintained by signal) |
+| [6.16](06-results.md) | How the gain divides among the four groups of operations (Shapley values with 95% intervals; left: detection, right: correct rule coverage) |
+| [6.17](06-results.md) | The share of rows that rules decide, along the stream (means of 40 seeds) |
+| [6.18](06-results.md) | Detection and coverage of every arm against frozen rules after the change (ellipses: joint 95% regions over the seeds; grey: other knockouts; dashed: the detector alone) |
+| [6.19](06-results.md) | The gain of maintenance under every other choice (M-drift minus F in MCC, 95% interval; black and shaded: the main configuration) |
+| [6.20](06-results.md) | The cost of stale rules (H1) as planned, and with other data (95% intervals) |
+| [6.21](06-results.md) | The arms of the study minus the adaptive random forest after the change (MCC, 10 seeds, 95% intervals, no tests) |

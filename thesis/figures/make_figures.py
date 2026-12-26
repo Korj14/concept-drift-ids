@@ -1,8 +1,8 @@
-"""Draws the SVG charts of the thesis in this folder (lit-…: Chapter 2; impl-…: Chapter 5; run-hours: Chapter 6; most others: Chapter 4).
+"""Draws the SVG charts of the thesis in this folder (lit-…: Chapter 2; impl-…: Chapter 5; run-hours and res-…: Chapter 6; most others: Chapter 4).
 
 Run:  python make_figures.py        (needs numpy, scipy, matplotlib)
 
-No chart shows a result of the study. Each one shows a calculation from the design, an invented example,
+The charts res-… show the results of the study, read from results/*.json. Every other chart shows a calculation from the design, an invented example,
 a count of raw data rows, values published in a cited work, a measurement on made-up traffic, or computing times; its caption in the thesis says which.
 Sources: docs/study-protocol.md, version 1.4; for Chapter 2, the works named in the captions.
 """
@@ -529,8 +529,170 @@ def run_hours():
     ax.grid(axis="y", visible=False); ax.legend(loc="lower right"); save(fig, "run-hours")
 
 
+# ---------------------------------------------------------------- Chapter 6: results of the study (results/*.json)
+ARM_STYLE = {"N": ("#666666", "-", "detector alone (N)"), "F": (ORANGE, "-", "frozen rules (F)"), "M-drift": (BLUE, "-", "maintained, by signal (M-drift)"), "M-per": (AQUA, (0, (4, 2)), "maintained, on a schedule (M-per)")}
+SCN = [f"SC{i}" for i in range(1, 8)]
+SHORT = {"SC1": "SC1: new benign, at once", "SC2": "SC2: known attack changes", "SC3": "SC3: new benign, slowly", "SC4": "SC4: new attack", "SC5": "SC5: natural traffic", "SC6": "SC6: new benign, 2018", "SC7": "SC7: new attack, 2018"}
+
+
+def results(name="results"):
+    return json.load(open(os.path.join(OUT, "..", "..", "results", name + ".json"), encoding="utf-8"))
+
+
+def res_windows():
+    W = results("by-window")
+    for s in SCN:
+        w = W[s]; x = np.array([a for a, _, _ in w["windows"]]); end = w["windows"][-1][1]; first = next(a for a, _, r in w["windows"] if r == "post")
+        fig, ax = plt.subplots(figsize=(9.4, 3.6)); step = np.append(x, end)
+        for a, (c, ls, lab) in ARM_STYLE.items():
+            v = w["arms"][a]["mcc"]; m = lambda k: np.append(v[k], v[k][-1])
+            if a in ("N", "F"): ax.fill_between(step, m("p5"), m("p95"), step="post", color=c, alpha=.14, lw=0)
+            ax.step(step, m("mean"), where="post", color=c, ls=ls, lw=1.8, label=lab)
+        boundary(ax, first); kfmt(ax); ax.set(xlim=(0, end), ylim=(.8, 1.004), xlabel="Row of the stream", ylabel="MCC in the window")
+        ax.legend(loc="lower center", bbox_to_anchor=(.5, 1.07), ncol=4, fontsize=8.3, columnspacing=1.2, handlelength=1.8); save(fig, "res-windows-" + s.lower())
+
+
+def res_hypotheses():
+    R = results(); hyp = {"H1": "H1: cost of stale rules", "HR": "HR: gain of maintenance", "H2": "H2: withdrawing minus adding", "H3": "H3: signal minus schedule", "H5": "H5: maintained hybrid minus detector",
+                          "H2m": "H2m: withdrawing minus adding", "H3m": "H3m: signal minus schedule"}
+    rows = SCN + ["SC2 to SC7", "SC2 to SC5"]; y = np.array([10, 9, 8, 7, 6, 5, 4, 2.4, 1.4])
+    for name, hs, lim, unit in (("res-hypotheses-mcc", ["H1", "HR", "H2", "H3", "H5"], (-.075, .108), "Difference in MCC"), ("res-hypotheses-mcsc", ["H2m", "H3m"], (-.7, .35), "Difference in class-balanced correct rule coverage")):
+        fig, axs = plt.subplots(1, len(hs), figsize=(2.45 * len(hs) + 1.1, 4.2) if len(hs) > 2 else (8.6, 4.2), sharey=True)
+        for ax, h in zip(axs, hs):
+            for r, yy in zip(rows, y):
+                if r in SCN: e = R["scenarios"][r]["tests"]["hypotheses"][h]; ok = e["status"] == "tested"; c = BLUE if r != "SC1" else "#8bbcf0"
+                else:
+                    q = R["synthesis"]["primary" if r == "SC2 to SC7" else "without the second dataset"]; e = {**q["directions"], **q["equivalence"]}[h]["pooled"]; ok, c = True, INK
+                ax.plot(e["ci95"], [yy] * 2, color=c if ok else "#a9a9a9", lw=2, solid_capstyle="butt")
+                ax.plot(e["mean"], yy, "o" if r in SCN else "D", ms=6.5, color=c if ok else "white", mec=c if ok else "#8a8a8a", mew=1.4)
+            ax.axvline(0, color=INK, lw=1); m = {"H3": .03, "H3m": .05}.get(h)
+            if m: ax.axvspan(-m, m, color="#e9e9e9", zorder=0)
+            ax.axhline(3.2, color=PALE, lw=1); ax.set(xlim=lim, ylim=(.7, 10.7), yticks=y, yticklabels=rows); ax.set_title(hyp[h].replace(": ", "\n"), fontsize=9); ax.tick_params(axis="y", length=0, colors=INK); ax.grid(axis="y", visible=False)
+            if len(hs) > 2: ax.set_xticks([-.05, 0, .05])
+        fig.supxlabel(unit, fontsize=9.5, color=INK, y=-.02); fig.tight_layout(w_pad=1); save(fig, name)
+
+
+def res_seeds():
+    S = results()["scenarios"]; fig, axs = plt.subplots(1, 2, figsize=(9.4, 3.9), sharey=True); g = np.random.default_rng(1)
+    for ax, h, t in zip(axs, ("H1", "HR"), ("H1: cost of stale rules, one dot per seed", "HR: gain of maintenance, one dot per seed")):
+        for i, s in enumerate(SCN):
+            b = S[s]["by_seed"]["arms"]; q = lambda a, r: np.array(b[a]["mcc " + r]); v = (q("N", "post") - q("F", "post")) - (q("N", "pre") - q("F", "pre")) if h == "H1" else q("M-drift", "post") - q("F", "post")
+            ax.scatter(v, 6 - i + g.uniform(-.26, .26, len(v)), s=16, color=BLUE, alpha=.55, lw=0); ax.plot([v.mean()] * 2, [6 - i - .36, 6 - i + .36], color=INK, lw=2)
+        ax.axvline(0, color=INK, lw=.8); ax.set(yticks=range(7), yticklabels=[SHORT[s] for s in SCN[::-1]], xlim=(-.025, .14), xlabel="Difference in MCC"); ax.set_title(t, fontsize=9.5); ax.tick_params(axis="y", length=0, colors=INK); ax.grid(axis="y", visible=False)
+    fig.tight_layout(); save(fig, "res-seeds")
+
+
+def res_sensitivity():
+    Y = results()["synthesis"]; names = ["primary", "without the second dataset", "with SC1"] + [f"without SC{i}" for i in range(2, 8)] + ["with the corrected data", "over the further streams"]
+    lab = ["SC2 to SC7 (primary)", "SC2 to SC5", "with SC1 added"] + [f"without SC{i}" for i in range(2, 8)] + ["corrected data for SC2 to SC4", "further streams for SC5 to SC7"]
+    fig, axs = plt.subplots(1, 5, figsize=(12.4, 4.3), sharey=True); y = np.arange(len(names))[::-1]
+    for ax, h in zip(axs, ("H1", "HR", "H2", "H3", "H5")):
+        for n, yy in zip(names, y):
+            q = Y[n]; e = (q if h in q else {**q["directions"], **q["equivalence"]})[h].get("pooled")
+            if e: ax.plot(e["ci95"], [yy] * 2, color=INK if n == "primary" else BLUE, lw=2); ax.plot(e["mean"], yy, "D", ms=5.5, color=INK if n == "primary" else BLUE)
+        if h == "H3": ax.axvspan(-.03, .03, color="#e9e9e9", zorder=0)
+        ax.axvline(0, color=INK, lw=1); ax.set(xlim=(-.09, .11), yticks=y, yticklabels=lab, xticks=[-.05, 0, .05, .1]); ax.set_title(h, fontsize=10); ax.tick_params(axis="y", length=0, colors=INK); ax.grid(axis="y", visible=False)
+    fig.supxlabel("Pooled difference in MCC, with 95% interval (not adjusted)", fontsize=9.5, color=INK, y=-.02); fig.tight_layout(w_pad=.8); save(fig, "res-sensitivity")
+
+
+def res_shapley():
+    S = results()["scenarios"]; G = (("add", "adding", ORANGE), ("wd", "withdrawing", BLUE), ("re", "reactivating", MAGENTA), ("cr", "refreshing confidence", AQUA))
+    fig, axs = plt.subplots(1, 2, figsize=(10.4, 4.2), sharey=True)
+    for ax, m, t in zip(axs, ("mcc", "mcsc"), ("Share of the gain in MCC", "Share of the change in correct rule coverage (MCSC)")):
+        for i, s in enumerate(SCN):
+            for k, (g, lab, c) in enumerate(G):
+                e = S[s]["secondary"]["Shapley values, %s post" % m][g]; yy = 6 - i + .27 - .18 * k
+                ax.barh(yy, e["mean"], .16, color=c, label=lab if not i else None); ax.plot(e["ci95"], [yy] * 2, color=INK, lw=.9)
+        ax.axvline(0, color=INK, lw=1); ax.set(yticks=range(7), yticklabels=SCN[::-1], xlabel="Shapley value, with 95% interval"); ax.set_title(t, fontsize=9.5); ax.tick_params(axis="y", length=0, colors=INK); ax.grid(axis="y", visible=False)
+    h, l = axs[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", bbox_to_anchor=(.5, .98), ncol=4, fontsize=9); fig.tight_layout(); save(fig, "res-shapley")
+
+
+def res_rule_states():
+    W = results("by-window"); K = (("valid", BLUE, "valid"), ("invalid", RED, "invalid"), ("undecided", YELLOW, "undecided"), ("rarely used", PALE, "covers too few rows to say"))
+    fig, axs = plt.subplots(2, 7, figsize=(13, 4.1), sharey=True)
+    for j, s in enumerate(SCN):
+        w = W[s]; x = np.array([a for a, _, _ in w["windows"]]); end = w["windows"][-1][1]; first = next(a for a, _, r in w["windows"] if r == "post")
+        for i, a in enumerate(("F", "M-drift")):
+            ax = axs[i, j]; base = np.zeros(len(x)); st = w["arms"][a]["rules by state"]; tot = np.array([sum(q.values()) for q in st])
+            for k, c, lab in K:
+                v = np.array([q[k] for q in st]) / tot; ax.fill_between(np.append(x, end), np.append(base, base[-1]), np.append(base + v, (base + v)[-1]), step="post", color=c, lw=0, label=lab); base += v
+            ax.axvline(first, color=INK, lw=1.2, ls=(0, (5, 3))); ax.set(xlim=(0, end), ylim=(0, 1), xticks=[0, first, end]); ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1000:g}k")); ax.grid(visible=False); ax.tick_params(labelsize=7.5)
+            for q, al in zip(ax.get_xticklabels(), ("left", "center", "right")): q.set_ha(al)
+            if not i: ax.set_title(s, fontsize=10)
+            if not j: ax.set_ylabel("frozen (F)" if not i else "maintained\n(M-drift)", fontsize=9); ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
+    h, l = axs[0, 0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", bbox_to_anchor=(.5, .98), ncol=4, fontsize=9); fig.supxlabel("Row of the stream (dashed: boundary)", fontsize=9, y=.02); fig.tight_layout(h_pad=.8, w_pad=.5); save(fig, "res-rule-states")
+
+
+def res_tradeoff():
+    S = results()["scenarios"]; fig, axs = plt.subplots(2, 4, figsize=(12, 6), sharex=True, sharey=True); axs = axs.ravel()
+    for ax, s in zip(axs, SCN):
+        T = S[s]["trade_off"]; k = [a for a in T if a.startswith("K-")]
+        ax.scatter([T[a]["coverage"]["mean"] for a in k], [T[a]["mcc"]["mean"] for a in k], s=20, color="#c4c4c4", label="other knockouts", lw=0)
+        for a, c, m, lab in (("K-wd", VIOLET, "v", "withdrawing only"), ("K-add", ORANGE, "^", "adding only"), ("M-reb", MAGENTA, "s", "whole layer rebuilt"), ("M-per", AQUA, "D", "maintained, on a schedule"), ("M-drift", BLUE, "o", "maintained, by signal")):
+            e = T[a]; g = e["region"]; w, v = np.linalg.eigh(np.array(g["covariance"])); t = np.linspace(0, 2 * np.pi, 120)
+            if w.max() > 0:  # the joint 95% bootstrap region of the protocol (8.1): an ellipse
+                y, x = np.array(g["centre"])[:, None] + v @ (np.sqrt(np.clip(w, 0, None) * g["radius2"])[:, None] * np.array([np.cos(t), np.sin(t)])); ax.fill(x, y, facecolor=c, alpha=.16, lw=0); ax.plot(x, y, color=c, lw=1)
+            ax.scatter(e["coverage"]["mean"], e["mcc"]["mean"], s=38, color=c, marker=m, label=lab, zorder=4, edgecolor="white", lw=.7)
+        ax.axhline(0, color=INK, lw=.8); ax.axvline(0, color=INK, lw=.8); ax.axhline(T["N"]["mcc"]["mean"], color="#666666", lw=1.2, ls=(0, (4, 3)), label="detector alone (coverage 0)"); ax.set_title(SHORT[s], fontsize=9.5); ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
+    axs[0].set(xlim=(-.63, .05), ylim=(-.012, .086)); axs[7].axis("off"); h, l = axs[0].get_legend_handles_labels(); axs[7].legend(h, l, loc="center", fontsize=9)
+    for i in (0, 4): axs[i].set_ylabel("Change in MCC\nagainst frozen rules")
+    fig.supxlabel("Change in coverage against frozen rules (share of all rows)", fontsize=9.5, y=.01); fig.tight_layout(); save(fig, "res-tradeoff")
+
+
+def res_coverage():
+    W = results("by-window"); fig, axs = plt.subplots(2, 4, figsize=(12, 5.4), sharey=True); axs = axs.ravel()
+    for ax, s in zip(axs, SCN):
+        w = W[s]; end = w["windows"][-1][1]; step = np.array([a for a, _, _ in w["windows"]] + [end]); first = next(a for a, _, r in w["windows"] if r == "post")
+        for a in ("F", "M-drift", "M-per"):
+            c, ls, lab = ARM_STYLE[a]; v = w["arms"][a]["coverage"]["mean"]; ax.step(step, np.append(v, v[-1]), where="post", color=c, ls=ls, lw=1.8, label=lab)
+        ax.axvline(first, color=MUTED, lw=1.2, ls=(0, (5, 3))); ax.set(xlim=(0, end), ylim=(0, 1.02), xticks=[0, first, end]); ax.set_title(SHORT[s], fontsize=9.5); kfmt(ax); ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
+        for q, al in zip(ax.get_xticklabels(), ("left", "center", "right")): q.set_ha(al)
+    axs[7].axis("off"); h, l = axs[0].get_legend_handles_labels(); axs[7].legend(h, l, loc="center", fontsize=9)
+    for i in (0, 4): axs[i].set_ylabel("Rows decided by rules")
+    fig.supxlabel("Row of the stream (dashed: boundary)", fontsize=9.5, y=.01); fig.tight_layout(); save(fig, "res-coverage")
+
+
+def res_factors():
+    S = results()["scenarios"]; L = (("detector-B2", "second detector"), ("provenance: P1 without fidelity against P1", "distilled rules, no fidelity test"), ("provenance: P2 against P1 without fidelity", "rules learned from labels"), ("lambda-0.7", "detector weight 0.7"), ("lambda-0.9", "detector weight 0.9"),
+                                     ("accept-all", "no validation gate"), ("latency-0", "labels at once"), ("latency-10000", "labels after 10,000 rows"), ("horizon-5000", "evidence of 5,000 rows"), ("horizon-15000", "evidence of 15,000 rows"))
+    fig, axs = plt.subplots(1, 7, figsize=(14, 4.4), sharey=True); y = np.arange(len(L) + 1)[::-1]
+    for ax, s in zip(axs, SCN):
+        e = S[s]["tests"]["hypotheses"]["HR"]; ax.axvspan(*e["ci95"], color="#d6e7fb", zorder=0); ax.plot(e["ci95"], [y[0]] * 2, color=INK, lw=2); ax.plot(e["mean"], y[0], "D", color=INK, ms=5.5)
+        for (k, _), yy in zip(L, y[1:]):
+            q = S[s]["factors"][k]["mcc"]["M-drift - F, level"]; ax.plot(q["ci95"], [yy] * 2, color=BLUE, lw=2); ax.plot(q["mean"], yy, "o", color=BLUE, ms=5.5)
+        ax.axvline(0, color=INK, lw=1); ax.set(xlim=(-.05, .135), yticks=y, yticklabels=["main configuration (40 seeds)"] + [n for _, n in L], xticks=[0, .1]); ax.set_title(s, fontsize=10); ax.tick_params(axis="y", length=0, colors=INK); ax.grid(axis="y", visible=False)
+    fig.supxlabel("Gain of maintenance over frozen rules in MCC (M-drift minus F), with 95% interval", fontsize=9.5, y=.0); fig.tight_layout(w_pad=.6); save(fig, "res-factors")
+
+
+def res_robustness():
+    S = results()["scenarios"]; rows = []
+    for s in SCN[:4]: q = S[s]["corrected"]["H1"]; rows.append((s + ": corrected data", q["original"], q["corrected"] if "corrected" in q else S[s]["tests on the corrected data"]["hypotheses"]["H1"]))
+    for s in SCN[4:]: rows.append((s + ": 8 further streams", S[s]["tests"]["hypotheses"]["H1"], S[s]["tests"]["further"]["hypotheses"]["H1"]))
+    pretty = {"ssh-patator": "SSH password guessing", "slowloris": "Slowloris", "slowhttptest": "SlowHTTPTest", "goldeneye": "GoldenEye", "hoic": "DDoS-HOIC", "loic-udp": "DDoS-LOIC-UDP", "botnet": "botnet", "portscan": "port scan"}
+    for s in ("SC4", "SC7"):
+        for k, v in S[s]["other attacks"].items(): q = v["hypotheses"]["H1"]; rows.append((f"{s}: new attack is {pretty[k]}", q["original"], q["version"]))
+    fig, ax = plt.subplots(figsize=(9, 5.8)); y = np.arange(len(rows))[::-1]
+    for (n, a, b), yy in zip(rows, y):
+        ax.plot(a["ci95"], [yy + .16] * 2, color="#a9a9a9", lw=1.8); ax.plot(a["mean"], yy + .16, "o", ms=5.5, color="#8a8a8a", label="scenario as planned, same seeds" if yy == y[0] else None)
+        ax.plot(b["ci95"], [yy - .16] * 2, color=BLUE, lw=1.8); ax.plot(b["mean"], yy - .16, "D", ms=5.5, color=BLUE, label="repeated in the way named on the left" if yy == y[0] else None)
+    for k in (8.5, 11.5): ax.axhline(k, color=PALE, lw=1)
+    ax.axvline(0, color=INK, lw=1); ax.set(yticks=y, yticklabels=[r[0] for r in rows], xlabel="H1: cost of stale rules in MCC, with 95% interval", ylim=(-.7, len(rows) - .3)); ax.tick_params(axis="y", length=0, colors=INK); ax.grid(axis="y", visible=False); ax.legend(loc="lower center", bbox_to_anchor=(.4, 1), ncol=2, fontsize=9); save(fig, "res-robustness")
+
+
+def res_arf():
+    S = results()["scenarios"]; fig, ax = plt.subplots(figsize=(8.8, 4.3))
+    for i, s in enumerate(SCN):
+        for k, (a, c, lab) in enumerate((("N", "#666666", "detector alone"), ("F", ORANGE, "frozen rules"), ("M-drift", BLUE, "maintained, by signal"))):
+            e = S[s]["forest"][f"{a} - ARF, post"]; yy = 6 - i + .24 - .24 * k; ax.plot(e["ci95"], [yy] * 2, color=c, lw=2); ax.plot(e["mean"], yy, "o", ms=6, color=c, label=lab if not i else None)
+    ax.axvline(0, color=INK, lw=1); ax.set(yticks=range(7), yticklabels=[SHORT[s] for s in SCN[::-1]], xlabel="MCC after the change, minus that of the adaptive random forest (10 seeds, 95% interval)"); ax.tick_params(axis="y", length=0, colors=INK); ax.grid(axis="y", visible=False)
+    ax.legend(loc="lower center", bbox_to_anchor=(.4, 1), ncol=3, fontsize=9); save(fig, "res-arf")
+
+
+RESULTS = (res_windows, res_hypotheses, res_seeds, res_sensitivity, res_shapley, res_rule_states, res_tradeoff, res_coverage, res_factors, res_robustness, res_arf)
+
+
 if __name__ == "__main__":
     for f in (fusion_regions, lambda_band, wilson_support, verdict_zones, stream_composition, timing_example, evidence_share, coalitions, shapley_example, tost_power, reestimation_simulation,
               early_check, run_counts, further_streams, equivalence_examples, change_sizes, supply, margin_meaning, scenario_anatomy, sc5_windows, sc5_raw_days,
-              lit_pruning, lit_removal, lit_lucid, lit_marto, lit_grouped, lit_levels, intro_cases, implementation, run_hours):
+              lit_pruning, lit_removal, lit_lucid, lit_marto, lit_grouped, lit_levels, intro_cases, implementation, run_hours) + RESULTS:
         f()

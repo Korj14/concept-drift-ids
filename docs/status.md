@@ -8,7 +8,9 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stages 1 to 6 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.4: version 1.0 with four dated amendments), without review by an independent person: the owner decided that the study does without one. The code is written, tested on made-up traffic and frozen, and the data are audited. The computing plan is recorded, and the early check says *go*. Stage 5, the experiments, ended on 26 December: all 1,010 planned runs are made, and none failed. The verification passed the same day without a fault. All outcomes are still sealed, nobody has read them, and there is no result. Next is Stage 7, which opens them.**
+**Stages 1 to 6 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.4: version 1.0 with four dated amendments), without review by an independent person: the owner decided that the study does without one. The code is written, tested on made-up traffic and frozen, and the data are audited. The computing plan is recorded, and the early check says *go*. Stage 5, the experiments, ended on 26 December: all 1,010 planned runs are made, and none failed. The verification passed the same day without a fault. Stage 7 opened the results on 26 December, once, and a second program found no error in the numbers. They are public in [`results/`](../results/README.md) and explained in [Chapter 6](../thesis/06-results.md). Next are the discussion, the conclusion and the final abstract.**
+
+**The result, in short.** Rules that went stale cost detection in two of six confirmatory scenarios (0.024 and 0.062 MCC), where an old benign rule covered an attack that was new or had changed. Maintenance won back most of it. Maintained rules still did not beat the detector alone there. On the natural stream they did, by 0.005, but eight further streams did not confirm it. Timing maintenance by a drift signal was no better for detection than a schedule. No general statement over all scenarios holds, except this last one (not adjusted). It is a mixed result, and it is reported as one.
 
 **A preprint is written.** On 25 December the owner asked for one before the experiments start, to put the idea on record. It describes the problem, the design, the benchmark and the verified program, and says that the outcomes follow in a separate report: [`preprint/`](../preprint/README.md). It is public in this repository. It is not on arXiv or Zenodo yet; only the owner can submit it (loose end L34). Stage 5 runs one thing at a time, by the owner's decision of the same day.
 
@@ -63,7 +65,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 2.3c More evidence from the same datasets, for the criticisms still open | **Done**, 25 December 2026, asked for by the owner on 24 December | [`study-protocol.md`](study-protocol.md) §§8.2–8.4, 11.5, 11.7, 11.8 (version 1.4); [`design-review.md`](design-review.md), Parts 1 and 2; decision log |
 | 2.4 Independent review of the design | **Dropped** by the owner, 23 December 2026. Not done | Decision log. The checks made by Claude agents are in [`design-review.md`](design-review.md); they are not an independent review |
 | 2.5 Design frozen, with a recorded hash | **Done**, 22 December 2026 | Decision log, entries "Design frozen" and "Changes after Round 7"; Git tags `design-v1.0`, `design-v1.1`, `design-v1.2`, `design-v1.3` and `design-v1.4` |
-| 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026; read and accepted by the owner, 23 December 2026. Expanded on 24 and 25 December 2026 to show the whole design of protocol 1.4, with three new sections (§§4.3.5, 4.9.6 and 4.13.2); the owner has not read this part. With Chapters 5 and 6, the thesis has 432 tables and 375 figures | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
+| 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026; read and accepted by the owner, 23 December 2026. Expanded on 24 and 25 December 2026 to show the whole design of protocol 1.4, with three new sections (§§4.3.5, 4.9.6 and 4.13.2); the owner has not read this part. With Chapters 5 and 6, the thesis has 490 tables and 393 figures | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
 
 ## Stage 3: Implementation — complete
 
@@ -132,8 +134,8 @@ One run at a time: first the processor part, then the graphics part (decision lo
 | 7.3 Output secured before it is interpreted | **Done**, 26 December 2026. Fingerprints recorded before a number was read | The same entry |
 | 7.4 Numbers recomputed and checked for signs of a fault; evidence published | **Done**, 26 December 2026. No fault in any of the three layers | Decision log, "Stage 7: the numbers have been checked"; [`results/`](../results/README.md) |
 | 7.5 Owner told the result | **Done**, 26 December 2026, in the chat | – |
-| 7.6 Results in the thesis (Chapter 6) | Not started | |
-| 7.7 Discussion, conclusion and final abstract (Chapters 7 and 8) | Not started | |
+| 7.6 Results in the thesis (Chapter 6) | **Done**, 26 December 2026; not read by the owner yet. 58 new tables and 18 new figures; the 54 tables of results are generated from the result files | [Chapter 6](../thesis/06-results.md), §§6.6–6.20; decision log, "Stage 7: Chapter 6 is written" |
+| 7.7 Discussion, conclusion and final abstract (Chapters 7 and 8) | In progress | |
 | 7.8 Whole thesis checked against the results; form and venue of the paper proposed | Not started | |
 
 ## Earlier work (archived)

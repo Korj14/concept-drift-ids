@@ -932,3 +932,16 @@ A detector or hybrid that is worse than the adaptive random forest also stands a
 - **No other question was tried.**
 - **Proof:** `private/tools/explore_cost.py`; values per seed in `results/exploratory.json`.
 - **Unchanged:** the gap, the questions, the design, the protocol and the frozen code.
+
+## 26 December 2026 — Stage 7: Chapter 6 is written; one chart and three calculations added after the results were seen
+
+- **Decided by:** Claude. This adds to the entry "three exploratory analyses" of the same day, whose sentence "No other question was tried" held when it was written and no longer does.
+- **One chart added to the display** that was fixed before the opening: the share of rows that rules decide, per window, for every scenario (Figure 6.17). Reason: for RQ4 the protocol compares the curves of detection and of coverage window by window (§8.1), and the display plan had left the second curve out.
+- **Three calculations added, all exploratory:**
+  1. *The errors behind the cost, by the threshold of the seed.* The seeds of every scenario are now divided at τ = 0.50, the line chosen after the first division had been seen, and the table shows false alarms and missed attacks apart. The idea came from SC1, which ran the other way: with equal weights, a benign rule of full confidence cannot be overruled if τ is 0.5 or more, and an attack rule cannot if τ is 0.5 or less. This follows from protocol §5.6. In SC1 the cost lies in the 7 seeds with a low threshold, as false alarms, which fits. SC3 hardly differs between the groups, and in SC5 the five seeds with a high threshold gained from frozen rules.
+  2. *What frozen rules say about each new attack, and how much of it is caught late,* also divided at τ = 0.50.
+  3. *A diagnostic of the synthesis.* The estimate of the spread between scenarios has two nearly equally likely values in five of the pooled estimates (H1 without SC4; H3 in four syntheses). The program took the more likely one, as the protocol says. No outcome would change with the other. The intervals of these lines look more exact than the study is, and §6.19.4 says so.
+- **Where they stand:** in a part of their own, §6.19. The answers to the questions are in §6.20.
+- **How the tables were made:** all 54 tables of results are generated from the files in `results/` by `private/tools/chapter6_tables.py`. Its command `check` compares them with the chapter: all are there unchanged.
+- **Proof:** `private/tools/explore_cost.py`, `private/tools/explore_pooling.py`; values in `results/exploratory.json`, new SHA-256 `1a21566a2b5250381ac3dd79f46cc25e2b98aa953dd903fba1b68a3afded3b2e`.
+- **Unchanged:** the gap, the questions, the design, the protocol, the frozen code, `results.json` and `claims.md`.

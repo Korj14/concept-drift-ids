@@ -13,7 +13,7 @@
 - **Main outcome:** MCC after the change. 40 to 120 seeds per scenario. What may be claimed for each pattern of results is fixed in advance (protocol §8.7).
 - **Known and conceded:** drift-triggered updates, evolving rules, versioned rules, and trigger against schedule for *models*. None of these is claimed as new.
 - **Expected:** stale rules cost something; trigger and schedule come out about equal. A null result is reported as such.
-- **There is no result yet.** The code is frozen (Stage 3), the early check says *go* (Stage 4), all 1,010 runs are made (Stage 5), and the verification has passed (Stage 6). The outcomes are still sealed; Stage 7 opens them.
+- **The result is mixed** (26 December 2026): stale rules cost detection in SC2 and SC4, not shown elsewhere; maintenance won most of it back; maintained rules rarely beat the detector alone; signal and schedule were equivalent in detection. Read [`status.md`](status.md) for the short version and thesis [Chapter 6](../thesis/06-results.md), §6.20, for the answers with their limits.
 
 ## 2. What to read for which task
 
@@ -25,7 +25,7 @@
 | Write or defend the gap | [`research-gap.md`](research-gap.md); thesis [Chapter 3](../thesis/03-problem-statement.md) and [§2.13](../thesis/02-literature-review/2.13-synthesis.md) | – |
 | Look up one paper | Search its author in [`references.md`](../thesis/references.md). The entry gives how far it was read and the sections that use it | Reading Chapter 2 through (over 200,000 words) |
 | Look up a past decision | [`decision-log.md`](decision-log.md), newest last | – |
-| Interpret results (Stage 7) | Protocol §8, above all §8.7; thesis §§2.8–2.11 | – |
+| Interpret results (Stage 7) | Thesis [Chapter 6](../thesis/06-results.md), §§6.7 and 6.20 first; protocol §8, above all §8.7; thesis §§2.8–2.11 | – |
 
 ## 3. Where things are
 
@@ -33,10 +33,11 @@
 |---|---|
 | The specification, frozen; it changes only by a dated amendment | [`study-protocol.md`](study-protocol.md), Git tag `design-v1.4` |
 | The governing gap, questions and kill conditions, with Amendments 1–10 | [`research-gap.md`](research-gap.md) |
-| The thesis: introduction, review, problem, solution, implementation, and the start of the results. The rest is written with Stage 7 | [`thesis/`](../thesis/00-front-matter.md) |
+| The thesis: introduction, review, problem, solution, implementation and results. The rest is written with Stage 7 | [`thesis/`](../thesis/00-front-matter.md) |
 | The preprint, version 1 (Git tag `preprint-v1`): PDF, source, charts. A published version is not edited; a change becomes version 2 | [`preprint/`](../preprint/README.md); the package for arXiv and the steps to submit it are in `private/preprint/` |
 | The code (frozen, tag `code-v1.0`), its tests and the pinned versions | [`rulelayer/`](../rulelayer/), [`tests/`](../tests/), [`requirements.txt`](../requirements.txt) |
 | Counts and hashes of the scenario streams | [`rulelayer/manifest.json`](../rulelayer/manifest.json); the streams themselves are in `data/streams/` |
+| The results: all numbers, the fixed sentences, values per window, exploratory values | [`results/`](../results/README.md). A script in `private/tools/` turns them into the tables of Chapter 6 |
 | Charts of the thesis, and the one script that draws them all | [`thesis/figures/`](../thesis/figures/make_figures.py) |
 | Notes of every search round, and 34 papers as PDF | `private/literature-review/` (a separate private repository) |
 | Small check scripts, including independent recounts of the datasets | `private/tools/` |

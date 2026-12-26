@@ -7,7 +7,9 @@
     "largest confidence": 0.9996887369787433,
     "smallest confidence": 0.9991692391534956,
     "H1": -0.0014389724372599888,
-    "HR": -0.0014902243844469032
+    "HR": -0.0014902243844469032,
+    "more false alarms with frozen rules": -0.00022222222222222218,
+    "more missed attacks with frozen rules": -0.00012500000000004174
    },
    {
     "seed": 1001,
@@ -15,7 +17,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9919134669935002,
     "H1": 0.02252806682673736,
-    "HR": 0.017740228761656263
+    "HR": 0.017740228761656263,
+    "more false alarms with frozen rules": 0.0053055555555555555,
+    "more missed attacks with frozen rules": -0.00275000000000003
    },
    {
     "seed": 1002,
@@ -23,7 +27,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.0016560772143332514,
-    "HR": 0.0011479689705818918
+    "HR": 0.0011479689705818918,
+    "more false alarms with frozen rules": -4.166666666666685e-05,
+    "more missed attacks with frozen rules": 0.0016249999999999876
    },
    {
     "seed": 1003,
@@ -31,7 +37,9 @@
     "largest confidence": 0.9996921783928271,
     "smallest confidence": 0.9892936917128339,
     "H1": 0.00656877172818382,
-    "HR": 0.005360225363774118
+    "HR": 0.005360225363774118,
+    "more false alarms with frozen rules": 0.0017916666666666667,
+    "more missed attacks with frozen rules": 0.00012500000000004174
    },
    {
     "seed": 1004,
@@ -39,7 +47,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.0013140045203778872,
-    "HR": 2.6590132909620756e-05
+    "HR": 2.6590132909620756e-05,
+    "more false alarms with frozen rules": -1.3888888888888805e-05,
+    "more missed attacks with frozen rules": 0.0015000000000000568
    },
    {
     "seed": 1005,
@@ -47,7 +57,9 @@
     "largest confidence": 0.9998069083420499,
     "smallest confidence": 0.9998069083420499,
     "H1": -0.0011563939345401453,
-    "HR": -0.0005843203320524681
+    "HR": -0.0005843203320524681,
+    "more false alarms with frozen rules": -0.00022222222222222218,
+    "more missed attacks with frozen rules": -0.0003750000000000142
    },
    {
     "seed": 1006,
@@ -55,7 +67,9 @@
     "largest confidence": 0.999806244592764,
     "smallest confidence": 0.999806244592764,
     "H1": -0.0008223349624598697,
-    "HR": -0.0014864719074095811
+    "HR": -0.0014864719074095811,
+    "more false alarms with frozen rules": -0.00016666666666666653,
+    "more missed attacks with frozen rules": -0.00024999999999997247
    },
    {
     "seed": 1007,
@@ -63,7 +77,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.0014298659495345367,
-    "HR": 0.000398250854128257
+    "HR": 0.000398250854128257,
+    "more false alarms with frozen rules": -0.00013888888888888892,
+    "more missed attacks with frozen rules": 0.0036249999999999893
    },
    {
     "seed": 1008,
@@ -71,7 +87,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.002066957204767461,
-    "HR": -0.0006506314520228207
+    "HR": -0.0006506314520228207,
+    "more false alarms with frozen rules": -0.0001250000000000001,
+    "more missed attacks with frozen rules": 0.0016249999999999876
    },
    {
     "seed": 1009,
@@ -79,7 +97,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": 0.004183136945344779,
-    "HR": 0.003272611944730719
+    "HR": 0.003272611944730719,
+    "more false alarms with frozen rules": 0.000972222222222222,
+    "more missed attacks with frozen rules": 0.000500000000000056
    },
    {
     "seed": 1010,
@@ -87,7 +107,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.0014110939625119334,
-    "HR": 0.0004757882519370593
+    "HR": 0.0004757882519370593,
+    "more false alarms with frozen rules": -0.0002500000000000002,
+    "more missed attacks with frozen rules": 0.004124999999999934
    },
    {
     "seed": 1011,
@@ -95,7 +117,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9978164713533282,
     "H1": -0.0015178611157986577,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -0.00019444444444444435,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 1012,
@@ -103,7 +127,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": 0.02184306477780673,
-    "HR": 0.01791307521857155
+    "HR": 0.01791307521857155,
+    "more false alarms with frozen rules": 0.0052361111111111115,
+    "more missed attacks with frozen rules": -0.0030000000000000027
    },
    {
     "seed": 1013,
@@ -111,7 +137,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": 0.0035643678321624073,
-    "HR": 0.003240106998416259
+    "HR": 0.003240106998416259,
+    "more false alarms with frozen rules": 0.0007500000000000002,
+    "more missed attacks with frozen rules": 0.001375000000000015
    },
    {
     "seed": 1014,
@@ -119,7 +147,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921288474106349,
     "H1": -0.0027815680295295575,
-    "HR": 0.0007027859474945108
+    "HR": 0.0007027859474945108,
+    "more false alarms with frozen rules": -0.00043055555555555577,
+    "more missed attacks with frozen rules": 0.0034999999999999476
    },
    {
     "seed": 1015,
@@ -127,7 +157,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.001144784692143519,
-    "HR": 0.0004057980205699474
+    "HR": 0.0004057980205699474,
+    "more false alarms with frozen rules": -0.00020833333333333337,
+    "more missed attacks with frozen rules": 0.0040000000000000036
    },
    {
     "seed": 1016,
@@ -135,7 +167,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.0033037251634426834,
-    "HR": -0.0010701730332280945
+    "HR": -0.0010701730332280945,
+    "more false alarms with frozen rules": -0.00027777777777777805,
+    "more missed attacks with frozen rules": 0.0012499999999999734
    },
    {
     "seed": 1017,
@@ -143,7 +177,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.0016741516260369016,
-    "HR": 0.0010682520665489248
+    "HR": 0.0010682520665489248,
+    "more false alarms with frozen rules": -0.00018055555555555576,
+    "more missed attacks with frozen rules": 0.0040000000000000036
    },
    {
     "seed": 1018,
@@ -151,7 +187,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.0009486300695372707,
-    "HR": 0.0005288879957927595
+    "HR": 0.0005288879957927595,
+    "more false alarms with frozen rules": -5.555555555555565e-05,
+    "more missed attacks with frozen rules": 0.0035000000000000586
    },
    {
     "seed": 1019,
@@ -159,7 +197,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": 0.0007462810827206789,
-    "HR": 0.0036003509205947415
+    "HR": 0.0036003509205947415,
+    "more false alarms with frozen rules": 0.000527777777777778,
+    "more missed attacks with frozen rules": 0.0010000000000000009
    },
    {
     "seed": 1020,
@@ -167,7 +207,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": 0.0035973871253827117,
-    "HR": 0.0034787661531792136
+    "HR": 0.0034787661531792136,
+    "more false alarms with frozen rules": 0.0006666666666666665,
+    "more missed attacks with frozen rules": 0.002874999999999961
    },
    {
     "seed": 1021,
@@ -175,7 +217,9 @@
     "largest confidence": 0.9998065217087354,
     "smallest confidence": 0.9809072857127014,
     "H1": -0.0006586476327983259,
-    "HR": -0.0010774282504818489
+    "HR": -0.0010774282504818489,
+    "more false alarms with frozen rules": -0.00029166666666666685,
+    "more missed attacks with frozen rules": 0.0003750000000000142
    },
    {
     "seed": 1022,
@@ -183,7 +227,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9919134669935002,
     "H1": -0.002407935252058291,
-    "HR": -0.000249045420089522
+    "HR": -0.000249045420089522,
+    "more false alarms with frozen rules": -0.00013888888888888892,
+    "more missed attacks with frozen rules": 0.0021250000000000435
    },
    {
     "seed": 1023,
@@ -191,7 +237,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9919134669935002,
     "H1": 0.0213583490772582,
-    "HR": 0.017753474819030002
+    "HR": 0.017753474819030002,
+    "more false alarms with frozen rules": 0.005111111111111111,
+    "more missed attacks with frozen rules": -0.0034999999999999476
    },
    {
     "seed": 1024,
@@ -199,7 +247,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": 0.001160198320887873,
-    "HR": 0.0018845068735277026
+    "HR": 0.0018845068735277026,
+    "more false alarms with frozen rules": 0.0006250000000000001,
+    "more missed attacks with frozen rules": 0.00012499999999993072
    },
    {
     "seed": 1025,
@@ -207,7 +257,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": 0.001023005982200953,
-    "HR": 0.0021521019437990008
+    "HR": 0.0021521019437990008,
+    "more false alarms with frozen rules": 0.00029166666666666707,
+    "more missed attacks with frozen rules": 0.003249999999999975
    },
    {
     "seed": 1026,
@@ -215,7 +267,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.002342110992729074,
-    "HR": -0.0004409410855963358
+    "HR": -0.0004409410855963358,
+    "more false alarms with frozen rules": -0.00013888888888888892,
+    "more missed attacks with frozen rules": 0.0020000000000000018
    },
    {
     "seed": 1027,
@@ -223,7 +277,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": 0.021675088326654435,
-    "HR": 0.017284822866504568
+    "HR": 0.017284822866504568,
+    "more false alarms with frozen rules": 0.005166666666666667,
+    "more missed attacks with frozen rules": -0.003375000000000017
    },
    {
     "seed": 1028,
@@ -231,7 +287,9 @@
     "largest confidence": 0.9996060951709437,
     "smallest confidence": 0.9921191596298425,
     "H1": 0.022981508880717372,
-    "HR": 0.01905847976089514
+    "HR": 0.01905847976089514,
+    "more false alarms with frozen rules": 0.005111111111111111,
+    "more missed attacks with frozen rules": -0.000500000000000056
    },
    {
     "seed": 1029,
@@ -239,7 +297,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.0008752684684127932,
-    "HR": 0.00040733024765338133
+    "HR": 0.00040733024765338133,
+    "more false alarms with frozen rules": -0.00015277777777777772,
+    "more missed attacks with frozen rules": 0.0040000000000000036
    },
    {
     "seed": 1030,
@@ -247,7 +307,9 @@
     "largest confidence": 0.999806244592764,
     "smallest confidence": 0.999806244592764,
     "H1": -0.00019932708690306722,
-    "HR": -0.00197172554480185
+    "HR": -0.00197172554480185,
+    "more false alarms with frozen rules": -9.722222222222228e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 1031,
@@ -255,7 +317,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.00096939787902528,
-    "HR": 0.0004921744137176276
+    "HR": 0.0004921744137176276,
+    "more false alarms with frozen rules": 4.166666666666685e-05,
+    "more missed attacks with frozen rules": 0.001875000000000071
    },
    {
     "seed": 1032,
@@ -263,7 +327,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.0010514038130199355,
-    "HR": 0.00015688011316350448
+    "HR": 0.00015688011316350448,
+    "more false alarms with frozen rules": 0.00011111111111111109,
+    "more missed attacks with frozen rules": 0.0011249999999999316
    },
    {
     "seed": 1033,
@@ -271,7 +337,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921288474106349,
     "H1": 0.004401523166381094,
-    "HR": 0.0029392574449783604
+    "HR": 0.0029392574449783604,
+    "more false alarms with frozen rules": 0.001,
+    "more missed attacks with frozen rules": -0.0004999999999999449
    },
    {
     "seed": 1034,
@@ -279,7 +347,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.001042629033080944,
-    "HR": 0.0014308694427266344
+    "HR": 0.0014308694427266344,
+    "more false alarms with frozen rules": 8.333333333333348e-05,
+    "more missed attacks with frozen rules": 0.0021249999999999325
    },
    {
     "seed": 1035,
@@ -287,7 +357,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.0015687436261744292,
-    "HR": 0.0008829984201198515
+    "HR": 0.0008829984201198515,
+    "more false alarms with frozen rules": -0.00015277777777777794,
+    "more missed attacks with frozen rules": 0.0030000000000000027
    },
    {
     "seed": 1036,
@@ -295,7 +367,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.0019241834757872667,
-    "HR": -0.000444462537396606
+    "HR": -0.000444462537396606,
+    "more false alarms with frozen rules": -0.00011111111111111109,
+    "more missed attacks with frozen rules": 0.0024999999999999467
    },
    {
     "seed": 1037,
@@ -303,7 +377,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": 0.004207012664425691,
-    "HR": 0.0034120272896375203
+    "HR": 0.0034120272896375203,
+    "more false alarms with frozen rules": 0.0006944444444444446,
+    "more missed attacks with frozen rules": 0.0025000000000000577
    },
    {
     "seed": 1038,
@@ -311,7 +387,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9919134669935002,
     "H1": 0.004379737753439583,
-    "HR": 0.004184902711482974
+    "HR": 0.004184902711482974,
+    "more false alarms with frozen rules": 0.0010694444444444445,
+    "more missed attacks with frozen rules": -0.00012499999999993072
    },
    {
     "seed": 1039,
@@ -319,7 +397,9 @@
     "largest confidence": 0.9996082145809917,
     "smallest confidence": 0.9921191596298425,
     "H1": -0.0014683231295009591,
-    "HR": 0.001363702398754607
+    "HR": 0.001363702398754607,
+    "more false alarms with frozen rules": 0.00011111111111111087,
+    "more missed attacks with frozen rules": 0.0016249999999999876
    }
   ]
  },
@@ -331,7 +411,9 @@
     "largest confidence": 0.9994263754198334,
     "smallest confidence": 0.9896203091799141,
     "H1": -0.00011055044619567855,
-    "HR": -0.0009616516275868792
+    "HR": -0.0009616516275868792,
+    "more false alarms with frozen rules": 0.00027777777777777783,
+    "more missed attacks with frozen rules": 0.0004999999999999449
    },
    {
     "seed": 2001,
@@ -339,7 +421,9 @@
     "largest confidence": 0.9993561517288719,
     "smallest confidence": 0.9923748402229123,
     "H1": 0.0014384318198265023,
-    "HR": -0.0015024926324549437
+    "HR": -0.0015024926324549437,
+    "more false alarms with frozen rules": 0.00043055555555555555,
+    "more missed attacks with frozen rules": 0.0031250000000000444
    },
    {
     "seed": 2002,
@@ -347,7 +431,9 @@
     "largest confidence": 0.9998126835633726,
     "smallest confidence": 0.9923748402229123,
     "H1": 0.015220368686966634,
-    "HR": 0.011649797064238632
+    "HR": 0.011649797064238632,
+    "more false alarms with frozen rules": 0.0002638888888888888,
+    "more missed attacks with frozen rules": 0.028125000000000067
    },
    {
     "seed": 2003,
@@ -355,7 +441,9 @@
     "largest confidence": 0.9994329829091425,
     "smallest confidence": 0.9821308761641669,
     "H1": 0.001796132981426446,
-    "HR": -0.0005387607800728667
+    "HR": -0.0005387607800728667,
+    "more false alarms with frozen rules": 0.0002222222222222223,
+    "more missed attacks with frozen rules": 0.004874999999999963
    },
    {
     "seed": 2004,
@@ -363,7 +451,9 @@
     "largest confidence": 0.9994319707264883,
     "smallest confidence": 0.9923748402229123,
     "H1": 0.1321232929024665,
-    "HR": 0.0957776827468364
+    "HR": 0.0957776827468364,
+    "more false alarms with frozen rules": -0.0003055555555555555,
+    "more missed attacks with frozen rules": 0.23124999999999996
    },
    {
     "seed": 2005,
@@ -371,7 +461,9 @@
     "largest confidence": 0.9990198130087155,
     "smallest confidence": 0.993924236158757,
     "H1": 0.1241923959395167,
-    "HR": 0.09842178296928406
+    "HR": 0.09842178296928406,
+    "more false alarms with frozen rules": -9.722222222222223e-05,
+    "more missed attacks with frozen rules": 0.21562500000000007
    },
    {
     "seed": 2006,
@@ -379,7 +471,9 @@
     "largest confidence": 0.9994263754198334,
     "smallest confidence": 0.9896203091799141,
     "H1": 0.00018368819857483842,
-    "HR": -0.0007479049574268259
+    "HR": -0.0007479049574268259,
+    "more false alarms with frozen rules": -5.5555555555555436e-05,
+    "more missed attacks with frozen rules": 0.005750000000000033
    },
    {
     "seed": 2007,
@@ -387,7 +481,9 @@
     "largest confidence": 0.9994320069380905,
     "smallest confidence": 0.9838673002105653,
     "H1": 0.021290253315980667,
-    "HR": 0.013861420660976509
+    "HR": 0.013861420660976509,
+    "more false alarms with frozen rules": -4.166666666666663e-05,
+    "more missed attacks with frozen rules": 0.04062500000000002
    },
    {
     "seed": 2008,
@@ -395,7 +491,9 @@
     "largest confidence": 0.9993561517288719,
     "smallest confidence": 0.993924236158757,
     "H1": -0.00032828452309208167,
-    "HR": -0.00214005697908326
+    "HR": -0.00214005697908326,
+    "more false alarms with frozen rules": 0.00020833333333333337,
+    "more missed attacks with frozen rules": 0.0007500000000000284
    },
    {
     "seed": 2009,
@@ -403,7 +501,9 @@
     "largest confidence": 0.9994329829091425,
     "smallest confidence": 0.9821308761641669,
     "H1": 0.020606124660732972,
-    "HR": 0.013657243059977175
+    "HR": 0.013657243059977175,
+    "more false alarms with frozen rules": -2.7777777777777772e-05,
+    "more missed attacks with frozen rules": 0.04012500000000008
    },
    {
     "seed": 2010,
@@ -411,7 +511,9 @@
     "largest confidence": 0.9994236667361536,
     "smallest confidence": 0.9911211882307186,
     "H1": -0.00031983471994567747,
-    "HR": 7.776679861837277e-05
+    "HR": 7.776679861837277e-05,
+    "more false alarms with frozen rules": 0.00020833333333333337,
+    "more missed attacks with frozen rules": 0.0012499999999999734
    },
    {
     "seed": 2011,
@@ -419,7 +521,9 @@
     "largest confidence": 0.999525745897032,
     "smallest confidence": 0.9923748402229123,
     "H1": 0.000589608252302809,
-    "HR": -0.0016751110296383542
+    "HR": -0.0016751110296383542,
+    "more false alarms with frozen rules": 0.0002361111111111112,
+    "more missed attacks with frozen rules": 0.0021249999999999325
    },
    {
     "seed": 2012,
@@ -427,7 +531,9 @@
     "largest confidence": 0.9994320069380905,
     "smallest confidence": 0.9838673002105653,
     "H1": 0.04146647654520064,
-    "HR": 0.013252210554880017
+    "HR": 0.013252210554880017,
+    "more false alarms with frozen rules": -0.0002361111111111111,
+    "more missed attacks with frozen rules": 0.07799999999999996
    },
    {
     "seed": 2013,
@@ -435,7 +541,9 @@
     "largest confidence": 0.9968306448978975,
     "smallest confidence": 0.9941552545379808,
     "H1": 0.12229866235147913,
-    "HR": 0.10453068111238972
+    "HR": 0.10453068111238972,
+    "more false alarms with frozen rules": -0.00030555555555555555,
+    "more missed attacks with frozen rules": 0.2211249999999999
    },
    {
     "seed": 2014,
@@ -443,7 +551,9 @@
     "largest confidence": 0.9994329829091425,
     "smallest confidence": 0.9821308761641669,
     "H1": 0.005554263707197582,
-    "HR": 0.0019502724488664747
+    "HR": 0.0019502724488664747,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": 0.013249999999999984
    },
    {
     "seed": 2015,
@@ -451,7 +561,9 @@
     "largest confidence": 0.9994320069380905,
     "smallest confidence": 0.9838673002105653,
     "H1": 0.04080805233430518,
-    "HR": 0.02544298653865873
+    "HR": 0.02544298653865873,
+    "more false alarms with frozen rules": -0.0001666666666666667,
+    "more missed attacks with frozen rules": 0.07650000000000001
    },
    {
     "seed": 2016,
@@ -459,7 +571,9 @@
     "largest confidence": 0.9994320069380905,
     "smallest confidence": 0.9838673002105653,
     "H1": 0.001498117526212095,
-    "HR": -0.001099284717429816
+    "HR": -0.001099284717429816,
+    "more false alarms with frozen rules": 0.00029166666666666664,
+    "more missed attacks with frozen rules": 0.0030000000000000027
    },
    {
     "seed": 2017,
@@ -467,7 +581,9 @@
     "largest confidence": 0.9998126835633726,
     "smallest confidence": 0.9923748402229123,
     "H1": -0.0008124039752610557,
-    "HR": -0.000549636856086555
+    "HR": -0.000549636856086555,
+    "more false alarms with frozen rules": 8.333333333333326e-05,
+    "more missed attacks with frozen rules": 0.0007499999999999174
    },
    {
     "seed": 2018,
@@ -475,7 +591,9 @@
     "largest confidence": 0.999525745897032,
     "smallest confidence": 0.9939178664265097,
     "H1": 0.039192252019639495,
-    "HR": 0.031241473239659645
+    "HR": 0.031241473239659645,
+    "more false alarms with frozen rules": -0.00020833333333333337,
+    "more missed attacks with frozen rules": 0.074125
    },
    {
     "seed": 2019,
@@ -483,7 +601,9 @@
     "largest confidence": 0.9994320069380905,
     "smallest confidence": 0.9838673002105653,
     "H1": 0.019017093383376538,
-    "HR": 0.013212593645728243
+    "HR": 0.013212593645728243,
+    "more false alarms with frozen rules": 0.0003472222222222223,
+    "more missed attacks with frozen rules": 0.03387499999999999
    },
    {
     "seed": 2020,
@@ -491,7 +611,9 @@
     "largest confidence": 0.9994329829091425,
     "smallest confidence": 0.9821308761641669,
     "H1": 0.03957199637008979,
-    "HR": 0.029159796827670226
+    "HR": 0.029159796827670226,
+    "more false alarms with frozen rules": -0.00027777777777777783,
+    "more missed attacks with frozen rules": 0.07374999999999998
    },
    {
     "seed": 2021,
@@ -499,7 +621,9 @@
     "largest confidence": 0.9998126835633726,
     "smallest confidence": 0.9923748402229123,
     "H1": 0.016614137232135562,
-    "HR": 0.01088694102331833
+    "HR": 0.01088694102331833,
+    "more false alarms with frozen rules": 0.00016666666666666674,
+    "more missed attacks with frozen rules": 0.03025
    },
    {
     "seed": 2022,
@@ -507,7 +631,9 @@
     "largest confidence": 0.9994320069380905,
     "smallest confidence": 0.9838673002105653,
     "H1": 0.03987658101921254,
-    "HR": 0.02493686288088337
+    "HR": 0.02493686288088337,
+    "more false alarms with frozen rules": -0.00018055555555555555,
+    "more missed attacks with frozen rules": 0.07450000000000001
    },
    {
     "seed": 2023,
@@ -515,7 +641,9 @@
     "largest confidence": 0.9994329829091425,
     "smallest confidence": 0.9821308761641669,
     "H1": 0.0015881549265848172,
-    "HR": -0.001106528435579568
+    "HR": -0.001106528435579568,
+    "more false alarms with frozen rules": 0.00016666666666666663,
+    "more missed attacks with frozen rules": 0.005249999999999977
    },
    {
     "seed": 2024,
@@ -523,7 +651,9 @@
     "largest confidence": 0.9993561517288719,
     "smallest confidence": 0.9923748402229123,
     "H1": 0.006206442935274614,
-    "HR": 0.0064324549364997985
+    "HR": 0.0064324549364997985,
+    "more false alarms with frozen rules": -4.166666666666663e-05,
+    "more missed attacks with frozen rules": 0.015249999999999986
    },
    {
     "seed": 2025,
@@ -531,7 +661,9 @@
     "largest confidence": 0.9998126835633726,
     "smallest confidence": 0.9932447636654224,
     "H1": 0.03887318384537197,
-    "HR": 0.028491039955974684
+    "HR": 0.028491039955974684,
+    "more false alarms with frozen rules": -0.00020833333333333327,
+    "more missed attacks with frozen rules": 0.07450000000000001
    },
    {
     "seed": 2026,
@@ -539,7 +671,9 @@
     "largest confidence": 0.999525745897032,
     "smallest confidence": 0.9923748402229123,
     "H1": -0.001831072870038697,
-    "HR": -0.0018396617591699416
+    "HR": -0.0018396617591699416,
+    "more false alarms with frozen rules": 1.3888888888889022e-05,
+    "more missed attacks with frozen rules": 0.0007499999999999174
    },
    {
     "seed": 2027,
@@ -547,7 +681,9 @@
     "largest confidence": 0.9994320069380905,
     "smallest confidence": 0.9838673002105653,
     "H1": 0.04078930936326275,
-    "HR": 0.028679888546674803
+    "HR": 0.028679888546674803,
+    "more false alarms with frozen rules": -0.00026388888888888886,
+    "more missed attacks with frozen rules": 0.07599999999999996
    },
    {
     "seed": 2028,
@@ -555,7 +691,9 @@
     "largest confidence": 0.9994320069380905,
     "smallest confidence": 0.9838673002105653,
     "H1": -0.001153603626076749,
-    "HR": -0.0021996027510950977
+    "HR": -0.0021996027510950977,
+    "more false alarms with frozen rules": 0.00015277777777777794,
+    "more missed attacks with frozen rules": 0.0010000000000000009
    },
    {
     "seed": 2029,
@@ -563,7 +701,9 @@
     "largest confidence": 0.999525745897032,
     "smallest confidence": 0.9923748402229123,
     "H1": 0.0010865544973175378,
-    "HR": -0.0005356947119139477
+    "HR": -0.0005356947119139477,
+    "more false alarms with frozen rules": 0.00018055555555555555,
+    "more missed attacks with frozen rules": 0.0030000000000000027
    },
    {
     "seed": 2030,
@@ -571,7 +711,9 @@
     "largest confidence": 0.9994263754198334,
     "smallest confidence": 0.9896203091799141,
     "H1": 0.0037270195385427085,
-    "HR": 0.0011342436476695639
+    "HR": 0.0011342436476695639,
+    "more false alarms with frozen rules": 0.00029166666666666675,
+    "more missed attacks with frozen rules": 0.006249999999999978
    },
    {
     "seed": 2031,
@@ -579,7 +721,9 @@
     "largest confidence": 0.999525745897032,
     "smallest confidence": 0.9923748402229123,
     "H1": 0.0003035016731928186,
-    "HR": -0.00020209448511077088
+    "HR": -0.00020209448511077088,
+    "more false alarms with frozen rules": 0.00020833333333333337,
+    "more missed attacks with frozen rules": 0.001375000000000015
    },
    {
     "seed": 2032,
@@ -587,7 +731,9 @@
     "largest confidence": 0.9994329829091425,
     "smallest confidence": 0.9821308761641669,
     "H1": 0.03919954175783835,
-    "HR": 0.017078333577689953
+    "HR": 0.017078333577689953,
+    "more false alarms with frozen rules": -0.00013888888888888892,
+    "more missed attacks with frozen rules": 0.07350000000000001
    },
    {
     "seed": 2033,
@@ -595,7 +741,9 @@
     "largest confidence": 0.9994329829091425,
     "smallest confidence": 0.9821308761641669,
     "H1": 0.041357882424209236,
-    "HR": 0.02789759363987432
+    "HR": 0.02789759363987432,
+    "more false alarms with frozen rules": -0.000125,
+    "more missed attacks with frozen rules": 0.07699999999999996
    },
    {
     "seed": 2034,
@@ -603,7 +751,9 @@
     "largest confidence": 0.9994320069380905,
     "smallest confidence": 0.9838673002105653,
     "H1": 0.013427186262255475,
-    "HR": 0.00989017729606445
+    "HR": 0.00989017729606445,
+    "more false alarms with frozen rules": 0.00027777777777777783,
+    "more missed attacks with frozen rules": 0.02562500000000001
    },
    {
     "seed": 2035,
@@ -611,7 +761,9 @@
     "largest confidence": 0.9994320069380905,
     "smallest confidence": 0.9838673002105653,
     "H1": 0.020648383938699832,
-    "HR": 0.002566654661417256
+    "HR": 0.002566654661417256,
+    "more false alarms with frozen rules": 4.166666666666674e-05,
+    "more missed attacks with frozen rules": 0.03849999999999998
    },
    {
     "seed": 2036,
@@ -619,7 +771,9 @@
     "largest confidence": 0.9994320069380905,
     "smallest confidence": 0.9838673002105653,
     "H1": 0.016412208249903415,
-    "HR": 0.01161908204053741
+    "HR": 0.01161908204053741,
+    "more false alarms with frozen rules": 0.00011111111111111109,
+    "more missed attacks with frozen rules": 0.031750000000000056
    },
    {
     "seed": 2037,
@@ -627,7 +781,9 @@
     "largest confidence": 0.9993561517288719,
     "smallest confidence": 0.993924236158757,
     "H1": 0.04077713601203936,
-    "HR": 0.02101846099192617
+    "HR": 0.02101846099192617,
+    "more false alarms with frozen rules": -0.00013888888888888886,
+    "more missed attacks with frozen rules": 0.07599999999999996
    },
    {
     "seed": 2038,
@@ -635,7 +791,9 @@
     "largest confidence": 0.999525745897032,
     "smallest confidence": 0.993924236158757,
     "H1": -0.0004570141739574929,
-    "HR": -0.001169040968965862
+    "HR": -0.001169040968965862,
+    "more false alarms with frozen rules": 0.00015277777777777772,
+    "more missed attacks with frozen rules": 0.0010000000000000009
    },
    {
     "seed": 2039,
@@ -643,7 +801,9 @@
     "largest confidence": 0.9994329829091425,
     "smallest confidence": 0.9821308761641669,
     "H1": 0.0003953788033713712,
-    "HR": -0.00040083831395076874
+    "HR": -0.00040083831395076874,
+    "more false alarms with frozen rules": 6.944444444444446e-05,
+    "more missed attacks with frozen rules": 0.003249999999999975
    }
   ]
  },
@@ -655,7 +815,9 @@
     "largest confidence": 0.9997307488975147,
     "smallest confidence": 0.9927112022463545,
     "H1": -0.00034928103655140763,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.000125,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 3001,
@@ -663,7 +825,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -0.0022269337407245793,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -6.944444444444443e-05,
+    "more missed attacks with frozen rules": 0.005624999999999991
    },
    {
     "seed": 3002,
@@ -671,7 +835,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.004937947875982673,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0011250000000000001,
+    "more missed attacks with frozen rules": 0.00012500000000004174
    },
    {
     "seed": 3003,
@@ -679,7 +845,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -0.00041614860820560207,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": 0.0022499999999999742
    },
    {
     "seed": 3004,
@@ -687,7 +855,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.0008929798967853841,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0003472222222222222,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 3005,
@@ -695,7 +865,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -0.0006222487257908638,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -4.1666666666666686e-05,
+    "more missed attacks with frozen rules": 0.003249999999999975
    },
    {
     "seed": 3006,
@@ -703,7 +875,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -0.0013878754507032909,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -5.5555555555555545e-05,
+    "more missed attacks with frozen rules": 0.00374999999999992
    },
    {
     "seed": 3007,
@@ -711,7 +885,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.00041186580108587556,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.00023611111111111104,
+    "more missed attacks with frozen rules": 0.00012500000000004174
    },
    {
     "seed": 3008,
@@ -719,7 +895,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.00425652716102487,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0009444444444444444,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 3009,
@@ -727,7 +905,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.0005422946858604227,
-    "HR": -0.00013561925769534078
+    "HR": -0.00013561925769534078,
+    "more false alarms with frozen rules": 0.0002638888888888888,
+    "more missed attacks with frozen rules": 0.00012500000000004174
    },
    {
     "seed": 3010,
@@ -735,7 +915,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.005266104182341191,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0010972222222222223,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 3011,
@@ -743,7 +925,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.0004132834246166617,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.00020833333333333335,
+    "more missed attacks with frozen rules": 0.00012499999999993072
    },
    {
     "seed": 3012,
@@ -751,7 +935,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -0.00020814221494613871,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": 0.0011249999999999316
    },
    {
     "seed": 3013,
@@ -759,7 +945,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -0.0014559068808550624,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -9.722222222222223e-05,
+    "more missed attacks with frozen rules": 0.0040000000000000036
    },
    {
     "seed": 3014,
@@ -767,7 +955,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -0.00020769427397004936,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.3888888888888913e-05,
+    "more missed attacks with frozen rules": 0.0007500000000000284
    },
    {
     "seed": 3015,
@@ -775,7 +965,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.0008225104500475533,
-    "HR": -0.00013627202275789951
+    "HR": -0.00013627202275789951,
+    "more false alarms with frozen rules": 0.00030555555555555555,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 3016,
@@ -783,7 +975,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.000616230564093212,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0002638888888888889,
+    "more missed attacks with frozen rules": 0.0002500000000000835
    },
    {
     "seed": 3017,
@@ -791,7 +985,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -0.0013891078236827337,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -2.7777777777777772e-05,
+    "more missed attacks with frozen rules": 0.0034999999999999476
    },
    {
     "seed": 3018,
@@ -799,7 +995,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -0.0003466286644370209,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": 0.0016249999999999876
    },
    {
     "seed": 3019,
@@ -807,7 +1005,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -0.0018047999166453943,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -0.00011111111111111112,
+    "more missed attacks with frozen rules": 0.004249999999999976
    },
    {
     "seed": 3020,
@@ -815,7 +1015,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.0008917203720607558,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.00034722222222222224,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 3021,
@@ -823,7 +1025,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.001033480536118181,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.00034722222222222224,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 3022,
@@ -831,7 +1035,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -0.0016635878493994616,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -0.00015277777777777783,
+    "more missed attacks with frozen rules": 0.0036249999999999893
    },
    {
     "seed": 3023,
@@ -839,7 +1045,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -6.948584173449568e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 1.3888888888888913e-05,
+    "more missed attacks with frozen rules": 0.0002500000000000835
    },
    {
     "seed": 3024,
@@ -847,7 +1055,9 @@
     "largest confidence": 0.9997307488975147,
     "smallest confidence": 0.9927112022463545,
     "H1": 6.608682124098486e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.000125,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 3025,
@@ -855,7 +1065,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.0006854788362548048,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.00030555555555555555,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 3026,
@@ -863,7 +1075,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.00020341969228276913,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.00022222222222222223,
+    "more missed attacks with frozen rules": 0.00012499999999993072
    },
    {
     "seed": 3027,
@@ -871,7 +1085,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.0009644359832520211,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0002777777777777777,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 3028,
@@ -879,7 +1095,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -0.00020773781940763847,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": 0.00187499999999996
    },
    {
     "seed": 3029,
@@ -887,7 +1105,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.0008239023031459958,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0003333333333333333,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 3030,
@@ -895,7 +1115,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.004671218329301174,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0010833333333333333,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 3031,
@@ -903,7 +1125,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.0011048951324857947,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.00033333333333333327,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 3032,
@@ -911,7 +1135,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -0.002225714977374116,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -8.333333333333333e-05,
+    "more missed attacks with frozen rules": 0.005499999999999949
    },
    {
     "seed": 3033,
@@ -919,7 +1145,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -0.0022238023675484886,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -0.0001666666666666667,
+    "more missed attacks with frozen rules": 0.004750000000000032
    },
    {
     "seed": 3034,
@@ -927,7 +1155,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.005345550301172564,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0011111111111111113,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 3035,
@@ -935,7 +1165,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.004809425123794009,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0011111111111111111,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 3036,
@@ -943,7 +1175,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -0.0009706866615515342,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -2.7777777777777772e-05,
+    "more missed attacks with frozen rules": 0.0034999999999999476
    },
    {
     "seed": 3037,
@@ -951,7 +1185,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": -0.0006939811509671934,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -2.77777777777778e-05,
+    "more missed attacks with frozen rules": 0.002749999999999919
    },
    {
     "seed": 3038,
@@ -959,7 +1195,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.0005485028045805196,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.00025,
+    "more missed attacks with frozen rules": 0.000500000000000056
    },
    {
     "seed": 3039,
@@ -967,7 +1205,9 @@
     "largest confidence": 0.9985760577755327,
     "smallest confidence": 0.9985690297130283,
     "H1": 0.0006187545318648846,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0002638888888888889,
+    "more missed attacks with frozen rules": -0.0
    }
   ]
  },
@@ -979,7 +1219,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.995265921619449,
     "H1": 0.1085532378162537,
-    "HR": 0.10356285597746184
+    "HR": 0.10356285597746184,
+    "more false alarms with frozen rules": -0.0001944444444444444,
+    "more missed attacks with frozen rules": 0.1848749999999999
    },
    {
     "seed": 4001,
@@ -987,7 +1229,9 @@
     "largest confidence": 0.9993593242763149,
     "smallest confidence": 0.9857478796372933,
     "H1": -0.0018864745106184078,
-    "HR": 0.0010616028851108128
+    "HR": 0.0010616028851108128,
+    "more false alarms with frozen rules": 0.0006111111111111111,
+    "more missed attacks with frozen rules": -0.00012500000000004174
    },
    {
     "seed": 4002,
@@ -995,7 +1239,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.995265921619449,
     "H1": -0.0003327724136741317,
-    "HR": 0.0004249207839115421
+    "HR": 0.0004249207839115421,
+    "more false alarms with frozen rules": 0.0007222222222222222,
+    "more missed attacks with frozen rules": 0.0011250000000000426
    },
    {
     "seed": 4003,
@@ -1003,7 +1249,9 @@
     "largest confidence": 0.9993593242763149,
     "smallest confidence": 0.9857478796372933,
     "H1": 0.10856196260847673,
-    "HR": 0.10878313488435298
+    "HR": 0.10878313488435298,
+    "more false alarms with frozen rules": -0.0002638888888888888,
+    "more missed attacks with frozen rules": 0.1895
    },
    {
     "seed": 4004,
@@ -1011,7 +1259,9 @@
     "largest confidence": 0.9994164953083399,
     "smallest confidence": 0.993466552600771,
     "H1": 0.10909888252792121,
-    "HR": 0.10368243609739214
+    "HR": 0.10368243609739214,
+    "more false alarms with frozen rules": -0.00015277777777777777,
+    "more missed attacks with frozen rules": 0.184875
    },
    {
     "seed": 4005,
@@ -1019,7 +1269,9 @@
     "largest confidence": 0.9993593242763149,
     "smallest confidence": 0.9857478796372933,
     "H1": 0.10912040568183434,
-    "HR": 0.10814855833522174
+    "HR": 0.10814855833522174,
+    "more false alarms with frozen rules": 1.3888888888888913e-05,
+    "more missed attacks with frozen rules": 0.18700000000000006
    },
    {
     "seed": 4006,
@@ -1027,7 +1279,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.9934736078491727,
     "H1": 0.10910459242891102,
-    "HR": 0.10817996211978786
+    "HR": 0.10817996211978786,
+    "more false alarms with frozen rules": -9.72222222222222e-05,
+    "more missed attacks with frozen rules": 0.18499999999999994
    },
    {
     "seed": 4007,
@@ -1035,7 +1289,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.9934736078491727,
     "H1": 0.1089537846396772,
-    "HR": 0.10788165712101849
+    "HR": 0.10788165712101849,
+    "more false alarms with frozen rules": -9.722222222222223e-05,
+    "more missed attacks with frozen rules": 0.184875
    },
    {
     "seed": 4008,
@@ -1043,7 +1299,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.995265921619449,
     "H1": 0.1093013626753,
-    "HR": 0.10515108191632505
+    "HR": 0.10515108191632505,
+    "more false alarms with frozen rules": -9.722222222222223e-05,
+    "more missed attacks with frozen rules": 0.1855
    },
    {
     "seed": 4009,
@@ -1051,7 +1309,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.9934736078491727,
     "H1": 0.0004303132837024659,
-    "HR": -0.0004270429010865273
+    "HR": -0.0004270429010865273,
+    "more false alarms with frozen rules": -8.333333333333326e-05,
+    "more missed attacks with frozen rules": 0.0015000000000000568
    },
    {
     "seed": 4010,
@@ -1059,7 +1319,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.9951651940090589,
     "H1": -0.0019193362350599097,
-    "HR": 0.0024601377990325357
+    "HR": 0.0024601377990325357,
+    "more false alarms with frozen rules": 0.0011944444444444446,
+    "more missed attacks with frozen rules": -0.0003750000000000142
    },
    {
     "seed": 4011,
@@ -1067,7 +1329,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.9934736078491727,
     "H1": 7.146159430859722e-05,
-    "HR": -0.003426814667322753
+    "HR": -0.003426814667322753,
+    "more false alarms with frozen rules": -0.00019444444444444446,
+    "more missed attacks with frozen rules": 0.0021250000000000435
    },
    {
     "seed": 4012,
@@ -1075,7 +1339,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.995265921619449,
     "H1": 0.10885077099816398,
-    "HR": 0.10779179949028284
+    "HR": 0.10779179949028284,
+    "more false alarms with frozen rules": -0.00020833333333333335,
+    "more missed attacks with frozen rules": 0.18574999999999997
    },
    {
     "seed": 4013,
@@ -1083,7 +1349,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.983268703123567,
     "H1": 0.00019122089004652842,
-    "HR": -0.0010005588215165062
+    "HR": -0.0010005588215165062,
+    "more false alarms with frozen rules": -0.00015277777777777783,
+    "more missed attacks with frozen rules": 0.0004999999999999449
    },
    {
     "seed": 4014,
@@ -1091,7 +1359,9 @@
     "largest confidence": 0.9993593242763149,
     "smallest confidence": 0.9857478796372933,
     "H1": 0.10959782965233078,
-    "HR": 0.11082184681258
+    "HR": 0.11082184681258,
+    "more false alarms with frozen rules": -8.333333333333337e-05,
+    "more missed attacks with frozen rules": 0.18974999999999997
    },
    {
     "seed": 4015,
@@ -1099,7 +1369,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.995265921619449,
     "H1": 0.03317116702870104,
-    "HR": 0.030737180897054128
+    "HR": 0.030737180897054128,
+    "more false alarms with frozen rules": -0.0001944444444444444,
+    "more missed attacks with frozen rules": 0.06000000000000005
    },
    {
     "seed": 4016,
@@ -1107,7 +1379,9 @@
     "largest confidence": 0.9995438165956689,
     "smallest confidence": 0.995265921619449,
     "H1": 0.10957366227592424,
-    "HR": 0.10628385847799116
+    "HR": 0.10628385847799116,
+    "more false alarms with frozen rules": -5.5555555555555545e-05,
+    "more missed attacks with frozen rules": 0.18537499999999996
    },
    {
     "seed": 4017,
@@ -1115,7 +1389,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.995265921619449,
     "H1": -0.0021046131518888123,
-    "HR": -0.00022052270412697972
+    "HR": -0.00022052270412697972,
+    "more false alarms with frozen rules": 0.0006111111111111111,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 4018,
@@ -1123,7 +1399,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.995265921619449,
     "H1": 0.0002846409530617988,
-    "HR": -7.368774651717036e-05
+    "HR": -7.368774651717036e-05,
+    "more false alarms with frozen rules": -0.000125,
+    "more missed attacks with frozen rules": 0.001875000000000071
    },
    {
     "seed": 4019,
@@ -1131,7 +1409,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.995265921619449,
     "H1": -0.0017347066117751053,
-    "HR": -0.001358102240079484
+    "HR": -0.001358102240079484,
+    "more false alarms with frozen rules": -0.00018055555555555555,
+    "more missed attacks with frozen rules": 0.0014999999999999458
    },
    {
     "seed": 4020,
@@ -1139,7 +1419,9 @@
     "largest confidence": 0.9993593242763149,
     "smallest confidence": 0.9857478796372933,
     "H1": 0.1088551479591704,
-    "HR": 0.10801595562468402
+    "HR": 0.10801595562468402,
+    "more false alarms with frozen rules": -0.00016666666666666663,
+    "more missed attacks with frozen rules": 0.18875000000000008
    },
    {
     "seed": 4021,
@@ -1147,7 +1429,9 @@
     "largest confidence": 0.9994164953083399,
     "smallest confidence": 0.993466552600771,
     "H1": 0.10883679220105025,
-    "HR": 0.10811812996628933
+    "HR": 0.10811812996628933,
+    "more false alarms with frozen rules": -0.00015277777777777783,
+    "more missed attacks with frozen rules": 0.1855
    },
    {
     "seed": 4022,
@@ -1155,7 +1439,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.9934736078491727,
     "H1": 0.10879834859742243,
-    "HR": 0.10836912443276092
+    "HR": 0.10836912443276092,
+    "more false alarms with frozen rules": -0.00022222222222222218,
+    "more missed attacks with frozen rules": 0.18574999999999997
    },
    {
     "seed": 4023,
@@ -1163,7 +1449,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.995265921619449,
     "H1": 0.10946960292470709,
-    "HR": 0.10312510461388646
+    "HR": 0.10312510461388646,
+    "more false alarms with frozen rules": -0.0001805555555555556,
+    "more missed attacks with frozen rules": 0.18637500000000007
    },
    {
     "seed": 4024,
@@ -1171,7 +1459,9 @@
     "largest confidence": 0.9994164953083399,
     "smallest confidence": 0.9952609165048717,
     "H1": -0.0015982371485079305,
-    "HR": 0.001568179849324225
+    "HR": 0.001568179849324225,
+    "more false alarms with frozen rules": 0.0005138888888888889,
+    "more missed attacks with frozen rules": 0.0014999999999999458
    },
    {
     "seed": 4025,
@@ -1179,7 +1469,9 @@
     "largest confidence": 0.9993083309529164,
     "smallest confidence": 0.9925815675065659,
     "H1": 0.10855717625449135,
-    "HR": 0.10860790589298686
+    "HR": 0.10860790589298686,
+    "more false alarms with frozen rules": -0.00020833333333333332,
+    "more missed attacks with frozen rules": 0.18662499999999993
    },
    {
     "seed": 4026,
@@ -1187,7 +1479,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.9934736078491727,
     "H1": 0.10830249438662465,
-    "HR": 0.10374512571184658
+    "HR": 0.10374512571184658,
+    "more false alarms with frozen rules": -0.0003472222222222222,
+    "more missed attacks with frozen rules": 0.18599999999999994
    },
    {
     "seed": 4027,
@@ -1195,7 +1489,9 @@
     "largest confidence": 0.9993593242763149,
     "smallest confidence": 0.9856544437117241,
     "H1": 0.11004768375304719,
-    "HR": 0.10413816714562352
+    "HR": 0.10413816714562352,
+    "more false alarms with frozen rules": 5.5555555555555545e-05,
+    "more missed attacks with frozen rules": 0.18825000000000003
    },
    {
     "seed": 4028,
@@ -1203,7 +1499,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.9951651940090589,
     "H1": 0.0139150161312801,
-    "HR": 0.00281700937694751
+    "HR": 0.00281700937694751,
+    "more false alarms with frozen rules": 0.0011666666666666665,
+    "more missed attacks with frozen rules": 0.029000000000000026
    },
    {
     "seed": 4029,
@@ -1211,7 +1509,9 @@
     "largest confidence": 0.9993593242763149,
     "smallest confidence": 0.9857478796372933,
     "H1": -0.0030034527199745975,
-    "HR": 0.0008489858605267298
+    "HR": 0.0008489858605267298,
+    "more false alarms with frozen rules": 0.000611111111111111,
+    "more missed attacks with frozen rules": -0.0006249999999999867
    },
    {
     "seed": 4030,
@@ -1219,7 +1519,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.995265921619449,
     "H1": -0.0011858428564158752,
-    "HR": -0.002402016518552541
+    "HR": -0.002402016518552541,
+    "more false alarms with frozen rules": 0.0006249999999999999,
+    "more missed attacks with frozen rules": 0.0012499999999999734
    },
    {
     "seed": 4031,
@@ -1227,7 +1529,9 @@
     "largest confidence": 0.9993593242763149,
     "smallest confidence": 0.9858317714162756,
     "H1": 0.10902486265851352,
-    "HR": 0.10811576101980391
+    "HR": 0.10811576101980391,
+    "more false alarms with frozen rules": -0.000125,
+    "more missed attacks with frozen rules": 0.18837500000000007
    },
    {
     "seed": 4032,
@@ -1235,7 +1539,9 @@
     "largest confidence": 0.9993593242763149,
     "smallest confidence": 0.9857478796372933,
     "H1": 0.01506209600510644,
-    "HR": 0.0002852979865444194
+    "HR": 0.0002852979865444194,
+    "more false alarms with frozen rules": 0.00033333333333333327,
+    "more missed attacks with frozen rules": 0.02762500000000001
    },
    {
     "seed": 4033,
@@ -1243,7 +1549,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.9934736078491727,
     "H1": -0.000138887755493311,
-    "HR": -0.0022116768589706126
+    "HR": -0.0022116768589706126,
+    "more false alarms with frozen rules": -0.00016666666666666663,
+    "more missed attacks with frozen rules": 0.0017500000000000293
    },
    {
     "seed": 4034,
@@ -1251,7 +1559,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.9934736078491727,
     "H1": 0.10913125786778965,
-    "HR": 0.10806186987101707
+    "HR": 0.10806186987101707,
+    "more false alarms with frozen rules": -1.3888888888888886e-05,
+    "more missed attacks with frozen rules": 0.1842499999999999
    },
    {
     "seed": 4035,
@@ -1259,7 +1569,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.9934736078491727,
     "H1": 0.11000876212281951,
-    "HR": 0.10493848032545405
+    "HR": 0.10493848032545405,
+    "more false alarms with frozen rules": -9.72222222222222e-05,
+    "more missed attacks with frozen rules": 0.18662499999999993
    },
    {
     "seed": 4036,
@@ -1267,7 +1579,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.9934736078491727,
     "H1": 0.10926735845116087,
-    "HR": 0.10875953237162284
+    "HR": 0.10875953237162284,
+    "more false alarms with frozen rules": -0.00020833333333333337,
+    "more missed attacks with frozen rules": 0.1865
    },
    {
     "seed": 4037,
@@ -1275,7 +1589,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.9934736078491727,
     "H1": 0.10934311532322627,
-    "HR": 0.10291279299249168
+    "HR": 0.10291279299249168,
+    "more false alarms with frozen rules": -0.0001805555555555555,
+    "more missed attacks with frozen rules": 0.18662500000000004
    },
    {
     "seed": 4038,
@@ -1283,7 +1599,9 @@
     "largest confidence": 0.9994164570918196,
     "smallest confidence": 0.995265921619449,
     "H1": 0.017037810057355496,
-    "HR": -0.002429177919613168
+    "HR": -0.002429177919613168,
+    "more false alarms with frozen rules": -0.00015277777777777783,
+    "more missed attacks with frozen rules": 0.03137499999999993
    },
    {
     "seed": 4039,
@@ -1291,7 +1609,9 @@
     "largest confidence": 0.9993593242763149,
     "smallest confidence": 0.9857478796372933,
     "H1": -0.00042997265729238787,
-    "HR": -2.160512787119373e-06
+    "HR": -2.160512787119373e-06,
+    "more false alarms with frozen rules": 0.00013888888888888892,
+    "more missed attacks with frozen rules": 0.001375000000000015
    }
   ]
  },
@@ -1303,7 +1623,9 @@
     "largest confidence": 0.9981290662810436,
     "smallest confidence": 0.9957164585063343,
     "H1": -0.01633513767819217,
-    "HR": -0.005931493336268079
+    "HR": -0.005931493336268079,
+    "more false alarms with frozen rules": -0.0019161342309132095,
+    "more missed attacks with frozen rules": -0.02168120787837624
    },
    {
     "seed": 5001,
@@ -1311,7 +1633,9 @@
     "largest confidence": 0.9981290662810436,
     "smallest confidence": 0.9946179224694472,
     "H1": -0.0036239309908403516,
-    "HR": -0.006019307115018857
+    "HR": -0.006019307115018857,
+    "more false alarms with frozen rules": -0.00211282350627185,
+    "more missed attacks with frozen rules": 0.007026801107570146
    },
    {
     "seed": 5002,
@@ -1319,7 +1643,9 @@
     "largest confidence": 0.9981290662810436,
     "smallest confidence": 0.9946179224694472,
     "H1": -0.00029543608710691505,
-    "HR": -8.265905319737588e-05
+    "HR": -8.265905319737588e-05,
+    "more false alarms with frozen rules": -0.002157237213610898,
+    "more missed attacks with frozen rules": 0.01755394180032399
    },
    {
     "seed": 5003,
@@ -1327,7 +1653,9 @@
     "largest confidence": 0.9957435108128697,
     "smallest confidence": 0.9946179224694472,
     "H1": -0.011991103008870185,
-    "HR": -0.00044757766359881934
+    "HR": -0.00044757766359881934,
+    "more false alarms with frozen rules": -6.979296867564669e-05,
+    "more missed attacks with frozen rules": -0.017083746930672383
    },
    {
     "seed": 5004,
@@ -1335,7 +1663,9 @@
     "largest confidence": 0.9997790210755036,
     "smallest confidence": 0.9946179224694472,
     "H1": 0.00424814643357907,
-    "HR": 0.0007949586550930476
+    "HR": 0.0007949586550930476,
+    "more false alarms with frozen rules": 0.001307031958834838,
+    "more missed attacks with frozen rules": -2.6121937202860934e-05
    },
    {
     "seed": 5005,
@@ -1343,7 +1673,9 @@
     "largest confidence": 0.9981290662810436,
     "smallest confidence": 0.9957164585063343,
     "H1": -0.009840677536908982,
-    "HR": -0.001869417261957107
+    "HR": -0.001869417261957107,
+    "more false alarms with frozen rules": -0.0024395814959805593,
+    "more missed attacks with frozen rules": -0.009377775455827742
    },
    {
     "seed": 5006,
@@ -1351,7 +1683,9 @@
     "largest confidence": 0.9957435108128697,
     "smallest confidence": 0.9946179224694472,
     "H1": 0.0011923999063486734,
-    "HR": 0.006901500491326984
+    "HR": 0.006901500491326984,
+    "more false alarms with frozen rules": -0.0003426200280440838,
+    "more missed attacks with frozen rules": 0.010187555509116542
    },
    {
     "seed": 5007,
@@ -1359,7 +1693,9 @@
     "largest confidence": 0.997613539538801,
     "smallest confidence": 0.9857889752043333,
     "H1": 0.006207827716411929,
-    "HR": 0.01117551264349359
+    "HR": 0.01117551264349359,
+    "more false alarms with frozen rules": -7.931019167687123e-05,
+    "more missed attacks with frozen rules": 0.015176845514863424
    },
    {
     "seed": 5008,
@@ -1367,7 +1703,9 @@
     "largest confidence": 0.9981290662810436,
     "smallest confidence": 0.9946179224694472,
     "H1": -0.009524596099417582,
-    "HR": -0.01272021552309277
+    "HR": -0.01272021552309277,
+    "more false alarms with frozen rules": -0.0033342004580956667,
+    "more missed attacks with frozen rules": 0.002403218222663317
    },
    {
     "seed": 5009,
@@ -1375,7 +1713,9 @@
     "largest confidence": 0.9997790210755036,
     "smallest confidence": 0.9946179224694472,
     "H1": -0.002718388710807873,
-    "HR": 5.651614373669567e-05
+    "HR": 5.651614373669567e-05,
+    "more false alarms with frozen rules": 6.344815334149729e-05,
+    "more missed attacks with frozen rules": -0.005119899691761187
    },
    {
     "seed": 5010,
@@ -1383,7 +1723,9 @@
     "largest confidence": 0.997613539538801,
     "smallest confidence": 0.9857889752043333,
     "H1": -0.01132004029355671,
-    "HR": 0.003962763185573648
+    "HR": 0.003962763185573648,
+    "more false alarms with frozen rules": -0.00028234428236966163,
+    "more missed attacks with frozen rules": -0.016404576563398
    },
    {
     "seed": 5011,
@@ -1391,7 +1733,9 @@
     "largest confidence": 0.9997790210755036,
     "smallest confidence": 0.9946179224694472,
     "H1": 0.0006883541137538973,
-    "HR": -5.161204304160449e-06
+    "HR": -5.161204304160449e-06,
+    "more false alarms with frozen rules": 4.7586115006122316e-05,
+    "more missed attacks with frozen rules": -2.6121937202860934e-05
    },
    {
     "seed": 5012,
@@ -1399,7 +1743,9 @@
     "largest confidence": 0.9981290662810436,
     "smallest confidence": 0.9946179224694472,
     "H1": -0.005426450514364745,
-    "HR": -0.011330843381326061
+    "HR": -0.011330843381326061,
+    "more false alarms with frozen rules": -0.002807580785361242,
+    "more missed attacks with frozen rules": 0.002821169217909203
    },
    {
     "seed": 5013,
@@ -1407,7 +1753,9 @@
     "largest confidence": 0.9981290662810436,
     "smallest confidence": 0.9957164585063343,
     "H1": 0.02048357502086884,
-    "HR": 0.0036765517995667185
+    "HR": 0.0036765517995667185,
+    "more false alarms with frozen rules": 2.2206853669523834e-05,
+    "more missed attacks with frozen rules": 0.016874771433049496
    },
    {
     "seed": 5014,
@@ -1415,7 +1763,9 @@
     "largest confidence": 0.9997790210755036,
     "smallest confidence": 0.9967469936020152,
     "H1": 0.0014099889806848953,
-    "HR": 0.0016074621356504393
+    "HR": 0.0016074621356504393,
+    "more false alarms with frozen rules": 4.7586115006122316e-05,
+    "more missed attacks with frozen rules": -5.224387440572187e-05
    },
    {
     "seed": 5015,
@@ -1423,7 +1773,9 @@
     "largest confidence": 0.9997790210755036,
     "smallest confidence": 0.9967469936020152,
     "H1": -0.000557370159030457,
-    "HR": 5.1089898719824944e-05
+    "HR": 5.1089898719824944e-05,
+    "more false alarms with frozen rules": -0.0002474477980318381,
+    "more missed attacks with frozen rules": -5.224387440572187e-05
    },
    {
     "seed": 5016,
@@ -1431,7 +1783,9 @@
     "largest confidence": 0.9997790210755036,
     "smallest confidence": 0.9946179224694472,
     "H1": 0.000618260249769631,
-    "HR": 0.002308564278689862
+    "HR": 0.002308564278689862,
+    "more false alarms with frozen rules": 2.2206853669524268e-05,
+    "more missed attacks with frozen rules": 5.224387440572187e-05
    },
    {
     "seed": 5017,
@@ -1439,7 +1793,9 @@
     "largest confidence": 0.9997790210755036,
     "smallest confidence": 0.9967469936020152,
     "H1": -0.008473875026003053,
-    "HR": 0.002477374587172787
+    "HR": 0.002477374587172787,
+    "more false alarms with frozen rules": -0.002119168321606,
+    "more missed attacks with frozen rules": -5.224387440572187e-05
    },
    {
     "seed": 5018,
@@ -1447,7 +1803,9 @@
     "largest confidence": 0.997613539538801,
     "smallest confidence": 0.9857889752043333,
     "H1": -0.009236810641846782,
-    "HR": 0.00912322720346792
+    "HR": 0.00912322720346792,
+    "more false alarms with frozen rules": -0.0005266196727344251,
+    "more missed attacks with frozen rules": -0.00493704613134105
    },
    {
     "seed": 5019,
@@ -1455,7 +1813,9 @@
     "largest confidence": 0.997613539538801,
     "smallest confidence": 0.9857889752043333,
     "H1": -0.008821216585968572,
-    "HR": 0.007497175587358296
+    "HR": 0.007497175587358296,
+    "more false alarms with frozen rules": -0.0002728270593684371,
+    "more missed attacks with frozen rules": -0.00987409226268221
    },
    {
     "seed": 5020,
@@ -1463,7 +1823,9 @@
     "largest confidence": 0.9981290662810436,
     "smallest confidence": 0.9946179224694472,
     "H1": 0.005265707198162772,
-    "HR": 0.0009742429134800279
+    "HR": 0.0009742429134800279,
+    "more false alarms with frozen rules": -0.0009739291537919788,
+    "more missed attacks with frozen rules": 0.011206311060028229
    },
    {
     "seed": 5021,
@@ -1471,7 +1833,9 @@
     "largest confidence": 0.9997790210755036,
     "smallest confidence": 0.9967469936020152,
     "H1": -0.00034700270510890086,
-    "HR": 0.00099295174904801
+    "HR": 0.00099295174904801,
+    "more false alarms with frozen rules": -6.344815334149729e-05,
+    "more missed attacks with frozen rules": -2.6121937202860934e-05
    },
    {
     "seed": 5022,
@@ -1479,7 +1843,9 @@
     "largest confidence": 0.997613539538801,
     "smallest confidence": 0.9857889752043333,
     "H1": 0.0044887048466757395,
-    "HR": 0.008429054431533967
+    "HR": 0.008429054431533967,
+    "more false alarms with frozen rules": -3.806889200489821e-05,
+    "more missed attacks with frozen rules": 0.01016143357191368
    },
    {
     "seed": 5023,
@@ -1487,7 +1853,9 @@
     "largest confidence": 0.9997790210755036,
     "smallest confidence": 0.9967469936020152,
     "H1": 0.0014587380650182835,
-    "HR": 0.0003728430113205672
+    "HR": 0.0003728430113205672,
+    "more false alarms with frozen rules": 1.903444600244962e-05,
+    "more missed attacks with frozen rules": -5.224387440572187e-05
    },
    {
     "seed": 5024,
@@ -1495,7 +1863,9 @@
     "largest confidence": 0.9981290662810436,
     "smallest confidence": 0.9946179224694472,
     "H1": 0.003119959633832492,
-    "HR": -0.005467056126593595
+    "HR": -0.005467056126593595,
+    "more false alarms with frozen rules": -0.001538617718531302,
+    "more missed attacks with frozen rules": 0.0022726085366490123
    },
    {
     "seed": 5025,
@@ -1503,7 +1873,9 @@
     "largest confidence": 0.9981290662810436,
     "smallest confidence": 0.9957164585063343,
     "H1": -0.00996038003977473,
-    "HR": 0.005581360641737088
+    "HR": 0.005581360641737088,
+    "more false alarms with frozen rules": -0.00017131001402204187,
+    "more missed attacks with frozen rules": -0.014367065461574624
    },
    {
     "seed": 5026,
@@ -1511,7 +1883,9 @@
     "largest confidence": 0.9981290662810436,
     "smallest confidence": 0.9957164585063343,
     "H1": -0.023025569043571226,
-    "HR": -0.009399625942034806
+    "HR": -0.009399625942034806,
+    "more false alarms with frozen rules": -0.0022809611126268173,
+    "more missed attacks with frozen rules": -0.03126795883182687
    },
    {
     "seed": 5027,
@@ -1519,7 +1893,9 @@
     "largest confidence": 0.9997763701874245,
     "smallest confidence": 0.9951137504652422,
     "H1": 0.003133178055997443,
-    "HR": 0.005303708861536083
+    "HR": 0.005303708861536083,
+    "more false alarms with frozen rules": 0.0005742057877405476,
+    "more missed attacks with frozen rules": -5.224387440572187e-05
    },
    {
     "seed": 5028,
@@ -1527,7 +1903,9 @@
     "largest confidence": 0.9997790210755036,
     "smallest confidence": 0.9946179224694472,
     "H1": 0.0003835628746270414,
-    "HR": 0.0004061728117968899
+    "HR": 0.0004061728117968899,
+    "more false alarms with frozen rules": 0.00010151704534639523,
+    "more missed attacks with frozen rules": -2.6121937202860934e-05
    },
    {
     "seed": 5029,
@@ -1535,7 +1913,9 @@
     "largest confidence": 0.9981078443673506,
     "smallest confidence": 0.9957205992074785,
     "H1": -0.002423314171291824,
-    "HR": 0.00339100659653524
+    "HR": 0.00339100659653524,
+    "more false alarms with frozen rules": -0.0007899295091016376,
+    "more missed attacks with frozen rules": -0.013322187973460076
    },
    {
     "seed": 5030,
@@ -1543,7 +1923,9 @@
     "largest confidence": 0.9997790210755036,
     "smallest confidence": 0.9967469936020152,
     "H1": 0.0009298031704163545,
-    "HR": 0.0009904622017626874
+    "HR": 0.0009904622017626874,
+    "more false alarms with frozen rules": -6.662056100857194e-05,
+    "more missed attacks with frozen rules": -5.224387440572187e-05
    },
    {
     "seed": 5031,
@@ -1551,7 +1933,9 @@
     "largest confidence": 0.997613539538801,
     "smallest confidence": 0.9857889752043333,
     "H1": 0.0006681334614200285,
-    "HR": -0.0067660059155451036
+    "HR": -0.0067660059155451036,
+    "more false alarms with frozen rules": -0.002109651098604775,
+    "more missed attacks with frozen rules": 0.0033436079619665326
    },
    {
     "seed": 5032,
@@ -1559,7 +1943,9 @@
     "largest confidence": 0.997613539538801,
     "smallest confidence": 0.9857889752043333,
     "H1": 0.0064171453850233595,
-    "HR": 0.005782543197066725
+    "HR": 0.005782543197066725,
+    "more false alarms with frozen rules": -0.0007740674707662635,
+    "more missed attacks with frozen rules": 0.016404576563397888
    },
    {
     "seed": 5033,
@@ -1567,7 +1953,9 @@
     "largest confidence": 0.997613539538801,
     "smallest confidence": 0.9857889752043333,
     "H1": -0.010176519233410564,
-    "HR": 0.0004053778008744624
+    "HR": 0.0004053778008744624,
+    "more false alarms with frozen rules": -0.0007106193174247663,
+    "more missed attacks with frozen rules": -0.01922574578130709
    },
    {
     "seed": 5034,
@@ -1575,7 +1963,9 @@
     "largest confidence": 0.997613539538801,
     "smallest confidence": 0.9857889752043333,
     "H1": -0.010625230622141935,
-    "HR": 0.0052978268605939904
+    "HR": 0.0052978268605939904,
+    "more false alarms with frozen rules": -0.00020303409069279038,
+    "more missed attacks with frozen rules": -0.014314821587168902
    },
    {
     "seed": 5035,
@@ -1583,7 +1973,9 @@
     "largest confidence": 0.9997790210755036,
     "smallest confidence": 0.9967469936020152,
     "H1": 0.0022472930604798824,
-    "HR": 0.0004887697591412499
+    "HR": 0.0004887697591412499,
+    "more false alarms with frozen rules": 7.613778400979675e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 5036,
@@ -1591,7 +1983,9 @@
     "largest confidence": 0.997613539538801,
     "smallest confidence": 0.9857889752043333,
     "H1": -0.007941958064218824,
-    "HR": 0.007200028125270097
+    "HR": 0.007200028125270097,
+    "more false alarms with frozen rules": -0.00038068892004898194,
+    "more missed attacks with frozen rules": -0.009665116765059323
    },
    {
     "seed": 5037,
@@ -1599,7 +1993,9 @@
     "largest confidence": 0.9967469936020152,
     "smallest confidence": 0.9948372142605563,
     "H1": -0.01133518340770101,
-    "HR": 0.004708662338695491
+    "HR": 0.004708662338695491,
+    "more false alarms with frozen rules": -9.517223001224539e-06,
+    "more missed attacks with frozen rules": -0.01703150305626666
    },
    {
     "seed": 5038,
@@ -1607,7 +2003,9 @@
     "largest confidence": 0.9997790210755036,
     "smallest confidence": 0.9946179224694472,
     "H1": 0.0005774279687592587,
-    "HR": 0.004692650411032839
+    "HR": 0.004692650411032839,
+    "more false alarms with frozen rules": -1.2689630668299458e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 5039,
@@ -1615,7 +2013,9 @@
     "largest confidence": 0.997613539538801,
     "smallest confidence": 0.9857889752043333,
     "H1": -0.0038434247003636957,
-    "HR": -0.009681806393642023
+    "HR": -0.009681806393642023,
+    "more false alarms with frozen rules": -0.0015513073491996016,
+    "more missed attacks with frozen rules": 0.003604827333995142
    }
   ]
  },
@@ -1627,7 +2027,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6001,
@@ -1635,7 +2037,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": -6.941311033348274e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.3888888888888886e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6002,
@@ -1643,7 +2047,9 @@
     "largest confidence": 0.9998028705646522,
     "smallest confidence": 0.9860757434309192,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6003,
@@ -1651,7 +2057,9 @@
     "largest confidence": 0.999824789855856,
     "smallest confidence": 0.9965739844724126,
     "H1": -6.941311033348274e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.3888888888888886e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6004,
@@ -1659,7 +2067,9 @@
     "largest confidence": 0.9998332146119379,
     "smallest confidence": 0.9983181860315554,
     "H1": -6.941311033348274e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.3888888888888886e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6005,
@@ -1667,7 +2077,9 @@
     "largest confidence": 0.9998028705646522,
     "smallest confidence": 0.9850047630949319,
     "H1": -0.0002777758612516612,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.388888888888889e-05,
+    "more missed attacks with frozen rules": 0.00012500000000004174
    },
    {
     "seed": 6006,
@@ -1675,7 +2087,9 @@
     "largest confidence": 0.9998130072212771,
     "smallest confidence": 0.9965739844724126,
     "H1": 6.94767505854399e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.388888888888889e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6007,
@@ -1683,7 +2097,9 @@
     "largest confidence": 0.9998332146119379,
     "smallest confidence": 0.9983181860315554,
     "H1": -6.941311033348274e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.3888888888888886e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6008,
@@ -1691,7 +2107,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6009,
@@ -1699,7 +2117,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": -6.941311033348274e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.3888888888888886e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6010,
@@ -1707,7 +2127,9 @@
     "largest confidence": 0.9998332146119379,
     "smallest confidence": 0.9983181860315554,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6011,
@@ -1715,7 +2137,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6012,
@@ -1723,7 +2147,9 @@
     "largest confidence": 0.9998267976150904,
     "smallest confidence": 0.9955698069501823,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6013,
@@ -1731,7 +2157,9 @@
     "largest confidence": 0.9998332146119379,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6014,
@@ -1739,7 +2167,9 @@
     "largest confidence": 0.9998332146119379,
     "smallest confidence": 0.9983181860315554,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6015,
@@ -1747,7 +2177,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6016,
@@ -1755,7 +2187,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6017,
@@ -1763,7 +2197,9 @@
     "largest confidence": 0.9998332146119379,
     "smallest confidence": 0.9983181860315554,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6018,
@@ -1771,7 +2207,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6019,
@@ -1779,7 +2217,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6020,
@@ -1787,7 +2227,9 @@
     "largest confidence": 0.9998028705646522,
     "smallest confidence": 0.9850047630949319,
     "H1": -0.0002777758612516612,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.388888888888889e-05,
+    "more missed attacks with frozen rules": 0.00012500000000004174
    },
    {
     "seed": 6021,
@@ -1795,7 +2237,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6022,
@@ -1803,7 +2247,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6023,
@@ -1811,7 +2257,9 @@
     "largest confidence": 0.9998332146119379,
     "smallest confidence": 0.9983181860315554,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6024,
@@ -1819,7 +2267,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6025,
@@ -1827,7 +2277,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": -6.941311033348274e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.3888888888888886e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6026,
@@ -1835,7 +2287,9 @@
     "largest confidence": 0.9998028562004971,
     "smallest confidence": 0.9800565738801275,
     "H1": -0.0002778009332156106,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6027,
@@ -1843,7 +2297,9 @@
     "largest confidence": 0.9998332146119379,
     "smallest confidence": 0.9983181860315554,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6028,
@@ -1851,7 +2307,9 @@
     "largest confidence": 0.9998332146119379,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6029,
@@ -1859,7 +2317,9 @@
     "largest confidence": 0.9998130072212771,
     "smallest confidence": 0.9965739844724126,
     "H1": -6.942564112100147e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.388888888888889e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6030,
@@ -1867,7 +2327,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6031,
@@ -1875,7 +2337,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0001388638169249612,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6032,
@@ -1883,7 +2347,9 @@
     "largest confidence": 0.9998028705646522,
     "smallest confidence": 0.9983171399357853,
     "H1": -6.941311033348274e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.3888888888888886e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6033,
@@ -1891,7 +2357,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6034,
@@ -1899,7 +2367,9 @@
     "largest confidence": 0.9998028562004971,
     "smallest confidence": 0.9983181860315554,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6035,
@@ -1907,7 +2377,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": -6.941311033348274e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.3888888888888886e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6036,
@@ -1915,7 +2387,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6037,
@@ -1923,7 +2397,9 @@
     "largest confidence": 0.9998332146119379,
     "smallest confidence": 0.9983171399357853,
     "H1": -6.941311033348274e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.3888888888888886e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6038,
@@ -1931,7 +2407,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 6039,
@@ -1939,7 +2417,9 @@
     "largest confidence": 0.9998332248929226,
     "smallest confidence": 0.9983171399357853,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    }
   ]
  },
@@ -1951,7 +2431,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.9807715930184506,
     "H1": 0.0001388638169249612,
-    "HR": -0.00014029133908421976
+    "HR": -0.00014029133908421976,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7001,
@@ -1959,7 +2441,9 @@
     "largest confidence": 0.9998352458916682,
     "smallest confidence": 0.9807715930184506,
     "H1": -7.004648384123513e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.3888888888888886e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7002,
@@ -1967,7 +2451,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.9807715930184506,
     "H1": -7.014133079297213e-05,
-    "HR": -7.039308590461868e-05
+    "HR": -7.039308590461868e-05,
+    "more false alarms with frozen rules": -1.388888888888889e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7003,
@@ -1975,7 +2461,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.9807715930184506,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7004,
@@ -1983,7 +2471,9 @@
     "largest confidence": 0.9994936004928419,
     "smallest confidence": 0.9807715930184506,
     "H1": -0.00013545670906722762,
-    "HR": 0.0002801397945966233
+    "HR": 0.0002801397945966233,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": 0.0007500000000000284
    },
    {
     "seed": 7005,
@@ -1991,7 +2481,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.998017489218042,
     "H1": 0.0,
-    "HR": -2.145007036435942e-07
+    "HR": -2.145007036435942e-07,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7006,
@@ -1999,7 +2491,9 @@
     "largest confidence": 0.9994936004928419,
     "smallest confidence": 0.9807715930184506,
     "H1": -0.00020662646981384203,
-    "HR": 0.0002791749644609487
+    "HR": 0.0002791749644609487,
+    "more false alarms with frozen rules": -1.388888888888889e-05,
+    "more missed attacks with frozen rules": 0.0007500000000000284
    },
    {
     "seed": 7007,
@@ -2007,7 +2501,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.998017489218042,
     "H1": 0.0001388638169249612,
-    "HR": 0.0001397183583266015
+    "HR": 0.0001397183583266015,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7008,
@@ -2015,7 +2511,9 @@
     "largest confidence": 0.9998352458916682,
     "smallest confidence": 0.9807715930184506,
     "H1": -7.00988038285777e-05,
-    "HR": -7.00988038285777e-05
+    "HR": -7.00988038285777e-05,
+    "more false alarms with frozen rules": -1.388888888888889e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7009,
@@ -2023,7 +2521,9 @@
     "largest confidence": 0.9994936004928419,
     "smallest confidence": 0.9807715930184506,
     "H1": 2.6428682762258404e-06,
-    "HR": 0.00035190429731002393
+    "HR": 0.00035190429731002393,
+    "more false alarms with frozen rules": -2.777777777777778e-05,
+    "more missed attacks with frozen rules": 0.0007500000000000284
    },
    {
     "seed": 7010,
@@ -2031,7 +2531,9 @@
     "largest confidence": 0.9994936004928419,
     "smallest confidence": 0.9807715930184506,
     "H1": -0.00034544073479780835,
-    "HR": 0.0003494239006042177
+    "HR": 0.0003494239006042177,
+    "more false alarms with frozen rules": -1.388888888888889e-05,
+    "more missed attacks with frozen rules": 0.0007500000000000284
    },
    {
     "seed": 7011,
@@ -2039,7 +2541,9 @@
     "largest confidence": 0.9998352458916682,
     "smallest confidence": 0.9807715930184506,
     "H1": -7.010374214755366e-05,
-    "HR": -2.4201903958687154e-07
+    "HR": -2.4201903958687154e-07,
+    "more false alarms with frozen rules": -1.388888888888889e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7012,
@@ -2047,7 +2551,9 @@
     "largest confidence": 0.9998352458916682,
     "smallest confidence": 0.9807715930184506,
     "H1": -7.005828327966146e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.3888888888888893e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7013,
@@ -2055,7 +2561,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.9807715930184506,
     "H1": -7.009087478360154e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.3888888888888886e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7014,
@@ -2063,7 +2571,9 @@
     "largest confidence": 0.9994936004928419,
     "smallest confidence": 0.9807715930184506,
     "H1": -0.00020518681439707365,
-    "HR": 7.009837400462349e-05
+    "HR": 7.009837400462349e-05,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": 0.0006249999999999867
    },
    {
     "seed": 7015,
@@ -2071,7 +2581,9 @@
     "largest confidence": 0.9994936004928419,
     "smallest confidence": 0.9807715930184506,
     "H1": 7.125982571343226e-05,
-    "HR": 0.0002789846890387526
+    "HR": 0.0002789846890387526,
+    "more false alarms with frozen rules": -1.388888888888889e-05,
+    "more missed attacks with frozen rules": 0.0007500000000000284
    },
    {
     "seed": 7016,
@@ -2079,7 +2591,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.9807715930184506,
     "H1": 0.0,
-    "HR": 6.98627683816122e-05
+    "HR": 6.98627683816122e-05,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7017,
@@ -2087,7 +2601,9 @@
     "largest confidence": 0.9994936004928419,
     "smallest confidence": 0.9807715930184506,
     "H1": 0.00014051576221074669,
-    "HR": 0.0001395082080607457
+    "HR": 0.0001395082080607457,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": 0.000500000000000056
    },
    {
     "seed": 7018,
@@ -2095,7 +2611,9 @@
     "largest confidence": 0.9998352458916682,
     "smallest confidence": 0.9807715930184506,
     "H1": 0.0,
-    "HR": -7.010868134782466e-05
+    "HR": -7.010868134782466e-05,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7019,
@@ -2103,7 +2621,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.998017489218042,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7020,
@@ -2111,7 +2631,9 @@
     "largest confidence": 0.9998352458916682,
     "smallest confidence": 0.9807715930184506,
     "H1": -7.005828327966146e-05,
-    "HR": -0.0002801560532963432
+    "HR": -0.0002801560532963432,
+    "more false alarms with frozen rules": -1.3888888888888893e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7021,
@@ -2119,7 +2641,9 @@
     "largest confidence": 0.9994936004928419,
     "smallest confidence": 0.9807715930184506,
     "H1": -0.00013645722451705034,
-    "HR": 0.0002092197221187364
+    "HR": 0.0002092197221187364,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": 0.0007500000000000284
    },
    {
     "seed": 7022,
@@ -2127,7 +2651,9 @@
     "largest confidence": 0.9998352458916682,
     "smallest confidence": 0.9807715930184506,
     "H1": 0.0,
-    "HR": 6.961671246197287e-05
+    "HR": 6.961671246197287e-05,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7023,
@@ -2135,7 +2661,9 @@
     "largest confidence": 0.9998352458916682,
     "smallest confidence": 0.9807715930184506,
     "H1": -7.030892745074624e-05,
-    "HR": -0.00021088786771383816
+    "HR": -0.00021088786771383816,
+    "more false alarms with frozen rules": -1.3888888888888886e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7024,
@@ -2143,7 +2671,9 @@
     "largest confidence": 0.9997719094067725,
     "smallest confidence": 0.9880129508000068,
     "H1": -6.923460178998031e-05,
-    "HR": 6.986067469294532e-05
+    "HR": 6.986067469294532e-05,
+    "more false alarms with frozen rules": -1.3888888888888893e-05,
+    "more missed attacks with frozen rules": 0.00024999999999997247
    },
    {
     "seed": 7025,
@@ -2151,7 +2681,9 @@
     "largest confidence": 0.9998352458916682,
     "smallest confidence": 0.9807715930184506,
     "H1": 0.0,
-    "HR": -7.00711366853346e-05
+    "HR": -7.00711366853346e-05,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7026,
@@ -2159,7 +2691,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.9807715930184506,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7027,
@@ -2167,7 +2701,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.9807715930184506,
     "H1": -7.011556721447931e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.3888888888888886e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7028,
@@ -2175,7 +2711,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.9807715930184506,
     "H1": 0.0,
-    "HR": -7.008892983229043e-05
+    "HR": -7.008892983229043e-05,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7029,
@@ -2183,7 +2721,9 @@
     "largest confidence": 0.9998352458916682,
     "smallest confidence": 0.9807715930184506,
     "H1": -7.005828327966146e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.3888888888888893e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7030,
@@ -2191,7 +2731,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.9807715930184506,
     "H1": -7.013533702837638e-05,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": -1.3888888888888886e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7031,
@@ -2199,7 +2741,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.9807715930184506,
     "H1": 0.0,
-    "HR": 0.00013951629584252334
+    "HR": 0.00013951629584252334,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7032,
@@ -2207,7 +2751,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.9807715930184506,
     "H1": 0.0,
-    "HR": -0.00014206641548308863
+    "HR": -0.00014206641548308863,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7033,
@@ -2215,7 +2761,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.9807715930184506,
     "H1": 0.0,
-    "HR": -7.00711366853346e-05
+    "HR": -7.00711366853346e-05,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7034,
@@ -2223,7 +2771,9 @@
     "largest confidence": 0.9997719094067725,
     "smallest confidence": 0.9880129508000068,
     "H1": 6.250213536729277e-07,
-    "HR": -5.484720934090248e-07
+    "HR": -5.484720934090248e-07,
+    "more false alarms with frozen rules": -1.3888888888888893e-05,
+    "more missed attacks with frozen rules": 0.0003749999999999032
    },
    {
     "seed": 7035,
@@ -2231,7 +2781,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.9807715930184506,
     "H1": 0.0,
-    "HR": 0.0
+    "HR": 0.0,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7036,
@@ -2239,7 +2791,9 @@
     "largest confidence": 0.9998352458916682,
     "smallest confidence": 0.9980189408565681,
     "H1": 0.0,
-    "HR": -0.00014012941996499606
+    "HR": -0.00014012941996499606,
+    "more false alarms with frozen rules": 0.0,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7037,
@@ -2247,7 +2801,9 @@
     "largest confidence": 0.9998352458916682,
     "smallest confidence": 0.9807715930184506,
     "H1": -7.183902459984015e-05,
-    "HR": -7.183902459984015e-05
+    "HR": -7.183902459984015e-05,
+    "more false alarms with frozen rules": -1.388888888888889e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7038,
@@ -2255,7 +2811,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.9807715930184506,
     "H1": -7.016996820286003e-05,
-    "HR": -7.016996820286003e-05
+    "HR": -7.016996820286003e-05,
+    "more false alarms with frozen rules": -1.3888888888888886e-05,
+    "more missed attacks with frozen rules": -0.0
    },
    {
     "seed": 7039,
@@ -2263,7 +2821,9 @@
     "largest confidence": 0.9998352559237613,
     "smallest confidence": 0.998017489218042,
     "H1": 7.00454339359613e-05,
-    "HR": 7.00454339359613e-05
+    "HR": 7.00454339359613e-05,
+    "more false alarms with frozen rules": 1.3888888888888886e-05,
+    "more missed attacks with frozen rules": -0.0
    }
   ]
  },
@@ -5290,5 +5850,127 @@
     -0.011103935832742162
    ]
   }
- }
+ },
+ "peaks of the spread between scenarios": [
+  {
+   "hypothesis": "H1",
+   "synthesis": "without SC4",
+   "peaks": [
+    {
+     "tau": 0.0,
+     "log-likelihood": 16.863594954285315,
+     "mean": -3.402995673932746e-05,
+     "ci95": [
+      -0.00010459597813607318,
+      3.653606465741826e-05
+     ]
+    },
+    {
+     "tau": 0.008637858146943189,
+     "log-likelihood": 15.617950358768248,
+     "mean": 0.003131106997873051,
+     "ci95": [
+      -0.009089382516726655,
+      0.015351596512472757
+     ]
+    }
+   ]
+  },
+  {
+   "hypothesis": "H3",
+   "synthesis": "primary",
+   "peaks": [
+    {
+     "tau": 0.0,
+     "log-likelihood": 19.101665399706018,
+     "mean": -3.570467426024811e-05,
+     "ci95": [
+      -0.00011503198701637269,
+      4.3622638495876474e-05
+     ]
+    },
+    {
+     "tau": 0.0004181706606426804,
+     "log-likelihood": 18.993180410786984,
+     "mean": 0.00021138054887521676,
+     "ci95": [
+      -0.0008796534632878076,
+      0.001302414561038241
+     ]
+    }
+   ]
+  },
+  {
+   "hypothesis": "H3",
+   "synthesis": "without SC3",
+   "peaks": [
+    {
+     "tau": 0.0,
+     "log-likelihood": 19.101665399706018,
+     "mean": -3.570467426024811e-05,
+     "ci95": [
+      -0.00011503198701637269,
+      4.3622638495876474e-05
+     ]
+    },
+    {
+     "tau": 0.0004181706606426804,
+     "log-likelihood": 18.993180410786984,
+     "mean": 0.00021138054887521676,
+     "ci95": [
+      -0.0008796534632878076,
+      0.001302414561038241
+     ]
+    }
+   ]
+  },
+  {
+   "hypothesis": "H3",
+   "synthesis": "without SC4",
+   "peaks": [
+    {
+     "tau": 0.000711855861380198,
+     "log-likelihood": 12.291631164508138,
+     "mean": 0.00035865680100002635,
+     "ci95": [
+      -0.0019481573928720073,
+      0.0026654709948720602
+     ]
+    },
+    {
+     "tau": 0.0,
+     "log-likelihood": 12.260175329666888,
+     "mean": -3.5798197338807565e-05,
+     "ci95": [
+      -0.00016606858668204418,
+      9.447219200442905e-05
+     ]
+    }
+   ]
+  },
+  {
+   "hypothesis": "H3",
+   "synthesis": "without SC6",
+   "peaks": [
+    {
+     "tau": 0.0,
+     "log-likelihood": 19.101665399706018,
+     "mean": -3.570467426024811e-05,
+     "ci95": [
+      -0.00011503198701637269,
+      4.3622638495876474e-05
+     ]
+    },
+    {
+     "tau": 0.0004181706606426804,
+     "log-likelihood": 18.993180410786984,
+     "mean": 0.00021138054887521676,
+     "ci95": [
+      -0.0008796534632878076,
+      0.001302414561038241
+     ]
+    }
+   ]
+  }
+ ]
 }

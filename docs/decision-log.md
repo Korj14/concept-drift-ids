@@ -887,3 +887,11 @@ A detector or hybrid that is worse than the adaptive random forest also stands a
 - Anything that the protocol does not name goes into a part of its own, is called *exploratory, after the results were seen*, and gets an entry here.
 - A chart or table may be added, joined or left out later if it cannot be read otherwise. The reason is logged.
 - **Unchanged:** the gap, the questions, the design, the protocol and the frozen code.
+
+## 26 December 2026 — Stage 7: the results have been opened
+
+- **Decided by:** the owner gave the permission in advance, on the condition that the checks of the entry above were done. They were done and committed first (`b17e92e`).
+- **What:** the frozen program `a97cae33…` computed the results once, on 26 December 2026, from 10:54:23 to 10:54:55 UTC, without an error.
+- **Fingerprints (SHA-256), recorded before anyone read a number:** `results.json` `e68822c2533ba6744d85d428cacdb01f7bde27090007f089bfe7ab5dbb552b68`; `claims.md` `de29ac9275778f666039f19c289aaa31ef52670b64ea18c7f46fb3589ac4ec60`. Both are copied to `private/results/`.
+- **What follows:** the independent recomputation and the search for signs of a fault. The files become public after that, so that no unchecked result is published; the fingerprints above already fix what they say.
+- **Unchanged:** the gap, the questions, the design, the protocol and the frozen code.

@@ -1,6 +1,6 @@
 # Chapter 5 — Implementation and verification
 
-> **Manuscript status.** Written on 24 and 25 December 2026, at the close of Stage 3 (implementation). It describes the program that carries out the design of Chapter 4, and how it was checked. **It holds no result of the study.** Every number in it is one of four things, and each table or figure says which: a count of raw data rows, a setting, a measurement on **made-up traffic**, or a simulation with invented numbers. When Stage 3 ended, no detector had been trained on real traffic, no rule had been made from it, and no score had been computed on it. The program was written and tested by an AI assistant (Claude) under the author's direction. Twelve cold readings by other AI agents compared it with the protocol. No independent person has reviewed it.
+> **Manuscript status.** Written on 24 and 25 December 2026, at the close of Stage 3 (implementation). It describes the program that carries out the design of Chapter 4, and how it was checked. **It holds no result of the study.** Every number in it is one of four things, and each table or figure says which: a count of raw data rows, a setting, a measurement on **made-up traffic**, or a simulation with invented numbers. When Stage 3 ended, no detector of this study had been trained on real traffic, no rule had been made from it, and no score had been computed on it. The program was written and tested by an AI assistant (Claude) under the author's direction. Twelve cold readings by other AI agents compared it with the protocol, some of them only its latest corrections. No independent person has reviewed it.
 
 ---
 
@@ -13,7 +13,7 @@ Chapter 4 says what the study will do. A design on paper can still go wrong when
 | Question | Short answer | Where |
 |---|---|---|
 | What was built? | One program of 21 parts that makes the streams, runs detector and rule layers, computes the outcomes, tests the hypotheses and writes the sentences allowed by the claim map | §§5.2–5.9 |
-| How do we know that it does what the protocol says? | 534 automatic tests, second versions of the critical parts written independently, twelve comparisons with the protocol by fresh readers, repeated simulations, and a rehearsal of the whole study on made-up traffic | §§5.4–5.12 |
+| How do we know that it does what the protocol says? | 534 automatic tests, second versions of critical parts, written by the same assistant without shared code, twelve comparisons with the protocol by fresh AI readers (some only of the latest corrections), repeated simulations, and a rehearsal of the whole study on made-up traffic | §§5.4–5.12 |
 | What could still be wrong? | The points in §5.15, which no test can exclude | §5.15 |
 
 **Figure 5.1 — From the design to the frozen program**
@@ -159,7 +159,7 @@ Before the program was frozen, the data were audited for three things. *Integrit
 | Is there any row with two labels? | The feature values of all rows compared | None in the 37 constructed streams; 189 rows in SC5, 392 to 1,555 in each of its further samples |
 | **Reliability** | | |
 | Same recipe, same streams? | Every stream built a second time from the raw files | All fingerprints identical |
-| Same protocol, other program? | All 46 streams built again by separate programs that share no code with the builder | Every value, label, position and source line equal |
+| Same protocol, other program? | All 46 streams built again by separate programs that share no code with the builder (written by the same assistant) | Every value, label, position and source line equal |
 | **Validity** | | |
 | Does the change start where it should? | Kinds of traffic counted in every block of 2,000 rows | All blocks before row 40,000 are alike; the first that differs begins at row 40,000 |
 | Does everything else stay the same? | 289 comparisons of one kind of traffic in two parts of a stream | Largest KS distance 0.07. Three have p < 0.05 after correction for the number of features, where up to 14 would be no surprise; none remains after correction for the number of comparisons |
@@ -218,7 +218,7 @@ While the program was being written, the author asked whether every criticism of
 | SC4 with another new attack | 3 | The family that appears after the change | All other rows, each at its place |
 | SC7 with another new attack | 6 | The same | The same |
 
-**How the rows were chosen.** By rules written down before any stream was built. A day is used if it is a full recorded day that no scenario uses. A family is used if it has 2,000 clean rows with payload. Everything that meets the rule is used, and nothing was dropped after a look at it.
+**How the rows were chosen.** By rules based on row counts, published in the same commit as the streams. A day is used if it is a full recorded day that no scenario uses. A family is used if it has 2,000 clean rows with payload. Everything that meets the rule is used, and nothing was dropped after a look at it.
 
 **Figure 5.5 — How large is the designed change on other days? (raw rows, no detector)**
 
@@ -319,9 +319,9 @@ flowchart TB
     K2 --> P
 ```
 
-The box "Gate" is computed once. This is what makes the knockouts comparable: the evidence is the same object, not merely an equal one.
+The evidence behind the box "Gate" is computed once and shared. This is what makes the knockouts comparable: every arm judges the same evidence by the same rule, and so reaches the same verdicts.
 
-**The safeguard in the operator.** The operator cannot change a rule layer directly. It has to *publish* an effect, and each kind of effect belongs to exactly one of the four operator groups. Publishing an effect whose group is switched off, or that is not in the list, stops the run. Afterwards a separate check compares the old layer with the new one: every difference must be explained by a published effect.
+**The safeguard in the operator.** The operator cannot change a rule layer directly. It has to *publish* an effect, and each kind of effect belongs to exactly one of the four operator groups. Publishing an effect whose group is switched off, or that is not in the list, stops the arm, which is then recorded as failed. Afterwards a separate check compares the old layer with the new one: every difference in the state or confidence of a rule must be explained by a published effect. (The full rebuild of M-reb stands outside the four groups and this check.)
 
 **Table 5.12 — The effects and their groups, as coded**
 
@@ -349,7 +349,7 @@ The box "Gate" is computed once. This is what makes the knockouts comparable: th
 | M-reb without a passing candidate equals N until the next rebuild | Constructed case |
 | Rules made from labels (P2) never touch the detector | The detector is replaced by one that raises an error |
 
-**Second versions.** Two parts were written twice. For the operator, a second version follows the protocol's text line by line, without any of the shortcuts of the first. Both run on random rule layers under all 16 combinations of groups, and must agree in every state, confidence and effect. For whole arms, a second version decides one row after the other instead of whole ranges. The two versions were written by the same assistant, so a misreading of the protocol could be in both. The comparisons by fresh readers (§5.14) address that.
+**Second versions.** Two parts were written twice. For the operator, a second version follows the protocol's text line by line, without any of the shortcuts of the first. Both run on random rule layers under all 16 combinations of groups, and must agree in every state, confidence and count of failures. For whole arms, a second version decides one row after the other instead of whole ranges. It was compared for five of the 21 arms, on small made-up runs. The two versions were written by the same assistant, so a misreading of the protocol could be in both. The comparisons by fresh readers (§5.14) address that.
 
 **Table 5.14 — What the 21 arms share, and what is their own**
 
@@ -444,7 +444,7 @@ flowchart LR
 
 **The null construction.** Every arm is a copy of one arm. A sound analysis must then find nothing. It does: every difference is 0, no direction is claimed, the core pattern is C ("staleness did not measurably cost detection"), and no attribution to operator groups is made.
 
-A second test adds noise without any effect, 300 times. A finding of any direction appeared no more often than the 5% that the design allows for the family.
+A second test adds noise without any effect, 300 times. A finding of any direction appeared in 17 of the 300 cases (5.7%), which agrees with the 5% that the design allows for the family; the test demands less than 8.8%.
 
 **The planted effect.** Made-up seed results with a mean effect of 0.06 MCC, twice the margin, and a seed-to-seed SD of 0.04, for 40 seeds. All planted effects were found, with the right sign; the hypothesis without an effect was not rejected; and the estimates lay close to the truth.
 
@@ -665,11 +665,11 @@ Single parts can all be right and still not work together. So the whole study wa
 
 **These lines say nothing about real traffic.** They show that the program reaches a conclusion for every stream, that the conclusions differ where the streams differ, and that the calm stream is recognised as such: signal-timed maintenance changed nothing in any of its 40 seeds, so there was nothing to claim about it.
 
-**What one run looks like.** Figure 5.14 shows two single runs at full size (§5.12). In the left stream, a new benign service appears at the boundary. The detector fails, learns the service at its first update and recovers in part, to an MCC of about 0.78. The frozen rules do not: they still decide 95% of the rows and hold the hybrid at an MCC of about 0.54. The maintained rules return to the level of the detector as soon as the first transaction takes effect. In the right stream, an attack family changes its appearance, and all three recover, the frozen rules least. Both runs show the mechanism that the study is about. They do not show that it exists in real traffic: the made-up streams were built to contain it.
+**What one run looks like.** Figure 5.14 shows two single runs at full size (§5.12). In the left stream, a new benign service appears at the boundary. The detector fails, learns the service at its first update and recovers in part, to an MCC of about 0.77. The frozen rules do not: they still decide 95% of the rows and hold the hybrid at an MCC of about 0.53. The maintained rules return to the level of the detector as soon as the first transaction takes effect. In the right stream, an attack family changes its appearance, and all three recover, the frozen rules least. Both runs show the mechanism that the study is about. They do not show that it exists in real traffic: the made-up streams were built to contain it.
 
 **Figure 5.14 — One run on each of two made-up streams (full size, one seed each; no result of the study)**
 
-![Two columns of line charts. Left, a new benign service: MCC falls from 1 to about 0.48 at the boundary for all three arms; the detector alone and the maintained rules return to about 0.73 to 0.79 after row 60,000, the frozen rules stay at about 0.54 and still decide 95 percent of the rows, the maintained rules about 70 percent. Right, a changed attack family: MCC falls to 0.96 for the detector and 0.87 with rules, and returns to about 0.98 to 1.00](figures/impl-example-run.svg)
+![Two columns of line charts. Left, a new benign service: MCC falls from 1 to about 0.48 at the boundary for all three arms; the detector alone and the maintained rules return to about 0.73 to 0.79 after row 60,000, the frozen rules stay at about 0.53 and still decide 95 percent of the rows, the maintained rules about 70 percent. Right, a changed attack family: MCC falls to 0.96 for the detector and 0.87 with rules, and returns to about 0.98 to 1.00](figures/impl-example-run.svg)
 
 *Top: MCC per window of 5,000 rows. Bottom: share of rows decided by rules. Dotted lines: a maintenance transaction takes effect.*
 
@@ -777,7 +777,7 @@ The checks found faults. They are listed because a list without any would be har
 
 | Risk | Why the tests do not exclude it | What reduces it |
 |---|---|---|
-| The same misreading of the protocol in program and test | Both were written by one assistant | Twelve fresh readers, one after the other, compared the code with the protocol; the independent rebuild of the streams |
+| The same misreading of the protocol in program and test | Both were written by one assistant | Twelve fresh AI readers, one after the other, compared the code with the protocol, some of them only the latest corrections; the streams were rebuilt by a second program. Reader and author are the same kind of model, so shared blind spots remain |
 | No independent person has read the code | The author decided to do without outside review | The code and the tests are public |
 | Real traffic differs from made-up traffic | A rule layer may turn out empty, or the detector perfect | Such cases have fixed outcomes ("not evaluable", "degenerate"); the early check comes first |
 | Errors in a library | Versions are fixed, not proved right | The parts that matter most are compared with a second computation |

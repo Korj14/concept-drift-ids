@@ -15,6 +15,7 @@ Everything that could not be closed, as of 26 December 2026. The changes to the 
 | # | Item | Why it is open | What closes it | Who | Needed before |
 |---|---|---|---|---|---|
 | L6 | **Re-run of the search** | Due later | One run between mid-January and mid-February 2027, one before submission. It includes the citations of Utsha et al. (2025) and new neuro-symbolic queries in IEEE Xplore, because the seven rounds missed that paper | Claude | Those dates |
+| L36 | **Numbers quoted from two works rest on reading notes**: Qi et al. (2026), aggregate confidence error 0.030 and detection rates; MARTO (Manimekalai and Lavanya, 2025), F1 94.2 against 88.6 | Neither full text could be opened on 26 December; the publisher's page of the first was out of service | Both numbers compared with the full texts | Claude; the owner's sign-in for the second | Submission |
 | L7 | **Scopus and Lens** | No institutional access; Lens repeats its verification step | Access, or a stated limitation | Owner | Submission |
 | L8 | **Regional databases and late-2026 conference programmes** | Only partly covered | Included in the re-run (L6), or a stated limitation | Claude | Submission |
 | L9 | **Forward citations** of Visman and Oluwakemi et al. | Not in the index used. The other five were swept on 23 December | Repeated during the re-run (L6) | Claude | Submission |
@@ -32,7 +33,8 @@ Everything that could not be closed, as of 26 December 2026. The changes to the 
 
 | # | Item | What closes it | Who | Needed before |
 |---|---|---|---|---|
-| L34 | **The preprint is in this repository only.** arXiv needs the owner's account and, for a first submission, an endorsement; Zenodo needs an account and gives a DOI at once | A submission by the owner; then the number or DOI is added to `preprint/README.md` and `README.md` | Owner, then Claude | As soon as possible: a date in an outside archive is harder to dispute than one in a repository |
+| L34 | **The preprint is in this repository only.** Version 2 of 26 December is the one to submit; version 1 holds false statements and must not be. arXiv needs the owner's account and, for a first submission, an endorsement; Zenodo needs an account and gives a DOI at once | A submission by the owner; then the number or DOI is added to `preprint/README.md` and `README.md` | Owner, then Claude | As soon as possible: a date in an outside archive is harder to dispute than one in a repository |
+| L35 | **Checking programs are not public.** The second construction of the streams, the recomputation of the results and the exploratory calculations are in the private repository (`private/tools/`). `evidence.md` marks these proofs as not public yet | A decision; then copies in this repository, outside `rulelayer/` | Owner, then Claude | Submission |
 
 ## Closed
 

@@ -1,6 +1,6 @@
 # Research gap
 
-**Status:** adopted on 18 December 2026 by the project owner; last amended on 25 December 2026 (Amendment 10, §19). This is the governing document for the research gap, the research questions, the claim rules and the design requirements. The study protocol ([`study-protocol.md`](study-protocol.md)) must conform to it.
+**Status:** adopted on 18 December 2026 by the project owner; last amended on 26 December 2026 (Amendment 11, §20). This is the governing document for the research gap, the research questions, the claim rules and the design requirements. The study protocol ([`study-protocol.md`](study-protocol.md)) must conform to it.
 
 **Title:** *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*. It was set on 18 December 2026 at the owner's request. Wording rule: plain, descriptive terms only.
 
@@ -389,3 +389,17 @@ Items read only at abstract level, or transcribed from web pages, must be read i
 **Why it is stricter, not weaker.** An interval over streams covers the choice of the traffic and the training together, so it is usually wider than one over seeds. It can only limit a claim: without its agreement, no claim goes beyond the one stream of a scenario. It sets no headline and enters no primary test.
 
 **What does not change.** The gap wording and its qualifiers, the questions, the estimands, the expected directions, the kill conditions and all other design requirements. The seed stays the unit of every confirmatory test.
+
+## 20. Amendment 11 (26 December 2026): what was known, and in what words it is said
+
+**Decided by** Claude, on the owner's instruction of the same day to remove every claim without evidence before a paper is written.
+
+| Place | What it says | How it must be read |
+|---|---|---|
+| §7 | "No earlier result serves as a prior, a pilot or a planning value" | **Wrong for the planning.** Drafts 0.1 to 0.6 of the protocol used five runs of the earlier project as a pilot, and several choices and settings of the design come from there. No code, run or number of it enters the results. The full disclosure is in the thesis, §4.13.3 |
+| §3, expected directions | RQ2: none registered | Right since 19 December. The drafts of 18 December had expected withdrawal to lead, as in the earlier project, and dropped it without a note. The expectations for RQ1 and RQ3 had been suggested by that project too, not by the literature alone |
+| §10 and elsewhere | "before any outcome" | Before any outcome *of this study* |
+| §10 | "pre-registered" | Fixed in the public protocol before the first run of this study. No registry was used, so no text calls the study preregistered |
+| §2 | The statement of the gap | **Unchanged.** Wherever it is quoted, the searches on which it rests and their limits stand beside it. In other sentences we write "we found no …", never "there is no …" |
+
+**What does not change.** The gap wording and its qualifiers, the questions, the estimands, the expected directions, the kill conditions and all design requirements.

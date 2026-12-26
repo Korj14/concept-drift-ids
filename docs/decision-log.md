@@ -983,3 +983,39 @@ A detector or hybrid that is worse than the adaptive random forest also stands a
 - **References.** All works stay in the list. Its section pointers were worked out again: 260 works are now cited only in the long version, and are marked so.
 - **Proof:** the commit of this entry; `private/tools/chapter6_tables.py` (57 tables; `check` finds all unchanged), `check_condensed.py`, `check_structure.py`, `check_captions.py`, `check_references.py`.
 - **Unchanged:** the gap, the questions, the design, the protocol, the frozen code, and all files in `results/`.
+
+## 26 December 2026 — Stage 7: false claims found and removed
+
+- **Decided by:** the owner asked for it, before any choice of a journal: every false claim is to go, every claim needs proof, and the wording must fit the kind of evidence. Claude decided what follows. The choice of a venue (step 7.8f) waits until the owner takes it up.
+- **How it was done.** Six fresh Claude agents attacked the preprint and the thesis, each from one side: process, statistics, validity, literature (two), program. Claude compared each finding with the source before anything was changed. A seventh agent then read version 2 of the preprint against the repository and found 24 more points, among them the dropped expectation under 1; they are corrected too. No independent person took part.
+- **False statements found, and corrected everywhere except in entries of this log and in the frozen protocol:**
+  1. *"Nothing from the earlier project is used, neither as a pilot nor as a planning value."* Wrong. Drafts 0.1 to 0.6 of the protocol (18 and 19 December) used five runs of the earlier project, on one CIC-IDS2017 stream, as a pilot. From there come: three expectations of the first drafts (frozen rules cost detection; withdrawing recovers most of it; a signal has no advantage over a schedule), the use of Shapley values, the shape of H1, the context of the margin, the blinded seed rule, the dropping of a count-matched schedule, SC1 as exploratory, and the kinds of change of SC2 to SC4. The second expectation was dropped in version 0.7 of 19 December ("none registered"), while the version note said "No design choice changed". No reason was recorded; the governing document of that day points to the literature, which leans the other way. H2 was two-sided before and after. No code, run or number of the earlier project enters the results. The full disclosure is in the thesis, §4.13.3. The branch `archive` was opened for this disclosure only.
+  2. *"All settings are conventional values; none was tuned."* Wrong. Equal weight for detector and rules (λ = 0.5) had been selected in the earlier project from six values, on development data of CIC-IDS2017, and other settings were taken over. True: no setting was tuned on a stream of this study.
+  3. *That a fully confident benign rule can have the last word was new when it was found in this study.* Wrong. The earlier project had noted it on 7 October 2026.
+  4. *Three statements on the formal model.* A rule at confidence 0.5 or less can still block a rule of the other class. A retained rule can matter if a rule of the other class comes or goes on its rows. A detector that does not adapt can show the cost of stale rules too.
+  5. *"Taking a rule away removes no capability."* Wrong; SC5 shows the opposite.
+  6. *"Noise gave a finding no more often than the 5% allowed."* It was 17 of 300, or 5.7%, which is compatible with 5%.
+  7. *Literature.* Two works do not show what one sentence of the preprint said about late labels (Žliobaitė 2010; Grzenda et al. 2020). DeepWeave was described by its unfavourable half only. Several other sentences left out the setting of the work. Seven of the fourteen properties, not six, are met in full by none of the compared works. Five marks of Table 2.119 were wrong (DeepSense two; IDSForge, DeepWeave and Simonetto et al. one each). All five had given the other work too little.
+- **Too strong, and reworded:** verified, natural stream, same budget, pre-registered, human-readable, independent recomputation, only systematic change, and others. The list with reasons is in `docs/evidence.md`, §2.6.
+- **Sentences of the frozen protocol that are wrong.** The protocol is not edited. They are to be read as follows:
+
+| Place | It says | Read |
+|---|---|---|
+| §5.2 (line 149) | The settings are conventional and were not tuned | Not tuned on a stream of this study; several taken over from the earlier project |
+| §8.1 (line 352) | The margins were set before any outcome | Before any outcome of this study; five earlier runs were known |
+| §8.5, §8.7 (lines 466, 502, 504) | Pre-registered; no pilot data for the seed count; before any outcome exists | Fixed in this public document before the first run of this study; no registry. The number of seeds uses no pilot data; the reason for a blinded rule came from the earlier runs |
+| §8.7 (line 555) | Unchanged retained rules contribute nothing to a difference | Rows with the same cover and the same score get the same decision in both arms; the MCC still depends on them |
+| §11.1 (line 640) | The designed change is the only systematic one | The only large one that the audit found |
+| Question 37 (line 988) | APPRAISE was unknown to the author | It had not been named in this project before |
+
+- **A fault in the frozen program, without effect on a result:** `cpu_seconds` in `results.json` adds up over the runs that one worker made (`rulelayer/run.py`, line 306). It must not be quoted. No text quotes it. The program stays as it is.
+- **New:**
+  - `docs/evidence.md`: the kinds of evidence, the words that each allows, and every main claim with its proof and its limit.
+  - `results/check_claims.py`: compares the numbers in that register with the result files.
+  - Tables of Chapter 6 now show the trimmed means and the sign-flip test, which the protocol names (§8.2) and the chapter had left out.
+  - Amendment 11 to the governing document (§20).
+  - **Version 2 of the preprint**, tag `preprint-v2`, with a paragraph on what it corrects. It replaces version 1, which stays under its tag and must not be submitted. It was written with the results known, and says so; it reports none of them.
+- **The recomputation was repeated** with the script of 26 December (`a1998fde…`), this time with its output kept: no fault. It is a second program by the same assistant, not an independent check.
+- **What cannot be proved,** and is now said as such: that nobody looked at the outcomes before the opening; that the literature searches missed nothing; that the program is free of errors.
+- **Still open:** the numbers quoted from Qi et al. (2026) and from MARTO rest on reading notes. The page of the first was out of service on 26 December. Both are to be opened again before a paper is submitted.
+- **Unchanged:** the gap wording, the questions, the design, the protocol, the frozen code, and `results.json`, `claims.md`, `exploratory.json` and `by-window.json`.

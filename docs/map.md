@@ -9,11 +9,11 @@
 - **Phase A:** for each scenario and seed, the detector runs once over the stream and is recorded. **Phase B:** every rule-layer arm is replayed on that same recording, so arms differ only in their rules.
 - **Arms:** N (no rules), F (frozen rules), M-drift (maintained at drift signals), M-per (maintained on a schedule), M-lag, M-lf, M-reb (the whole layer rebuilt), and 14 knockouts of four operator groups: add, withdraw, reactivate, refresh confidence. An adaptive random forest runs beside them as an outside reference.
 - **Questions:** RQ1 the cost of stale rules; RQ2 which operation recovers it; RQ3 signal against schedule; RQ4 detection against explanation; RQ5 whether maintained rules help at all.
-- **Scenarios:** SC1–SC4 are streams built from CIC-IDS2017. SC6 and SC7 repeat two of them on CSE-CIC-IDS2018. SC5 is APPRAISE, in natural time order. SC5, SC6 and SC7 are repeated on eight further streams each: a claim beyond one stream needs their confirmation.
+- **Scenarios:** SC1–SC4 are streams built from CIC-IDS2017. SC6 and SC7 repeat two of them on CSE-CIC-IDS2018. SC5 is a sample of APPRAISE (500 flows per hour), in the original time order; its attacks were staged. SC5, SC6 and SC7 are repeated on eight further streams each: a claim beyond one stream needs their confirmation.
 - **Main outcome:** MCC after the change. 40 to 120 seeds per scenario. What may be claimed for each pattern of results is fixed in advance (protocol §8.7).
 - **Known and conceded:** drift-triggered updates, evolving rules, versioned rules, and trigger against schedule for *models*. None of these is claimed as new.
 - **Expected:** stale rules cost something; trigger and schedule come out about equal. A null result is reported as such.
-- **The result is mixed** (26 December 2026): stale rules cost detection in SC2 and SC4, not shown elsewhere; maintenance won most of it back; the maintained hybrid was ahead of the detector alone only in SC5, which further streams did not confirm, and by a meaningless amount in SC6; signal and schedule were equivalent in detection in the five scenarios where this could be tested. Over six scenarios, the chance of at least one false claim could reach 0.81. Read [`status.md`](status.md) for the short version and thesis [Chapter 6](../thesis/06-results.md), §6.20, for the answers with their limits.
+- **The result is mixed** (26 December 2026): stale rules cost detection in SC2 and SC4, not shown elsewhere; maintenance won back about two thirds of the deficit in SC2 and nearly all in SC4, and the hybrid still stayed behind the detector alone; the maintained hybrid was ahead of the detector alone only in SC5, which further streams did not confirm, and by a meaningless amount in SC6; signal and schedule were equivalent in detection in the five scenarios where this could be tested. Over six scenarios, the chance of at least one false claim could reach 0.81. Read [`status.md`](status.md) for the short version and thesis [Chapter 6](../thesis/06-results.md), §6.20, for the answers with their limits.
 
 ## 2. What to read for which task
 
@@ -25,6 +25,7 @@
 | Write or defend the gap | [`research-gap.md`](research-gap.md); thesis [Chapter 3](../thesis/03-problem-statement.md) and [§2.13](../thesis/02-literature-review/2.13-synthesis.md) | – |
 | Look up one paper | Search its author in [`references.md`](../thesis/references.md). The entry gives how far it was read and the sections that use it | Reading Chapter 2 through (about 100,000 words; its long version, tag `chapter2-long`, has 260,000). Works cited only there are marked in the entry |
 | Look up a past decision | [`decision-log.md`](decision-log.md), newest last | – |
+| **Write or change any sentence that claims something** | [`evidence.md`](evidence.md): Part 1 for the words that each kind of evidence allows, Part 2 for the claims with their proof, §2.6 for sentences that must not come back. Then run `python results/check_claims.py` | – |
 | Interpret results (Stage 7) | Thesis [Chapter 8](../thesis/08-conclusion.md) for the short version, [Chapter 7](../thesis/07-discussion.md) for the meaning, [Chapter 6](../thesis/06-results.md), §§6.7 and 6.20 first, for the numbers; protocol §8, above all §8.7; thesis §§2.8–2.11 | – |
 
 ## 3. Where things are
@@ -32,21 +33,21 @@
 | What | Where |
 |---|---|
 | The specification, frozen; it changes only by a dated amendment | [`study-protocol.md`](study-protocol.md), Git tag `design-v1.4` |
-| The governing gap, questions and kill conditions, with Amendments 1–10 | [`research-gap.md`](research-gap.md) |
+| The governing gap, questions and kill conditions, with Amendments 1–11 | [`research-gap.md`](research-gap.md) |
 | The thesis: introduction, review, problem, solution, implementation, results, discussion and conclusion | [`thesis/`](../thesis/00-front-matter.md) |
-| The preprint, version 1 (Git tag `preprint-v1`): PDF, source, charts. A published version is not edited; a change becomes version 2 | [`preprint/`](../preprint/README.md); the package for arXiv and the steps to submit it are in `private/preprint/` |
+| The preprint, version 2 (Git tag `preprint-v2`; version 1 is kept under `preprint-v1`): PDF, source, charts. A published version is not edited; a change becomes the next version | [`preprint/`](../preprint/README.md); the package for arXiv and the steps to submit it are in `private/preprint/` |
 | The code (frozen, tag `code-v1.0`), its tests and the pinned versions | [`rulelayer/`](../rulelayer/), [`tests/`](../tests/), [`requirements.txt`](../requirements.txt) |
 | Counts and hashes of the scenario streams | [`rulelayer/manifest.json`](../rulelayer/manifest.json); the streams themselves are in `data/streams/` |
 | The results: all numbers, the fixed sentences, values per window, exploratory values | [`results/`](../results/README.md). A script in `private/tools/` turns them into the tables of Chapter 6 |
 | Charts of the thesis, and the one script that draws them all | [`thesis/figures/`](../thesis/figures/make_figures.py) |
 | Notes of every search round, and 34 papers as PDF | `private/literature-review/` (a separate private repository) |
-| Small check scripts, including independent recounts of the datasets | `private/tools/` |
+| Small check scripts, including recounts of the datasets and the second program for the results. Written by the same AI assistant as the study's program | `private/tools/` |
 | CIC-IDS2017, original: eight CSV files | `data/raw/cicids2017/` |
 | CIC-IDS2017, corrected (Liu et al. 2022): a zip, and five CSV files in `csv/` | `data/raw/cicids2017_improved/` |
 | APPRAISE: one zip, read without unpacking | `data/raw/appraise/a.zip` |
 | CSE-CIC-IDS2018, corrected: one zip of 10.4 GB, read without unpacking | `data/raw/csecicids2018_improved/` |
 | LUFlow, all days. Measured and not used | `data/raw/luflow/` |
-| Earlier project, never used or cited | Branch `archive`; its large files are outside this folder |
+| Earlier project. No code, run or number of it is used. It did shape the design, and this is disclosed in thesis §4.13.3: never write that nothing was taken from it | Branch `archive`; its large files are outside this folder |
 
 `private/` and `data/` exist on the owner's computer only, or in the private repository. Neither may enter this public one.
 

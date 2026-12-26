@@ -409,9 +409,9 @@ def lit_grouped():
     grouped_bars("lit-delany", ["No update", "Add only", "Add, drop\noldest", "Add, drop\nleast accurate"], {"first mailbox": [15.9, 2.3, 2.3, 1.8], "second mailbox": [12.6, 3.2, 3.2, 4.0]}, "Average class error in per cent", 18, ".1f")
     grouped_bars("lit-utsha", ["NeSy-IDS", "DeepProbLog detector", "Deep network"], {"before the first update": [85, 72, 65], "after five updates (about)": [92, 80, 69]}, "Zero-day attacks detected,\nper cent", 100, "g", width=7.6)
     yp = dict(stacked=True, colors=(BLUE, "#b6d5f8"))
-    grouped_bars("lit-closest-qualifiers", ["Young\nand Ji", "DeepSense", "RuleSense", "IDSForge", "DeepWeave", "QuickSign", "MEID"], {"met (Y)": [1, 2, 0, 2, 3, 0, 1], "partly met (P)": [3, 1, 2, 2, 2, 3, 2]}, "Qualifiers, out of 14", 14, "g", **yp)
+    grouped_bars("lit-closest-qualifiers", ["Young\nand Ji", "DeepSense", "RuleSense", "IDSForge", "DeepWeave", "QuickSign", "MEID"], {"met (Y)": [1, 2, 0, 2, 4, 0, 1], "partly met (P)": [3, 3, 2, 3, 1, 3, 2]}, "Qualifiers, out of 14", 14, "g", **yp)
     grouped_bars("lit-qualifier-columns", ["Flow", "ValR", "Share", "AdNN", "Delay", "Valid", "Fid", "Frozen", "NNref", "BudPer", "KO", "ShTr", "Seeds", "TrT"],
-                 {"met (Y)": [12, 4, 7, 3, 5, 0, 0, 3, 2, 0, 0, 0, 1, 0], "partly met (P)": [8, 10, 6, 11, 2, 7, 4, 12, 10, 5, 2, 4, 6, 3]}, "Works, out of 37", 24, "g", width=10, **yp)
+                 {"met (Y)": [12, 5, 7, 3, 5, 0, 0, 3, 2, 0, 0, 0, 1, 0], "partly met (P)": [8, 9, 6, 11, 2, 7, 4, 14, 11, 5, 2, 4, 7, 3]}, "Works, out of 37", 24, "g", width=10, **yp)
 
 
 def level_bars(name, labels, values, xlabel, top, fmt="g", ref=None, ref_text="", width=8.4):

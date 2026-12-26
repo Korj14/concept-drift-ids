@@ -1,4 +1,4 @@
-\begin{thebibliography}{79}
+\begin{thebibliography}{80}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -158,14 +158,6 @@ Hao Fu, Jinxia Wei, Wan Wei, Chun Long, Degang Sun, and Peng Gao.
   Behavioral Rule Learning}.
 \newblock arXiv:2610.38890, 2026.
 \newblock URL \url{https://arxiv.org/abs/2610.38890}.
-
-\bibitem[Gama et~al.(2014)Gama, Žliobaitė, Bifet, Pechenizkiy, and
-  Bouchachia]{gama2014}
-João Gama, Indrė Žliobaitė, Albert Bifet, Mykola Pechenizkiy, and
-  Abdelhamid Bouchachia.
-\newblock {A survey on concept drift adaptation}.
-\newblock \emph{ACM Computing Surveys}, 46\penalty0 (4):\penalty0 1--37, 2014.
-\newblock \doi{10.1145/2523813}.
 
 \bibitem[Gil et~al.(2026)Gil, Pereira, Guerra, Correia, and Vitorino]{gil2026}
 A.~Gil, B.~Pereira, J.~Guerra, P.~Correia, and V.~Vitorino.
@@ -447,6 +439,27 @@ Qinglei Qi, Xiao Tian, Chengqi Ruan, Junchao Gao, Donglai Xu, and Jinjiang Liu.
   Sciences}, 38\penalty0 (10):\penalty0 1077, 2026.
 \newblock \doi{10.1007/s44443-026-01474-z}.
 
+\bibitem[Rahane and Pawar(2026)]{rahane2026}
+Kavita~U. Rahane and Anil~B. Pawar.
+\newblock {Dynamic Neuro-Fuzzy Vulnerability Detection System (DNF-VDS)}.
+\newblock \emph{Cureus Journal of Computer Science}, 2026.
+\newblock \doi{10.7759/s44389-025-00009-3}.
+
+\bibitem[R{\"o}ver et~al.(2015)R{\"o}ver, Knapp, and Friede]{rover2015}
+Christian R{\"o}ver, Guido Knapp, and Tim Friede.
+\newblock {Hartung-Knapp-Sidik-Jonkman Approach and Its Modification for
+  Random-Effects Meta-Analysis with Few Studies}.
+\newblock \emph{BMC Medical Research Methodology}, 15:\penalty0 99, 2015.
+\newblock \doi{10.1186/s12874-015-0091-1}.
+
+\bibitem[Rudin(2019)]{rudin2019}
+Cynthia Rudin.
+\newblock {Stop Explaining Black Box Machine Learning Models for High Stakes
+  Decisions and Use Interpretable Models Instead}.
+\newblock \emph{Nature Machine Intelligence}, 1\penalty0 (5):\penalty0
+  206--215, 2019.
+\newblock \doi{10.1038/s42256-019-0048-x}.
+
 \bibitem[Saad et~al.(2026)Saad, Bardhi, Agiollo, and Kuipers]{saad2026}
 Raoul Saad, Enkeleda Bardhi, Andrea Agiollo, and Fernando Kuipers.
 \newblock {DeepWeave: Weaving Neural and Symbolic Evidence for ML-Based Network
@@ -517,14 +530,7 @@ Thibault Simonetto, Maxime Cordy, Salah Ghamizi, Yves Le~Traon, Cl{\'e}ment
 \newblock In \emph{Discovering Drift Phenomena in Evolving Landscapes, Lecture
   Notes in Computer Science}, pages 57--73. Springer, 2025.
 \newblock \doi{10.1007/978-3-031-82346-6_4}.
-
-\bibitem[Sommer and Paxson(2010)]{sommer2010}
-Robin Sommer and Vern Paxson.
-\newblock {Outside the Closed World: On Using Machine Learning for Network
-  Intrusion Detection}.
-\newblock In \emph{Proc. IEEE Symposium on Security and Privacy}, pages
-  305--316, 2010.
-\newblock \doi{10.1109/sp.2010.25}.
+\newblock Read in the version of the workshop.
 
 \bibitem[Suzuki(2026)]{suzuki2026}
 Hirofumi Suzuki.
@@ -575,9 +581,9 @@ Edwin~B. Wilson.
   (158):\penalty0 209--212, 1927.
 \newblock \doi{10.1080/01621459.1927.10502953}.
 
-\bibitem[Xavier et~al.(2024)Xavier, Martinello, Trois, Alenca, and
+\bibitem[Xavier et~al.(2024)Xavier, Martinello, Trois, Alencar, and
   Rios]{xavier2024}
-Bruno~Missi Xavier, Magnos Martinello, Celio Trois, Brenno~M. Alenca, and
+Bruno~Missi Xavier, Magnos Martinello, Celio Trois, Brenno~M. Alencar, and
   Ricardo~A. Rios.
 \newblock {Fast Learning Enabled by In-Network Drift Detection}.
 \newblock In \emph{Proc. 8th Asia-Pacific Workshop on Networking (APNet)},

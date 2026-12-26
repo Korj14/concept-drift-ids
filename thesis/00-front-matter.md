@@ -2,7 +2,7 @@
 
 **Author:** Mohammad Al-korj
 
-**Status:** complete draft, 26 December 2026. All eight chapters are written. The study protocol, the program and the analysis were frozen before any outcome was seen, and all 1,010 runs passed their verification. The results are reported in [Chapter 6](06-results.md) and published in [`results/`](../results/README.md). No independent person has reviewed the design, the program or this text.
+**Status:** complete draft, 26 December 2026. All eight chapters are written. The study protocol, the program and the analysis were frozen before any outcome of this study was seen (results of an earlier project were known, §4.13.3), and all 1,010 runs passed their verification. The results are reported in [Chapter 6](06-results.md) and published in [`results/`](../results/README.md). [`docs/evidence.md`](../docs/evidence.md) names the evidence for each claim. No independent person has reviewed the design, the program or this text.
 
 **Use of AI.** The literature searches, the design, the program, the analysis, the text of this draft and the reviews of all of them were made with an AI assistant (Claude) under the author's direction. The review has had no independent human check, and the citations were checked by the AI assistant, not by a person. That check covered whether each work found by the search exists as cited and whether it supports the passages citing it; one work (HOIDS, named in 4 passages) could not be read, and for a few others only a part or a later description could be read (see [References](references.md)).
 
@@ -10,9 +10,9 @@
 
 ## Abstract
 
-**Background.** Machine-learning network intrusion detectors face two persistent problems: their decisions are opaque, and the traffic they classify changes over time (concept drift). A pragmatic response to opacity is a **hybrid** detector, in which a small layer of human-readable rules shares decision authority with a neural detector. When the neural detector is adapted to drift but its rules are not, the rules may become wrong about the traffic (invalid), and out of step with the detector they were meant to explain (unfaithful), while still influencing decisions.
+**Background.** Machine-learning network intrusion detectors face two persistent problems: their decisions are opaque, and the traffic they classify can change over time (concept drift). One response to opacity is a **hybrid** detector, in which a small layer of short IF–THEN rules shares decision authority with a neural detector. When the neural detector is adapted to drift but its rules are not, the rules may become wrong about the traffic (invalid), and out of step with the detector (unfaithful), while still influencing decisions.
 
-**Gap.** An adversarial review of seven literature search rounds found that every ingredient of such a system has prior work:
+**Gap.** A literature review in seven search rounds, made with an AI assistant, found that every ingredient of such a system has prior work:
 - drift-adaptive intrusion detectors;
 - evolving rule-based detectors;
 - neuro-symbolic detectors, including one whose rules are updated from threat intelligence;
@@ -23,25 +23,25 @@
 - static hybrid models;
 - comparisons of triggered and scheduled model retraining.
 
-The review found no controlled empirical evidence on how a validated rule layer that shares decision authority with an **adaptive** neural detector goes stale under drift with **delayed labels**, what that staleness costs, which maintenance operations recover it, whether a drift signal adds value over a budget-matched schedule for rule-layer maintenance, how maintenance moves the accuracy–transparency trade-off, and when rule authority helps or harms.
+Within its stated limits, the review found no controlled empirical evidence on how a validated rule layer that shares decision authority with an **adaptive** neural detector goes stale under drift with **delayed labels**, what that staleness costs, which maintenance operations recover it, whether a drift signal adds value over a budget-matched schedule for rule-layer maintenance, how maintenance moves the accuracy–transparency trade-off, and when rule authority helps or harms.
 
 **Method.** The thesis runs a controlled, paired, seed-replicated experiment.
-1. **Shared trajectory.** For each scenario and seed, one adaptive neural trajectory is computed and fixed. Rule-layer arms are then scored on it, so differences between rule-layer arms come from rule maintenance alone.
-2. **Arms.** The arms are a neural-only reference, a frozen-rule hybrid, drift-triggered and budget-matched periodic maintenance, and counterfactual knockouts of four lifecycle operator groups: addition and refinement, demotion and retirement, reactivation, and confidence refresh. An arm that rebuilds the whole rule layer and an adaptive random forest serve as further comparisons.
+1. **Shared trajectory.** For each scenario and seed, one adaptive neural trajectory is computed and fixed. Rule-layer arms are then scored on it, so within a run, differences between rule-layer arms come from rule maintenance alone.
+2. **Arms.** The arms are a neural-only reference, a frozen-rule hybrid, maintenance after a drift signal and on a schedule with the same upper limit of steps, and counterfactual knockouts of four lifecycle operator groups: addition and refinement, demotion and retirement, reactivation, and confidence refresh. An arm that rebuilds the whole rule layer and an adaptive random forest serve as further comparisons.
 3. **Outcomes.** Detection (Matthews correlation coefficient) and transparency (rule coverage, and class-balanced correct symbolic coverage) are measured per window, together with per-rule validity against matured labels and per-rule fidelity to the current detector.
-4. **Scenarios.** Four controlled drift scenarios on CIC-IDS2017, two of them repeated on CSE-CIC-IDS2018, and one stream in natural time order from an independent dataset, APPRAISE. Further streams with other traffic and other attacks show how far each result depends on the choice of the data.
-5. **Analysis.** Hypotheses, equivalence margins, multiplicity control, a blinded sample-size re-estimation and the mapping from result patterns to headline claims are all fixed before any outcome is seen.
+4. **Scenarios.** Four controlled drift scenarios on CIC-IDS2017, two of them repeated on CSE-CIC-IDS2018, and one stream sampled in time order from the recording of a production network with staged attacks, APPRAISE. Further streams with other traffic and other attacks show how far each result depends on the choice of the data.
+5. **Analysis.** Hypotheses, equivalence margins, multiplicity control, a blinded sample-size re-estimation and the mapping from result patterns to headline claims were all fixed in a public repository before any outcome of this study was seen. An earlier project on one CIC-IDS2017 stream had shaped the design, and its results were known.
 
 **Results.** Labels were assumed complete and correct, and released after a fixed delay. Forty training runs were made per scenario.
-1. *Cost of stale rules.* Shown in two of six confirmatory scenarios: 0.024 MCC when a known attack changed, and 0.062 when a new attack appeared. The likely reason, found afterwards, is that an old rule covered much or nearly all of that attack and called it benign. In the other four, no cost was shown.
-2. *Repair.* Maintenance won back most of the cost. Adding rules contributed most in the first case, withdrawing them in the second. Adjusted over all scenarios, only the second result holds, and its lead nearly vanishes on a corrected version of the data.
-3. *Occasion.* A drift signal gave no benefit for detection as large as 0.03 MCC over a fixed schedule, in any of the five scenarios in which this could be tested.
-4. *Trade-off.* The repair lowered rule coverage: by 5 percentage points on average in the first case, lastingly; by 15 in the second, as a short dip of about 70 points.
-5. *Sign.* The hybrid with maintenance stayed behind the detector alone in three scenarios, in one of which hardly any maintenance took place. It was ahead on the natural stream (+0.005), which eight further samples did not confirm. An established method from outside, an adaptive random forest, detected better than the hybrid with maintained rules in the second case (by 0.017, ten runs), and not better, or not measurably so, elsewhere.
+1. *Cost of unchanged rules.* Shown in two of six confirmatory scenarios: 0.024 MCC (95% interval 0.013 to 0.034) when a known attack changed, and 0.062 (0.045 to 0.079) when a new attack appeared. The second is about 0.11 in 22 of 40 runs and below 0.01 in 14. On a corrected version of the data the costs are 0.035 and 0.020, the latter resting on 5 of 40 runs. In the other four scenarios no cost was shown.
+2. *Repair.* At the chosen threshold, maintenance won back 0.016 and 0.059 of these costs. The ordering of the traffic by suspicion (PR-AUC) did not improve. Adding rules contributed more in the first case, withdrawing them in the second. Of these two orders, only the second holds after adjustment over all scenarios, and its lead nearly vanishes on the corrected data.
+3. *Occasion.* A drift signal and a fixed schedule were equivalent in detection within ±0.03 MCC in the four confirmatory scenarios in which this could be tested, and in the exploratory one. Where maintenance gained something, the mean differences were at most 0.004 (98% intervals). The schedule took more steps than the signal.
+4. *Trade-off.* The repair lowered rule coverage: by 5 percentage points on average in the first case, to the end of the stream; by 15 in the second, as a short dip of about 70 points.
+5. *Sign.* The hybrid with maintenance stayed behind the detector alone in three scenarios, in one of which hardly any maintenance took place. It was ahead on the recorded stream (+0.005), as were rules without maintenance, which eight further samples did not confirm. An established method from outside, an adaptive random forest with default settings, detected better than the hybrid with maintained rules in the second case (by 0.017, ten runs), and not better, or not measurably so, elsewhere.
 
-Except for the third point, there is no general result over all scenarios. Within one scenario, the chance of at least one false claim is at most 0.05 per family of tests and 0.10 over both (0.06, 0.075 and 0.135 with the direction labels); over six scenarios it could reach 0.81. Results over all scenarios together are not adjusted.
+No result holds over all six scenarios together. The costs, the repairs and the equivalences named here hold after adjustment over all six. Within one scenario, the chance of at least one false claim is at most 0.05 per family of tests and 0.10 over both (0.06, 0.075 and 0.135 with the direction labels); over six scenarios it could reach 0.81. These are upper bounds, valid if each test keeps its level. Results over all scenarios together are not adjusted.
 
-**Conclusions.** The explanation that fits the results best, found after they had been seen, is that a stale rule does harm where it still has the last word about something that has changed. When that is so follows by calculation: with equal weights for detector and rules, the decision threshold gives confident rules of one kind a veto. This can be calculated for a given system in advance. It should be, because the usual measure of transparency, rule coverage, does not show whether rules decide or only comment. The conclusions hold within the scope that was fixed in advance: binary flow-level detection, delayed but complete labels, drift that is not aimed at the detector, conjunctive rules in a weighted average, and transparency understood as rule coverage. Six of the seven streams were constructed, and all attacks were staged.
+**Conclusions.** Leaving the rules of a hybrid detector unchanged can cost detection. In two constructed streams it did, and maintenance won back much of the cost, but not all, and at the price of rule coverage. An exploratory pattern fits the clearer case: an old benign rule covered the new attack, and the decision threshold of the run settled whether the detector could overrule it. How far a rule can be overruled follows by calculation from weight, threshold and confidence, and rule coverage does not show it. The conclusions hold within the scope that was fixed in advance: binary flow-level detection, delayed but complete labels, drift that is not aimed at the detector, conjunctive rules in a weighted average, and transparency understood as rule coverage. Six of the seven streams were constructed, and all attacks were staged.
 
 **Keywords.** network intrusion detection; concept drift; neuro-symbolic AI; hybrid models; rule maintenance; delayed labels; interpretability; controlled experiment.
 
@@ -75,7 +75,7 @@ Except for the third point, there is no general result over all scenarios. Withi
 | What is not known? | What stale rule authority costs, which maintenance operations recover the cost, whether a drift signal beats a schedule for rules, how the trade-off moves, and when rule authority helps | §3.3 |
 | How was it answered? | By a controlled, paired experiment in which every rule-layer arm ran on the same detector history | Chapter 4 |
 | What would be a disappointing but valid answer? | That a schedule does as well as the drift signal, that maintenance recovers nothing, or that rules harm the detector | §3.7 |
-| What was found? | Stale rules cost detection in two of six confirmatory scenarios, probably because an old rule covered a new or changed attack and called it benign. Maintenance repaired most of it, with no difference that matters between a schedule and a signal. Rules rarely made the detector better | Chapter 6, §8.2 |
+| What was found? | Unchanged rules cost detection in two of six confirmatory scenarios. Maintenance won back about two thirds of the cost in one and nearly all of it in the other. Signal and schedule were equivalent in detection within ±0.03 MCC where this could be tested. Rules seldom made the detector better | Chapter 6, §8.2 |
 
 **Figure 0.1 — How the chapters depend on each other**
 
@@ -406,7 +406,7 @@ flowchart TB
     - [6.8.2 SC2: a known attack changes](06-results.md#682-sc2-a-known-attack-changes)
     - [6.8.3 SC3: a new kind of benign traffic, slowly](06-results.md#683-sc3-a-new-kind-of-benign-traffic-slowly)
     - [6.8.4 SC4: a new attack](06-results.md#684-sc4-a-new-attack)
-    - [6.8.5 SC5: natural traffic](06-results.md#685-sc5-natural-traffic)
+    - [6.8.5 SC5: recorded traffic](06-results.md#685-sc5-recorded-traffic)
     - [6.8.6 SC6: the design of SC3 on a second dataset](06-results.md#686-sc6-the-design-of-sc3-on-a-second-dataset)
     - [6.8.7 SC7: the design of SC4 on a second dataset](06-results.md#687-sc7-the-design-of-sc4-on-a-second-dataset)
   - [6.9 All scenarios side by side](06-results.md#69-all-scenarios-side-by-side)
@@ -467,7 +467,7 @@ flowchart TB
   - [7.6 RQ5: When do rules help rather than harm?](07-discussion.md#76-rq5-when-do-rules-help-rather-than-harm)
     - [7.6.1 The answer](07-discussion.md#761-the-answer)
     - [7.6.2 The one time when rules helped (exploratory)](07-discussion.md#762-the-one-time-when-rules-helped-exploratory)
-    - [7.6.3 The weight matters more than anything else](07-discussion.md#763-the-weight-matters-more-than-anything-else)
+    - [7.6.3 The weight changed the results most](07-discussion.md#763-the-weight-changed-the-results-most)
     - [7.6.4 The expectation about the states of rules](07-discussion.md#764-the-expectation-about-the-states-of-rules)
     - [7.6.5 How this fits what is known](07-discussion.md#765-how-this-fits-what-is-known)
   - [7.7 What was not expected](07-discussion.md#77-what-was-not-expected)

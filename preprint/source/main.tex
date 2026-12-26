@@ -11,7 +11,7 @@
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
 \usepackage[hidelinks]{hyperref}
 \usepackage[capitalise,noabbrev]{cleveref}
-\hypersetup{pdftitle={Rule-Layer Maintenance in Hybrid Neural-Rule Network Intrusion Detection under Concept Drift: Problem, Controlled Design and Verified Benchmark},pdfauthor={Mohammad Al-korj},pdfkeywords={network intrusion detection, concept drift, neuro-symbolic, hybrid models, rule maintenance, delayed labels, interpretability, benchmark, preregistration}}
+\hypersetup{pdftitle={Rule-Layer Maintenance in Hybrid Neural-Rule Network Intrusion Detection under Concept Drift: Problem, Controlled Design and Benchmark},pdfauthor={Mohammad Al-korj},pdfkeywords={network intrusion detection, concept drift, neuro-symbolic, hybrid models, rule maintenance, delayed labels, interpretability, benchmark}}
 \definecolor{blue}{HTML}{257DE0}\definecolor{orange}{HTML}{F47230}\definecolor{ink}{HTML}{191919}\definecolor{muted}{HTML}{555555}\definecolor{pale}{HTML}{EEF3FA}
 \captionsetup{font=small,labelfont=bf}
 \setlist{nosep,leftmargin=1.4em}
@@ -25,34 +25,34 @@
 \newcommand{\hash}[2]{\texttt{\scriptsize #1}\newline\texttt{\scriptsize #2}}
 \newcommand{\repo}{https://github.com/Korj14/concept-drift-ids}
 \pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
-\fancyhead[L]{\footnotesize\textcolor{muted}{Rule-Layer Maintenance under Concept Drift}}\fancyhead[R]{\footnotesize\textcolor{muted}{Preprint, version 1, 25 December 2026}}\fancyfoot[C]{\footnotesize\thepage}
-\title{\bfseries Rule-Layer Maintenance in Hybrid Neural--Rule Network Intrusion Detection under Concept Drift:\\[2pt] \Large Problem, Controlled Design and Verified Benchmark}
+\fancyhead[L]{\footnotesize\textcolor{muted}{Rule-Layer Maintenance under Concept Drift}}\fancyhead[R]{\footnotesize\textcolor{muted}{Preprint, version 2, 26 December 2026}}\fancyfoot[C]{\footnotesize\thepage}
+\title{\bfseries Rule-Layer Maintenance in Hybrid Neural--Rule Network Intrusion Detection under Concept Drift:\\[2pt] \Large Problem, Controlled Design and Benchmark}
 \author{Mohammad Al-korj\\[2pt]\normalsize\url{\repo}}
-\date{Preprint, version 1\\25 December 2026}
+\date{Preprint, version 2\\26 December 2026}
 
 \begin{document}
 \maketitle
 \thispagestyle{empty}
 
 \begin{abstract}
-\noindent A network intrusion detector can pair a neural model with a small layer of human-readable rules that shares its decisions. When traffic drifts, the neural model is adapted; if its rules are not, they keep their vote after they have gone stale. We formulate the maintenance of such a rule layer as a problem of its own: how the validity of each rule, and its fidelity to the adapting detector, decay when labels arrive late; what stale rule authority costs relative to the same detector alone; which lifecycle operations recover that cost; whether a drift signal is worth more than a budget-matched schedule; and when rule authority helps at all. Every component has prior work, which we credit; in seven rounds of searching and reading we found no controlled empirical evidence on these questions. We contribute (1)~a formal model of shared decision authority, with properties that separate what holds by definition from what must be measured; (2)~a controlled design in which 21 arms, among them all 16 coalitions of four operator groups, are replayed on one recorded neural trajectory per seed, so that rule-layer arms differ only in their rules; (3)~a benchmark of 46 fingerprinted streams from three public datasets, with an audit of 83 million raw flows; (4)~an analysis plan with blinded sample-size re-estimation, equivalence margins and a map from every pattern of results to the sentence it licenses; and (5)~a frozen public implementation, verified by 534 tests, a second construction of all streams by separate code, planted and null effects, and a rehearsal of 1,060 runs on synthetic traffic. This paper defines the problem and the instrument; the outcomes of the main experiment will be the subject of a separate report.
+\noindent A network intrusion detector can pair a neural model with a small layer of IF--THEN rules that shares its decisions. When traffic drifts, the neural model is adapted; if its rules are not, they keep their vote after they have gone stale. We formulate the maintenance of such a rule layer as a problem of its own: how the validity of each rule, and its fidelity to the adapting detector, decay when labels arrive late; what stale rule authority costs relative to the same detector alone; which lifecycle operations recover that cost; whether a drift signal is worth more than a schedule with the same cap on maintenance; and when rule authority helps at all. Every component has prior work, which we credit; in seven rounds of searching and reading we found no controlled empirical evidence on these questions. We contribute (1)~a formal model of shared decision authority, with properties that separate what holds by definition from what must be measured; (2)~a controlled design in which 21 arms, among them all 16 coalitions of four operator groups, are replayed on one recorded neural trajectory per seed, so that rule-layer arms differ only in their rules; (3)~a benchmark of 46 fingerprinted streams from three public datasets, with an audit of 83 million rows of raw files; (4)~an analysis plan with blinded sample-size re-estimation, equivalence margins and a map from patterns of results to the sentences they license; and (5)~a public program, frozen before the first run on real traffic, and tested with 534 automatic tests, a second construction of all streams by separately written code, planted and null effects, and a rehearsal of 1,060 small runs on synthetic traffic. Design, program and tests were made with an AI assistant, and no independent person has checked them. This paper defines the problem and the instrument; the outcomes of the main experiment are the subject of a separate report.
 \end{abstract}
 
-\noindent\textbf{Keywords:} network intrusion detection; concept drift; neuro-symbolic systems; hybrid models; rule maintenance; delayed labels; interpretability; benchmark; preregistration
+\noindent\textbf{Keywords:} network intrusion detection; concept drift; neuro-symbolic systems; hybrid models; rule maintenance; delayed labels; interpretability; benchmark
 
 \section{Introduction}\label{sec:intro}
 
-Neural detectors of network intrusions are hard to inspect, and the traffic they classify changes over time~\citep{sommer2010,gama2014}. A practical answer to the first difficulty is a \emph{hybrid}: a small layer of human-readable rules decides, together with the neural detector, on the flows it covers. A practical answer to the second is to keep updating the detector as labels arrive. The two answers interfere with each other. If the detector learns and its rules stay as they were, a rule can become wrong about the traffic, or out of step with the detector it was distilled from, or both. It still votes.
+Neural models are hard to inspect~\citep{rudin2019}, and the network traffic that a detector classifies changes over time~\citep{andresini2021}. A practical answer to the first difficulty is a \emph{hybrid}: a small layer of rules, each a short conjunction of conditions, decides, together with the neural detector, on the flows it covers. A practical answer to the second is to keep updating the detector as labels arrive. The two answers interfere with each other. If the detector learns and its rules stay as they were, a rule can become wrong about the traffic, or out of step with the detector it was distilled from, or both. It still votes.
 
-This paper is about that vote. We ask what a validated rule layer costs once it has gone stale beside a detector that keeps adapting, which operations on the rules win the cost back, and whether maintenance should follow a drift signal or a plain schedule. We call this the \emph{rule-layer maintenance problem}. It is not model retraining under another name. Rules are discrete and individually accountable. They have a life cycle: they are added, refined, withdrawn, recalled and re-weighted. And taking a rule away removes no capability, because its flows fall back to the detector.
+This paper is about that vote. We ask what a validated rule layer costs once it has gone stale beside a detector that keeps adapting, which operations on the rules win the cost back, and whether maintenance should follow a drift signal or a plain schedule. We call this the \emph{rule-layer maintenance problem}. It is not model retraining under another name. Rules are discrete, and each can be judged on its own. They have a life cycle: they are added, refined, withdrawn, recalled and re-weighted. And when a rule is taken away, its flows fall back to the detector.
 
-There is reason to expect that the problem matters. The decay, low productivity and rare purging of signature and filter rules in production are documented~\citep{vermeer2022,katz2018,long2026,dhananjeyan2026}. Aggregate error can hide a stale rule completely. In a replay of 12,000 flows against compressed flow rules, \citet{qi2026} report an aggregate error of only 0.030 while the detection rate fell to 0\%, because an early, wide rule kept answering for later flows. Re-checking the rules brought it back to 86--87\%. There is also reason to doubt the expected direction. In spam filtering, frozen expert rules fused with an adaptive learner \emph{helped}~\citep{cormack2007}, and for model retraining a schedule is often at least as good as a drift trigger~\citep{simonetto2025,sadeghian2026}. The question is open, and only a controlled comparison can settle it.
+There is reason to expect that the problem matters. At one managed security provider, most signature rules never raised an alert, and few were deleted~\citep{vermeer2022}. Studies of public rule repositories describe how detection rules are revised, and that exclusions are added far more often than withdrawn~\citep{long2026,dhananjeyan2026}; a simulation on signature histories assumes that rules lose their use with age~\citep{katz2018}. An aggregate error can hide a stale rule. In a stress test with strongly compressed flow rules, a replay of 12,000 flows, \citet{qi2026} report an aggregate confidence error of only 0.030 while the detection rate fell to 0\%, because an early, wide rule kept answering for later flows. With their re-checking of rules it was 86--87\%. There is also reason to doubt the expected direction. In one person's mail, with immediate feedback, frozen hand-written rules fused with an adaptive spam filter \emph{helped}: 1.24\% error against 1.74\%~\citep{cormack2007}. And for the retraining of models, the evidence on timing is mixed: schedules did at least as well as drift triggers in several settings~\citep{simonetto2025,dasari2026,kothandaraman2026}, but not in all~\citep{simonetto2025,sadeghian2026}. We found no controlled comparison that settles these questions for a rule layer.
 
 \paragraph{Research questions.}
 \begin{description}[leftmargin=2.6em,labelwidth=2.2em,font=\normalfont\bfseries]
 \item[RQ1] How do the validity of a rule layer and its fidelity to the adapting detector decay, rule by rule, under drift with delayed labels, and what does stale rule authority cost relative to the same adaptive detector alone?
 \item[RQ2] Which lifecycle operations recover that cost: adding and refining rules, withdrawing them, reactivating them, or refreshing their confidence?
-\item[RQ3] Does a drift signal add value over a budget-matched schedule for maintaining a \emph{rule layer}, as distinct from retraining a model?
+\item[RQ3] Does a drift signal add value over a budget-matched schedule for maintaining a \emph{rule layer}, as distinct from retraining a model? (\emph{Budget-matched} means throughout: with the same upper limit on the number of maintenance steps.)
 \item[RQ4] How does maintenance move the hybrid along its trade-off between detection and transparency over time?
 \item[RQ5] Under what conditions does fused rule authority help rather than harm the adaptive detector?
 \end{description}
@@ -60,50 +60,60 @@ There is reason to expect that the problem matters. The decay, low productivity 
 \paragraph{Contributions.}
 \begin{enumerate}
 \item \textbf{A formal model} of a rule layer that shares decision authority with an adaptive detector, with per-rule validity and fidelity as separate constructs, and properties that follow from the definitions alone (\cref{sec:problem}). Among them is a closed form for how far a rule of given confidence can overrule the detector.
-\item \textbf{A controlled design} (\cref{sec:design}). One adaptive neural trajectory per seed is recorded without any rule layer, and 21 arms are scored on it. All 16 coalitions of four groups of rule operations are among them, so the recovery can be divided exactly. Triggered and scheduled maintenance share one budget and one evidence rule.
+\item \textbf{A controlled design} (\cref{sec:design}). One adaptive neural trajectory per seed is recorded without any rule layer, and 21 arms are scored on it. All 16 coalitions of four groups of rule operations are among them, so the recovery can be divided exactly. Triggered and scheduled maintenance have the same cap and one evidence rule.
 \item \textbf{A benchmark} of 46 fingerprinted streams from three public datasets, with an audit that states what the streams can and cannot show (\cref{sec:bench}).
-\item \textbf{An analysis plan} fixed in advance, with simulated operating characteristics and a claim map: for every pattern of results, the sentence that may be written (\cref{sec:inference}).
-\item \textbf{A frozen, public and verified implementation}, from raw files to the last sentence of the report (\cref{sec:impl}).
+\item \textbf{An analysis plan} fixed in advance, with simulated operating characteristics and a claim map: for each pattern of results, the sentence that may be written (\cref{sec:inference}).
+\item \textbf{A frozen, public and tested implementation}, from raw files to the last sentence of the report (\cref{sec:impl}).
 \item \textbf{A map of the design space} around the question, with the extensions that the same instrument supports (\cref{sec:space}).
 \end{enumerate}
 
-\paragraph{Scope of this paper.} The paper fixes the problem and the instrument. It reports what was established in building them: properties that hold by definition, measured properties of the data, operating characteristics of the statistical procedure, and the verification of the program. It makes no statement about the answers to RQ1--RQ5. The main runs follow under the frozen design, and will be reported in full, whatever they show (\cref{sec:reporting}).
+\paragraph{Scope of this paper.} The paper fixes the problem and the instrument. It reports what was established in building them: properties that hold by definition, measured properties of the data, operating characteristics of the statistical procedure, and the tests of the program. It makes no statement about the answers to RQ1--RQ5. The outcomes follow in a separate report, in full, whatever they show (\cref{sec:reporting}).
+
+\paragraph{About this version.} Version~1 of this paper was published in the repository on 25 December 2026, before the main runs. The runs ended on 26 December, and the results were opened on the same day. They are public in the repository, and this version was written with knowledge of them. The problem, the design, the analysis and the program are unchanged. Version~2 corrects statements that a check of every claim against its evidence found to be false or stronger than their evidence. The corrections that matter most:
+\begin{itemize}
+\item Version~1 said that nothing from an earlier project had been used, neither as a pilot nor as a planning value, and that all settings were conventional. Both were wrong. An earlier project shaped the design (\cref{sec:reporting}).
+\item Proposition~2, the remark after Proposition~5 and a sentence on detectors that do not adapt were false in special cases (\cref{sec:properties}).
+\item Several sentences on other works said more than their sources (\cref{sec:related}).
+\item ``Verified'' and ``natural'' are replaced by what was done and what the data are. All checks were made by the assistant that wrote the program (\cref{sec:impl}).
+\end{itemize}
 
 \section{Related work and the open question}\label{sec:related}
 
 Every component of the system studied here has prior work. We name it strand by strand, and then state what is missing.
 
-\paragraph{Adaptation of detectors.} Intrusion detectors that are updated under drift are well established, for example INSOMNIA~\citep{andresini2021}, continual learning with strategic selection and forgetting of samples~\citep{zhang2025ssf}, and online learning inside the network~\citep{zhang2024caravan}. What adapts there is the model.
+\paragraph{Adaptation of detectors.} Intrusion detectors that are updated under drift exist, for example INSOMNIA~\citep{andresini2021}, continual learning with strategic selection and forgetting of samples~\citep{zhang2025ssf}, and online learning for models deployed in the network~\citep{zhang2024caravan}. What adapts there is the model.
 
 \paragraph{Evolving rule learners.} Stream learners grow, prune, merge and recall rules: decision rules~\citep{kosina2015,duarte2016} and evolving fuzzy systems~\citep{pratama2016,pratama2017}, the latter also for intrusion detection~\citep{gu2025}. In these systems the rules \emph{are} the model, so there is no separate adaptive detector whose decisions they could spoil.
 
-\paragraph{Neuro-symbolic and hybrid intrusion detection.} \citet{young2025} let a learning agent classify flows under logical constraints and generate new ones when their effectiveness falls below a threshold. DeepSense~\citep{firouzi2026} joins rule-like device profiles with an ensemble under a drift monitor. In IDSForge~\citep{fu2026}, a neural model and its rules evolve together; the rules are the detector, and the accepted region only grows. DeepWeave~\citep{saad2026} couples a static, validated rule base with an offline neural model and finds several couplings worse than the neural model alone. \citet{utsha2025} update rules from threat intelligence, with an acceptance check and optional pruning. QuickSign~\citep{guo2026} and MEID~\citep{fan2026meid} translate neural detectors into signature rules or decision trees; QuickSign names the periodic addition of rules under drift as a next step.
+\paragraph{Neuro-symbolic and hybrid intrusion detection.} \citet{young2025} let a learning agent classify flows under logical constraints, and generate new constraints when their effectiveness falls below a threshold or new patterns appear. DeepSense~\citep{firouzi2026} joins rule-like device profiles with an ensemble under a drift monitor. In IDSForge~\citep{fu2026}, a neural model and its rules evolve together; the rules are the detector, and the accepted region only grows. DeepWeave~\citep{saad2026} couples a static, validated rule base with an offline neural model. With few labels for the neural model, and rules mined from a larger labelled pool, its best couplings beat the neural model alone (50 labels per attack class: macro-F1 0.849 against 0.595 on flows); others fall below it in some settings. DNF-VDS~\citep{rahane2026} lets fuzzy rules vote with a recurrent network and switches their updating off in an ablation, without a drift stream. \citet{utsha2025} update rules from threat intelligence, with an acceptance check and optional pruning. QuickSign~\citep{guo2026} and MEID~\citep{fan2026meid} translate neural detectors into signature rules or decision trees; QuickSign names the periodic addition of rules under drift as a next step.
 
-\paragraph{Rule lifecycles.} Validated and versioned rule lifecycles exist for signature rules~\citep{anser2026} and for forests compiled into switches~\citep{zaganjori2026}. In programmable data planes, a drift signal can trigger the regeneration of rule tables~\citep{xavier2024,golchin2024,saqib2025,lee2026lucid}. \citet{pacheco2026} describe an operational lifecycle for interpretable detectors in 5G networks.
+\paragraph{Rule lifecycles.} Validated and versioned rule lifecycles exist for signature rules~\citep{anser2026} and for forests compiled into switches~\citep{zaganjori2026}. In programmable data planes, a drift signal or an alarm can trigger the regeneration of rule tables~\citep{xavier2024,golchin2024,saqib2025,lee2026lucid}. \citet{pacheco2026} describe an operational lifecycle for interpretable detectors in 5G networks.
 
-\paragraph{Withdrawal and forgetting.} \citet{shahzad2026} proposes governed decay, retirement and renewal of symbolic authority in neurosymbolic systems, and recommends an ablation similar in spirit to ours. That work is conceptual, without an implementation or an empirical result; we credit it for the framing. Built intrusion detectors and firewalls already remove or down-weight rules by age, disuse or poor performance~\citep{li2022,shanthini2026,manimekalai2025,muruganandham2026}. Evidence on whether removal helps is mixed. For one botnet detector, switching retirement off is reported to lower F1 from 94.2 to 88.6~\citep{manimekalai2025}. In an anomaly detector, removing contradicted rules lost detections that down-weighting kept~\citep{tandon2007}.
+\paragraph{Withdrawal and forgetting.} \citet{shahzad2026} proposes governed decay, retirement and renewal of symbolic authority in neurosymbolic systems, and recommends an ablation similar in spirit to ours. That work is conceptual, without an implementation or an empirical result; we credit it for the framing. Intrusion detectors and firewalls that remove rules, or members of a rule-based ensemble, have been built: by disuse~\citep{muruganandham2026}, after a lifetime set by the risk~\citep{manimekalai2025}, or for poor performance~\citep{li2022}. One work names the ageing of rules without testing it~\citep{shanthini2026}. Evidence on whether removal helps is thin and mixed. For one botnet detector, switching retirement off is reported to lower F1 from 94.2 to 88.6, on private traffic with injected attacks and without a measure of spread~\citep{manimekalai2025}. In an anomaly detector, at a false-alarm rate of 1\% and on most data sets, removing the rules that a one-time validation contradicted lost detections that down-weighting kept~\citep{tandon2007}.
 
-\paragraph{Trigger against schedule.} For \emph{models}, the comparison is well studied~\citep{dasari2026,mahadevan2023}, also under delayed labels~\citep{simonetto2025,sadeghian2026,kothandaraman2026}. Of the 23 studies with a verdict in our review, 6 favour the schedule, 6 find rough parity with fewer updates for the trigger, 3 favour the trigger, 5 are mixed, and 3 favour a learned or cost-based controller. Delay itself weakens drift detection~\citep{zliobaite2010,grzenda2020}: with labels a day late or more, one online model did worse with a drift detector than without~\citep{ceschin2024}. For a \emph{rule base}, we know of a count-matched random trigger in a student project~\citep{gil2026}.
+\paragraph{Trigger against schedule.} For \emph{models}, the comparison is well studied~\citep{dasari2026,mahadevan2023}, also under delayed labels~\citep{simonetto2025,sadeghian2026,kothandaraman2026}. By our reading of 23 studies, the schedule or no update at all did at least as well in 6; 6 find rough parity with fewer updates for the trigger; 3 favour the trigger, one of them known to us only from a search snippet; 5 are mixed; and 3 favour a learned or cost-based controller. Studies were counted, not weighed. Late labels limit which changes can be detected~\citep{zliobaite2010}, and change how stream classifiers have to be evaluated~\citep{grzenda2020}. For Android malware, one online model did better with a drift detector than without when labels came at once, and worse when they came a day late or more~\citep{ceschin2024}. For a \emph{rule base}, we know of a count-matched random trigger in a student project~\citep{gil2026}.
 
-\paragraph{Partial interpretability and explanation under updates.} Hybrid predictive models let an interpretable part cover some inputs and defer the rest, and define transparency as the covered share~\citep{wang2021,frost2024}; they are static. Work on explanation and compatibility across model updates~\citep{cossu2024,matsuno2024,suzuki2026,bansal2019,fard2016} supplies measures that we reuse. Attribution by perturbing all combinations of components goes back to \citet{keinan2004}, and rests on the Shapley value~\citep{shapley1953}.
+\paragraph{Partial interpretability and explanation under updates.} Hybrid predictive models let an interpretable part cover some inputs and defer the rest, and use the covered share as the measure of transparency~\citep{wang2021,frost2024}; they are static. Work on explanation and compatibility across model updates is related~\citep{cossu2024,matsuno2024,suzuki2026}; from it we reuse churn~\citep{fard2016} and compatibility~\citep{bansal2019}. Attribution from multiple perturbations of a system was proposed by \citet{keinan2004}, and rests on the Shapley value~\citep{shapley1953}.
 
 \subsection{The open question}\label{sec:gap}
 
-\Cref{tab:matrix} sets the closest works against the fourteen properties that the question requires. Shared authority and an adaptive detector meet in full in one design only (DeepSense), without a frozen-rule comparator. Six columns are met in full by nobody: per-rule validity, per-rule fidelity, the budget-matched schedule, the knockouts, the shared trajectory, and transparency over time.
+\Cref{tab:matrix} sets 22 close works against the fourteen properties that the question requires. Shared authority and an adaptive detector meet in full in one of them (DeepSense), which has no arm in which only the rules are frozen. In none of the 22 did we find seven of the properties in full: per-rule validity, per-rule fidelity, the budget-matched schedule, the knockouts, the shared trajectory, repeated seeds, and transparency over time. Some marks could not be determined.
 
 \begin{table}[t]
 \centering\footnotesize\setlength{\tabcolsep}{2.6pt}
-\caption{The closest works against the properties that the question requires (our assessment from the full texts). \full~present; \half~partly, or in a weaker form; \none~absent; ?~not determinable. $\dagger$~proposed on paper only. $\ddagger$~present for retraining a model, not for a rule layer. The last row describes the design of this paper; it is a specification, not evidence.}\label{tab:matrix}
+\caption{Close works against the properties that the question requires: 22 of the 37 that the literature review in the repository compares. The marks are our own assessment, from the full texts; \citet{simonetto2025} was read in its workshop version, \citet{alayed2026}, \citet{vermeer2022} and \citet{cormack2007} in the relevant passages, and the tables of \citet{qi2026} were not opened. \full~present; \half~partly, or in a weaker form; \none~absent; ?~not determinable. $\dagger$~proposed on paper only. $\ddagger$~present for retraining a model, not for a rule layer. The last row describes the design of this paper; it is a specification, not evidence.}\label{tab:matrix}
 \input{matrix}
 \end{table}
+
+This sentence was published on 19 December 2026 and has not changed since. It rests on the searches described below it, so ``there is no'' means that we found none.
 
 \begin{quote}\itshape
 There is no controlled empirical evidence for a hybrid flow-level network intrusion detector in which a validated symbolic rule layer shares decision authority with an adaptive neural detector on (1)~how the rule layer's validity, and its fidelity to the adapting detector, decay rule by rule under concept drift with delayed labels, and what stale symbolic authority costs relative to the same adaptive detector alone; (2)~which lifecycle operations (addition and refinement, demotion and retirement, reactivation) recover that cost, as established by counterfactual operator knockouts against a frozen-rule arm; (3)~whether a drift signal adds value over a budget-matched schedule for maintaining a rule layer, as distinct from retraining a model; (4)~how maintenance moves the hybrid along its accuracy--transparency trade-off over time; and (5)~under what conditions fused rule authority helps rather than harms the adaptive detector. Each is assessed on a shared adaptive neural trajectory against a neural-only reference, a frozen-rule comparator and a budget-matched periodic comparator.
 \end{quote}
 
-\noindent\textbf{Basis of the statement.} It rests on six search rounds, and a seventh that opened works left unread, between 15 and 23 December 2026, in Google Scholar, OpenAlex, Crossref, arXiv, Web of Science, the libraries of IEEE, ACM and Springer, CNKI and patent databases. The list of 761 recorded entries, each with how far it was read, is public~(\cref{sec:record}). It is evidence from a finite search. Scopus could not be searched, one work with a related title could not be read~\citep{hoids}, and one relevant paper~\citep{utsha2025} was found by another route after the rounds. We claim neither the first adaptive neuro-symbolic detector nor the first rule-evolving one, and not the idea of symbolic forgetting.
+\noindent\textbf{Basis of the statement.} It rests on six search rounds, and a seventh that opened works left unread and added a few queries and citation searches, between 15 and 23 December 2026, in Google Scholar, OpenAlex, Crossref, arXiv, Web of Science, the libraries of IEEE, ACM and Springer, CNKI and patent databases. The searches and the reading were done by an AI assistant. The list of 761 entries (14 of them groups of works) and ten later additions, each with how far it was read, is public~(\cref{sec:record}). It is evidence from a finite search. Several sources were searched only in part: Google Scholar on its first pages, Web of Science and CNKI with a few queries. Many entries were read only as abstracts, and more than a hundred only as titles, records or search results. Scopus could not be searched, one work with a related title could not be read~\citep{hoids}, and one relevant paper~\citep{utsha2025} was found by another route after the rounds. We claim neither the first adaptive neuro-symbolic detector nor the first rule-evolving one, and not the idea of symbolic forgetting.
 
-\noindent\textbf{What would narrow it.} We looked for a study that (a)~runs frozen-rule and maintained-rule arms on a shared adaptive detector, with rule quality followed over time; (b)~compares drift-triggered with budget-matched periodic maintenance of a \emph{rule layer}; (c)~runs combinatorial operator knockouts against a frozen-rule arm; (d)~implements governed symbolic forgetting in intrusion detection, where a rule loses and regains authority on evidence about its own current quality through a recorded and reversible step; or (e)~measures what removing rules contributes on its own beside an adapting neural detector. We found none. These five are the claim of this work.
+\noindent\textbf{What would narrow it.} We looked for a study that (a)~runs frozen-rule and maintained-rule arms on a shared adaptive detector, with rule quality followed over time; (b)~compares drift-triggered with budget-matched periodic maintenance of a \emph{rule layer}; (c)~runs combinatorial operator knockouts against a frozen-rule arm; (d)~implements governed symbolic forgetting in intrusion detection, where a rule loses and regains authority on evidence about its own current quality through a recorded and reversible step; or (e)~measures what removing rules contributes on its own beside an adapting neural detector. We found none. The contribution that we claim is the study of these five points, not any single component.
 
 \section{The rule-layer maintenance problem}\label{sec:problem}
 
@@ -134,11 +144,11 @@ For the rows that rule $r$ covers in window $w$, let $\mathrm{WL}$ and $\mathrm{
 \item \textbf{Validity} $V_r(w)$ is $\mathrm{WL}$ of the share of these rows whose \emph{true label} equals $k_r$. It needs all their labels, and is dated to the row at which the last of them matures.
 \item \textbf{Fidelity} $F_r(w)$ is $\mathrm{WL}$ of the share on which the \emph{neural decision deployed at that row} equals $k_r$. It needs no labels, and changes when the detector changes, even if the traffic does not.
 \end{itemize}
-A rule is \emph{valid} if $V_r(w)$ reaches the bar of its class (0.80 for attack rules, 0.98 for benign rules), \emph{invalid} if $\mathrm{WU}$ lies below it, and \emph{indeterminate} otherwise; \emph{faithful} and \emph{unfaithful} follow in the same way with the bar 0.90. The bars differ because at 10\% attacks a benign rule that covers everything is already 90\% precise. Crossing the two gives four states. The interesting one is \emph{valid but unfaithful}: the rule knows something that the adapted detector has lost, or has not learned yet. Prior work on ageing rules measures mostly activity, such as firing rates, alerts and edits, or the accuracy of a rule set as a whole. But a rule can fire often and be wrong, and fire rarely and be right.
+A rule is \emph{valid} if $V_r(w)$ reaches the bar of its class (0.80 for attack rules, 0.98 for benign rules), \emph{invalid} if $\mathrm{WU}$ lies below it, and \emph{indeterminate} otherwise; with fewer than 25 covered rows it gets no state; \emph{faithful} and \emph{unfaithful} follow in the same way with the bar 0.90. The bars differ because at 10\% attacks a benign rule that covers everything is already 90\% precise. Crossing the two gives four states. The interesting one is \emph{valid but unfaithful}: the rule knows something that the adapted detector has lost, or has not learned yet. The works on ageing rules that we found measure mostly activity, such as firing rates, alerts and edits~\citep{vermeer2022,long2026,dhananjeyan2026}, or the accuracy of a rule set as a whole. But a rule can fire often and be wrong, and fire rarely and be right.
 
 \subsection{Maintenance as a policy}
 
-A \emph{maintenance policy} decides \emph{when} an opportunity to change the rules opens, and \emph{which} changes may be published. Applied to a fixed neural trajectory and initial rules $\mathcal{R}_0$, it produces a sequence of rule layers and a sequence of decisions. The problem is to estimate, for a given stream, what a policy is worth against three references: the same detector without rules, the same rules without maintenance, and the same budget spent on a schedule.
+A \emph{maintenance policy} decides \emph{when} an opportunity to change the rules opens, and \emph{which} changes may be published. Applied to a fixed neural trajectory and initial rules $\mathcal{R}_0$, it produces a sequence of rule layers and a sequence of decisions. The problem is to estimate, for a given stream, what a policy is worth against three references: the same detector without rules, the same rules without maintenance, and maintenance on a schedule with the same cap.
 
 \subsection{What follows from the definitions alone}\label{sec:properties}
 
@@ -154,33 +164,33 @@ and an attack rule overturns a benign decision exactly when
 (a)~Neural score and symbolic score lie on the same side of $\tau$, the benign score possibly at $\tau$ itself, and $\lambda>0$; so does their weighted mean. (b)~For a benign rule, $\lambda p_N+(1-\lambda)\tau(1-u)<\tau$ is equivalent to $p_N<\tau+\tfrac{1-\lambda}{\lambda}\tau u$. For an attack rule, $\lambda p_N+(1-\lambda)(\tau+(1-\tau)u)\ge\tau$ is equivalent to $p_N\ge\tau-\tfrac{1-\lambda}{\lambda}(1-\tau)u$.
 \end{proof}
 
-At $\tau=0.5$, a fully confident benign rule overturns attack decisions up to $p_N=1$, 0.71 and 0.56 for $\lambda=0.5$, 0.7 and 0.9. The three values used in the design therefore run from equal authority to a tie-breaker.
+At $\tau=0.5$, a fully confident benign rule overturns attack decisions below $p_N=1$, 0.71 and 0.56 for $\lambda=0.5$, 0.7 and 0.9. The three values used in the design therefore run from equal authority to a tie-breaker.
 
-\begin{proposition}[Refresh can withdraw]\label{prop:refresh}
-A rule whose confidence is refreshed to $c\le0.5$ changes no decision, although it still counts as covering its rows.
+\begin{proposition}[Refresh can take away the last word]\label{prop:refresh}
+Where a rule with confidence $c\le0.5$ is the most confident covering rule, the decision of the hybrid equals that of the detector. The rule still counts as covering its rows, and it can still make the layer abstain where a rule of the other class covers the same row.
 \end{proposition}
-\begin{proof}Then $u=0$, and both intervals of \cref{prop:reach}(b) are empty.\end{proof}
+\begin{proof}Then $u=0$, and both intervals of \cref{prop:reach}(b) are empty. Whether rules conflict depends on their classes, not on their confidence.\end{proof}
 
-Withdrawal and confidence refresh are therefore partial substitutes for detection, though not for transparency. A knockout of one alone understates what either can do, which is a reason to run all coalitions.
+Withdrawal and confidence refresh are therefore partial substitutes for detection, though not for transparency, and not where rules conflict. A knockout of one alone understates what either can do, which is a reason to run all coalitions.
 
 \begin{proposition}[Help and harm]\label{prop:help}
 Let $B$ and $H$ be the numbers of changed decisions on which the rule is right and wrong. Then the hybrid makes $B-H$ more correct decisions than the detector. If a rule changes the decision on every row where it disagrees with the detector, its contribution on its $n$ covered rows is $n(\mathrm{acc}_{\mathrm{rule}}-\mathrm{acc}_{\mathrm{detector}})$, with both accuracies taken on these rows.
 \end{proposition}
 \begin{proof}The task is binary, so where rule and detector disagree exactly one is right; the rest is counting.\end{proof}
 
-An invalid rule thus costs nothing by itself. A rule that is wrong exactly where the detector is wrong changes no decision. The cost of staleness should appear mainly \emph{after} the detector has learned something that the rule has not, so an experiment with a detector that does not adapt cannot show it.
+This counts decisions. The MCC, which weighs the classes, can move the other way. An invalid rule thus costs nothing by itself. A rule that is wrong exactly where the detector is wrong changes no decision. The cost of staleness should \emph{grow} once the detector has learned something that the rule has not. Adaptation is one way in which rule and detector come apart, not the only one: with a fixed classifier, too, compressed rules have done harm on later flows~\citep{qi2026}.
 
 \begin{proposition}[Recovery is divided exactly]\label{prop:shapley}
-Let $v(S)$ be the outcome when only the operator groups in $S\subseteq G$ may publish, and $\varphi_g$ the Shapley value of group $g$. Then $\sum_{g\in G}\varphi_g=v(G)-v(\emptyset)$, the whole difference between the maintained and the frozen arm. Moreover, reactivation can act only on rules that another group has withdrawn or replaced, so $v(S\cup\{\Gre\})=v(S)$ for $S\subseteq\{\Gcr\}$, and one third of the weight in $\varphi_{\Gre}$ rests on comparisons that are zero by design.
+Let $v(S)$ be the outcome when only the operator groups in $S\subseteq G$ may publish, and $\varphi_g$ the Shapley value of group $g$. Then $\sum_{g\in G}\varphi_g=v(G)-v(\emptyset)$, the whole difference between the maintained and the frozen arm. Moreover, reactivation can act only on rules that another group has withdrawn, replaced or merged, so $v(S\cup\{\Gre\})=v(S)$ for $S\subseteq\{\Gcr\}$, and one third of the weight in $\varphi_{\Gre}$ rests on comparisons that are zero by design.
 \end{proposition}
-\begin{proof}The first part is the efficiency of the Shapley value. For four players the weights by $|S|=0,\dots,3$ are $\tfrac14,\tfrac1{12},\tfrac1{12},\tfrac14$; $S=\emptyset$ and $S=\{\Gcr\}$ carry $\tfrac14+\tfrac1{12}=\tfrac13$.\end{proof}
+\begin{proof}The first part is the efficiency of the Shapley value~\citep{shapley1953}. For four players the weights by $|S|=0,\dots,3$ are $\tfrac14,\tfrac1{12},\tfrac1{12},\tfrac14$; $S=\emptyset$ and $S=\{\Gcr\}$ carry $\tfrac14+\tfrac1{12}=\tfrac13$.\end{proof}
 
 \begin{proposition}[Same rules, same decisions]\label{prop:same}
 On one neural trajectory with equal $\lambda$, two rule-layer arms can differ only on rows where their active rules give a different resolved cover or a different symbolic score.
 \end{proposition}
 \begin{proof}All other inputs of \cref{eq:fusion} are identical.\end{proof}
 
-Retained rules with unchanged confidence therefore contribute exactly zero to any difference between a frozen and a maintained arm.
+Rows with the same resolved cover and the same symbolic score in both arms therefore get the same decision. They add nothing to a difference in the number of correct decisions, though they do enter the MCC. That a rule was retained unchanged is not enough: a new or withdrawn rule of the other class on the same rows starts or ends a conflict.
 
 \section{A controlled design}\label{sec:design}
 
@@ -190,12 +200,12 @@ Retained rules with unchanged confidence therefore contribute exactly zero to an
 \centering
 \begin{tikzpicture}[font=\footnotesize,>={Stealth[length=4pt]},box/.style={draw=black!45,rounded corners=2pt,align=center,inner sep=3.5pt},arm/.style={box,minimum height=5.2mm,inner sep=2.5pt,fill=white}]
 \node[box,fill=pale,minimum width=27mm] (s) {Stream\\ flows in order,\\ labels $L$ rows late};
-\node[box,fill=pale,right=5mm of s,minimum width=34mm] (a) {\textbf{Phase A}, once per seed\\ detector, error monitor,\\ updates; \emph{no rule layer}};
+\node[box,fill=pale,right=5mm of s,minimum width=34mm] (a) {\textbf{Phase A}, once per seed\\  detector, error monitor,\\ updates; \emph{no rule layer}};
 \node[box,fill=orange!14,below=7mm of a,minimum width=34mm] (r) {\textbf{Recording}, read-only\\ scores, checkpoints,\\ update times, replay};
 \node[arm,right=12mm of a.north east,anchor=north west,minimum width=47mm] (n) {\arm{N}: no rules};
 \node[arm,below=1.4mm of n,minimum width=47mm] (f) {\arm{F}: initial rules, frozen};
 \node[arm,below=1.4mm of f,minimum width=47mm,fill=blue!12] (m) {\arm{M-drift}: maintained at drift signals};
-\node[arm,below=1.4mm of m,minimum width=47mm,fill=blue!12] (p) {\arm{M-per}: same budget, on a schedule};
+\node[arm,below=1.4mm of m,minimum width=47mm,fill=blue!12] (p) {\arm{M-per}: same cap, on a schedule};
 \node[arm,below=1.4mm of p,minimum width=47mm] (k) {14 knockouts: subsets of 4 groups};
 \node[arm,below=1.4mm of k,minimum width=47mm] (z) {\arm{M-lag}, \arm{M-lf}, \arm{M-reb}: secondary};
 \begin{scope}[on background layer]\node[draw=black!30,dashed,rounded corners=3pt,fit=(n)(z),inner sep=5pt,label={[font=\footnotesize]above:\textbf{Phase B}: 21 arms, replayed}] (bb) {};\end{scope}
@@ -204,12 +214,12 @@ Retained rules with unchanged confidence therefore contribute exactly zero to an
 \node[box,below=7mm of s,minimum width=27mm,draw=black!30] (e) {Boundary $b$:\\ evaluator only};
 \draw[->,dashed,black!50] (e.south) |- ($(bb.south)+(0,-4mm)$) -| (o.south);
 \end{tikzpicture}
-\caption{The instrument. The detector runs once per scenario and seed, without a rule layer, and is recorded. Every rule-layer arm is then replayed on this recording. No arm can influence the detector, so a paired difference between two rule-layer arms comes from their rules and from nothing else.}\label{fig:design}
+\caption{The instrument. The detector runs once per scenario, seed and detector setting, without a rule layer, and is recorded. Every rule-layer arm is then replayed on this recording. No arm can influence the detector, so a paired difference between two rule-layer arms comes from their rules and from nothing else.}\label{fig:design}
 \end{figure}
 
-If a hybrid with maintained rules is compared with one with frozen rules, and each trains its own detector, the two detectors differ, and nothing can be attributed to the rules. We therefore separate two phases (\cref{fig:design}). In Phase~A the detector processes the stream test-then-update, with labels $L=5{,}000$ rows late, and everything it does is recorded. In Phase~B each arm applies a maintenance policy, read-only, to that recording.
+If a hybrid with maintained rules is compared with one with frozen rules, and each trains its own detector, the two detectors differ, and one pair of runs cannot tell the effect of the rules from that of the training; many pairs would be needed. We therefore separate two phases (\cref{fig:design}). In Phase~A the detector processes the stream test-then-update, with labels $L=5{,}000$ rows late, and everything it does is recorded. In Phase~B each arm applies a maintenance policy, read-only, to that recording.
 
-\textbf{Detector.} A multilayer perceptron (128 and 64 units), updated when ADWIN~\citep{bifet2007} finds a rise in its error on matured labels. Each update takes 500 steps on batches that mix recent matured rows with a fixed sample of training rows. A follow-up update comes $L+10{,}000$ rows later, because right after a sudden change almost all matured labels are older than the change. \textbf{Initial rules.} A decision tree of depth 4, on the 12 features with the largest mean absolute SHAP value~\citep{lundberg2017}, is fitted to the \emph{decisions} of the detector. Each leaf is a rule, and only rules that pass the gate enter the layer. All settings are conventional values. None was tuned on a scenario, and none will be.
+\textbf{Detector.} A multilayer perceptron (128 and 64 units), updated when ADWIN~\citep{bifet2007} finds a rise in its error on matured labels. Each update takes 500 steps on batches that mix recent matured rows with a fixed sample of training rows. A follow-up update comes $L+10{,}000$ rows later, because right after a sudden change almost all matured labels are older than the change. \textbf{Initial rules.} A decision tree of depth 4, on the 12 features with the largest mean absolute SHAP value~\citep{lundberg2017}, is fitted to the \emph{decisions} of the detector. Each leaf is a rule, and only rules that pass the gate enter the layer. All settings were fixed before the first run on real traffic, and none was tuned on a stream of this study; only the threshold $\tau$ is set for each seed, on development data. Several were taken over from an earlier project: the size of the network, the depth of the tree, the bars of the gate, the settings of the drift detector, the label delays, and equal weight for detector and rules ($\lambda=0.5$). Equal weight had been selected there on development data of CIC-IDS2017 (\cref{sec:reporting}).
 
 \subsection{One evidence rule for every maintained arm}
 
@@ -231,53 +241,53 @@ If a hybrid with maintained rules is compared with one with frozen rules, and ea
 \caption{One maintenance transaction at a label latency of 5,000 rows. Candidates are generated from the past and accepted on the future. After a sudden change at row $b$, an old rule can be withdrawn on purely new evidence from row $b+15{,}000$, and a rule built and validated purely on new evidence can be published from row $b+30{,}000$.}\label{fig:evidence}
 \end{figure}
 
-An \emph{opportunity} opens a transaction (\cref{fig:evidence}). Candidates are distilled from the current detector on the 10,000 newest matured rows, and are accepted only on the \emph{next} 10,000 rows. The gate asks for at least 25 covered rows, a Wilson lower bound of precision at the class bar, a Wilson lower bound of fidelity of at least 0.90, and at most four conditions. With a perfect record, an attack rule needs 25 rows to pass and a benign rule 133. Incumbents face the same evidence with a third verdict: a rule \emph{fails} only if the \emph{upper} bound is below a bar; if it neither passes nor fails it is \emph{undecided}, and nothing happens to it. Without this, a sound rule could be withdrawn merely for lack of rows. Because evidence and verdicts are computed once per opportunity, all arms that open at the same row see the identical object.
+An \emph{opportunity} opens a transaction (\cref{fig:evidence}). Candidates are distilled from the current detector on the 10,000 newest matured rows, and are accepted only on the \emph{next} 10,000 rows. The gate asks for at least 25 covered rows, a Wilson lower bound of precision at the class bar, a Wilson lower bound of fidelity of at least 0.90, and at most four conditions. With a perfect record, an attack rule needs 25 rows to pass and a benign rule 133. Incumbents face the same evidence with a third verdict: a rule \emph{fails} only if the \emph{upper} bound is below a bar; if it neither passes nor fails it is \emph{undecided}. It is not withdrawn for this, but its confidence may be refreshed, and a better related candidate may replace it. Without the third verdict, a sound rule could be withdrawn merely for lack of rows. The evidence is computed once per opportunity and shared, so all arms that open at the same row reach the same verdicts.
 
 \subsection{Four operator groups, sixteen coalitions}
 
 \begin{table}[t]
 \centering\small
-\caption{The complete mapping of the lifecycle to operator groups. An effect whose group is switched off, or that is not in the table, stops the run.}\label{tab:groups}
+\caption{The complete mapping of the lifecycle to operator groups. An effect whose group is switched off, or that is not in the table, stops the arm, which is then recorded as failed. The full rebuild of \arm{M-reb} lies outside the four groups.}\label{tab:groups}
 \begin{tabularx}{\linewidth}{@{}P{33mm}L@{}}
 \toprule
 Group & What may be published only if the group is on\\
 \midrule
 $\Gadd$: addition and refinement & A new rule; a refined rule with the withdrawal of its predecessor, as one step; a merge; the replacement of a failed rule by one of the other class; the record of a conflict on which the layer abstains\\
-$\Gwd$: withdrawal & Demotion of an active rule that failed; retirement after a second failure in a row\\
+$\Gwd$: withdrawal & Demotion of an active rule that failed; retirement after a second failure without a pass in between\\
 $\Gre$: reactivation & Return of a demoted or retired rule that passes again\\
 $\Gcr$: confidence refresh & A new confidence for a retained rule from the latest validation evidence\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Every transition of the lifecycle belongs to exactly one of four groups (\cref{tab:groups}). Withdrawn rules keep their identity and go on being evaluated, so authority can be lost and regained on recorded evidence. Candidate generation and validation run in every maintained arm; the groups control only what may be \emph{published}. Switching groups on and off yields 16 coalitions. The empty one is the frozen arm, and the full one is the maintained arm. The other 14 are the knockouts. This is what distinguishes the design from the usual ablation, which removes one component at a time from the full system and so misses interactions such as that of \cref{prop:refresh}.
+Every transition of the lifecycle belongs to exactly one of four groups (\cref{tab:groups}). Withdrawn rules keep their identity and go on being evaluated, so authority can be lost and regained on recorded evidence. Candidate generation and validation run in every maintained arm; the groups control only what may be \emph{published}. Switching groups on and off yields 16 coalitions. The empty one is the frozen arm, and the full one is the maintained arm. The other 14 are the knockouts. An ablation that only removes one component at a time from the full system would miss interactions such as that of \cref{prop:refresh}.
 
 \subsection{Arms}
 
 \begin{table}[t]
 \centering\small
-\caption{The 21 arms. The cap is four opportunities in constructed streams and twelve in the longer natural stream.}\label{tab:arms}
+\caption{The 21 arms. The cap is four opportunities in constructed streams and twelve in SC5, which is longer. Only the cap is common: the schedule uses all its opportunities, the signal only those at which it fires.}\label{tab:arms}
 \begin{tabularx}{\linewidth}{@{}P{24mm}P{53mm}L@{}}
 \toprule
 Arm & Opportunities open & Role\\
 \midrule
 \arm{N} & no rule layer & The same detector alone\\
 \arm{F} & never & Frozen rules; the empty coalition\\
-\arm{M-drift} & at events of the supervised error monitor, which also update the detector & Primary maintained arm; the full coalition\\
+\arm{M-drift} & at events of the supervised error monitor, which also update the detector, and at the follow-up updates; the latest event during a running transaction is held until it ends & Primary maintained arm; the full coalition\\
 \arm{M-per} & on equally spaced clocks with a random phase per seed & Schedule with the same cap and the same evidence rule\\
 \arm{K-}$S$ (14 arms) & as \arm{M-drift} & Knockouts: only the groups in $S$ may publish\\
 \arm{M-lag} & 10,000 rows after each opportunity of \arm{M-drift} & Timing by the signal, without its immediacy\\
-\arm{M-lf} & at events of a label-free monitor of input shift & Another kind of signal\\
+\arm{M-lf} & at events of a label-free monitor of input shift, and at their follow-ups & Another kind of signal\\
 \arm{M-reb} & as \arm{M-drift} & The whole layer rebuilt each time, instead of single rules maintained\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\Cref{tab:arms} lists the arms. The phase of the schedule is random because fixed clocks could happen to fall just after the change, which would flatter the schedule, or just before it, which would harm it. The label-free monitor applies ADWIN to the squared Mahalanobis distance from the training data under a shrinkage covariance~\citep{ledoit2004}. An adaptive random forest~\citep{gomes2017} with default settings runs beside the arms on the same features and labels, as an outside reference.
+\Cref{tab:arms} lists the arms. The phase of the schedule is random because fixed clocks could happen to fall just after the change, which would flatter the schedule, or just before it, which would harm it. The label-free monitor applies ADWIN, in either direction, to the squared Mahalanobis distance from the training data under a shrinkage covariance~\citep{ledoit2004}, mapped to $[0,1]$ by its rank among the development rows. An adaptive random forest~\citep{gomes2017} with the default settings of the library river (0.27.0) runs beside the arms on the same features and labels, as an outside reference.
 
 \textbf{Factors.} One at a time, the design varies the origin of the rules (distilled from the detector; induced from labels, with no fidelity criterion), the authority weight ($\lambda=0.5$, 0.7, 0.9), the gate (on; accept all), the label latency (0, 5,000, 10,000 rows), the evidence windows (5,000, 10,000, 15,000 rows) and the detector (perceptron; FT-Transformer~\citep{gorishniy2021}).
 
-\subsection{How the confounds are removed}
+\subsection{Which confounds are removed, reduced or assumed away}
 
 \begin{table}[t]
 \centering\small
@@ -286,19 +296,19 @@ Arm & Opportunities open & Role\\
 \toprule
 Confound & Answer\\
 \midrule
-The arms have different detectors & One recorded trajectory per seed; a fingerprint is checked before and after\\
-The cost of fusing \emph{fresh} rules is taken for staleness & Difference-in-differences: post-region cost minus pre-region cost\\
-A threshold effect is taken for a rule effect & One threshold for the detector alone and for every hybrid\\
-The trigger simply does more maintenance & Same cap, same evidence rule; realised counts reported\\
-The schedule is lucky with its clocks & Random phase per seed\\
-One operator is judged on other evidence than another & Evidence and verdicts are computed once and shared\\
-A gain comes from replacing rules, not from keeping them & \arm{M-reb}: same evidence, same candidates, whole layer replaced\\
-The stream, not the policy, makes the result & Further streams, other new attacks, corrected labels (\cref{sec:bench})\\
+The arms have different detectors & Removed: one recorded trajectory per seed; a fingerprint is checked before and after\\
+The cost of fusing \emph{fresh} rules is taken for staleness & Reduced: post-region cost minus pre-region cost. This assumes that fresh rules would cost the same after the change as before\\
+A threshold effect is taken for a rule effect & Removed: one threshold for the detector alone and for every hybrid\\
+One of the two, trigger or schedule, simply does more maintenance & Reduced: same cap, same evidence rule; the realised counts can differ and are reported\\
+The schedule is lucky with its clocks & Averaged out: random phase per seed\\
+One operator is judged on other evidence than another & Removed: the evidence is computed once and shared\\
+A gain comes from replacing rules, not from keeping them & Measured by \arm{M-reb}: same evidence, same candidates, whole layer replaced\\
+The stream, not the policy, makes the result & Reduced: further streams for SC5 to SC7, other new attacks for SC4 and SC7, corrected data for SC1 to SC4 (\cref{sec:bench})\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\Cref{tab:confounds} gathers the alternative explanations that the design has to exclude. One remains by construction: the primary drift signal is also the one that updates the detector. An advantage of \arm{M-drift} is therefore an advantage of maintenance \emph{timed with detector updates by a supervised signal}, not of drift detection as such. \arm{M-lag} and \arm{M-lf} describe the difference.
+\Cref{tab:confounds} gathers the alternative explanations that we considered. One remains by construction: the primary drift signal is also the one that updates the detector. An advantage of \arm{M-drift} is therefore an advantage of maintenance \emph{timed with detector updates by a supervised signal}, not of drift detection as such. \arm{M-lag} and \arm{M-lf} describe the difference.
 
 \section{The benchmark: 46 fingerprinted streams}\label{sec:bench}
 
@@ -306,7 +316,7 @@ The stream, not the policy, makes the result & Further streams, other new attack
 
 \begin{table}[t]
 \centering\small
-\caption{The streams. Constructed streams have 60,000 training rows, 20,000 development rows and 120,000 stream rows with the boundary at row 40,000, and 10\% attacks throughout. SC5 has 75,500, 56,500 and 443,500 rows.}\label{tab:streams}
+\caption{The streams. Constructed streams have 60,000 training rows, 20,000 development rows and 120,000 stream rows with the boundary at row 40,000, and 10\% attacks throughout. SC5 has 75,500, 56,500 and 443,500 rows. SC1 is exploratory, because an earlier project had already seen results on a stream of this kind.}\label{tab:streams}
 \begin{tabularx}{\linewidth}{@{}P{17mm}P{30mm}Lr@{}}
 \toprule
 Name & Source & What changes at the boundary & Streams\\
@@ -315,7 +325,7 @@ SC1 & CIC-IDS2017 & A benign service unseen in training (HTTPS) becomes 25\% of 
 SC2 & CIC-IDS2017 & One attack family changes its appearance: GoldenEye flows that the server no longer answers in full & 1\\
 SC3 & CIC-IDS2017 & As SC1, but rising gradually over 30,000 rows & 1\\
 SC4 & CIC-IDS2017 & An unseen attack family (FTP password guessing) becomes 25\% of attacks & 1\\
-SC5 & APPRAISE & Production network in natural time order; the boundary is the first hour with a new attack type & 1\\
+SC5 & APPRAISE & Recording of a production network in time order, sampled at 500 flows per hour, with staged attacks; the boundary is the first hour with a new attack type & 1\\
 SC6 & CSE-CIC-IDS2018 & The design of SC3 on a second network & 1\\
 SC7 & CSE-CIC-IDS2018 & The design of SC4 on a second network (SSH password guessing) & 1\\
 \midrule
@@ -329,13 +339,13 @@ EC1, EC2 & CIC-IDS2017 & Spare rows for a feasibility check (\cref{sec:check}) &
 \end{tabularx}
 \end{table}
 
-\Cref{tab:streams} lists the streams. They come from CIC-IDS2017~\citep{sharafaldin2018}, CSE-CIC-IDS2018 in the corrected version of \citet{liu2022}, and APPRAISE~\citep{komisarek2023}, NetFlow records of a production network with staged attacks. In the constructed streams the rows are real and their order is built, so that the designed change is the only systematic one. APPRAISE keeps its natural order. It was selected against criteria that had been committed before any candidate was assessed against them; an earlier, archived assessment had chosen another dataset (UGR'16), which failed these criteria.
+\Cref{tab:streams} lists the streams. They come from CIC-IDS2017~\citep{sharafaldin2018}, CSE-CIC-IDS2018 in the corrected version of \citet{liu2022}, and APPRAISE~\citep{komisarek2023}, NetFlow records of a production network with staged attacks. In the constructed streams the rows come from the datasets and their order is built. The designed change is the only large one that our audit found. Two small ones go with it: in SC4 and SC7 the new family takes its share from the known ones, which fall from 50\% to 37.5\% of the attacks each, and streams that mix Monday with other days carry a trace of rounding (\cref{sec:audit}). SC5 keeps the time order of its recording, but holds a sample: of every hour, the 500 records with the smallest hash. APPRAISE was selected against criteria that had been committed before any candidate was assessed against them. Their author knew that an earlier, archived assessment had chosen another dataset (UGR'16), which failed these criteria. The nine versions with another new attack share 198,000 of their 200,000 rows with the stream that they vary.
 
 \subsection{Construction}
 
-Rows with impossible values are dropped, then repeated rows, then rows whose feature values occur under both labels, then attack flows in which the attacker sent no payload, which \citet{liu2022} mark as ``attempted''. Each remaining pool of traffic is sorted by the SHA-256 of its feature values, and rows are taken from the top. The order within blocks of 2,000 rows is a permutation seeded by the name of the stream. No person chooses a row, and anyone can rebuild every stream bit for bit. The benchmark is published as recipes, counts and fingerprints, not as copies of the data.
+In the CIC datasets, rows with a missing or infinite value or a negative duration are dropped, then repeated rows, then rows whose values occur under both labels, and benign rows that occur both with and without port 443. Attack flows in which the attacker sent no payload are left out as well, a kind of flow that \citet{engelen2021} and \citet{liu2022} label ``attempted''; in the corrected files, the flows with this label go first. In APPRAISE only repeated records are dropped. In the constructed streams, each remaining pool of traffic is sorted by a hash (the first 64 bits of the SHA-256 of the name of the pool and the values of the row, without ports and addresses), and rows are taken from the top. The order within blocks of 2,000 rows is a permutation seeded by the name of the stream. In APPRAISE, a BLAKE2b hash of the record picks the 500 of each hour, and the end time of the flow gives the order. No person chooses a row, and the public program rebuilds every stream from the raw files with the published fingerprint. The benchmark is published as recipes, counts and fingerprints, not as copies of the data.
 
-\subsection{Audit}
+\subsection{Audit}\label{sec:audit}
 
 \begin{table}[t]
 \centering\small
@@ -346,11 +356,12 @@ Question & Result\\
 \midrule
 Are the raw files complete? & 83,242,024 rows in 24 files; no incomplete row. The classes of CIC-IDS2017 count as published by \citet{ahmim2018}\\
 Same recipe, same streams? & All 46 built twice: identical fingerprints\\
-Same protocol, other program? & All 46 rebuilt by code that shares nothing with the builder: every value, label, position and source line equal\\
-Does the change start where it should? & In all 37 constructed scenario streams, all blocks before row 40,000 are alike and the first that differs starts there\\
-Does everything else stay the same? & 289 comparisons of like traffic; largest KS distance 0.07; none significant after correction for their number\\
+Same protocol, other program? & All 46 rebuilt by a second program that imports nothing from the builder: every value, label, position and source line equal. It was written by the same assistant and is not public yet\\
+Does the change start where it should? & In all 37 constructed streams, all blocks before row 40,000 are alike and the first that differs starts there\\
+Does everything else stay the same? & 289 comparisons of like traffic; largest KS distance 0.07; three with $p<0.05$ when corrected for the number of features only (smallest 0.033), none after correction for the number of comparisons as well\\
+Is the order within a block random? & Places of the attacks: yes. Runs of equal labels: slightly more uneven than usual ($p=0.02$, 24 orders together)\\
 Is the change large? & Median KS distance over the features 0.29 to 1.00\\
-Contradictory labels? & None in the constructed streams; 189 of 575,500 rows in SC5\\
+Contradictory labels? & None in the constructed streams; 189 of 575,500 rows in SC5, and 392 to 1,555 in each of its eight further samples\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -362,21 +373,21 @@ Contradictory labels? & None in the constructed streams; 189 of 575,500 rows in 
 
 \Cref{tab:audit,fig:streams} summarise the audit of integrity, reliability and validity. Five findings are of use to anyone who works with these datasets.
 \begin{enumerate}
-\item \textbf{Apparent drift can be an artefact of cleaning.} DoS GoldenEye, split into short and long flows, seems to shift strongly (median KS distance 0.40). A quarter of its flows, 2,572 of 10,286, carry no attacker payload. Without them the distance falls to 0.09. A split by the server's answer leaves a real one, 0.41.
-\item \textbf{Most traffic repeats itself.} Leaving out features that measure time, 53\% to 93\% of the rows of a constructed stream equal some training row, and 83\% to 86\% in APPRAISE. High scores on unchanged traffic are partly recognition. All estimates are therefore also made on the rows unlike any training row.
+\item \textbf{Apparent drift can be an artefact of broken flows.} DoS GoldenEye, split into short and long flows, seems to shift strongly (median KS distance 0.40). A quarter of its flows, 2,572 of 10,286, carry no attacker payload. Without them the distance falls to 0.09. A split by the server's answer leaves a real one, 0.41.
+\item \textbf{Most traffic repeats itself.} Leaving out features that measure time, 53\% to 93\% of the rows of a constructed stream equal some training row, and 83\% to 86\% in APPRAISE. High scores on unchanged traffic are partly recognition. The seven estimands of \cref{tab:hyp} are therefore also estimated on the rows unlike any training row.
 \item \textbf{Large values are rounded in part of CIC-IDS2017.} In seven of its eight files, most columns hold values from ten million up with three digits only; Monday's file holds them in full. A stream that mixes Monday with other days carries this trace. Here it moves no value by more than 0.004 training standard deviations.
 \item \textbf{A counter runs over.} With DDoS-LOIC-UDP in CSE-CIC-IDS2018, 960 of 2,000 rows have a negative total header length.
-\item \textbf{Labels follow machines.} Each attack family comes from one to ten machines with one tool. In the corrected CIC-IDS2017, 4,128 flows labelled benign have the attack machine at one end.
+\item \textbf{Labels follow machines.} Each attack family comes from one to ten machines. In the corrected CIC-IDS2017, 4,128 flows labelled benign have the attack machine at one end.
 \end{enumerate}
 They add to known errors of these datasets~\citep{engelen2021,lanvin2023,liu2022,pietikainen2026}.
 
-\textbf{Why further streams.} Forty seeds on one stream show how much the \emph{training} varies, and nothing about the choice of the \emph{traffic}. In deep learning benchmarks, drawing the data again changed results more than any other source of chance~\citep{bouthillier2021}. SC5, SC6 and SC7 are therefore repeated on eight further streams each, chosen by rule, with every eligible day used and none dropped. Detection of unseen attacks also differs strongly between families~\citep{sarhan2023}, so SC4 and SC7 are repeated with every other family that has at least 2,000 clean rows.
+\textbf{Why further streams.} Forty seeds on one stream show how much the \emph{training} varies, and nothing about the choice of the \emph{traffic}. In deep learning benchmarks, drawing the data again changed results more than any other source of chance that was examined~\citep{bouthillier2021}. SC5, SC6 and SC7 are therefore repeated on eight further streams each, chosen by rule, with every eligible day used and none dropped. Detection of unseen attacks also differs strongly between families~\citep{sarhan2023}, so SC4 and SC7 are repeated with every other family that has at least 2,000 clean rows and is not used by another scenario of the same dataset.
 
 \section{Outcomes and inference}\label{sec:inference}
 
 \subsection{Outcomes}
 
-Detection is measured by the Matthews correlation coefficient (MCC)~\citep{chicco2020}, over the pre and post regions and per window of 5,000 rows. \emph{Coverage}, the share of rows decided with rule authority, is the measure of transparency. \emph{Macro correct symbolic coverage} (MCSC) is the mean over the two classes of the share of rows that receive a resolved and \emph{correct} rule verdict; uncovered, conflicting and wrong rows count as zero. Added to these are the four states of every rule in every window, the time to the first invalid state, the lag of withdrawal, false withdrawals, the share of decisions made by invalid rules, and churn~\citep{fard2016} and compatibility~\citep{bansal2019} between successive rule layers. Fidelity follows the usual definition for surrogate explanations~\citep{guidotti2018}.
+Detection is measured by the Matthews correlation coefficient (MCC)~\citep{chicco2020}, over the pre and post regions and per window of 5,000 rows. \emph{Coverage}, the share of rows decided with rule authority, is the measure of transparency. \emph{Macro correct symbolic coverage} (MCSC) is the mean over the two classes of the share of rows that receive a resolved and \emph{correct} rule verdict; uncovered, conflicting and wrong rows count as zero. Added to these are the four states of every rule in every window, the time to the first invalid state, the lag of withdrawal, false withdrawals, the share of decisions made by invalid rules, and churn~\citep{fard2016} and compatibility~\citep{bansal2019} between successive rule layers. Fidelity is agreement with the model, as for surrogate explanations~\citep{guidotti2018}, but taken for each rule and as a lower bound.
 
 \subsection{Estimands and hypotheses}
 
@@ -389,7 +400,7 @@ Detection is measured by the Matthews correlation coefficient (MCC)~\citep{chicc
 \midrule
 H1 & 1 & Cost of staleness: $[\MCC(\arm{N})-\MCC(\arm{F})]_{\text{post}}-[\MCC(\arm{N})-\MCC(\arm{F})]_{\text{pre}}$ & two-sided; positive expected\\
 HR & 2 & Recovery: $\MCC(\arm{M-drift})-\MCC(\arm{F})$, post & two-sided; positive expected\\
-H2 & 2 & Attribution: $\varphi(\Gwd)-\varphi(\Gadd)$ for post MCC & two-sided; no direction registered\\
+H2 & 2 & Attribution: $\varphi(\Gwd)-\varphi(\Gadd)$ for post MCC & two-sided; no direction registered (see \cref{sec:reporting})\\
 H3 & 3 & Timing: $\MCC(\arm{M-drift})-\MCC(\arm{M-per})$, post & equivalence within $\pm0.03$\\
 H5 & 5 & Sign of authority: $\MCC(\arm{M-drift})-\MCC(\arm{N})$, post & two-sided; uncertain\\
 \midrule
@@ -401,7 +412,7 @@ H3m & 3 & As H3, for MCSC & equivalence within $\pm0.05$\\
 
 \Cref{tab:hyp} lists the hypotheses. RQ4 is estimated, not tested: the areas between the per-window trajectories of each arm and of \arm{F}, for MCC and for coverage, with a joint bootstrap region.
 
-\textbf{Tests.} Paired $t$-tests over seeds, and two one-sided tests for equivalence~\citep{schuirmann1987}; Holm's correction~\citep{holm1979} within each family and scenario, and once more over all confirmatory scenarios. At 10\% attacks, 0.03 MCC corresponds to about five points of recall, or 0.7 points of false-positive rate. A direction for H2 alone does not license the word ``dominance''. That also requires a recovery (HR), the same sign when each group acts alone, and the largest share of the four groups.
+\textbf{Tests.} Paired $t$-tests over seeds, and two one-sided tests for equivalence~\citep{schuirmann1987}; Holm's correction~\citep{holm1979} within each family and scenario, and once more over all confirmatory scenarios. At 10\% attacks, a recall of 0.80 to 0.95 and a false-positive rate of 0.5\% to 2\%, 0.03 MCC corresponds to about five points of recall, or 0.7 points of false-positive rate. The margin is a judgement. It was made before any outcome of this study, but with the results of an earlier project known (\cref{sec:reporting}). Because it may be wide against the effect of maintenance itself, every equivalence is reported with its interval. A direction for H2 alone does not license the word ``dominance''. That also requires a recovery (HR), the same sign when each group acts alone, and the largest share of the four groups.
 
 \textbf{What a negative H2m would not mean.} Withdrawing a rule cannot raise MCSC, except by ending a conflict, because its rows then carry no rule verdict. A negative H2m is partly true by construction, and is reported as the price of withdrawal in transparency.
 
@@ -412,17 +423,17 @@ H3m & 3 & As H3, for MCSC & equivalence within $\pm0.05$\\
 \caption{Operating characteristics of the seed-number rule for H3 (simulation with the frozen analysis code, 40,000 repetitions per cell, no data). (a)~How often two arms that differ by exactly the margin are called equivalent; dashed: nominal 0.01. (b)~How often two arms that do not differ are called equivalent; dashed: the target 0.80. (c)~As (a), if only a few seeds carry the whole difference.}\label{fig:seedrule}
 \end{figure}
 
-Each scenario starts with 40 seeds. A program then computes the second moment of the H3 differences about zero, and from it alone the number of seeds, between 40 and 120, that gives a power of 0.80. It releases this number and nothing else, following the idea of blinded re-estimation~\citep{kieser2003}. \Cref{fig:seedrule} shows how the rule behaves. The error rate stays between 0.010 and 0.013 for normally distributed differences. It does not if a few seeds carry the whole difference: with 5\% of seeds, false equivalence rises to about 0.15. This can happen when a monitor fires in some seeds only. A label ``seed-dependent'' marks suspicious cases, but catches only about a fifth of the false claims at 5\%. Every claim of equivalence is therefore printed with the share of seeds that could behave differently without having been seen: up to 7.2\% with 40 seeds, 2.5\% with 120.
+Each scenario starts with 40 seeds. A program then computes the second moment of the H3 differences about zero, and from it alone the number of seeds, between 40 and 120, that gives a power of 0.80, or 120 with the label \emph{underpowered}. It releases the number and the label and nothing else. The idea is adapted from blinded re-estimation~\citep{kieser2003} to paired differences and equivalence. It is not the estimator of that work, so we simulated its error rate. \Cref{fig:seedrule} shows how the rule behaves. The error rate stays between 0.010 and 0.013 for normally distributed differences. It does not if a few seeds carry the whole difference: with 5\% of seeds, false equivalence rises to about 0.15. This can happen when a monitor fires in some seeds only. A label ``seed-dependent'' marks suspicious cases, but catches only about a fifth of the false claims at 5\%. Every claim of equivalence is therefore printed with the share of seeds that could behave differently without having been seen: up to 7.2\% with 40 seeds, 2.5\% with 120.
 
 \subsection{Across scenarios and streams}
 
-Scenarios are combined by a random-effects model with the Hartung--Knapp--Sidik--Jonkman interval~\citep{hartung2001,inthout2014}. An interval alone is not enough for a claim: the signs of the single scenarios must agree. A claim beyond CIC-IDS2017 also needs its own support in SC6 and SC7, and one about natural traffic needs it in SC5. \emph{In both cases the eight further streams, with the stream as the unit, must confirm it.} These streams can only limit a claim. They never add one.
+Scenarios are combined by a random-effects model (REML) with the Hartung--Knapp--Sidik--Jonkman interval~\citep{hartung2001,inthout2014} in its modified form, whose scale factor is not allowed below 1~\citep{rover2015}. These results are not adjusted for multiplicity. An interval alone is not enough for a claim: the signs of the single scenarios must agree, with at most one exception among four or more. A claim beyond CIC-IDS2017 also needs its own support in SC6 and SC7, and one about recorded traffic in its own order needs it in SC5. \emph{In both cases the eight further streams, with the stream as the unit, must confirm it.} These streams can only limit a claim. They never add one.
 
 \subsection{The claim map}
 
 \begin{table}[t]
 \centering\small
-\caption{The core of the claim map. The headline for each pattern was fixed before the first run on real traffic (wording abridged; the protocol has the full sentences, with overlays for RQ2, RQ3 and the secondary arms).}\label{tab:claims}
+\caption{The core of the claim map. The headline for each pattern was fixed before the first run of this study on real traffic (wording abridged; the protocol has the full sentences, with overlays for RQ2, RQ3 and the secondary arms). Pattern D, and pattern C with H1 not shown, are used for single scenarios only.}\label{tab:claims}
 \begin{tabularx}{\linewidth}{@{}P{5mm}P{52mm}L@{}}
 \toprule
  & Pattern & What may be written\\
@@ -436,37 +447,37 @@ E & H1 positive, HR negative & Stale rules cost detection, and maintaining them 
 \end{tabularx}
 \end{table}
 
-For every pattern of results the protocol fixes the sentence that may be written (\cref{tab:claims}), including the unfavourable ones, and the program prints it. All five patterns are informative. A and B say what a hybrid has to budget for. C would mean that rule layers may be left alone longer than one would fear. D and E would warn against a practice that looks prudent. For RQ3, equivalence is the expected answer; it would extend to rule layers what is often found for models.
+For each of these patterns the protocol fixes the sentence that may be written (\cref{tab:claims}), including the unfavourable ones, and the program prints it. Where H1 or HR cannot be evaluated, there is no pattern and the results are reported singly; where the scenarios disagree, that is the headline. Each pattern would say something about the streams studied. A and B: stale rules have a price there. C: none could be measured. D and E: this kind of maintenance did not help, or did harm. For RQ3, equivalence is the expected answer; six of the 23 studies on models found something similar (\cref{sec:related}).
 
-\section{Implementation and verification}\label{sec:impl}
+\section{Implementation and tests}\label{sec:impl}
 
 \subsection{The program}
 
-The instrument is about 5,900 lines of Python, with 4,100 lines of tests. It leads from the raw files to the text of the report. Three of its properties serve the study design. Every random draw has its own stream, seeded by scenario, seed and purpose, and never by the arm; two arms that act at the same row therefore see the same draws. The boundary is kept apart from the stream, in an object that only the evaluator loads. The rule operator cannot edit a layer; it must \emph{publish} an effect, and a separate check requires that published effects explain every difference between the old layer and the new one.
+The instrument is about 5,900 lines of Python, with 4,100 lines of tests. It leads from the raw files to the text of the report. Three of its properties serve the study design. Every random draw has its own stream, seeded by scenario, seed and purpose, and never by the arm; two arms that act at the same row therefore see the same draws. The boundary is kept apart from the stream, in a separate object that is never passed to the detector, the monitors or the arms. A change in the state or the confidence of a rule must be \emph{published} as an effect, and a separate check compares the layers before and after with the published effects.
 
-\subsection{Verification}
+\subsection{How the program was checked}
 
 \begin{table}[t]
 \centering\small
-\caption{How the implementation was verified before it was frozen.}\label{tab:verify}
+\caption{How the implementation was checked before the first run on real traffic. The AI assistant that wrote the program made all these checks. No independent person has read or tested it.}\label{tab:verify}
 \begin{tabularx}{\linewidth}{@{}P{50mm}L@{}}
 \toprule
 Question & Evidence\\
 \midrule
 Does each part do what the protocol says? & 534 automatic tests, all passing\\
-Are the identities of the design exact? & Empty coalition equals \arm{F}, full coalition equals \arm{M-drift}, $\lambda=1$ equals \arm{N}: row by row\\
-Could one implementation be wrong? & Operator, arms and outcomes were each written twice and compared on random rule layers, under all 16 coalitions\\
+Are the identities of the design exact? & Empty coalition equals \arm{F}, full coalition equals \arm{M-drift}: row by row; $\lambda=1$ gives the MCC of \arm{N}\\
+Could one implementation be wrong? & The operator was written twice and compared on random rule layers under all 16 coalitions; five arms, and the outcomes of four, on small synthetic runs\\
 Does an arm touch the detector? & Fingerprint of the recording before and after, in every run\\
-Does the analysis find what is there? & Planted effects of 0.06 MCC: all found, with the right sign\\
-Does it find what is not there? & Copies of one arm: no finding. Noise without an effect, 300 times: directional findings no more often than the 5\% allowed\\
-Does the whole study run? & Rehearsal on synthetic traffic, from the first run to the last sentence: 1,060 runs, none failed; 13 of 13 checks passed\\
-Is it repeatable? & A second rehearsal: 1,060 identical recordings; of 316,418 values only times, date and version differ\\
-Is damage noticed? & A miniature study damaged in more than 15 ways, one at a time: each noticed\\
+Does the analysis find what is there? & Planted effects of 0.06 MCC in one simulated table of results (SD 0.04, 40 seeds): all found, with the right sign\\
+Does it find what is not there? & Copies of one arm: no finding. Noise without an effect, 300 times: a direction found in 17 (5.7\%), compatible with the 5\% allowed\\
+Does the whole study run? & Rehearsal on synthetic traffic at a tenth of the size, from the first run to the last sentence: 1,060 runs, none failed; 13 of 13 checks passed\\
+Is it repeatable? & An earlier rehearsal, with the version before the last changes: 1,060 identical recordings; of 316,418 values only times, date and version differ\\
+Is damage noticed? & A miniature study is damaged on purpose in one way after another (\texttt{tests/test\_programme.py}): each damage noticed\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\Cref{tab:verify} gives the layers of verification. The code was then frozen. One fingerprint covers the program, the list of streams and the versions of the libraries, and a run on a benchmark scenario starts only if it matches.
+\Cref{tab:verify} lists the checks. They show that the program follows the protocol on synthetic traffic; they do not show that it is free of errors. The code was frozen before the first run on real traffic. One fingerprint covers the program, the list of streams and the list of required library versions, and a run on a benchmark scenario starts only if it matches.
 
 \subsection{The mechanism, demonstrated on synthetic traffic}
 
@@ -475,31 +486,31 @@ Is damage noticed? & A miniature study damaged in more than 15 ways, one at a ti
 \caption{The mechanism on two \emph{synthetic} streams that were built to contain it (full size, one seed each). Dashed: boundary. Dotted: a maintenance transaction takes effect. The figure demonstrates what the instrument measures; it is not evidence about real traffic.}\label{fig:mechanism}
 \end{figure}
 
-\Cref{fig:mechanism} shows what the instrument makes visible. On the left, a new benign service appears. The detector fails, learns the service at its first update, and recovers in part, to an MCC of about 0.77. The frozen rules do not. They still decide 95\% of the rows, and they hold the hybrid at about 0.53. The maintained layer returns to the level of the detector once its first transaction takes effect, and still accounts for about 70\% of the rows. On the right, the detector adapts to a changed attack family, and the frozen rules cost little. Each of the other five synthetic scenarios resembles one of these two.
+\Cref{fig:mechanism} shows what the instrument makes visible. On the left, a new benign service appears. The detector fails, learns the service at its first update, and recovers in part, to an MCC of about 0.77. The frozen rules do not. They still decide 95\% of the rows, and they hold the hybrid at about 0.53. The maintained layer returns to the level of the detector once its first transaction takes effect, and still accounts for about 70\% of the rows. On the right, the detector adapts to a changed attack family, and the frozen rules cost little. Four of the other five synthetic scenarios resemble one of these two; the fifth contains no change.
 
-The rehearsals also taught us what to expect from the instrument. Withdrawal and confidence refresh received practically the same credit in three of seven synthetic scenarios, as \cref{prop:refresh} suggests. In a calm stream a signal never fires, so signal-timed maintenance never starts, and its hypotheses are reported as not evaluable, not as null.
+The rehearsals also showed how the instrument can behave. Withdrawal and confidence refresh received practically the same credit in three of seven synthetic scenarios, as \cref{prop:refresh} suggests. In the synthetic stream without a change the signal never fired, so signal-timed maintenance never started. Hypotheses about it are then reported as not evaluable, not as null.
 
 \subsection{Feasibility check on real traffic}\label{sec:check}
 
-After the freeze, a check on real traffic asked whether the main study could find anything to explain. Two spare streams of CIC-IDS2017, which share no row with SC1--SC4, were run with 40 seeds each, for arms \arm{N} and \arm{F} only. A rule fixed beforehand was applied by the program, which released a single word. The verdict was \emph{go}: in at least one of the two streams the rules took part in the decisions, and an effect of staleness as large as 0.03 MCC was not excluded. This is not evidence of an effect. If results vary from seed to seed with an SD of 0.06, the check says \emph{go} in 45\% of cases without one. The values stay sealed until the runs of the study have been verified, and nobody has read them.
+After the freeze, a check on real traffic asked whether the main study could find anything to explain. Two spare streams of CIC-IDS2017, which share no row with SC1--SC4, were run with 40 seeds each, for arms \arm{N} and \arm{F} only. A rule fixed beforehand was applied by the program, which released a single word. The verdict was \emph{go}: in at least one of the two streams the rules took part in the decisions, and an effect of staleness as large as 0.03 MCC was not excluded. This is not evidence of an effect. If results vary from seed to seed with an SD of 0.06, the check says \emph{go} in 45\% of cases without one. The values were released on 26 December 2026, together with the results of the study.
 
 \subsection{Cost}
 
-The core run of one seed, with the recording, 21 arms and the factors that share the recording, takes about three minutes on one processor core of a laptop (measured on synthetic traffic of full size). The transformer takes 7 to 14 minutes on its graphics card (NVIDIA RTX 3050). The complete study comprises 1,010 runs with 40 seeds per scenario and 1,570 with 120, or about 26 to 57 processor hours and 15 hours on the graphics card. Replaying arms on a recording is what keeps a design with 21 arms affordable.
+The core run of one seed, with the recording, 21 arms and the factors that share the recording, took 0.7 to 2.9 minutes on one processor core of a laptop: averages per scenario over 40 seeds, of which ten carry all these factors. The study comprised 1,010 runs, with 40 seeds for the core of each scenario and 5 to 40 elsewhere: 80 for the feasibility check, three at a time; then, one after another, 860 for the main part in just under 11 hours, and 70 with the transformer on the laptop's graphics card (NVIDIA RTX 3050) in 16.2 hours. One of the last was cut off and repeated with the same seed. The 16.2 hours include three pauses of 12 minutes in total for cooling, and the fast mode of the processor was off for almost all of these runs. The times of the two detectors are therefore not comparable. Because arms are replayed on a recording, the detector is trained once for 21 arms.
 
 \section{Integrity and reporting}\label{sec:reporting}
 
-\textbf{Order of events.} Question, design and code were fixed in that order, and each was committed to the public repository before the next step used it (\cref{tab:record}). The design followed the logic of preregistration~\citep{nosek2018}. It was amended four times before the code was frozen, each time with a dated reason, and before any detector of this study had been trained on real data. Later datasets and streams were chosen with knowledge of row counts and feature distributions, but of no outcome.
+\textbf{Order of events.} The question was public on 19 December 2026, the first complete design on 22 December, and the frozen program on 25 December (\cref{tab:record}). Question and design were amended until the end of 24 December (UTC), the last time while the program was being written, each time with a dated reason and always before a detector of this study was trained on real traffic. The design follows the logic of preregistration~\citep{nosek2018}, but no registry was used: the evidence is the time at which GitHub received each commit. On 26 December, after the results had been opened, a dated note corrected what these documents had said about the earlier project; it changed no question and no design. Later datasets and streams were chosen with knowledge of row counts and feature distributions, but of no outcome of this study.
 
-\textbf{Sealing.} Outcomes are written in sealed files. They are opened by the analysis program only after a verification of all runs has passed. No failed seed is replaced or drawn again. An error found later is corrected in the open; if it touches the part of the program that makes the runs, all runs are repeated.
+\textbf{Sealing.} Outcomes were written to compressed files with recorded fingerprints. They were not encrypted, so the seal guards against accident, not against intent. Before the verification of all runs had passed, only the program read them, for the feasibility check, the number of seeds and the verification. That no person and no assistant looked at them is our statement; it cannot be proved. No failed seed is replaced or drawn again. An error found later is corrected in the open; if it touches the part of the program that makes the runs, all runs are repeated.
 
-\textbf{Earlier work.} An earlier implementation by the same author, under another design, was archived before the present design was frozen. It had produced results on CIC-IDS2017, which were known when this design was made. Nothing from it is used here: no code and no result, neither as a pilot nor as a planning value.
+\textbf{Earlier work.} An earlier project of the same author, under another design, had produced results: five seeds on one stream built from CIC-IDS2017 in which HTTPS appears suddenly, as in SC1, repeated under other weights, label delays, drift monitors and gates. They were known when this design was made, and the first drafts of the protocol (18 and 19 December 2026) used them as a pilot. The first drafts also took three expectations from there: frozen rules cost detection, withdrawing rules recovers most of the cost, and a drift signal has no advantage over a schedule. The second was dropped on 19 December, with reference to the literature, which leans the other way; the version note did not say so. H2 was two-sided before and after. The first and the third stayed, and have support in the literature as well. The idea of dividing a gain among operations by Shapley values had been used there too. What else came from there: H1 subtracts the difference before the change, because rules had cost detection there before any change; the number of seeds is set by a blinded rule, because five runs gave too uncertain a picture of the spread; the drafts set the margin of 0.03 beside the effects seen there; a schedule with exactly as many steps as the signal was dropped, because the signal had always used its whole cap there; the kinds of change in SC2 to SC4 had been planned there as replications, which were never run; and the settings listed in \cref{sec:design} were taken over. That equal weight and a threshold above one half give a fully confident benign rule the last word had also been noted there. SC1 is exploratory because it repeats the situation in which the hypotheses arose. No code, run or number of the earlier project enters the results of this study. Its files and the old drafts are public on the branch \texttt{archive}. That branch was created on 19 December 2026, minutes before the main branch was overwritten with the fresh start.
 
-\textbf{What will be reported.} The report of the main experiment will contain all seven scenarios, all hypotheses, all arms and all factors, whatever they show, with every failed run and with the sentences of the claim map. Unfavourable results will stand beside favourable ones. If a study appears that meets one of the conditions of \cref{sec:gap}, the affected question will be reassessed in public.
+\textbf{What will be reported.} All results are public in the repository since 26 December 2026. The report of the main experiment will contain all seven scenarios, all hypotheses, all arms and all factors, whatever they show, with every failed run and with the sentences of the claim map. Unfavourable results will stand beside favourable ones. If a study appears that meets one of the conditions of \cref{sec:gap}, the affected question will be reassessed in public.
 
 \section{Limits}\label{sec:limits}
 
-\textbf{Data.} In six of the seven scenarios the order of the rows is constructed. SC1--SC4 rest on one stream each, because CIC-IDS2017 holds too few rows for more. All attacks were staged by the makers of the datasets, with few tools. We found no public dataset that joins natural traffic, trustworthy labels and a large, lasting change; the natural stream here is a calm one and tests mainly whether maintenance does harm. \textbf{Setting.} Flow-level and binary; complete labels after a fixed delay; drift that is not adversarial; conjunctive rules; transparency understood as coverage. No scenario returns to an earlier state, so a small effect of reactivation would say nothing about recurring drift. \textbf{Inference.} Seeds describe the variation of training on a given stream, not of environments. \textbf{Review.} Design and code have not been reviewed by an independent person. They are public so that they can be.
+\textbf{Data.} In six of the seven scenarios the order of the rows is constructed. SC1--SC4 rest on one stream each, because CIC-IDS2017 holds too few rows for more. All attacks were staged by the makers of the datasets. We found no public dataset that joins recorded traffic in its own order, trustworthy labels and a large, lasting change; the recorded stream here is a sample in which the benign traffic changes little. The settings are not independent of CIC-IDS2017 (\cref{sec:reporting}). \textbf{Setting.} Flow-level and binary; complete labels after a fixed delay; drift that is not adversarial; conjunctive rules; transparency understood as coverage. No scenario returns to an earlier state, so a small effect of reactivation would say nothing about recurring drift. \textbf{Inference.} Seeds describe the variation of training on a given stream, not of environments. \textbf{Review.} Design, program and text have not been reviewed by an independent person. They are public so that they can be.
 
 \section{The design space}\label{sec:space}
 
@@ -507,7 +518,7 @@ The design above is one path through a larger space. We set out that space here,
 
 \begin{table}[t]
 \centering\small
-\caption{The design space of rule-layer maintenance. The right column describes extensions of the same instrument. They are specified here and not yet carried out.}\label{tab:space}
+\caption{The design space of rule-layer maintenance. The right column describes extensions of the same instrument. They are sketched here and have not been carried out.}\label{tab:space}
 \begin{tabularx}{\linewidth}{@{}P{20mm}P{49mm}L@{}}
 \toprule
 Axis & Covered by the frozen design & Extensions of the same instrument\\
@@ -518,7 +529,7 @@ How much authority & $\lambda=0.5$, 0.7, 0.9 with one threshold & Authority per 
 Whose rules & Distilled from the detector; induced from labels & Expert and signature rules; rules from threat intelligence; rules written by language models; fuzzy, temporal and relational rules\\
 Which labels & Complete, after 0, 5,000 or 10,000 rows & Labels for alerts only; noisy or missing labels; random delays; labelling chosen by the maintenance policy\\
 Which detector & Perceptron; tabular transformer & Any detector whose run can be recorded: tree ensembles, sequence and graph models, anomaly detectors, federated detectors\\
-Which drift & Sudden and gradual change of benign traffic; change within a family; new family; natural traffic & Changing prevalence; recurring and seasonal drift; adversaries who age, evade or poison the rules or the maintenance loop itself\\
+Which drift & Sudden and gradual change of benign traffic; change within a family; new family; recorded traffic in its own order & Changing prevalence; recurring and seasonal drift; adversaries who age, evade or poison the rules or the maintenance loop itself\\
 Feedback & None: rules cannot influence the detector & A closed loop in which valid but unfaithful rules teach the detector, compared with the open loop on the same stream\\
 Which task & Binary, flow-level & Several attack classes; alert triage; other fields with late labels and accountable rules, such as fraud, malware, spam and clinical alerts\\
 Transparency & Coverage, MCSC, churn, compatibility, consistency over time & Work saved for analysts; stability of single explanations; audit trails of who removed which rule, when and on what evidence\\
@@ -530,17 +541,24 @@ Transparency & Coverage, MCSC, churn, compatibility, consistency over time & Wor
 
 \begin{table}[t]
 \centering\small
-\caption{The dated public record. All items are in the repository \url{\repo}.}\label{tab:record}
-\begin{tabularx}{\linewidth}{@{}LP{31mm}P{60mm}@{}}
+\caption{The dated public record. All items are in the repository \url{\repo}. Times are UTC and, except the opening of the results, those at which GitHub received the commit (its public activity record).}\label{tab:record}
+\begin{tabularx}{\linewidth}{@{}LP{36mm}P{62mm}@{}}
 \toprule
-Item & Date & Tag or commit, and SHA-256\\
+Item & Date (2026) & Tag or commit, and SHA-256\\
 \midrule
-Research question and gap & 19 December 2026 & commit \texttt{aeeecee}\\
-Design, version 1.0 & 22 December 2026 & tag \texttt{design-v1.0}\\
-Design, version 1.4 (in force) & 25 December 2026 & tag \texttt{design-v1.4}; protocol:\newline\hash{a53358e41b4a06d4a6548b331c5ce42d}{c6113acaf0bf02a53cca37d3a5331b43}\\
-Program, list of streams, libraries & 25 December 2026 & tag \texttt{code-v1.0}:\newline\hash{a97cae33a2a64f3cf979976692fbc654}{8262b6dd0511007f042bd2a41d66ce30}\\
-Computing plan, before the feasibility check & 25 December 2026, 04:40 UTC & commit \texttt{c72322b}\\
-Verdict of the feasibility check & 25 December 2026, 04:49 UTC & commit \texttt{1386c06}; sealed files:\newline\hash{c1ad17575c5030a9f1fd4e31e87ca87e}{904084c18e49848b25e7aa65f98cc6a6}\\
+Earlier project and its history & 5 October to 19 December 2026 & branch \texttt{archive}\\
+Research question and gap & 19 December, 03:16 & commit \texttt{aeeecee}\\
+Rules for choosing SC5; choice & 22 December, 15:10; 15:46 & commits \texttt{6660867}, \texttt{c3182b6}\\
+Design, version 1.0 & 22 December, 15:58 & commit \texttt{84ea8dd}, tag \texttt{design-v1.0}\\
+Design, versions 1.1 to 1.3 & 22 December, 18:51; 23 December, 23:01; 23:49 & commits \texttt{cfd0826}, \texttt{7bee4e5}, \texttt{9a9fe5e}\\
+Design, version 1.4 (in force) & 24 December, 22:09 & commit \texttt{193e046}, tag \texttt{design-v1.4}; protocol:\newline\hash{a53358e41b4a06d4a6548b331c5ce42d}{c6113acaf0bf02a53cca37d3a5331b43}\\
+Program, list of streams, libraries & 25 December, 01:55 & commit \texttt{0704a62}, tag \texttt{code-v1.0}:\newline\hash{a97cae33a2a64f3cf979976692fbc654}{8262b6dd0511007f042bd2a41d66ce30}\\
+Computing plan, before the feasibility check & 25 December, 04:40 & commit \texttt{c72322b}\\
+Verdict of the feasibility check & 25 December, 04:50 & commit \texttt{1386c06}; sealed files:\newline\hash{c1ad17575c5030a9f1fd4e31e87ca87e}{904084c18e49848b25e7aa65f98cc6a6}\\
+Version 1 of this paper & 25 December, 05:22 & commit \texttt{9d710d7}, tag \texttt{preprint-v1}\\
+Start of the main runs & 25 December, 05:34 & commit \texttt{c17a64c}\\
+All runs ended and verified & 26 December, 09:14 & commit \texttt{db0ed71}\\
+Results opened; public & 26 December, 10:54; 10:58 & commits \texttt{90c8182} (fingerprints), \texttt{f5b755b}\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -549,11 +567,11 @@ This paper and the record in \cref{tab:record} document the problem formulation,
 
 \section{Conclusion}
 
-A rule layer that shares decisions with an adapting detector is only as good as its upkeep, and what that upkeep is worth has not been measured under control. We have turned the question into a defined problem, with constructs for two kinds of staleness, properties that hold before any experiment, a design that isolates the rules from the detector, streams that can be rebuilt bit for bit, and claims that are fixed for every outcome. The instrument is complete, verified and public, and the main experiment runs on it as it stands.
+We found no controlled measurement of what it costs to leave the rules beside an adapting detector as they are, nor of what their upkeep is worth. We have turned the question into a defined problem, with constructs for two kinds of staleness, properties that hold before any experiment, a design that isolates the rules from the detector, streams that can be rebuilt from public files, and sentences that were fixed for the patterns of results in advance. The instrument is public and was frozen before the main experiment ran on it. The outcomes follow in a separate report.
 
 \section*{Statements}
 
-\textbf{Use of AI.} The literature searches, the review of the design, the program and the text of this paper were produced with an AI assistant (Claude, Anthropic) under the direction of the author. The citations were checked against their sources by the assistant, not by a second person. The author is responsible for the content.
+\textbf{Use of AI.} The literature searches, the design, the program, the analysis, the text of this paper and the reviews of all of them were made with an AI assistant (Claude, Anthropic) under the direction of the author. The decision log in the repository names who took each decision; many were taken by the assistant on the author's delegation. The citations were checked by the assistant, not by a second person. Every cited work was compared with its public record. The sentences on other works in \cref{sec:intro,sec:related} were compared with the full text where it could be opened, and otherwise with the abstract or with reading notes made earlier. The numbers quoted from \citet{qi2026} and \citet{manimekalai2025} rest on such notes, because the full texts could not be opened again. The author is responsible for the content.
 
 \textbf{Data and code.} \url{\repo}. The study uses published datasets only.
 

@@ -2,13 +2,14 @@
 
 A study of a network intrusion detector in which a validated rule layer shares decisions with an adaptive neural detector. It asks how those rules go stale as traffic changes, and what maintaining them is worth.
 
-**The paper:** [preprint, version 1, 25 December 2026 (PDF)](preprint/rule-layer-maintenance-preprint.pdf). It sets out the problem, the design, the benchmark and the verified implementation. [How to cite it](preprint/README.md).
+**The paper:** [preprint, version 2, 26 December 2026 (PDF)](preprint/rule-layer-maintenance-preprint.pdf). It sets out the problem, the design, the benchmark and the tested program. It gives no results; those are in [`results/`](results/README.md) and in Chapter 6 of the thesis. [How to cite it, and what version 2 corrects](preprint/README.md).
 
 **Where the project stands:** [`docs/status.md`](docs/status.md).
 
 | Document | What it is |
 |---|---|
 | [`docs/status.md`](docs/status.md) | Stages and steps: what is done, what is not |
+| [`docs/evidence.md`](docs/evidence.md) | What may be claimed, and on what evidence: every claim with its proof and its limits |
 | [`docs/map.md`](docs/map.md) | Where everything is, what to read for which task, and known traps |
 | [`preprint/`](preprint/README.md) | The preprint: PDF, citation and source |
 | [`thesis/`](thesis/00-front-matter.md) | The thesis, written stage by stage alongside the work. Chapter 2 is the literature review behind the gap, Chapter 6 the results |
@@ -34,4 +35,4 @@ python -m venv .venv
 
 Both are ignored by this repository.
 
-**Earlier work** (October–December 2026, under an earlier design) is archived on the `archive` branch and is not used.
+**Earlier work** (October–December 2026, under an earlier design) is archived on the `archive` branch. No code, run or number of it enters the results of this study. It did shape the design; [§4.13.3 of the thesis](thesis/04-proposed-solution.md) says how.

@@ -50,7 +50,7 @@ It has also shown that production signature rules decay in *activity*. But no st
 - a budget-matched periodic maintenance schedule;
 - counterfactual knockouts of each maintenance operation.
 
-No study was found that measures rule **validity and fidelity** over time while doing so. Without that evidence, a security team cannot tell whether to freeze, schedule or trigger rule maintenance, which maintenance actions matter, or whether to let rules share authority at all.
+No study was found that measures rule **validity and fidelity** over time while doing so. Published evidence therefore gives a security team little to go by when it decides whether to freeze, schedule or trigger rule maintenance, which maintenance actions matter, or whether to let rules share authority at all.
 
 Figure 3.2 links each comparator to the decision it informs. No decision rests on one comparator alone.
 
@@ -74,7 +74,7 @@ Every noun and verb in the problem sentence is used in one sense only. Table 3.1
 
 | Term | Means here | Does **not** mean here |
 |---|---|---|
-| Rule layer | The set of active, human-readable rules that take part in decisions at a given time | A post-hoc explanation; a signature engine running separately |
+| Rule layer | The set of active, human-readable rules that take part in decisions at a given time. "Human-readable" describes their form (IF–THEN, at most four conditions), not a tested effect on people | A post-hoc explanation; a signature engine running separately |
 | Validated | Every rule passed an acceptance gate on evidence that did not generate it | Approved by an analyst; formally verified |
 | Symbolic | Explicit IF–THEN conjunctions of at most four threshold conditions on flow features | Any other knowledge representation (logic programs, ontologies, fuzzy rules) |
 | Shares decision authority | On resolved-covered rows (§3.5.4), the score that is thresholded is a weighted sum of the neural and the symbolic score | Explains the decision; overrides it; votes; is consulted by an analyst |
@@ -141,7 +141,7 @@ The gap statement concedes ten components to prior work: nine in its first sente
 | K4 | Distillation of neural intrusion detectors into decision-tree or signature rules | QuickSign (Guo et al., 2026); MEID (Fan et al., 2026) | That extracting rules from a neural NIDS is new |
 | K5 | Validated, versioned and rollback-capable rule lifecycles | RuleGuild (Anser, Ekstedt & Johnson, 2026); Adaptive In-Network Random Forests (Zaganjori et al., EuroP4 '26); patent CN122496333B | That a validated, versioned rule lifecycle is new |
 | K6 | Drift- or alarm-triggered regeneration of rule tables, including in programmable data planes | Xavier et al. (2024); COML-IDS (Golchin et al., 2024); Saqib, Elbiaze & Glitho (2025); LUCID (Lee et al., 2026); EuroP4 '26 | That drift-gated rule replacement is new |
-| K7 | The decay, low productivity and rare purging of signature and filter rules in production | Vermeer, van Eeten & Gañán (2022); Katz & Livshits (2018); Long & Evans (2026); Dhananjeyan & Kumaran (2026); Asad, Adhikari & Gashi (2024) | That rules decay is a new observation |
+| K7 | The decay, low productivity and rare purging of signature and filter rules in production | In production: Vermeer, van Eeten & Gañán (2022). Related: Katz & Livshits (2018; decay assumed in a simulation), Long & Evans (2026) and Dhananjeyan & Kumaran (2026; edits in public repositories), Asad, Adhikari & Gashi (2024; rule sets compared on labelled captures) | That rules decay is a new observation |
 | K8 | Static hybrid models in which an interpretable rule layer covers part of the input and defers the rest to a black-box model | Wang & Lin (2021); Frost et al. (2024) | That a coverage-based transparency measure or a hybrid rule/black-box model is new |
 | K9 | For model retraining, comparisons of drift-triggered and scheduled updating under delayed labels | Simonetto et al. (2025); Sadeghian et al. (2026); Ceschin et al. (2024; with against without a drift detector, no scheduled arm); Dasari (2026); Yang & Mathioudakis (2026, no label delay) | That comparing triggers and schedules is new |
 | K10 | Governed forgetting of symbolic authority in neurosymbolic systems, proposed conceptually; removal or down-weighting of rules by age or poor performance, in built intrusion detectors | Shahzad (2026) for the concept; Li et al. (2022), Shanthini et al. (2026), Manimekalai & Lavanya (2025), Mittal (2024) and Muruganandham et al. (2026) for built detectors (§2.11.2.3) | That the *idea* of governing symbolic authority over time is new, or that removing rules in an intrusion detector is new |
@@ -531,11 +531,11 @@ flowchart LR
 
 Some statements about the hybrid need no experiment, because they follow from the definitions. It is important to know which, so that none of them is later reported as a finding. Two idealising conditions are used:
 - **(i) Common threshold:** $`\tau_\lambda = \tau_N = \tau`$.
-- **(ii) Score on the rule's side:** a resolved attack rule gives $`p_R(x) \ge \tau`$, and a resolved benign rule gives $`p_R(x) < \tau`$.
+- **(ii) Score on the rule's side:** a resolved attack rule gives $`p_R(x) \ge \tau`$, and a resolved benign rule gives $`p_R(x) \le \tau`$. (Both are equal to $`\tau`$ only for a rule with a confidence of 0.5 or less.)
 
 The design is built so that both conditions hold (protocol 1.4); consequence 3 and the note after it say why that was necessary.
 
-**Property 1 (agreement changes nothing).** Under (i) and (ii), if the class of the covering rules equals the neural decision, then the hybrid decision equals the neural decision. *Reason:* both scores lie on the same side of $`\tau`$, and so does any weighted average of them.
+**Property 1 (agreement changes nothing).** Under (i) and (ii), if the class of the covering rules equals the neural decision, then the hybrid decision equals the neural decision. *Reason:* both scores lie on the same side of $`\tau`$, and so does any weighted average of them that gives the detector some weight ($`\lambda > 0`$).
 
 **Property 2 (only disagreement can change a decision).** Under (i) and (ii), the hybrid differs from the neural detector only on covered rows where rule and detector disagree, and there only if the rule is strong enough. For an attack decision overruled by a benign rule, the condition is, for $`\lambda < 1`$,
 
@@ -634,7 +634,7 @@ where $`n`$ is the number of its covered rows and the accuracies are measured on
 |---|---|---|
 | Valid and faithful | On about one covered row in ten at most | Small in either direction: the rule mainly supplies an account, not a correction |
 | Valid but unfaithful | Often | **Can help**, if the detector is less accurate on these rows. Can still harm, if the detector is better still |
-| Faithful but invalid | On about one covered row in ten at most | Usually small in either direction. But a benign rule is invalid below 98% correct, so rule and detector can also be right together on 97% of the rows, and the few disagreements can hold a whole attack family. In SC4 this state did the greatest harm of the study (§7.2.3) |
+| Faithful but invalid | On about one covered row in ten at most | Usually small in either direction. But a benign rule is invalid below 98% correct, so rule and detector can also be right together on 97% of the rows, and the few disagreements can hold a whole attack family. In SC4 this state did the greatest harm in the main scenarios (§7.2.3) |
 | Invalid and unfaithful | Often | **Can harm**, if the detector is more accurate on these rows. Can still help, if the detector is worse still |
 
 **Table 3.16 — Why the state alone does not decide the sign (invented numbers; 1,000 covered rows; every disagreement changes the decision)**
@@ -817,7 +817,7 @@ flowchart LR
 - label latency;
 - detector capacity.
 
-*Why the sign is open.* In spam filtering, frozen expert rules fused with an adaptive learner helped (Cormack & Lynam, 2007). With rules *distilled from* the detector, the rules may add little the detector does not already know, except where they are valid but unfaithful.
+*Why the sign is open.* In spam filtering, frozen hand-written rules fused with an adaptive learner helped (Cormack & Lynam, 2007; one mailbox). With rules *distilled from* the detector, the rules may add little the detector does not already know, except where they are valid but unfaithful.
 
 **Figure 3.17 — What each moderator is expected to change, in terms of help (B) and harm (H) (hypotheses, not findings)**
 
@@ -833,7 +833,7 @@ flowchart LR
 
 ## 3.7 What counts as an answer
 
-Each sub-problem has an answer whatever the data show. Table 3.21 lists the possible outcomes and the statement each licenses. The full outcome-to-claim map is in §4.12.8; it has been binding since the design was frozen on 22 December 2026, and was last amended on 25 December 2026, before any outcome was seen.
+Each sub-problem has an answer whatever the data show. Table 3.21 lists the possible outcomes and the statement each licenses. The full outcome-to-claim map is in §4.12.8; it has been binding since the design was frozen on 22 December 2026, and was last amended on 25 December 2026, before any outcome of this study was seen.
 
 **Table 3.21 — Outcomes and what they license**
 
@@ -877,7 +877,7 @@ flowchart TD
 | "Withdrawal has the largest Shapley value, so it dominates" | The full claim rule must hold, including a shown recovery |
 | "Coverage fell, so the system became less understandable" | Coverage is not comprehension |
 | "Rules helped on rows where they were right and the detector was wrong" | True by definition (§3.5.8) |
-| "It worked on six built scenarios, so it generalises" | The six come from two datasets by the same makers; only SC5 is natural traffic from another environment |
+| "It worked on six built scenarios, so it generalises" | The six come from two datasets by the same makers; only SC5 is recorded traffic from another environment, with staged attacks |
 
 **Note on the branch "recovery not shown".** Earlier drafts of the map did not name this case. Writing this chapter exposed the gap, and the protocol closes it with patterns D and E and a hypothesis, HR, that tests recovery directly.
 
@@ -885,20 +885,20 @@ flowchart TD
 
 ## 3.8 Why the problem cannot be answered by simpler means
 
-Several simpler designs suggest themselves. Each fails because of a specific confound. Table 3.23 lists them.
+Several simpler designs suggest themselves. Each fails because of a specific confound. Table 3.23 lists them. Not all are removed: the amount of maintenance is only capped, and the before/after comparison rests on an assumption (§3.6).
 
-**Table 3.23 — Confounds and how the design removes them**
+**Table 3.23 — Confounds, and how the design removes or limits them**
 
-| Simpler design | Confound | How the design removes it |
+| Simpler design | Confound | What the design does about it |
 |---|---|---|
-| Compare a hybrid with maintained rules to a hybrid with frozen rules, each with its own training run | The neural detectors differ between runs, so differences cannot be attributed to the rules | One **shared neural trajectory** per seed, fixed before any rule-layer arm runs (Phase A / Phase B) |
+| Compare a hybrid with maintained rules to a hybrid with frozen rules, each with its own training run | The neural detectors differ between runs. A single pair of runs cannot separate their effect from that of the rules, and many pairs would be needed | One **shared neural trajectory** per seed, fixed before any rule-layer arm runs (Phase A / Phase B) |
 | Retrain the neural model and regenerate the rules together | Rule effects and model effects are confounded | The neural trajectory is computed **without** any rule layer and read-only thereafter |
 | Compare drift-triggered maintenance to a schedule with no budget cap | The triggered arm may simply do more maintenance | Same **cap** on opportunities and same **evidence rule** in both arms; realised counts reported. The cap limits the amount of maintenance and does not make it equal: the schedule used more of it (§6.11.6) |
 | Measure staleness only as firing rates | Rules that fire often can be wrong; rules that rarely fire can be right | Per-rule **validity** (matured labels) and **fidelity** (current detector) |
 | Remove one operator at a time | Interactions are ignored; no common baseline | All **16 coalitions**, with the empty set equal to frozen rules |
-| Evaluate post-drift MCC only | Mixes the cost of fusion with the cost of staleness | **Difference-in-differences** |
+| Evaluate post-drift MCC only | Mixes the cost of fusion with the cost of staleness | **Difference-in-differences**, which assumes that fusing fresh rules would cost the same after the change as before it |
 | Use windows or rules as replicates | Not independent; inflates confidence | **Seed** as the inferential unit; the stream, where several streams repeat a design |
-| Report whichever framing the results favour | Interpretation after the fact | Pre-registered **outcome-to-claim map** |
+| Report whichever framing the results favour | Interpretation after the fact | **Outcome-to-claim map** fixed in advance |
 | Let the detector or scheduler see the drift boundary | Information leakage | The boundary is **evaluator-only** |
 
 **Figure 3.19 — The causal structure the design must respect**
@@ -1022,5 +1022,5 @@ The search is re-run between mid-January and mid-February 2027, and again before
 | Where harm can arise | Only on covered rows where rule and detector disagree and the rule is wrong (§3.5.8, under its two conditions) |
 | Gap | No controlled empirical evidence on five questions (RQ1–RQ5) on a shared adaptive trajectory against neural-only, frozen-rule and budget-matched periodic comparators, plus operator knockouts |
 | Not claimed | Any novelty of mechanism; anything about human comprehension; robustness to attack |
-| Answer form | Paired, seed-level estimands with tests, margins, multiplicity control and an outcome-to-claim map, all fixed in the frozen protocol before any outcome |
+| Answer form | Paired, seed-level estimands with tests, margins, multiplicity control and an outcome-to-claim map, all fixed in the frozen protocol before any outcome of this study |
 | Boundaries | Assumptions A1–A7; kill conditions (a)–(e); unread items in Table 3.26 |

@@ -30,7 +30,7 @@ def streams():
     fig, axs = plt.subplots(1, 2, figsize=(6.5, 3.4), sharey=True)
     for i, n in zip(y, order):
         a = A[n]
-        if a["designed"] is None: axs[0].text(.02, i, "natural order: no designed change", va="center", color=MUTED); continue
+        if a["designed"] is None: axs[0].text(.02, i, "recorded order: no designed change", va="center", color=MUTED); continue
         axs[0].plot([a["unchanged"], a["designed"]], [i, i], color=PALE, lw=2, zorder=1)
         for k, c, t in (("unchanged", ORANGE, "unchanged traffic, largest over features"), ("designed", BLUE, "designed change, median over features")):
             axs[0].scatter(a[k], i, s=26, color=c, zorder=3, label=t if n == "SC1" else None)

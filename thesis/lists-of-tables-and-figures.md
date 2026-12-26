@@ -29,7 +29,7 @@
 | [1.19](01-introduction.md) | Claims this thesis will not make (binding) |
 | [1.20](01-introduction.md) | Ways to be misled, and the guard adopted |
 | [1.21](01-introduction.md) | Who benefits from the answers, and how |
-| [1.22](01-introduction.md) | What each outcome would suggest in practice (written before any result existed; §8.2 says what was found) |
+| [1.22](01-introduction.md) | What each outcome would suggest in practice (written before any result of this study existed; §8.2 says what was found) |
 | [1.23](01-introduction.md) | Chapters, their content and their status |
 | [1.24](01-introduction.md) | Reading routes |
 | [2.1](02-literature-review/2.00-introduction.md) | What each section answers, and who can skip it |
@@ -183,7 +183,7 @@
 | [3.20](03-problem-statement.md) | How the signs of the two areas, each taken against frozen rules, are read (by definition; not results) |
 | [3.21](03-problem-statement.md) | Outcomes and what they license |
 | [3.22](03-problem-statement.md) | Answers that would not count as answers |
-| [3.23](03-problem-statement.md) | Confounds and how the design removes them |
+| [3.23](03-problem-statement.md) | Confounds, and how the design removes or limits them |
 | [3.24](03-problem-statement.md) | Assumptions on which every finding depends |
 | [3.25](03-problem-statement.md) | The nearest works to conditions (d) and (e), as described in this section |
 | [3.26](03-problem-statement.md) | Unread items that could narrow one research question |
@@ -267,7 +267,7 @@
 | [4.77](04-proposed-solution.md) | Flaws found in drafts v0.8 and v0.9 that could have spoiled the study |
 | [4.78](04-proposed-solution.md) | The frozen design and its amendments |
 | [4.79](04-proposed-solution.md) | Traceability matrix |
-| [4.80](04-proposed-solution.md) | Threats identified before any outcome was seen (revisited in §7.10) |
+| [4.80](04-proposed-solution.md) | Threats identified before any outcome of this study was seen (revisited in §7.10) |
 | [4.81](04-proposed-solution.md) | Data, ethics and reproducibility commitments |
 | [4.82](04-proposed-solution.md) | The methodology on one page: what is fixed here, and what other stages add |
 | [5.1](05-implementation.md) | The three questions of this chapter |
@@ -614,5 +614,5 @@
 | [7.4](07-discussion.md) | What stale rules cost, and what the coverage shows, by the weight of the detector (after the change; 40 seeds; left with 95% intervals) |
 | [7.5](07-discussion.md) | Questions to ask about a hybrid detector before trusting its rules |
 | [7.6](07-discussion.md) | The threats that remain, by what they limit (author's judgement) |
-| [8.1](08-conclusion.md) | The conclusion as a chain of questions |
+| [8.1](08-conclusion.md) | An explanation to be tested, as a chain of questions (exploratory) |
 | [8.2](08-conclusion.md) | How the open questions build on this thesis |

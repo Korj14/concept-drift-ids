@@ -24,7 +24,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 4. Compute planning and early check | A compute budget from synthetic timing; then a go or no-go from the early check (protocol §10.1) | **Complete**, 25 December 2026; verdict *go* |
 | 5. Experiments | All runs recorded | **Complete**, 26 December 2026; 1,010 runs, none failed, outcomes sealed |
 | 6. Verification | Integrity and completeness checked before outcomes are read | **Complete**, 26 December 2026; passed without a fault |
-| 7. Analysis and write-up | Results and manuscript | Not started |
+| 7. Analysis and write-up | Results and manuscript | **In progress** since 26 December 2026 |
 
 ## Stage 1: Research definition — complete
 
@@ -123,7 +123,18 @@ One run at a time: first the processor part, then the graphics part (decision lo
 
 **What "passed" does not mean:** it does not show that the program is free of errors, and it says nothing about the results.
 
-## Stage 7 — not started
+## Stage 7: Analysis and write-up — in progress
+
+| Step | State | Proof |
+|---|---|---|
+| 7.1 Checks before the opening; script for an independent recomputation written and tested; display of the results fixed | **Done**, 26 December 2026, before the opening | Decision log, "Stage 7: how the results will be checked and shown" |
+| 7.2 Results opened, once, with the frozen program | Not started | |
+| 7.3 Output secured before it is interpreted | Not started | |
+| 7.4 Numbers recomputed and checked for signs of a fault; evidence published | Not started | |
+| 7.5 Owner told the result | Not started | |
+| 7.6 Results in the thesis (Chapter 6) | Not started | |
+| 7.7 Discussion, conclusion and final abstract (Chapters 7 and 8) | Not started | |
+| 7.8 Whole thesis checked against the results; form and venue of the paper proposed | Not started | |
 
 ## Earlier work (archived)
 

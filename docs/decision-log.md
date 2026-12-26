@@ -836,3 +836,54 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Proof:** `outputs/study/verification.json`, SHA-256 `65d2b4316feb138e83c56af7c8bc0dfb597c1f8b0d5f0f2b3bcef3167a02c3ee`, copied to `private/verification.json`. Fingerprint over all sealed files: `dc65bf5cfb38bba927f03f7899bc23438ef8ae7f796181c35eb302920eb02bea`. The analysis refuses to run if a record or the program has changed since.
 - **What follows:** Stage 7 opens the results, once, with the frozen program. From then on nothing in the design or the analysis can change unseen.
 - **Unchanged:** the gap, the questions, the design, the protocol and the frozen code.
+
+## 26 December 2026 — Stage 7: how the results will be checked and shown, fixed before they are opened
+
+- **Decided by:** Claude, on the owner's instruction to fix both before the opening. Nobody has seen an outcome.
+- **Checks before the opening:** all passed. The laptop is on mains power. Both repositories are clean and in step with GitHub. The program and the library list are those of the tag `code-v1.0`, and the program's fingerprint is `a97cae33…`. `outputs/study/verification.json` has the SHA-256 recorded on 26 December and says *passed*. The files `results.json` and `claims.md` do not exist yet.
+
+**The independent recomputation.** A separate script, written from the text of the protocol, imports nothing from the study's program. It works in three layers: (1) all estimates, intervals, tests, labels, patterns and syntheses from the values per seed; (2) the values per seed from the sealed files of all runs; (3) for 52 runs, everything from the raw stream: the detector's outputs from its stored weights, every decision of every arm, and all scores. The 52 runs are listed in the script, so they cannot be picked by what they show. The script is `private/tools/recompute_results.py`, SHA-256 `a1998fdec741ed818ecf26cb6b77e8d7f2a6fd1f9e37943abc1bc6ec8210b81f`; any later change to it is logged.
+
+*A difference beyond its limit counts as an error:*
+
+| Quantity | Limit |
+|---|---|
+| Estimates, standard errors, interval ends; values per seed; scores | 0.000000001 |
+| Pooled values of the synthesis (both sides search numerically) | 0.000001 |
+| p-values | 1 part in a million, or both below 1e-12 |
+| p-values of the sign-flip check (drawn at random on both sides) | five standard errors, plus 0.00002 |
+| Raw outputs of the detector, recomputed from its weights | 0.001; a decision may differ only within 0.0001 of the threshold |
+| Labels, outcomes, patterns, counts | must be equal |
+
+*Test of the script, on made-up traffic only:* on unchanged data it finds nothing, in any layer. Thirteen planted faults were all found: for example two arms exchanged, one value off by a ten-millionth, a rule published 200 rows late, one row missing from the evidence, another threshold, one changed weight of the detector. In writing it, one fault turned up, and it was in the script: a standard error of the trimmed mean, not the one named in this log on 24 December. The study's program was right.
+
+**The main outputs.** They are fixed by protocol §§8.1, 8.4 and 8.7:
+1. the seven hypotheses H1, HR, H2, H3, H5, H2m and H3m in each scenario, with estimate, interval, adjusted p-value and outcome;
+2. their synthesis over SC2–SC7, with SC2–SC5 always beside it;
+3. the pattern letter of each scenario and of the synthesis, with its fixed sentence.
+
+A detector or hybrid that is worse than the adaptive random forest also stands among the main results (§8.7). Everything else is secondary and is called so.
+
+**The order of Chapter 6 from here on:**
+
+| Part | Tables | Figures |
+|---|---|---|
+| Opening and checks | What was checked, and with what result; every "not evaluable" hypothesis and value that could not be computed, with the reason | – |
+| Each scenario, SC1 to SC7, all in the same layout | (a) MCC before and after the change, MCSC and coverage of N, F, M-drift and M-per; (b) the seven hypotheses | MCC per window over the stream, for the same four arms: mean of all 40 seeds, with the range of the middle 90% |
+| All scenarios side by side | Outcome of every hypothesis in every scenario; pattern letters | One chart per hypothesis with all scenarios and both syntheses |
+| Synthesis | Every hypothesis: estimate, 95% interval, the 90% interval where the rule uses it, τ, I², prediction interval, the four conditions; the sensitivity syntheses | The sensitivity syntheses against the primary one |
+| Secondary results | PR-AUC, F1, false-positive rate, precision, recall; total cost of rule authority; Shapley values with interactions, single-group and full-context effects; states and life of rules; withdrawal lag; the other triggers; the matched-transactions check; the rebuild arm | Shapley values by group and scenario; share of valid, invalid and undecided rules over time |
+| RQ4 and RQ5 | Trade between detection and coverage, by arm; net corrected decisions by state of the rule | Detection against coverage, all arms, one panel per scenario |
+| Factor modules, second detector, thresholds chosen again | One table per factor, all scenarios | One chart for all factors |
+| Corrected data; further streams; other new attacks; rows unlike any training row | One table each | One chart of original against repeated estimates |
+| Adaptive random forest | N, F and M-drift against it | One chart |
+| Cost; early check | One table each | – |
+| What the results say, and what they don't | RQ1 to RQ5 in one table | – |
+
+**Rules for the display:**
+- All scenarios appear in every table and chart, also those without an effect or not evaluable. All charts of one kind use the same scale, so a small effect looks small.
+- Averages are over all seeds. No single seed or run is shown as an example of an effect.
+- Unfavourable and missing results stand where the plan puts them, and as large as the others.
+- Anything that the protocol does not name goes into a part of its own, is called *exploratory, after the results were seen*, and gets an entry here.
+- A chart or table may be added, joined or left out later if it cannot be read otherwise. The reason is logged.
+- **Unchanged:** the gap, the questions, the design, the protocol and the frozen code.

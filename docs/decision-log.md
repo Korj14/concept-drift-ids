@@ -1019,3 +1019,12 @@ A detector or hybrid that is worse than the adaptive random forest also stands a
 - **What cannot be proved,** and is now said as such: that nobody looked at the outcomes before the opening; that the literature searches missed nothing; that the program is free of errors.
 - **Still open:** the numbers quoted from Qi et al. (2026) and from MARTO rest on reading notes. The page of the first was out of service on 26 December. Both are to be opened again before a paper is submitted.
 - **Unchanged:** the gap wording, the questions, the design, the protocol, the frozen code, and `results.json`, `claims.md`, `exploratory.json` and `by-window.json`.
+
+## 26 December 2026 — Outdated documents removed
+
+- **Decided by:** the owner asked that documents wholly replaced by newer ones be removed, except those with historical or explanatory value. Claude chose which.
+- **Removed here:** `docs/literature-review.md`, a page that only pointed to Chapter 2 of the thesis. Older entries of this log link to it; those links no longer open. Read [Chapter 2](../thesis/02-literature-review/README.md) instead. The link in `research-gap.md` now leads there; nothing else in that document changed.
+- **Removed from the private repository:** the four gap reports of 15 December, replaced by Chapter 2, and the handoff to Stage 3, replaced by the one to Stage 7.
+- **Kept for their explanatory value:** the record of the defense panel of 18 December (the reasons for the adopted gap), the notes of every search round, `design-review.md`, this log, all tags, and the branch `archive`.
+- **To get a file back:** `git show 441a4bf:docs/literature-review.md`; for the private files, commit `ad2df21` of the private repository.
+- **Replaces:** the statement of 23 December that `docs/literature-review.md` stays as a short page.

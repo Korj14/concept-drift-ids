@@ -5,7 +5,7 @@
 **Title:** *Rule-Layer Maintenance in Hybrid Neural–Rule Network Intrusion Detection under Concept Drift*. It was set on 18 December 2026 at the owner's request. Wording rule: plain, descriptive terms only.
 
 **How it was reached:**
-- Six adversarial literature rounds, 15–18 December 2026 ([`literature-review.md`](literature-review.md)).
+- Six adversarial literature rounds, 15–18 December 2026 ([thesis, Chapter 2](../thesis/02-literature-review/README.md)).
 - An adversarial defense panel of 26 questions, covering reality, design validity, statistics, publishability and integrity, played by Claude.
 - Adjudication by the project owner.
 - An earlier wording of the gap was found to be partly occupied by prior work, and was replaced by the wording below.

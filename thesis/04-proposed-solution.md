@@ -806,7 +806,7 @@ In this example the interactions are positive and pairwise. Effects measured alo
 stateDiagram-v2
     [*] --> Candidate: generated at an opportunity<br/>(from matured-label evidence)
     Candidate --> Rejected: fails acceptance gate
-    Candidate --> Active: passes gate<br/>[G_add: new_addition / refined / merge]
+    Candidate --> Active: passes gate<br/>[G_add, as new_addition / refined / merge]
     Active --> Active: confidence refresh [G_cr]
     Active --> Demoted: first failed validation [G_wd]
     Active --> Demoted: replaced, merged, or beaten by a rule of the other class [G_add]

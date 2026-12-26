@@ -34,7 +34,7 @@
 |---|---|
 | The specification, frozen; it changes only by a dated amendment | [`study-protocol.md`](study-protocol.md), Git tag `design-v1.4` |
 | The governing gap, questions and kill conditions, with Amendments 1–11 | [`research-gap.md`](research-gap.md) |
-| The thesis: introduction, review, problem, solution, implementation, results, discussion and conclusion | [`thesis/`](../thesis/00-front-matter.md) |
+| The thesis: introduction, review, problem, solution, implementation, results, discussion and conclusion | [`thesis/`](../thesis/00-front-matter.md). All of it in one file, for reading: [`thesis.pdf`](../thesis/thesis.pdf). It is made from the chapters by a script in `private/tools/`; the chapters hold if the two differ |
 | The preprint, version 2 (Git tag `preprint-v2`; version 1 is kept under `preprint-v1`): PDF, source, charts. A published version is not edited; a change becomes the next version | [`preprint/`](../preprint/README.md); the package for arXiv and the steps to submit it are in `private/preprint/` |
 | The code (frozen, tag `code-v1.0`), its tests and the pinned versions | [`rulelayer/`](../rulelayer/), [`tests/`](../tests/), [`requirements.txt`](../requirements.txt) |
 | Counts and hashes of the scenario streams | [`rulelayer/manifest.json`](../rulelayer/manifest.json); the streams themselves are in `data/streams/` |

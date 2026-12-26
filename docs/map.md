@@ -36,6 +36,7 @@
 | The governing gap, questions and kill conditions, with Amendments 1–11 | [`research-gap.md`](research-gap.md) |
 | The thesis: introduction, review, problem, solution, implementation, results, discussion and conclusion | [`thesis/`](../thesis/00-front-matter.md). All of it in one file, for reading: [`thesis.pdf`](../thesis/thesis.pdf). It is made from the chapters by a script in `private/tools/`; the chapters hold if the two differ |
 | The preprint, version 2 (Git tag `preprint-v2`; version 1 is kept under `preprint-v1`): PDF, source, charts. A published version is not edited; a change becomes the next version | [`preprint/`](../preprint/README.md); the package for arXiv and the steps to submit it are in `private/preprint/` |
+| The condensed paper with the results, a draft for a supervisor | [`paper/`](../paper/README.md); the list of what was included and left out, and its two checks, are in `private/paper/` |
 | The code (frozen, tag `code-v1.0`), its tests and the pinned versions | [`rulelayer/`](../rulelayer/), [`tests/`](../tests/), [`requirements.txt`](../requirements.txt) |
 | Counts and hashes of the scenario streams | [`rulelayer/manifest.json`](../rulelayer/manifest.json); the streams themselves are in `data/streams/` |
 | The results: all numbers, the fixed sentences, values per window, exploratory values | [`results/`](../results/README.md). A script in `private/tools/` turns them into the tables of Chapter 6 |

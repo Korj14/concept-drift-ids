@@ -1028,3 +1028,12 @@ A detector or hybrid that is worse than the adaptive random forest also stands a
 - **Kept for their explanatory value:** the record of the defense panel of 18 December (the reasons for the adopted gap), the notes of every search round, `design-review.md`, this log, all tags, and the branch `archive`.
 - **To get a file back:** `git show 441a4bf:docs/literature-review.md`; for the private files, commit `ad2df21` of the private repository.
 - **Replaces:** the statement of 23 December that `docs/literature-review.md` stays as a short page.
+
+## 26 December 2026 — A condensed paper for a supervisor
+
+- **Decided by:** the owner asked for a condensed version, close to a journal article, for an academic supervisor to review, with every decision on inclusion and omission checked by a fresh agent and that check audited by a third. Claude made the selection.
+- **Made:** [`paper/`](../paper/README.md), ten pages of text and three of references, 43 references. No venue is chosen, and nothing is submitted.
+- **The checks:** of 73 listed decisions, the second agent kept 45, changed 26 and reversed 2, and named 11 more that the list had left out and 14 faults in the text. The third agreed with 70 of these 98 verdicts, modified 25 and overturned 3. All 45 changes of its final list were made. One error that both had missed was corrected afterwards: the Discussion set the recovery against the cost H1 instead of the deficit after the change (0.026 and 0.063). All agents are instances of the same AI assistant; this is no independent review.
+- **What the checks changed most:** the paper now says that in SC3, SC6 and SC7 no frozen rule was ever found invalid, so that these null results do not show failed rules to be harmless; that the lead of withdrawing in SC4 vanishes on corrected data; and that a later start of maintenance cost detection.
+- **Corrected in the register:** maintenance made PR-AUC slightly worse in SC5 too, not only in SC2 ([`evidence.md`](evidence.md), R12).
+- **Replaces:** in the status, "7.9 Not started".

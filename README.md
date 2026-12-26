@@ -12,6 +12,7 @@ A study of a network intrusion detector in which a validated rule layer shares d
 | [`docs/evidence.md`](docs/evidence.md) | What may be claimed, and on what evidence: every claim with its proof and its limits |
 | [`docs/map.md`](docs/map.md) | Where everything is, what to read for which task, and known traps |
 | [`preprint/`](preprint/README.md) | The preprint: PDF, citation and source |
+| [`paper/`](paper/README.md) | The condensed paper with the results: a draft for review by a supervisor, not submitted |
 | [`thesis/`](thesis/00-front-matter.md) | The thesis, written stage by stage alongside the work. Chapter 2 is the literature review behind the gap, Chapter 6 the results |
 | [`results/`](results/README.md) | The numbers of the study, as the program wrote them. The result is mixed; [`docs/status.md`](docs/status.md) says in short what it is and what limits it |
 | [`docs/research-gap.md`](docs/research-gap.md) | The research gap, research questions, claim rules and design requirements (governing) |

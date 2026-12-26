@@ -128,7 +128,7 @@ def claims():
     gain = [S[s]["secondary"]["the estimands on PR-AUC"]["HR"] for s in S]
     need(all(x["ci95"][0] <= 0 for x in gain) and gain[1]["ci95"][1] < 0, "PR-AUC, HR")
     need(all(arm(s, "F", f"staleness/occupancy_share/{g}/{k}") == 0 for s in ("SC3", "SC6", "SC7") for g in ("pre", "post") for k in ("invalid-faithful", "invalid-unfaithful")), "no invalid rule")
-    add("R12", "E", f"Judged by PR-AUC, which uses no threshold, the hybrid's deficit against the detector grew after the change in every scenario (by {f(min(x['mean'] for x in ap), 4)} to {f(max(x['mean'] for x in ap), 4)}). Maintenance improved it in none, and made it slightly worse in SC2 ({e(gain[1], 4)}).",
+    add("R12", "E", f"Judged by PR-AUC, which uses no threshold, the hybrid's deficit against the detector grew after the change in every scenario (by {f(min(x['mean'] for x in ap), 4)} to {f(max(x['mean'] for x in ap), 4)}). Maintenance improved it in none, and made it slightly worse in SC2 ({e(gain[1], 4)}) and SC5 ({e(gain[4], 4)}).",
         "It is not called a cost of staleness: it grew also in SC3, SC6 and SC7, where no frozen rule was ever found invalid. It limits R3: the gain lies in the decisions, not in the order of suspicion. It is always reported with them.", "Table 6.36")
     fo = S["SC4"]["forest"]
     need(all(S[s]["forest"]["M-drift - ARF, post"]["ci95"][1] > 0 for s in S if s != "SC4"), "forest elsewhere")

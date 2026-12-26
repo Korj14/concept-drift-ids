@@ -1,0 +1,302 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,booktabs,tabularx,array,graphicx,xcolor,enumitem,caption,lineno}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\hypersetup{pdftitle={What Do Stale Rules Cost? Rule-Layer Maintenance in Hybrid Neural-Rule Intrusion Detection under Concept Drift},pdfauthor={Mohammad Al-korj}}
+\definecolor{blue}{HTML}{257DE0}\definecolor{orange}{HTML}{F47230}\definecolor{pale}{HTML}{EEF3FA}
+\captionsetup{font=small,labelfont=bf}
+\setlist{nosep,leftmargin=1.4em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\arm}[1]{\textsf{#1}}
+\newcommand{\MCC}{\mathrm{MCC}}
+\newcommand{\ci}[2]{[#1, #2]}
+\newcommand{\cell}[2]{\begin{tabular}[c]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\newcommand{\repo}{https://github.com/Korj14/concept-drift-ids}
+\makeatletter\newcommand{\tableinput}{\@@input }\makeatother
+\linenumbers\renewcommand{\linenumberfont}{\normalfont\tiny\color{black!45}}
+\title{\bfseries What Do Stale Rules Cost?\\ Rule-Layer Maintenance in Hybrid Neural--Rule Intrusion Detection under Concept Drift}
+\author{Mohammad Al-korj}
+\date{Manuscript draft for supervisory review, 26 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Hybrid intrusion detectors let a layer of readable rules share decisions with a neural model. When traffic drifts, the model is updated; unchanged rules keep their vote. We measure what such stale rules cost, which maintenance operations recover it, and whether a drift signal times maintenance better than a schedule. We record one adaptive neural trajectory per run and replay 21 rule-layer policies on it, which thus differ only in their rules. Seven streams from three public datasets were used, six of them constructed, with 40 runs each and late labels. Hypotheses and code were public before any outcome of this study was seen. In two of six confirmatory scenarios, unchanged rules cost detection: 0.024 MCC (95\% interval 0.013 to 0.034) when a known attack changed, and 0.062 (0.045 to 0.079) when a new attack appeared; on corrected data the latter is 0.020 and rests on 5 runs. No cost was shown in the other four, nor in the pooled estimate. Maintenance recovered 0.016 and 0.059, in decisions but not in the ranking of flows, and lowered rule coverage; the detector alone stayed slightly ahead. Adding and withdrawing did most of the work, in no stable order. Signal and schedule were equivalent within $\pm0.03$ MCC wherever testable (98\% intervals within $\pm0.004$). With a rule weight of 0.1 instead of 0.5, no cost could be told from zero. An exploratory account, which does not fit every result, places the harm where an old benign rule covers the attack and the detector cannot overrule it.
+\end{abstract}
+
+\noindent\textbf{Keywords:} network intrusion detection; concept drift; neuro-symbolic systems; hybrid models; rule maintenance; delayed labels
+
+\section{Introduction}\label{sec:intro}
+
+Neural intrusion detectors are hard to inspect~\citep{rudin2019}, and the traffic they classify changes over time~\citep{andresini2021}. One answer to the first problem is a \emph{hybrid}: a small layer of rules, each a short conjunction of conditions, decides together with the neural model on the flows it covers. The usual answer to the second is to update the model as labels arrive. The two answers interfere. If the model learns and its rules do not, a rule can become wrong about the traffic, or out of step with the model it was distilled from, and it still votes.
+
+There are reasons to expect harm. Old rules tend to stay: at one managed security provider, most signature rules never raised an alert, and few were deleted~\citep{vermeer2022}. And old rules can mislead: in a table of compressed flow rules, with its own re-checking switched off, an early, wide rule kept answering for later flows and hid attacks~\citep{qi2026}. There are also reasons to doubt it. In one person's mail, with immediate feedback, frozen hand-written rules \emph{improved} an adaptive spam filter, from 1.74\% error to 1.24\%~\citep{cormack2007}. For the retraining of \emph{models}, drift triggers and schedules have each come out ahead in some settings~\citep{simonetto2025,sadeghian2026,dasari2026}. In the literature that we searched, we found no controlled comparison that settles these questions for a validated rule layer that shares decisions with an adapting detector.
+
+We call rules \emph{stale} when they are left unchanged while the traffic changes, whether or not they have become wrong. We ask five questions. \textbf{RQ1}~Do such rules become wrong, and what does it cost to leave them as they are, relative to the same detector alone? \textbf{RQ2}~Which operations recover the cost: adding and refining rules, withdrawing them, reactivating them, or refreshing their confidence? \textbf{RQ3}~Does a drift signal add value over a schedule with the same upper limit on maintenance steps? \textbf{RQ4}~What does maintenance do to rule coverage? \textbf{RQ5}~When does rule authority help rather than harm?
+
+The contribution is empirical. We do not propose a new detector, and every component we use has prior work. We offer (1)~a design that isolates the rule layer, by replaying 21 policies on one recorded neural trajectory; (2)~estimates of the cost of stale rules and of its repair on seven streams, with the unfavourable and the null results; and (3)~an account, found after the fact and marked as such, of when a stale rule does harm.
+
+\section{Related work}\label{sec:related}
+
+\textbf{Rules and neural models in intrusion detection.} \citet{young2025} let a learning agent classify flows under logical constraints that are regenerated when they lose effect. In IDSForge~\citep{fu2026}, a neural model and its rules evolve together, but the rules are the detector. DeepWeave~\citep{saad2026} couples a static rule base with an offline neural model; it gains much when labels are few, and loses with some ways of combining the two. DeepSense~\citep{firouzi2026} joins rule-like device profiles with an adaptive ensemble under a drift monitor, without an arm in which only the rules are frozen. \citet{utsha2025} update rules from threat intelligence beside a fixed network, and \citet{golchin2024} compare frozen with updated switch rules in front of a second detector that is itself fixed. That neural detectors can be distilled into rules is known~\citep{guo2026,fan2026meid}.
+
+\textbf{Rule lifecycles.} Stream learners grow, prune and recall rules~\citep{kosina2015,pratama2017}; there the rules are the model, and no separate detector exists whose decisions they could spoil. Validated and versioned lifecycles exist for signature rules~\citep{anser2026}, and drift signals regenerate rule tables in switches~\citep{lee2026lucid}. \citet{shahzad2026} proposes governed decay and withdrawal of symbolic authority, without an implementation. Whether removing old knowledge helps is contested: in an anomaly detector, removing rules that one validation contradicted lost detections that down-weighting kept, at a 1\% false-alarm rate~\citep{tandon2007}; in a continual learner for intrusion detection, forgetting helped, but less than the selection of new samples~\citep{zhang2025ssf}; and one botnet detector reports a lower F1 without rule retirement, on thin evidence~\citep{manimekalai2025}.
+
+\textbf{Trigger against schedule.} For the retraining of models, by our reading of 23 studies (counted, not weighed; listed in Section~2.9 of the accompanying thesis), the schedule or no update did at least as well in six, the trigger reached about the same quality with fewer updates in six and was better in three, five are mixed, and a learned controller did best in three. Late labels can cancel the advantage of a drift detector~\citep{ceschin2024}.
+
+\textbf{Partial interpretability.} Static hybrids let an interpretable part cover some inputs and defer the rest, and take the covered share as the measure of transparency~\citep{wang2021,frost2024}.
+
+\textbf{The gap.} We searched in seven rounds in December 2026 and read, as far as they were accessible, the closest works in full. For a hybrid flow-level intrusion detector in which a validated rule layer shares decision authority with an \emph{adaptive} neural detector, under drift with \emph{delayed} labels, we found no controlled empirical evidence on (1)~how the validity of the rules, and their fidelity to the detector, decay, and what stale rules cost; (2)~which operations recover the cost, as shown by counterfactual knockouts; (3)~whether a drift signal beats a schedule with the same cap for a rule layer, as distinct from retraining a model; (4)~how maintenance moves detection against coverage over time; and (5)~when rule authority helps; each assessed on a shared neural trajectory against a neural-only reference, a frozen-rule arm and such a schedule. We report the decay under~(1) only in summary; the thesis has it in full. This is the finding of a finite search. Scopus was not available, many works were read only as abstracts, and one relevant paper could not be read~\citep{hoids}. The search was made with an AI assistant; its record is public (see Statements).
+
+\section{Method}\label{sec:method}
+
+\subsection{The hybrid detector}
+
+Flows $(x_t,y_t)$ arrive in order, one per row of the stream; $y_t=1$ denotes an attack, and $y_t$ is released $L=5{,}000$ rows later. The detector is a multilayer perceptron (128 and 64 units) with output $p_N(x)$. It is updated when ADWIN~\citep{bifet2007} finds a rise in its error on released labels, and once more $L+10{,}000$ rows later, because right after a sudden change most released labels are older than the change.
+
+A \emph{rule} is a conjunction of at most four threshold conditions with a class and a confidence $c$, the one-sided 95\% Wilson lower bound of its precision when it was last accepted or refreshed. The initial rules are the leaves of a depth-4 decision tree fitted to the detector's decisions on the 12 features with the largest mean absolute SHAP value~\citep{lundberg2017}; only those that pass the gate described below enter. A row has a \emph{rule verdict} if at least one active rule covers it and all covering rules agree on the class; if they disagree, the layer abstains. On a row with a verdict, the most confident covering rule supplies a score $p_R$, and
+\begin{equation}\label{eq:fusion}
+s=\lambda\,p_N(x)+(1-\lambda)\,p_R(x),\qquad
+p_R=\begin{cases}\tau+(1-\tau)u&\text{attack rule}\\ \tau-\tau u&\text{benign rule}\end{cases}\qquad u=\max(0,2c-1).
+\end{equation}
+Elsewhere $s=p_N(x)$. A flow is called an attack if $s\ge\tau$. The threshold $\tau$ is the one that gives the detector alone the highest MCC on the development data of the run, and is the same for every rule policy. The main analysis uses equal weights, $\lambda=0.5$.
+
+One consequence matters later and needs no experiment. A benign rule overturns an attack decision exactly when $p_N<\tau\,(1+\tfrac{1-\lambda}{\lambda}u)$. With equal weights, a fully confident benign rule ($u=1$) therefore has a \emph{veto} whenever $\tau>0.5$: no output of the detector can overrule it. For attack rules the veto holds when $\tau\le0.5$. For a benign rule of confidence $c$ the line is $1/(2c)$; no rule in this study reached $c=1$, so close to 0.5 neither kind has a full veto.
+
+\subsection{Recording once, replaying many}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=4pt]},box/.style={draw=black!45,rounded corners=2pt,align=center,inner sep=3.5pt},arm/.style={box,minimum height=5.2mm,inner sep=2.5pt,fill=white}]
+\node[box,fill=pale,minimum width=27mm] (s) {Stream\\ flows in order,\\ labels $L$ rows late};
+\node[box,fill=pale,right=5mm of s,minimum width=34mm] (a) {\textbf{Phase A}, once per run\\  detector, error monitor,\\ updates; \emph{no rule layer}};
+\node[box,fill=orange!14,below=7mm of a,minimum width=34mm] (r) {\textbf{Recording}, read-only\\ scores, checkpoints,\\ update times};
+\node[arm,right=12mm of a.north east,anchor=north west,minimum width=50mm] (n) {\arm{N}: detector alone};
+\node[arm,below=1.4mm of n,minimum width=50mm] (f) {\arm{F}: initial rules, frozen};
+\node[arm,below=1.4mm of f,minimum width=50mm,fill=blue!12] (m) {\arm{M-drift}: maintained at drift signals};
+\node[arm,below=1.4mm of m,minimum width=50mm,fill=blue!12] (p) {\arm{M-per}: same cap, on a schedule};
+\node[arm,below=1.4mm of p,minimum width=50mm] (k) {14 knockouts: subsets of 4 operations};
+\node[arm,below=1.4mm of k,minimum width=50mm] (z) {3 secondary arms};
+\begin{scope}[on background layer]\node[draw=black!30,dashed,rounded corners=3pt,fit=(n)(z),inner sep=5pt,label={[font=\footnotesize]above:\textbf{Phase B}: 21 arms, replayed}] (bb) {};\end{scope}
+\draw[->] (s)--(a); \draw[->] (a)--(r); \draw[->] (r.east)-- (r.east -| bb.west);
+\end{tikzpicture}
+\caption{The design. No arm can influence the detector, so a paired difference between two rule-layer arms comes from their rules. The secondary arms are maintenance 10,000 rows after each signal, maintenance at a label-free signal, and a full rebuild of the layer at each signal.}\label{fig:design}
+\end{figure}
+
+If each hybrid trained its own detector, differences between rule policies would be mixed with differences between detectors. We therefore run the detector once per scenario and run, without any rule layer, record it, and replay every rule policy, or \emph{arm}, on the recording (\cref{fig:design}). \arm{N} is the detector alone, and \arm{F} keeps the initial rules frozen.
+
+\textbf{Maintenance.} An opportunity opens at a drift signal, which is also the event that updates the detector (\arm{M-drift}), or on equally spaced clocks with a random phase (\arm{M-per}). Both have the same cap: four opportunities, or twelve in the longer stream SC5. Only the cap is common; the numbers of completed steps can differ and are reported. Candidate rules are distilled from the current detector on the newest 10,000 labelled rows, and are accepted only on the \emph{next} 10,000. The gate asks for at least 25 covered rows and a one-sided 95\% Wilson lower bound of at least 0.98 (benign rules) or 0.80 (attack rules) for precision, and 0.90 for agreement with the detector. Active rules face the same evidence, and fail only if an \emph{upper} bound lies below a bar. Every change belongs to one of four operations: \emph{add} (including refining, merging and replacing), \emph{withdraw}, \emph{reactivate}, and \emph{refresh} the confidence. The 14 knockouts allow only a subset of these to be published; with \arm{F} (none) and \arm{M-drift} (all) they form all 16 combinations, so that Shapley values~\citep{shapley1953,keinan2004} divide the recovery exactly.
+
+\subsection{Streams}
+
+\begin{table}[t]
+\centering\small
+\caption{The seven streams. Constructed streams have 60,000 training, 20,000 development and 120,000 stream rows, 10\% attacks throughout, and the change at row 40,000. SC5 has 75,500, 56,500 and 443,500 rows. SC1 is exploratory, because an earlier project had seen results on a stream of this kind.}\label{tab:streams}
+\begin{tabularx}{\linewidth}{@{}P{9mm}P{33mm}L@{}}
+\toprule
+ & Source & What changes\\
+\midrule
+SC1 & CIC-IDS2017 & A benign service unseen in training (HTTPS) becomes 25\% of benign traffic at once\\
+SC2 & CIC-IDS2017 & A known attack changes its appearance: GoldenEye flows that the server no longer answers in full\\
+SC3 & CIC-IDS2017 & As SC1, but gradually over 30,000 rows\\
+SC4 & CIC-IDS2017 & A new attack (FTP password guessing) becomes 25\% of the attacks\\
+SC5 & APPRAISE & Recording of a production network in time order, sampled at 500 flows per hour, with staged attacks; the boundary is the first hour with a new attack type\\
+SC6 & CSE-CIC-IDS2018 & The design of SC3 on a second dataset\\
+SC7 & CSE-CIC-IDS2018 & The design of SC4 on a second dataset (SSH password guessing)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Cref{tab:streams} lists the streams, from CIC-IDS2017~\citep{sharafaldin2018}, the corrected CSE-CIC-IDS2018~\citep{liu2022} and APPRAISE~\citep{komisarek2023}. SC2 to SC7 are the six \emph{confirmatory} scenarios. Rows were chosen by hash, not by a person. CIC-IDS2017 has known errors in flows and labels~\citep{engelen2021,lanvin2023,liu2022}, so SC1 to SC4 were repeated on its corrected version~\citep{liu2022}. Because repeated training on one stream says nothing about the choice of the traffic, SC5 to SC7 were repeated on eight further streams each, and SC4 and SC7 with three and six other new attacks. We found no public dataset that joins recorded traffic, trustworthy labels and a large lasting change.
+
+\subsection{Outcomes and analysis}
+
+\begin{table}[t]
+\centering\small
+\caption{Hypotheses on detection. Each is a mean over runs of a within-run difference in MCC; \emph{post} is the whole region after the change. $\varphi$ is the Shapley value of an operation. H2 and H3 were also tested on \emph{correct coverage}, the mean over the two classes of the share of rows that a rule decides correctly (margin for H3: $\pm0.05$).}\label{tab:hyp}
+\begin{tabularx}{\linewidth}{@{}P{9mm}P{9mm}LP{38mm}@{}}
+\toprule
+ & & Quantity & Test\\
+\midrule
+H1 & RQ1 & Cost of stale rules: $[\arm{N}-\arm{F}]_{\text{post}}-[\arm{N}-\arm{F}]_{\text{pre}}$ & two-sided\\
+HR & RQ2 & Recovery: $\arm{M-drift}-\arm{F}$, post & two-sided\\
+H2 & RQ2 & $\varphi(\text{withdraw})-\varphi(\text{add})$, post & two-sided\\
+H3 & RQ3 & Signal minus schedule: $\arm{M-drift}-\arm{M-per}$, post & equivalence, $\pm0.03$\\
+H5 & RQ5 & Sign of authority: $\arm{M-drift}-\arm{N}$, post & two-sided\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Detection is measured by the Matthews correlation coefficient (MCC; 1 if every decision is right, 0 at chance level), and transparency by \emph{coverage}, the share of rows with a rule verdict. Coverage does not say that a rule changed the decision, nor that a person understood it. RQ4 is estimated, not tested. \Cref{tab:hyp} gives the hypotheses. We use paired $t$-tests over 40 runs per scenario, two one-sided tests for equivalence~\citep{schuirmann1987}, Holm's correction~\citep{holm1979} within scenario and family, and once more over the six confirmatory scenarios. The number of runs came from a rule that sees only the spread of the H3 differences; it asked for the minimum of 40 everywhere. Scenarios are pooled by a random-effects model with a modified Hartung--Knapp interval~\citep{hartung2001,rover2015}. The margin of 0.03 is a judgement, about five points of recall at 10\% attacks. A question counts as \emph{not evaluable} (n.e.) where the signal led to no completed maintenance after the change in more than half of the runs.
+
+\textbf{Error rates.} Within a scenario, the chance of at least one false claim is at most 0.05 per family of tests (detection; rule coverage) and 0.10 over both; counting labels of direction, 0.06, 0.075 and 0.135. These are upper bounds that hold if each test keeps its level. Over the six confirmatory scenarios the chance could reach 0.81, so we mark which results also hold after adjustment over all six. Pooled results are not adjusted. Labels are assumed complete and correct, and released after a fixed delay.
+
+\textbf{Order of events.} Questions, design, analysis and code were public and frozen before the first run on real traffic (25 December 2026), with no registry. An earlier project by the same author on one stream of CIC-IDS2017 had shaped the design: it suggested that frozen rules cost detection and that a signal has no advantage over a schedule, and several settings came from it, equal weights among them. It had also led us to expect that withdrawal repairs most; this expectation was dropped before the study, since the literature leans the other way, and H2 was two-sided throughout. No setting was tuned on a stream of this study. All 1,010 planned runs were completed.
+
+\section{Results}\label{sec:results}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figures/windows.pdf}
+\caption{Detection and rule coverage along the stream in the two scenarios with a cost (means of 40 runs per window of 5,000 rows; band: 5th to 95th percentile of \arm{F}; dashed line: the change).}\label{fig:windows}
+\end{figure}
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\caption{Levels after the change (means of 40 runs). Coverage: share of rows with a rule verdict. Steps: completed maintenance steps over the whole stream. $^{\ast}$Exploratory.}\label{tab:arms}
+\begin{tabular}{@{}l cccc ccc cc@{}}
+\toprule
+ & \multicolumn{4}{c}{MCC} & \multicolumn{3}{c}{Coverage, \%} & \multicolumn{2}{c}{Steps}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}\cmidrule(l){9-10}
+ & \arm{N} & \arm{F} & \arm{M-drift} & \arm{M-per} & \arm{F} & \arm{M-drift} & \arm{M-per} & \arm{M-drift} & \arm{M-per}\\
+\midrule
+\tableinput tables/arms.tex 
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{5pt}
+\caption{Outcomes of the hypotheses: difference in MCC with 95\% interval. Bold: shown by its test (H3: equivalent within $\pm0.03$). $\dagger$~Also holds after adjustment over all six confirmatory scenarios; $\circ$~does not, or was not part of that adjustment (SC1). n.e.: not evaluable. $^{\ast}$Exploratory. Intervals are not adjusted but the tests are, so an interval can exclude zero without a result being shown (H1 in SC5). Pooled: SC2 to SC7 where evaluable, not adjusted and not marked. Over six scenarios, the chance of at least one false claim could reach 0.81. Values below 0.00005 in size are printed as zero.}\label{tab:tests}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & H1 & HR & H2 & H3 & H5\\
+ & cost of stale rules & recovery & withdraw $-$ add & signal $-$ schedule & hybrid $-$ detector\\
+\midrule
+\tableinput tables/tests.tex 
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{fig:windows} shows the course in the two scenarios with a cost, \cref{tab:arms} the levels, and \cref{tab:tests} the tests.
+
+\subsection{RQ1: stale rules cost detection in two of six scenarios}
+
+The lead of the detector alone over the hybrid with frozen rules grew after the change by 0.024 MCC [0.013, 0.034] in SC2 and by 0.062 [0.045, 0.079] in SC4. Both hold after adjustment over all six scenarios. But each rests on one constructed stream, and on corrected data the costs are 0.035 and 0.020, the second carried by 5 of 40 runs (\cref{sec:firm}). In SC4 the new attack went almost unseen for 20,000 rows, with or without rules; then the detector alone recovered, and the hybrid with frozen rules only in part (\cref{fig:windows}b). Over the whole region after the change, the detector alone missed 6.5\% of the attacks and the hybrid with frozen rules 17.2\%, while false alarms hardly differed.
+
+In the other four confirmatory scenarios no cost was shown, and no 95\% interval reaches above 0.0012. Eight further streams each of SC5, SC6 and SC7 showed none either (means within $\pm0.0002$; the widest interval, in SC5, is $\pm0.003$). This holds for these attacks and not for others: with six other new attacks, SC7 gives estimates from $-$0.004 to 0.113 (\cref{tab:attacks}).
+
+\textbf{Did the rules become wrong?} H1 measures what it costs to leave rules unchanged, not whether they fail. We checked each rule afterwards against the labels, window by window, with the bars of the gate. In SC3, SC6 and SC7 no frozen rule was ever found invalid. These null results therefore do not say that failed rules are harmless. In SC4 about one rule per run failed; it covered most of the traffic, and failed rules gave 82\% of the layer's verdicts after the change. In SC2 they gave 7\%.
+
+The mean of SC4 describes no typical run (\cref{fig:seeds}a): the cost is above 0.1 in 22 of 40 runs and below 0.01 in 14. SC2 is uneven as well, with 19 runs below 0.01 and 3 above 0.12. Pooled over the six scenarios, a cost was not established (0.013 [$-$0.013, 0.039]). The scenarios differ too much for one general statement, which is not evidence of no effect.
+
+\subsection{RQ2: adding and withdrawing do the work, in no fixed order}
+
+Maintenance at drift signals recovered 0.016 [0.007, 0.024] in SC2 and 0.059 [0.042, 0.076] in SC4. Of the detector's whole lead over frozen rules after the change, about 61\% and 94\% were won back. In SC5 and SC7 no gain was shown. In SC3 and SC6 the signal led to maintenance in few runs or none, so the question could not be tested.
+
+In SC2 adding contributed more (Shapley values 0.010 for adding, and 0.004 for withdrawing, not told apart from zero), in SC4 withdrawing (0.036 against 0.020). Only the order in SC4 holds after adjustment over all six scenarios, and it is fragile: with another new attack, Slowloris, it turns round, and on corrected data the lead shrinks from 0.015 to 0.0001. Refreshing contributed little, and reactivating nothing of note; no constructed stream brings an old state of the traffic back, so its value could hardly show. Rebuilding the whole layer at each step was not shown to detect worse than maintaining single rules (difference 0.001 [$-$0.003, 0.006], four scenarios pooled, not adjusted; maintenance was better by 0.006 in SC5 and worse by 0.0007 in SC2).
+
+The gain is a gain in decisions at the chosen threshold. PR-AUC, the area under the precision--recall curve, judges the ranking of the flows and uses no threshold. By this measure the hybrid's deficit against the detector grew after the change in every scenario, by 0.0001 to 0.0077, also where no rule was found invalid, so we do not call it a cost of staleness. Maintenance reduced it in none, and made it slightly worse in SC2 ($-$0.0019) and SC5 ($-$0.0005).
+
+\subsection{RQ3: signal and schedule were equivalent where this could be tested}
+
+In all four confirmatory scenarios in which it could be tested, and in SC1, the two were equivalent within $\pm0.03$ MCC. That margin is wider than the whole cost in SC2, so the intervals matter more: the differences were 0.0019 (98\% interval 0.0000 to 0.0037) in SC2 and 0.0003 ($-$0.0022 to 0.0028) in SC4. In SC5 and SC7, where maintenance gained nothing measurable, equivalence says little about timing. The comparison is one of two policies, not of timing at equal effort: in SC2 and SC4 the signal took two steps and the schedule four. Nor is timing indifferent: started 10,000 rows after the signal, maintenance detected worse by 0.009 [0.006, 0.011] in SC4 and by 0.003 [0.001, 0.005] in SC2 (estimates). The test concerns the mean; with 40 runs, up to 7.2\% of all runs could behave differently without one having been seen. One monitor that watches only the inputs, over all features together, never led to maintenance in SC2 and SC4; in SC7 it did.
+
+\subsection{RQ4: the repair lowered coverage}
+
+Coverage fell by 4.6 percentage points on average in SC2 and by 14.9 in SC4 (\cref{fig:windows}c, d). In SC4 this was a deep dip: for 15,000 rows about a quarter of the flows had a rule verdict, and about 95\% later on. In SC2 the smaller loss lasted to the end of the stream. Where no gain in detection was shown, coverage changed by 2 points or less with \arm{M-drift}. The operations pay different prices. In SC4, withdrawing alone recovered 0.061 but left the rules a verdict on only 37\% of the flows; adding alone recovered 0.044 and kept 96\%; all four together recovered 0.059 and kept 82\%.
+
+In correct coverage, withdrawing contributed less than adding in SC4, SC5 and SC7, which is partly so by construction. Signal and schedule were equivalent in SC2, SC5 and SC7; in SC4 the signal did better, by 0.063 [0.043, 0.082], but this result lies outside the adjustment over scenarios, and on corrected data the two are equivalent. (The results of SC5 were not confirmed on further streams.)
+
+Coverage is not influence: after the change, at equal weights, maintained rules had a verdict on 82\% to 98.5\% of the flows, and changed at most 0.24\% of the decisions.
+
+\subsection{RQ5: rules seldom helped}
+
+The maintained hybrid stayed behind the detector alone by 0.010 [0.007, 0.013] in SC2 and 0.004 [0.003, 0.006] in SC4, and by 0.002 in SC3, where the signal hardly ever led to maintenance and the sign reverses on corrected data. It was ahead by 0.005 [0.003, 0.008] in SC5, as were frozen rules (0.004), so this is no gain of maintenance; eight further samples of the same recording did not confirm it (0.001 [$-$0.001, 0.003]). In SC6 it was ahead by a meaningless 0.00002. An adaptive random forest~\citep{gomes2017} with default settings, run as an outside reference on ten runs, detected better than the maintained hybrid in SC4, by 0.017 [0.015, 0.019], and better than the detector alone, by 0.014 [0.011, 0.016]. In no other scenario was it shown to be better than the hybrid.
+
+\subsection{How firm are the two costs?}\label{sec:firm}
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{The two scenarios with a cost under other data and other choices: cost of stale rules (H1) and recovery (HR) in MCC, 95\% intervals. Only the first two rows are tests (their error rates are those of \cref{tab:tests}); the rest are estimates. Trimmed means leave out the highest and the lowest fifth of the runs. On the ten runs used in the rows with $n=10$, the main configuration gives 0.032 and 0.023 in SC2, and 0.076 and 0.075 in SC4. ``Own threshold'': each arm chooses its own on development data; H1 was not computed for it.}\label{tab:robust}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lr cc cc@{}}
+\toprule
+ & & \multicolumn{2}{c}{SC2: a known attack changes} & \multicolumn{2}{c}{SC4: a new attack}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+ & $n$ & H1, cost & HR, recovery & H1, cost & HR, recovery\\
+\midrule
+\tableinput tables/robust.tex 
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\Cref{tab:robust} varies one choice at a time. SC2 stands on corrected data, with a larger cost. SC4 stands on weaker ground: the test still shows a cost, a third as large, but it rests on 5 of 40 runs, the trimmed mean is near zero, and for the recovery a sign-flip test gives $p=0.06$. With three other new attacks, SC4 again shows a cost (0.060 to 0.075, ten runs each; \cref{tab:attacks}). The small effects of SC1 and SC3 change their sign on corrected data; nothing should be built on them.
+
+The choice that mattered most is the weight of the rules. With $\lambda=0.9$ no cost could be told from zero, and no recovery either. Coverage stays the same, but the rules then change next to no decision. The shared threshold does not make the gain: maintenance also gains if each arm chooses its own. Many rows of the streams equal a training row in every feature but the times (41\% to 93\% by class in the constructed streams, 79\% to 96\% in SC5), so high scores are partly recognition; leaving these rows out makes both costs larger. An FT-Transformer~\citep{gorishniy2021} as detector gives a similar picture, though SC2 is not established with ten runs.
+
+\section{When does a stale rule do harm? An exploratory account}\label{sec:explore}
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{5pt}
+\caption{What the frozen rules say about the new or changed attack, how much of it is caught from 20,000 rows after the change (both exploratory), and the cost H1 with 95\% interval (planned; estimates where $n=10$). Versions with another attack share all other rows with their scenario. On the same ten runs the planned attack of SC4 costs 0.076. In 960 of the 2,000 DDoS-LOIC-UDP rows the header length is negative, an error of the tool that made the data.}\label{tab:attacks}
+\begin{tabular}{@{}ll r r rr l@{}}
+\toprule
+ & & & Old rules & \multicolumn{2}{c}{Caught late, \%} & \\
+\cmidrule(lr){5-6}
+ & New or changed attack & $n$ & say benign, \% & \arm{N} & \arm{F} & H1 (MCC)\\
+\midrule
+\tableinput tables/attacks.tex 
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figures/seeds.pdf}
+\caption{(a)~The cost of stale rules in every run. (b)~Exploratory: in SC4, the share of the new attack that the hybrid with frozen rules catches from 20,000 rows after the change, against the threshold $\tau$ that the run had chosen before the stream began.}\label{fig:seeds}
+\end{figure}
+
+The costs with other attacks were planned estimates. Everything else in this section was looked at after the results had been seen. It suggests an explanation and confirms nothing.
+
+\textbf{First condition: an old rule covers the change and is wrong there.} SC4 and SC7 have the same design, yet only SC4 shows a cost. In SC4, the old rules called 99.7\% of the new attack benign; in SC7, none of it (\cref{tab:attacks}). With other attacks SC7 shows a cost too, up to 0.113 MCC with a botnet that the old rules called benign throughout. The condition is not sufficient: they also called DDoS-LOIC-UDP benign throughout, and the hybrid still caught 95\% of it.
+
+\textbf{Second condition: the detector cannot overrule the rule.} By \cref{eq:fusion}, this depends on $\tau$. In the 22 runs of SC4 with $\tau\ge0.5$, frozen rules let the new attack pass: 0.4\% was caught late in the stream, at a mean cost of 0.109. In the 18 others 97\% was caught, at a mean cost of 0.004 (\cref{fig:seeds}b). The corrected data divide along the same line, 4 runs against 36, which fits the smaller cost there. On each version one run just below 0.5 is an exception; on corrected data it is the fifth of the runs that carry the cost. The veto itself is a calculation (\cref{sec:method}) and had been noted before the study. That it divides the runs of SC4 is the observation.
+
+\textbf{What does not fit.} The threshold was not assigned by chance, so no cause is shown. It divides SC2 less sharply and SC3 and SC5 not in this way, and cannot be tested in SC6 and SC7, where all runs lie at about 0.5. The largest cost of the study, with the botnet in SC7, arose where no rule had a veto.
+
+\textbf{The mirror image.} The advantage of the hybrid in SC5 falls mostly into one wave of an attack unseen in training. There the old rules happened to call all of it an attack, while in 13 of 40 runs the detector caught only 81\% of the attacks in the first window. It is one event on one stream.
+
+\section{Discussion}\label{sec:discussion}
+
+\textbf{What the results mean.} In two of six confirmatory scenarios, rules left unchanged after a change in the traffic cost detection. Maintaining them won back 0.016 of a deficit of 0.026 MCC in one and 0.059 of 0.063 in the other, and it made little difference to detection whether a signal or a calendar chose the moment. For detection alone, this study gives no reason to keep the rules at all. They have to be justified by the wish for readable decisions, and the question is then what that wish costs and how the cost is kept low.
+
+\textbf{Relation to earlier findings.} That frozen rules helped a spam filter~\citep{cormack2007} and seldom helped here may have several reasons that we did not test. Those rules were written by people, independently of the learner; ours were distilled from it. That learner still made errors to be corrected; our detector reached an MCC between 0.96 and 1.00 after the change, and can hardly be helped but can be hurt. DeepWeave reports large gains with few labels, but also losses, depending on how the two parts are combined~\citep{saad2026}; its gains would fit this. On timing, our result resembles that group of studies on models in which triggers matched schedules with fewer updates. On removal, the mixed literature is matched by a mixed result.
+
+\textbf{Agreement with the model did not reveal the bad rule.} In SC4, the failed rules agreed with the detector on more than nine rows in ten. The new attack is 2.5\% of all rows, so a benign rule that covers most of the traffic, and all of the attack, agrees with a perfect detector on about 97\% of them. A label-free check of agreement, with a bar of 90\%, could not have found the fault. The check against labels did.
+
+\textbf{For practice}, as suggestions from an experiment: calculate, for the weights and threshold in use, whether the detector can overrule a confident rule; check the widest benign rules first, against labels of the newest attacks; and do not report coverage as if the rules decided.
+
+\subsection{Limits}
+
+\begin{enumerate}
+\item \textbf{Constructed streams.} Six of seven streams were built to contain a change. They show what can happen, not how often. Both costs come from one stream each, from a dataset with known errors. The intervals cover the chance of training, not the choice of the traffic.
+\item \textbf{One recorded stream, and a calm one.} What stale rules cost in real traffic with a lasting change remains open. All attacks were staged.
+\item \textbf{One form of hybrid.} Short conjunctive rules, a weighted average, two detectors. The veto belongs to this form.
+\item \textbf{Ideal labels.} Complete, correct and late by a fixed number of rows.
+\item \textbf{Unequal effort.} Signal and schedule shared a cap, not a number of steps, and the signal also updates the detector.
+\item \textbf{A design shaped by known results} of the earlier project, on CIC-IDS2017 (\cref{sec:method}).
+\item \textbf{No independent check.} Design, code, analysis and text were made with an AI assistant and checked by further instances of it. No independent person has examined them.
+\end{enumerate}
+
+\section{Conclusion}
+
+Leaving the rules of a hybrid detector unchanged cost detection in two of six confirmatory scenarios, by 0.024 and 0.062 MCC, on one constructed stream each; on corrected data the second is 0.020 and rests on 5 of 40 runs. In the others no cost was shown. Maintenance recovered 0.016 and 0.059 at the chosen threshold, by a signal or by a schedule, at the price of rule coverage, and the detector alone remained slightly better. The next step is to test in advance what we saw only afterwards: that harm arises where an old rule covers the change and the detector does not overrule it. This needs streams other than these, and above all recorded traffic with a lasting change.
+
+\section*{Statements}
+\small
+\textbf{Data and code.} Protocol, decision log, frozen code, all results and the reading record of the literature search are public at \url{\repo}; the thesis there contains all analyses left out here. The datasets are available from their makers. The records of the single runs and the second program, by the same assistant, that recomputed the results are not public yet.
+
+\textbf{Use of AI.} The literature search, the design, the code, the analysis, the text and the reviews of all of them were made with an AI assistant (Claude, Anthropic) under the direction of the author, who is responsible for the content. Many decisions were taken by the assistant on the author's delegation. What is said of \citet{qi2026} and \citet{manimekalai2025} rests on reading notes, because the full texts could not be opened again. That nobody looked at an outcome before all runs were verified is our statement; it cannot be proved.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

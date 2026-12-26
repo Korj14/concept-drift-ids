@@ -144,7 +144,7 @@ One run at a time: first the processor part, then the graphics part (decision lo
 | 7.8d Every claim checked against its evidence, false and unproven ones removed, in the thesis, the preprint and all public documents | **Done**, 26 December 2026, on the owner's instruction | [`evidence.md`](evidence.md); [`results/check_claims.py`](../results/check_claims.py); decision log, "Stage 7: false claims found and removed" |
 | 7.8e Preprint, version 2 | **Done**, 26 December 2026; not submitted anywhere | [`preprint/`](../preprint/README.md), tag `preprint-v2` |
 | 7.8f Form and venue of the paper | Proposed to the owner on 26 December 2026, then put off by the owner; the owner decides | – |
-| 7.9 The paper | Not started; waits for 7.8f. Before it is submitted, the literature search is repeated (L6), and the numbers quoted from two works are checked at the full texts (L36). With the paper, Stage 7 is complete (protocol §10) | – |
+| 7.9 The paper | **First draft**, 26 December 2026: [`paper/main.pdf`](../paper/main.pdf), written for review by a supervisor at the owner's request, without a venue. Not submitted; not complete until 7.8f is decided and the comments are worked in. Before it is submitted, the literature search is repeated (L6), and the numbers quoted from two works are checked at the full texts (L36). With the paper, Stage 7 is complete (protocol §10) | [`paper/`](../paper/README.md); decision log, "A condensed paper for a supervisor" |
 
 ## Earlier work (archived)
 

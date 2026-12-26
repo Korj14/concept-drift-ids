@@ -916,3 +916,19 @@ A detector or hybrid that is worse than the adaptive random forest also stands a
 - **One addition to the display fixed before the opening:** a chart of the values of all seeds for H1 and HR in every scenario. Reason: §11.2 of the protocol asks for it, and the plan of this morning had missed it.
 - **Published:** `results/`, with `results.json`, `claims.md` and `by-window.json` (values per window for the charts, collected from the sealed files by `private/tools/results_by_window.py`; SHA-256 `0c98a6e81adf9d2f398b4c597224495226c6df8582706846072a11fe1277820a`).
 - **Unchanged:** the gap, the questions, the design, the protocol and the frozen code.
+
+## 26 December 2026 — Stage 7: three exploratory analyses, made after the results were seen
+
+- **Decided by:** Claude. **Not planned in the protocol, and made with knowledge of the results.** They explain; they confirm nothing. They stand in a part of their own in Chapter 6, are called exploratory wherever they are used, and never stand above a planned result.
+- **Why:** the cost of stale rules is large in some scenarios and seeds and absent in others. A reader has to be told why, if the data can say it.
+- **What was asked:**
+  1. *Does the cost depend on the threshold τ of a seed?* With equal weights, the detector can overrule a benign rule of confidence c only if its probability is at least 2·τ·c (this follows from protocol §5.1). If τ is about 0.5 or more, that is nearly 1 or above it.
+  2. *Which new attacks do the old rules call benign?* For every attack that is new after the boundary, in 14 streams.
+  3. *How much of the positive H5 in SC5 rests on the first two windows after the boundary?* Asked because the chart per window shows the detector alone failing there.
+- **Seen on the way, and reported with them:**
+  - The seeds were first divided by the rule itself (2·τ·c above 1, with the largest confidence c of a benign rule). Two seeds of SC4 with τ = 0.50 lie just below that line (0.9994) and behave like those above it. After this was seen, part 2 was divided at τ = 0.50 instead. The dividing line was therefore chosen with knowledge of the values.
+  - **The division does not explain every scenario.** In SC1 it runs the other way: the 28 seeds above the line have an H1 of −0.001, the 12 others +0.012.
+  - For question 3, the frozen rules minus the detector alone, and the maintained rules minus the frozen ones, were calculated without the first windows as well.
+- **No other question was tried.**
+- **Proof:** `private/tools/explore_cost.py`; values per seed in `results/exploratory.json`.
+- **Unchanged:** the gap, the questions, the design, the protocol and the frozen code.

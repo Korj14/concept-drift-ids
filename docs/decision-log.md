@@ -827,3 +827,12 @@ The decisions in force, newest last. Each records its date, who decided, and why
 - **Fingerprints before the verification:** `private/stage5-runs.json` holds one for each of the 1,010 runs, and no value. SHA-256 of the note: `9a539b56bddf9b4f7ab702457f0869bed99b5fc36735002c57ff156157a7e972`. The 80 of the early check are the same as those committed on 25 December.
 - **What follows:** Stage 6, the verification. Outcomes stay sealed until it has passed.
 - **Unchanged:** the gap, the questions, the design, the protocol and the frozen code.
+
+## 26 December 2026 — Stage 6: the verification has passed
+
+- **Decided by:** the program, by its 13 checks (thesis, Tables 5.26 and 6.8). Nobody has seen an outcome.
+- **Result: passed, no fault,** at 09:13:03 UTC, over all 1,010 runs. No run failed, and no arm failed in any run. Listed without being a fault: the one attempt that was cut off and repeated, and the two versions of Windows.
+- **A second check without the study's program:** a separate script read all 3,900 sealed files (1.69 GB) again. All agree with the records, with the verification and with the note made at the end of Stage 5 (`private/stage5-runs.json`). None is missing, and none is there without a record.
+- **Proof:** `outputs/study/verification.json`, SHA-256 `65d2b4316feb138e83c56af7c8bc0dfb597c1f8b0d5f0f2b3bcef3167a02c3ee`, copied to `private/verification.json`. Fingerprint over all sealed files: `dc65bf5cfb38bba927f03f7899bc23438ef8ae7f796181c35eb302920eb02bea`. The analysis refuses to run if a record or the program has changed since.
+- **What follows:** Stage 7 opens the results, once, with the frozen program. From then on nothing in the design or the analysis can change unseen.
+- **Unchanged:** the gap, the questions, the design, the protocol and the frozen code.

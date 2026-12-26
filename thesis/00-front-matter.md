@@ -2,7 +2,7 @@
 
 **Author:** Mohammad Al-korj
 
-**Status:** working draft, 26 December 2026. Each chapter is written when the stage of work it reports is finished. Stages 1 to 5 (research definition, design, implementation, computing plan and early check, experiments) are finished, so Chapters 1 to 5 and the start of Chapter 6 are written. The study protocol on which Chapter 4 rests is frozen, but has had no independent human review. The program is written, tested on made-up traffic and frozen. An early check on real traffic said that the experiments may start. **All experiments have been run. Their outcomes are sealed until the runs are verified, nobody has read them, and this draft reports no results.**
+**Status:** working draft, 26 December 2026. Each chapter is written when the stage of work it reports is finished. Stages 1 to 6 (research definition, design, implementation, computing plan and early check, experiments, verification) are finished, so Chapters 1 to 5 and the start of Chapter 6 are written. The study protocol on which Chapter 4 rests is frozen, but has had no independent human review. The program is written, tested on made-up traffic and frozen. An early check on real traffic said that the experiments may start. **All experiments have been run, and their verification has passed. The outcomes are still sealed, nobody has read them, and this draft reports no results.**
 
 **Use of AI.** The text of this draft, the literature searches behind it, the design review panel and the program of the study were produced with an AI assistant (Claude) under the author's direction. The review has had no independent human check, and the citations were checked by the AI assistant, not by a person. That check covered whether each work found by the search exists as cited and whether it supports the passages citing it; one work (HOIDS, named in 4 passages) could not be read, and for a few others only a part or a later description could be read (see [References](references.md)).
 
@@ -52,7 +52,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | [Chapter 3 — Problem statement](03-problem-statement.md) | Written (Stage 1) |
 | [Chapter 4 — Proposed solution and methodology](04-proposed-solution.md) | Written (Stage 2), from the frozen protocol 1.4; not independently reviewed |
 | [Chapter 5 — Implementation and verification](05-implementation.md) | Written (Stage 3); tests on made-up traffic only, not independently reviewed |
-| [Chapter 6 — Results](06-results.md) | Begun (Stages 4 and 5): computing plan, early check, how the runs were made. No result yet (Stages 6 and 7) |
+| [Chapter 6 — Results](06-results.md) | Begun (Stages 4 to 6): computing plan, early check, how the runs were made, verification. No result yet (Stage 7) |
 | Chapter 7 — Discussion | Not started (Stage 7) |
 | Chapter 8 — Conclusion | Not started (Stage 7) |
 | [References](references.md) | Checked against sources; no work left without a record; one work, HOIDS, still unread |
@@ -70,7 +70,7 @@ The review found no controlled empirical evidence on how a validated rule layer 
 | What is not known? | What stale rule authority costs, which maintenance operations recover the cost, whether a drift signal beats a schedule for rules, how the trade-off moves, and when rule authority helps | §3.3 |
 | How will it be answered? | By a controlled, paired experiment in which every rule-layer arm runs on the same detector history | Chapter 4 |
 | What would be a disappointing but valid answer? | That a schedule does as well as the drift signal, that maintenance recovers nothing, or that rules harm the detector | §3.7 |
-| What has been found so far? | **No result yet.** All 1,010 runs have ended without a failure; their outcomes are sealed until the runs are verified | Status, above |
+| What has been found so far? | **No result yet.** All 1,010 runs have ended without a failure and passed the verification; their outcomes are still sealed | Status, above |
 
 **Figure 0.1 — How the chapters depend on each other**
 
@@ -392,7 +392,8 @@ flowchart TB
     - [6.4.3 The number of seeds](06-results.md#643-the-number-of-seeds)
     - [6.4.4 Computing time](06-results.md#644-computing-time)
     - [6.4.5 What is known before the seal is opened](06-results.md#645-what-is-known-before-the-seal-is-opened)
-  - [6.5 What comes next](06-results.md#65-what-comes-next)
+  - [6.5 The verification](06-results.md#65-the-verification)
+  - [6.6 What comes next](06-results.md#66-what-comes-next)
 - [References](references.md)
 - [Lists of tables and figures](lists-of-tables-and-figures.md)
 

@@ -8,7 +8,7 @@ The project runs in stages, one after another, like a waterfall. A stage starts 
 
 ## Where we are
 
-**Stages 1 to 5 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.4: version 1.0 with four dated amendments), without review by an independent person: the owner decided that the study does without one. The code is written, tested on made-up traffic and frozen, and the data are audited. The computing plan is recorded, and the early check says *go*. Stage 5, the experiments, ended on 26 December: all 1,010 planned runs are made, and none failed. All outcomes are sealed, nobody has read them, and there is no result. Next is Stage 6, the verification.**
+**Stages 1 to 6 are complete, and their parts of the thesis are written. The design is frozen (protocol 1.4: version 1.0 with four dated amendments), without review by an independent person: the owner decided that the study does without one. The code is written, tested on made-up traffic and frozen, and the data are audited. The computing plan is recorded, and the early check says *go*. Stage 5, the experiments, ended on 26 December: all 1,010 planned runs are made, and none failed. The verification passed the same day without a fault. All outcomes are still sealed, nobody has read them, and there is no result. Next is Stage 7, which opens them.**
 
 **A preprint is written.** On 25 December the owner asked for one before the experiments start, to put the idea on record. It describes the problem, the design, the benchmark and the verified program, and says that the outcomes follow in a separate report: [`preprint/`](../preprint/README.md). It is public in this repository. It is not on arXiv or Zenodo yet; only the owner can submit it (loose end L34). Stage 5 runs one thing at a time, by the owner's decision of the same day.
 
@@ -23,7 +23,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 3. Implementation | Code, tested on synthetic data | **Complete**, 25 December 2026; code frozen |
 | 4. Compute planning and early check | A compute budget from synthetic timing; then a go or no-go from the early check (protocol §10.1) | **Complete**, 25 December 2026; verdict *go* |
 | 5. Experiments | All runs recorded | **Complete**, 26 December 2026; 1,010 runs, none failed, outcomes sealed |
-| 6. Verification | Integrity and completeness checked before outcomes are read | Not started |
+| 6. Verification | Integrity and completeness checked before outcomes are read | **Complete**, 26 December 2026; passed without a fault |
 | 7. Analysis and write-up | Results and manuscript | Not started |
 
 ## Stage 1: Research definition — complete
@@ -63,7 +63,7 @@ The thesis is written alongside the work: when a stage finishes, its part of [`t
 | 2.3c More evidence from the same datasets, for the criticisms still open | **Done**, 25 December 2026, asked for by the owner on 24 December | [`study-protocol.md`](study-protocol.md) §§8.2–8.4, 11.5, 11.7, 11.8 (version 1.4); [`design-review.md`](design-review.md), Parts 1 and 2; decision log |
 | 2.4 Independent review of the design | **Dropped** by the owner, 23 December 2026. Not done | Decision log. The checks made by Claude agents are in [`design-review.md`](design-review.md); they are not an independent review |
 | 2.5 Design frozen, with a recorded hash | **Done**, 22 December 2026 | Decision log, entries "Design frozen" and "Changes after Round 7"; Git tags `design-v1.0`, `design-v1.1`, `design-v1.2`, `design-v1.3` and `design-v1.4` |
-| 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026; read and accepted by the owner, 23 December 2026. Expanded on 24 and 25 December 2026 to show the whole design of protocol 1.4, with three new sections (§§4.3.5, 4.9.6 and 4.13.2); the owner has not read this part. With Chapters 5 and 6, the thesis has 431 tables and 375 figures | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
+| 2.6 Stage 2 chapter of the thesis | **Draft written**, 22 December 2026; read and accepted by the owner, 23 December 2026. Expanded on 24 and 25 December 2026 to show the whole design of protocol 1.4, with three new sections (§§4.3.5, 4.9.6 and 4.13.2); the owner has not read this part. With Chapters 5 and 6, the thesis has 432 tables and 375 figures | [`thesis/04-proposed-solution.md`](../thesis/04-proposed-solution.md). It changes with any amendment |
 
 ## Stage 3: Implementation — complete
 
@@ -113,7 +113,17 @@ One run at a time: first the processor part, then the graphics part (decision lo
 | 5.5 All runs ended; states and counts recorded | **Done**, 26 December 2026. 1,010 planned, 1,010 ended, none missing, none outside the plan | Decision log, "Stage 5 is complete"; fingerprints of all runs, without values, in `private/stage5-runs.json` |
 | 5.6 Part of the thesis | **Done**, 26 December 2026; not read by the owner yet | [Chapter 6](../thesis/06-results.md), §6.4 |
 
-## Stages 6 and 7 — not started
+## Stage 6: Verification — complete
+
+| Step | State | Proof |
+|---|---|---|
+| 6.1 Verification by the frozen program: 13 checks over all 1,010 runs | **Done**, 26 December 2026. **Passed**, no fault | `private/verification.json` (counts and fingerprints, no value); decision log, "Stage 6: the verification has passed" |
+| 6.2 The sealed files read again by a separate script | **Done**, 26 December 2026. All 3,900 files agree with the records | The same entry |
+| 6.3 Part of the thesis | **Done**, 26 December 2026; not read by the owner yet | [Chapter 6](../thesis/06-results.md), §6.5 |
+
+**What "passed" does not mean:** it does not show that the program is free of errors, and it says nothing about the results.
+
+## Stage 7 — not started
 
 ## Earlier work (archived)
 

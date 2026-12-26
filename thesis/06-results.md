@@ -1,19 +1,20 @@
 # Chapter 6 — Results
 
-> **Manuscript status.** Begun on 25 December 2026, at the close of Stage 4 (computing plan and early check), and continued on 26 December, at the close of Stage 5 (experiments). **It holds no result on any research question yet.** So far it reports the computing plan, the one-word verdict of the early check, and how the 1,010 runs were made. All runs have ended; their outcomes are sealed, and nobody has read them. The verification and the analysis follow. The numbers are computing times, counts of runs, and moments in time; each table says which. No independent person has reviewed it.
+> **Manuscript status.** Begun on 25 December 2026, at the close of Stage 4 (computing plan and early check), and continued on 26 December, at the close of Stage 5 (experiments) and Stage 6 (verification). **It holds no result on any research question yet.** So far it reports the computing plan, the one-word verdict of the early check, how the 1,010 runs were made, and that their verification has passed. The outcomes are still sealed, and nobody has read them. The analysis follows. The numbers are computing times, counts of runs, and moments in time; each table says which. No independent person has reviewed it.
 
 ---
 
 ## 6.1 What is known at this point
 
-**Table 6.1 — What Stages 4 and 5 have settled, and what they have not**
+**Table 6.1 — What Stages 4 to 6 have settled, and what they have not**
 
-| Question | Answer after Stage 5 | Where |
+| Question | Answer after Stage 6 | Where |
 |---|---|---|
 | Can the study be computed on the computer at hand? | Yes, without cutting anything | §6.2 |
 | Is there a reason to stop before the experiments? | No. The early check says *go* | §6.3 |
 | Have all planned runs been made? | Yes: 1,010 of 1,010, and none failed | §6.4.1 |
 | How many seeds does each scenario need? | 40, the smallest number that the rule allows, in all seven | §6.4.3 |
+| Are the records complete and unchanged? | Yes. The verification has passed | §6.5 |
 | Do stale rules cost anything, and how much? | Not known. All outcomes are sealed | Stage 7 |
 | Does maintenance help, and which kind? | Not known. The maintained rule layers have run on real traffic, and their outcomes are sealed | Stage 7 |
 
@@ -172,6 +173,36 @@ At the end of the stage, the fingerprints of the sealed files of all 1,010 runs 
 
 ---
 
-## 6.5 What comes next
+## 6.5 The verification
 
-Stage 6 verifies the runs before any outcome is read. Only then are the results opened, and this chapter goes on.
+Before any outcome may be read, the frozen program checks all records. Table 5.26 (§5.10.2) lists what it looks at. It opens the sealed files, but gives out only counts and the names of faults. The verification ran on 26 December 2026, a few minutes after the last run had ended, and **it passed without a fault**.
+
+**Table 6.8 — What the verification checked, and what it found (1,010 runs)**
+
+| Check | Faults |
+|---|---:|
+| Every planned run has a record | 0 |
+| No run lies outside the plan | 0 |
+| One frozen program made all runs; no file has changed; no arm changed the recording of the detector; no two seeds are alike | 0 |
+| Nothing but interrupted runs was set aside | 0 |
+| One set of library versions | 0 |
+| Each detector ran on one kind of processor | 0 |
+| The data are those of the frozen list | 0 |
+| One upper limit for the numbers of seeds | 0 |
+| The numbers of seeds follow the rule | 0 |
+| The early check came first | 0 |
+| The verdict of the early check follows from its runs | 0 |
+| Inside every run: all arms, their operator groups, all times and the recording are there | 0 |
+| No record changed during the verification | 0 |
+
+The record also lists what is no fault but should be known: the one attempt that was cut off and repeated, and the two versions of Windows (§6.4.2).
+
+**A second check, without the study's program.** A short separate script read every sealed file again and computed its fingerprint. All 3,900 files, 1.69 GB, agree with the records, with the verification, and with the note made at the end of Stage 5. No file is missing, and none is there without a record.
+
+**What a passed verification does not mean.** It shows that the records are complete, unchanged, and made by the program and on the data that were frozen. It does not show that the program is free of errors, and it says nothing about the results.
+
+---
+
+## 6.6 What comes next
+
+Stage 7 opens the results. The frozen program computes them once, as the protocol lays down (§4.12), and writes the statements that the claim map fixed in advance. This chapter then goes on.

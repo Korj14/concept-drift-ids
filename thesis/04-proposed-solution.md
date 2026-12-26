@@ -4,7 +4,7 @@
 > - **[Decided]** — fixed in Stage 1 by the research gap's design requirements D1–D7 and Amendments 1 to 4 ([`docs/research-gap.md`](../docs/research-gap.md)). These do not change without a recorded amendment.
 > - **[Protocol]** — taken from the study protocol, version 1.4 ([`docs/study-protocol.md`](../docs/study-protocol.md)), frozen on 22 December 2026 and amended the same day and on 24 and 25 December 2026 (§4.14.2). Several reviews by AI agents have corrected it, but **no independent person has reviewed it**, and the author decided to do without such a review. Any later change is a recorded amendment.
 >
-> Where the two differ, the protocol decides. The program that carries out this design is described in [Chapter 5](05-implementation.md), and the first runs on real traffic in [Chapter 6](06-results.md). The numbers in this chapter are counts of raw data, calculations from the design, or invented examples, and each is labelled.
+> Where the two differ, the protocol decides. The program that carries out this design is described in [Chapter 5](05-implementation.md), and the results in [Chapter 6](06-results.md). The numbers in this chapter are counts of raw data, calculations from the design, or invented examples, and each is labelled.
 
 ---
 
@@ -38,7 +38,7 @@ There are seven scenarios: four constructed CIC-IDS2017 streams, two constructed
 | External reference | 1: an adaptive random forest | §4.5.1 |
 | Operator groups | 4, giving 16 combinations | §4.6 |
 | Factor modules | 7 | §4.10 |
-| Confirmatory hypotheses | 7: five on detection, two on explanation | §4.12.1 |
+| Confirmatory hypotheses | 7: five on detection, two on rule coverage | §4.12.1 |
 | Seeds per scenario | 40 to 120, set by a blinded rule | §4.12.6 |
 | Rows per constructed scenario | 200,000: 60,000 for training, 20,000 for development, 120,000 in the stream | §4.9.1 |
 | Label latency | 5,000 rows | §4.4 |
@@ -56,7 +56,7 @@ The word "solution" needs care. The problem of Chapter 3 is a lack of evidence, 
 | A way to see the rule layer's effect apart from the detector's | One neural trajectory, computed once and shared by all arms | §4.4 |
 | The cost of stale authority against the same detector alone | Arms N and F, and a difference-in-differences | §4.5, §4.12 |
 | Knowledge of which operations recover the cost | Four operator groups that can be switched off independently; all 16 combinations | §4.6 |
-| A fair comparison of trigger and schedule for rules | Same cap, same evidence rule, different clocks | §4.5, §4.7 |
+| A fair comparison of trigger and schedule for rules | Same cap, same evidence rule, different clocks (the number of steps can still differ) | §4.5, §4.7 |
 | The trade-off as a trajectory | Per-window detection and coverage for every arm | §4.11 |
 | The conditions under which rules help | Factor modules for provenance, weight, latency, gate, capacity and evidence horizon | §4.10 |
 | Validity and fidelity rule by rule | Two Wilson-bounded measures per rule and window | §4.11 |
@@ -315,7 +315,7 @@ The row is called an attack if $`s \ge \tau`$. If several active rules of one cl
 
 Three consequences follow, and all of them matter for reading the results later:
 - **When rule and detector agree, the rule changes nothing.** A rule that copies the detector perfectly gives an explanation, but it can neither help nor harm detection.
-- **Benign rules hold strong authority.** They must be at least 98% precise to be admitted, so their score lies close to 0. In the example, the detector overrules one only when its own score is above 0.985. A benign rule that has gone stale can therefore hide attacks that the detector sees. This is one way in which stale rule authority can cost detection.
+- **Benign rules hold strong authority.** They must be at least 98% precise to be admitted, so their score lies close to 0. In the example, with a threshold of 0.5, the detector overrules one only when its own score is above 0.985. A benign rule that has gone stale can therefore hide attacks that the detector sees. This is one way in which stale rule authority can cost detection.
 - **Refreshing confidence can do little for good benign rules.** While they pass, their confidence can move only between 0.98 and 1. A small effect of the refresh group G_cr is expected for this reason alone.
 
 Figure 4.8 shows the same arithmetic for every possible pair of values. The black dots are the five rows of Table 4.10.
@@ -324,7 +324,7 @@ Figure 4.8 shows the same arithmetic for every possible pair of values. The blac
 
 ![Two panels. Left, the rule says attack: at detector scores of 0.5 and above, rule and detector agree; below 0.5 the rule wins if the detector's score is at least one minus the rule's confidence. Right, the rule says benign: below 0.5 they agree; from 0.5 up the rule wins if the detector's score is below the rule's confidence.](figures/fusion-regions.svg)
 
-*The orange area is where a rule changes the decision. It is large above the dashed bars, where admitted rules lie. For a benign rule at its bar of 0.98, it reaches from a detector score of 0.50 up to 0.98. How many decisions fall there is not known.*
+*The orange area is where a rule changes the decision. It is large above the dashed bars, where admitted rules lie. For a benign rule at its bar of 0.98, it reaches from a detector score of 0.50 up to 0.98. How many decisions fell there is reported in §6.12.1.*
 
 **Figure 4.9 — How far a rule can overrule the detector, by weight λ (calculated for a threshold of 0.5; attack rule with confidence 0.80, benign rule with 0.98)**
 
@@ -983,7 +983,7 @@ at the end of the stream: a transaction still pending is counted as censored
 
 **Why benign rules face a higher bar.** At 10% attacks, a benign rule that covers all traffic is already 90% precise. A bar of 0.80 would accept it, and could never show it to be stale.
 
-**What the gate implies for small rules.** With a perfect record, an attack rule needs 25 covered rows, which is what the fidelity bound requires (Table 2.40), and a benign rule needs 133. An earlier draft added point estimates, a support minimum and a bootstrap criterion. They were dropped, because the first two never decided anything and the third tested the same uncertainty twice.
+**What the gate implies for small rules.** With a perfect record, an attack rule needs 25 covered rows, which is what the fidelity bound requires (Table 2.26), and a benign rule needs 133. An earlier draft added point estimates, a support minimum and a bootstrap criterion. They were dropped, because the first two never decided anything and the third tested the same uncertainty twice.
 
 **Figure 4.27 — The Wilson lower bound of a rule that has made no mistake (calculated)**
 
@@ -1176,7 +1176,7 @@ flowchart TB
 
 *This concerns the new rows themselves. They take the place of old rows: other benign traffic in SC1, SC3 and SC6, fully answered GoldenEye in SC2, Hulk and DDoS in SC4 and SC7. That can move the precision of a rule slightly, even of one that covers none of the new rows.*
 
-**Known errors.** CIC-IDS2017 (Sharafaldin, Lashkari & Ghorbani, 2018) has documented labelling and feature-extraction errors (Engelen, Rimmer & Joosen, 2021; Liu et al., 2022; Lanvin et al., 2023). The choices above remove the ones that matter most here. To test what is left, SC1–SC4 are built again from the corrected dataset of Liu et al. (2022) and run with arms N, F, M-drift and M-per on the first 10 seeds of each block. The files were obtained on 23 December 2026, and a count of their rows shows that all four scenarios can be built (§2.12.3). This is a planned sensitivity analysis: it gives estimates only, is never pooled, and never replaces a primary result [Protocol §11.2].
+**Known errors.** CIC-IDS2017 (Sharafaldin, Lashkari & Ghorbani, 2018) has documented labelling and feature-extraction errors (Engelen, Rimmer & Joosen, 2021; Liu et al., 2022; Lanvin et al., 2023). The choices above remove the ones that matter most here. To test what is left, SC1–SC4 are built again from the corrected dataset of Liu et al. (2022) and run with the 18 arms that the hypotheses and the Shapley shares need, on 40 seeds each. The files were obtained on 23 December 2026, and a count of their rows shows that all four scenarios can be built (§2.12.3). This is a planned sensitivity analysis: all tests are repeated on it, with a synthesis of its own, and it never replaces a primary result and is never pooled with one [Protocol §§11.2 and 15].
 
 ### 4.9.2 Choosing the independent dataset
 
@@ -1373,7 +1373,7 @@ flowchart TB
     D -- "both pass" --> E["Seven scenarios; SC5 stays<br/>as the calm natural case"]
 ```
 
-**What SC6 and SC7 add.** They show whether a result depends on CIC-IDS2017. Their attack rows also hold none of the oversized packets that mark most flooding attacks in CIC-IDS2017 (§2.12.3).
+**What SC6 and SC7 add.** They were added to show whether a result depends on CIC-IDS2017. How far they could is reported in §§6.8 and 6.9. Their attack rows also hold none of the oversized packets that mark most flooding attacks in CIC-IDS2017 (§2.12.3).
 
 **What they do not add:**
 - They are not natural drift, and the dataset has the same makers as CIC-IDS2017.
@@ -1542,7 +1542,7 @@ mindmap
       MCC
       PR-AUC
       F1, precision, recall, false positives
-    Does it explain?
+    How much do rules cover?
       Coverage
       Changed decisions
       MCSC
@@ -1886,7 +1886,7 @@ The lumped variance $`s^2_b`$ is never smaller than the ordinary sample variance
 
 *False equivalence is measured at a true difference of 0.03, where the dashed line marks the nominal 0.010. The other three panels assume a true difference of 0; the dashed line for power is the target of 0.80. Up to an SD of 0.08 the rule reaches the target by adding seeds. At 0.10 even 120 seeds are too few, and the rule says "underpowered" in most cases.*
 
-**What the seed range can resolve.** Whether the equivalence test can succeed depends on how much the difference between M-drift and M-per varies from seed to seed. That variation is unknown. Table 4.67 therefore turns the question round and states the largest seed-to-seed standard deviation at which each seed count would still give a power of 0.80.
+**What the seed range can resolve.** Whether the equivalence test can succeed depends on how much the difference between M-drift and M-per varies from seed to seed. That variation was unknown when the design was made. Table 4.67 therefore turns the question round and states the largest seed-to-seed standard deviation at which each seed count would still give a power of 0.80.
 
 **Table 4.67 — Largest seed-to-seed SD of the difference at which equivalence can be shown with power 0.80 (calculated for a true difference of 0; not based on any data)**
 
@@ -1904,7 +1904,7 @@ The lumped variance $`s^2_b`$ is never smaller than the ordinary sample variance
 
 ![Five falling curves for 40, 60, 80, 100 and 120 seeds. The curve for 40 seeds crosses the target of 0.80 at an SD of 0.051, the curve for 120 seeds at 0.090.](figures/tost-power.svg)
 
-**The size of the study.** The design also implies an amount of computation, which Stage 4 must plan for. Table 4.68 counts it.
+**The size of the study.** The design also implies an amount of computation, for which Stage 4 made a plan. Table 4.68 counts it.
 
 **Table 4.68 — Runs implied by the design (calculated from Table 4.17, Table 4.50 and §4.9.1; seven scenarios unless stated)**
 
@@ -2061,7 +2061,7 @@ sequenceDiagram
 
 ### 4.13.1 An early check before the experiments
 
-The attacks in the constructed streams are easy to recognise (§4.9.5). It is possible that the detector and the frozen rules both stay close to perfect after the change. The full study would then have nothing to explain, and this would be known only after thousands of runs. An early check guards against that [Protocol, protocol §10.1].
+The attacks in the constructed streams are easy to recognise (§4.9.5). It is possible that the detector and the frozen rules both stay close to perfect after the change. The full study would then have nothing to explain, and this would be known only after about a thousand runs. An early check guards against that [Protocol, protocol §10.1].
 
 **What is run.** Two streams are built from CIC-IDS2017 rows that no scenario uses. In one, HTTPS appears (as in SC1); in the other, password guessing on FTP (as in SC4). Only the detector and the frozen rules are run, with 40 seeds each. No maintained arm is run.
 
@@ -2111,7 +2111,7 @@ flowchart TD
 
 | Stage | Content | Complete when |
 |---|---|---|
-| 2. Design | Protocol, specifications of SC1–SC7, freeze | Frozen with a recorded hash. **Done** |
+| 2. Design | Protocol, specifications of SC1–SC7, freeze | Frozen with a recorded hash |
 | 3. Implementation | Phases A and B, all arms and factor levels, the forest, the streams, the analysis code | The synthetic tests pass (Table 4.75) |
 | 4. Computing plan and early check | A plan from timing on synthetic data; then the early check | The plan was recorded before the check, and the verdict is recorded |
 | 5. Experiments | The first 40 seeds of every scenario, the runs on corrected data, the blinded rule, the remaining seeds | All runs are recorded, failures included |
@@ -2136,7 +2136,7 @@ If the plan of Stage 4 turns out to be too expensive, the protocol also fixes wh
 
 ## 4.14 What is decided and what is still open
 
-Writing this thesis alongside the work, and a critical reading by AI reviewers, produced a list of 31 open points in the draft design. Draft v0.8 of the protocol settled 25 of them on 22 December 2026, and five more that came up on the way. Draft v0.9, of the same day, selected the independent dataset and corrected the errors found by three further AI reviews. After a fourth, version 1.0 was frozen. Versions 1.1 to 1.3 amend it (§4.14.2). Table 4.76 shows the state of each point. The decisions were taken by the AI assistant on the author's instruction, and nobody independent has checked them.
+Writing this thesis alongside the work, and a critical reading by AI reviewers, produced a list of 31 open points in the draft design. Draft v0.8 of the protocol settled 25 of them on 22 December 2026, and five more that came up on the way. Draft v0.9, of the same day, selected the independent dataset and corrected the errors found by three further AI reviews. After a fourth, version 1.0 was frozen. Versions 1.1 to 1.4 amend it (§4.14.2). Table 4.76 shows the state of each point. The decisions were taken by the AI assistant on the author's instruction, and nobody independent has checked them.
 
 **Table 4.76 — The design points, and how each was settled ([Protocol], version 1.4)**
 
@@ -2282,7 +2282,7 @@ flowchart TB
 
 ## 4.16 Initial threats to validity
 
-**Table 4.80 — Threats identified before any data are seen (to be revisited in Chapter 7)**
+**Table 4.80 — Threats identified before any outcome was seen (revisited in §7.10)**
 
 | Type | Threat | Mitigation in the design |
 |---|---|---|
@@ -2355,14 +2355,14 @@ mindmap
 | Dual use | The study concerns defence. It publishes no attack tool and no method for evading a detector |
 | Reproducibility | The design, code, seeds and the record of every run, including failures, are kept. Datasets are not redistributed; instructions for obtaining and preparing them are given |
 | Preregistration | The design was frozen with a recorded hash on 22 December 2026, before any detector was trained |
-| Use of AI | The literature search, drafting and review so far were carried out with an AI assistant under the author's direction; this is stated wherever it bears on the evidence (§2.1.16) |
+| Use of AI | The literature search, design, program, analysis, text and reviews were made with an AI assistant under the author's direction; this is stated wherever it bears on the evidence (§2.1.16) |
 | Independence | No independent person has reviewed the design, and none will: the author decided to do without such a review. This is a limitation of the study |
 
 ---
 
 ## 4.18 Chapter summary
 
-The solution to a lack of controlled evidence is a controlled study. One adaptive detector history per seed is shared by every arm, so that rule-maintenance policies can be compared with everything else held still. Four switchable groups of operations make recovery attributable, a common budget and evidence rule make trigger and schedule comparable, and an analysis plan written beforehand decides what each pattern of results will be allowed to mean. The arms, factors, estimands and integrity requirements are decided. The evidence rule, the operator mapping, the tests, the margins, the seed rule and all seven scenarios are specified in version 1.4 of the protocol, which is frozen. How the independent dataset was labelled has been checked against its paper. No independent person has reviewed the design, and none will; this is stated as a limitation. What the experiments show is reported in Chapter 6.
+The solution to a lack of controlled evidence is a controlled study. One adaptive detector history per seed is shared by every arm, so that rule-maintenance policies can be compared with everything else held still. Four switchable groups of operations make recovery attributable, a common budget and evidence rule limit how far trigger and schedule can differ in anything but their timing, and an analysis plan written beforehand decides what each pattern of results will be allowed to mean. The arms, factors, estimands and integrity requirements are decided. The evidence rule, the operator mapping, the tests, the margins, the seed rule and all seven scenarios are specified in version 1.4 of the protocol, which is frozen. How the independent dataset was labelled has been checked against its paper. No independent person has reviewed the design, and none will; this is stated as a limitation. What the experiments show is reported in Chapter 6.
 
 **Table 4.82 — The methodology on one page: what is fixed here, and what other stages add**
 
@@ -2373,6 +2373,6 @@ The solution to a lack of controlled evidence is a controlled study. One adaptiv
 | Rules and their lifecycle | Generation, gate, operator, order of steps | The tested code (Chapter 5) |
 | Arms and factors | 21 arms, one external reference, seven factor modules | The second detector B2 is feasible and needs no fallback (Chapter 5) |
 | Outcomes and analysis | Measures, hypotheses, tests, margins, claim map | The frozen analysis code (Chapter 5) |
-| Number of seeds | The rule, between 40 and 120 | The number (Stage 5, blinded) |
+| Number of seeds | The rule, between 40 and 120 | The number (set in Stage 5, blinded: 40 in every scenario) |
 | Computing | The order of cuts, if needed | The plan and the early check (Stage 4) |
 | Results | None | Stages 5 to 7 |

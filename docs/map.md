@@ -13,7 +13,7 @@
 - **Main outcome:** MCC after the change. 40 to 120 seeds per scenario. What may be claimed for each pattern of results is fixed in advance (protocol §8.7).
 - **Known and conceded:** drift-triggered updates, evolving rules, versioned rules, and trigger against schedule for *models*. None of these is claimed as new.
 - **Expected:** stale rules cost something; trigger and schedule come out about equal. A null result is reported as such.
-- **The result is mixed** (26 December 2026): stale rules cost detection in SC2 and SC4, not shown elsewhere; maintenance won most of it back; maintained rules rarely beat the detector alone; signal and schedule were equivalent in detection. Read [`status.md`](status.md) for the short version and thesis [Chapter 6](../thesis/06-results.md), §6.20, for the answers with their limits.
+- **The result is mixed** (26 December 2026): stale rules cost detection in SC2 and SC4, not shown elsewhere; maintenance won most of it back; the maintained hybrid was ahead of the detector alone only in SC5, which further streams did not confirm, and by a meaningless amount in SC6; signal and schedule were equivalent in detection in the five scenarios where this could be tested. Over six scenarios, the chance of at least one false claim could reach 0.81. Read [`status.md`](status.md) for the short version and thesis [Chapter 6](../thesis/06-results.md), §6.20, for the answers with their limits.
 
 ## 2. What to read for which task
 
@@ -23,7 +23,7 @@
 | **Stages 4 to 6, runs** | Thesis [Chapter 5](../thesis/05-implementation.md) for the program and its times; [`study-protocol.md`](study-protocol.md) §§8.5, 8.6, 9 and 10; the first lines of `rulelayer/run.py` and `rulelayer/programme.py`, which list the commands | Thesis Chapter 2 |
 | Understand *why* a design choice was made | Thesis [Chapter 4](../thesis/04-proposed-solution.md), which explains the protocol with figures and worked examples; Chapter 3, [§3.5](../thesis/03-problem-statement.md), for exact formulas and for properties that make good unit tests; [`design-review.md`](design-review.md) for errors already found and fixed | – |
 | Write or defend the gap | [`research-gap.md`](research-gap.md); thesis [Chapter 3](../thesis/03-problem-statement.md) and [§2.13](../thesis/02-literature-review/2.13-synthesis.md) | – |
-| Look up one paper | Search its author in [`references.md`](../thesis/references.md). The entry gives how far it was read and the sections that use it | Reading Chapter 2 through (over 200,000 words) |
+| Look up one paper | Search its author in [`references.md`](../thesis/references.md). The entry gives how far it was read and the sections that use it | Reading Chapter 2 through (about 100,000 words; its long version, tag `chapter2-long`, has 260,000). Works cited only there are marked in the entry |
 | Look up a past decision | [`decision-log.md`](decision-log.md), newest last | – |
 | Interpret results (Stage 7) | Thesis [Chapter 8](../thesis/08-conclusion.md) for the short version, [Chapter 7](../thesis/07-discussion.md) for the meaning, [Chapter 6](../thesis/06-results.md), §§6.7 and 6.20 first, for the numbers; protocol §8, above all §8.7; thesis §§2.8–2.11 | – |
 

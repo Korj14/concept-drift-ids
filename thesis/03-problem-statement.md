@@ -337,7 +337,7 @@ A **maintenance policy** $`\pi`$ decides two things:
 - **when** a rule-maintenance opportunity opens: never; at drift-signal events; on a fixed schedule;
 - **which** lifecycle transitions may be published: a subset $`S \subseteq G = \{G_{add}, G_{wd}, G_{re}, G_{cr}\}`$.
 
-All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. The one exception is $`M`$-reb, which replaces the whole layer instead of maintaining it. Each arm has a cap of four opportunities per stream, or twelve in the longer SC5 (study protocol 1.3, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
+All opportunities in all maintained arms use one **common evidence rule**, so policies differ only in timing and in the permitted transitions. The one exception is $`M`$-reb, which replaces the whole layer instead of maintaining it. Each arm has a cap of four opportunities per stream, or twelve in the longer SC5 (study protocol 1.4, §§2, 4 and 5.4). Applied to the fixed neural trajectory and the initial rule layer $`\mathcal{R}_0`$, a policy yields a rule-layer trajectory $`(\mathcal{R}^{\pi}_t)`$ and a decision sequence $`(\hat{y}^{\pi}_t)`$.
 
 **Table 3.8 — The arms as maintenance policies**
 
@@ -602,7 +602,7 @@ flowchart TD
 | 0.7 | 0.71 | 0.29 |
 | 0.9 | 0.56 | 0.44 |
 
-At $`\lambda = 0.5`$ a fully confident rule can overrule the detector however sure the detector is, short of absolute certainty. At 0.9 it can do so only when the detector is nearly undecided. The factor levels of $`\lambda`$ therefore span the range from *equal authority* to *tie-breaker*.
+At $`\lambda = 0.5`$ and a threshold of 0.5, a fully confident rule can overrule the detector however sure the detector is, short of absolute certainty. At another threshold only one kind of rule can: the benign rule above 0.5, the attack rule below it. In the study, the threshold differed from seed to seed, and this mattered (§7.2.2). At a weight of 0.9, a rule can overrule the detector only when the detector is nearly undecided. The factor levels of $`\lambda`$ therefore span the range from *equal authority* to *tie-breaker*.
 
 Figure 3.12 draws Table 3.14. The gap between the lines is the range of neural probabilities at which a fully confident rule of the other class can overrule the detector.
 
@@ -634,7 +634,7 @@ where $`n`$ is the number of its covered rows and the accuracies are measured on
 |---|---|---|
 | Valid and faithful | On about one covered row in ten at most | Small in either direction: the rule mainly supplies an account, not a correction |
 | Valid but unfaithful | Often | **Can help**, if the detector is less accurate on these rows. Can still harm, if the detector is better still |
-| Faithful but invalid | On about one covered row in ten at most | Small in either direction: rule and detector are mostly wrong together |
+| Faithful but invalid | On about one covered row in ten at most | Usually small in either direction. But a benign rule is invalid below 98% correct, so rule and detector can also be right together on 97% of the rows, and the few disagreements can hold a whole attack family. In SC4 this state did the greatest harm of the study (§7.2.3) |
 | Invalid and unfaithful | Often | **Can harm**, if the detector is more accurate on these rows. Can still help, if the detector is worse still |
 
 **Table 3.16 — Why the state alone does not decide the sign (invented numbers; 1,000 covered rows; every disagreement changes the decision)**
@@ -833,7 +833,7 @@ flowchart LR
 
 ## 3.7 What counts as an answer
 
-Each sub-problem has an answer whatever the data show. Table 3.21 lists the possible outcomes and the statement each licenses. The full outcome-to-claim map is in §4.12.8; it has been binding since the design was frozen on 22 December 2026, and was last amended on 24 December 2026, before any outcome existed.
+Each sub-problem has an answer whatever the data show. Table 3.21 lists the possible outcomes and the statement each licenses. The full outcome-to-claim map is in §4.12.8; it has been binding since the design was frozen on 22 December 2026, and was last amended on 25 December 2026, before any outcome was seen.
 
 **Table 3.21 — Outcomes and what they license**
 
@@ -893,7 +893,7 @@ Several simpler designs suggest themselves. Each fails because of a specific con
 |---|---|---|
 | Compare a hybrid with maintained rules to a hybrid with frozen rules, each with its own training run | The neural detectors differ between runs, so differences cannot be attributed to the rules | One **shared neural trajectory** per seed, fixed before any rule-layer arm runs (Phase A / Phase B) |
 | Retrain the neural model and regenerate the rules together | Rule effects and model effects are confounded | The neural trajectory is computed **without** any rule layer and read-only thereafter |
-| Compare drift-triggered maintenance to a schedule with no budget cap | The triggered arm may simply do more maintenance | Same **cap** on opportunities and same **evidence rule** in both arms; realised counts reported |
+| Compare drift-triggered maintenance to a schedule with no budget cap | The triggered arm may simply do more maintenance | Same **cap** on opportunities and same **evidence rule** in both arms; realised counts reported. The cap limits the amount of maintenance and does not make it equal: the schedule used more of it (§6.11.6) |
 | Measure staleness only as firing rates | Rules that fire often can be wrong; rules that rarely fire can be right | Per-rule **validity** (matured labels) and **fidelity** (current detector) |
 | Remove one operator at a time | Interactions are ignored; no common baseline | All **16 coalitions**, with the empty set equal to frozen rules |
 | Evaluate post-drift MCC only | Mixes the cost of fusion with the cost of staleness | **Difference-in-differences** |

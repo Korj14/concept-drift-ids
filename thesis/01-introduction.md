@@ -272,7 +272,7 @@ flowchart TB
 
 Four features of this architecture matter for everything that follows.
 
-1. **Shared decision authority.** On the rows a rule covers, the final score is a convex combination of the neural probability and the rule's symbolic score, with weight $`\lambda`$ on the neural part. Elsewhere, the score is the neural probability alone. The rule layer therefore *changes decisions*; it is not a commentary on them.
+1. **Shared decision authority.** On the rows a rule covers, the final score is a convex combination of the neural probability and the rule's symbolic score, with weight $`\lambda`$ on the neural part. Elsewhere, the score is the neural probability alone. The rule layer therefore *can change decisions*; it is not only a commentary on them. How often it did is measured in §6.12.1.
 2. **An adaptive neural detector.** The neural detector is updated over time in response to drift. The rule layer and the detector therefore evolve on **different clocks**, unless the rule layer is deliberately maintained.
 3. **A small, readable rule class.** Rules are conjunctions of at most four axis-aligned conditions on flow features, the kind a depth-4 decision tree produces. They are short enough to read.
 4. **Abstention on conflict.** When rules of different classes cover the same row, the rule layer abstains and the neural score is used. Withdrawing a rule likewise hands its rows back to the neural detector.
@@ -376,7 +376,7 @@ Crossing the two measures gives four states. One of them, "valid but unfaithful"
 | | **Faithful** (agrees with the adapted detector) | **Unfaithful** (disagrees with it) |
 |---|---|---|
 | **Valid** (correct on the traffic) | *Valid and faithful.* The healthy state: the rule is right and explains the detector | *Valid but unfaithful.* The rule is mostly right and often disagrees with the detector. It **may** be protecting the hybrid, if it is right on the rows where they disagree |
-| **Invalid** (wrong on the traffic) | *Faithful but invalid.* The rule faithfully explains a detector that is itself wrong. The explanation is accurate but the decision is wrong | *Invalid and unfaithful.* The rule is too often wrong and often disagrees with the detector: **stale authority** that can harm decisions, if the detector is right where they disagree |
+| **Invalid** (wrong on the traffic) | *Faithful but invalid.* The rule agrees with the detector and is too often wrong. Usually the detector is wrong with it. But a benign rule must be right on 98% of its rows, so it can be invalid at 97%, and its few disagreements with the detector can hold a whole attack. That was the costliest case in this study (§7.2.3) | *Invalid and unfaithful.* The rule is too often wrong and often disagrees with the detector: **stale authority** that can harm decisions, if the detector is right where they disagree |
 
 ### 1.5.3 Evidence that rules decay in practice
 
@@ -483,7 +483,7 @@ flowchart TB
 
 It might be thought that the answer could be assembled from the parts. It cannot, because each part leaves out exactly what another part would need. Table 1.13 shows this for well-known representatives. The full comparison, with reading levels, is in §2.13.
 
-**Table 1.13 — Why no single neighbour answers the question (selection; full matrix in Table 2.236)**
+**Table 1.13 — Why no single neighbour answers the question (selection; full matrix in Table 2.119)**
 
 | Neighbour | What it contributes | Why it does not answer the question |
 |---|---|---|
@@ -519,7 +519,7 @@ The common obstacle is **isolation**. To say what *the rule layer* costs or gain
 |---|---|---|---|
 | O1 | Establish, by an adversarial literature review, exactly which parts of the problem prior work occupies and which remain open | 1 Research definition (**complete**, with listed open items) | 2 |
 | O2 | State the research gap, research questions, constructs, claim rules and scope without ambiguity | 1 Research definition (**complete**) | 3 |
-| O3 | Specify a controlled experimental design that isolates the rule layer's contribution on a shared adaptive neural trajectory | 2 Design (complete; frozen 22 December 2026, last amended 24 December) | 4 |
+| O3 | Specify a controlled experimental design that isolates the rule layer's contribution on a shared adaptive neural trajectory | 2 Design (complete; frozen 22 December 2026, last amended 25 December) | 4 |
 | O4 | Implement the hybrid detector, the rule-maintenance operator and the evaluation harness, and verify them on synthetic data | 3 Implementation (complete) | 5 |
 | O5 | Run the pre-registered experiments on seven scenarios: four controlled CIC-IDS2017 streams, two of them repeated on CSE-CIC-IDS2018, and one independent dataset | 5 Experiments (complete) | 6 |
 | O6 | Analyse the results exactly as pre-registered and report them, including null and unfavourable results | 7 Analysis and write-up | 6–7 |
@@ -625,7 +625,7 @@ flowchart TB
 
 The contribution is **empirical and controlled**. It does not rest on the novelty of a mechanism. Table 1.18 lists the intended contributions next to the specific prior work each one must be distinguished from. Table 1.19 lists the claims that the thesis rules out in advance.
 
-**Table 1.18 — Intended contributions (subject to the results)**
+**Table 1.18 — Intended contributions (what became of each: Table 8.2)**
 
 | # | Contribution | Distinguished from |
 |---|---|---|
@@ -725,7 +725,7 @@ An experiment with many arms, several outcomes and a preferred story offers many
 |---|---|
 | Attributing to rules what a luckier detector did | One shared neural trajectory for every arm |
 | Blaming staleness for a cost that fusion always had | Difference-in-differences against the pre-drift period |
-| Crediting a trigger for simply doing more maintenance | Same cap of opportunities and same evidence rule for trigger and schedule |
+| Crediting a trigger for simply doing more maintenance | Same cap of opportunities and same evidence rule for trigger and schedule. The cap limits the number of maintenance steps and does not make it equal: the schedule used more (§6.11.6) |
 | Reading "not significant" as "no difference" | Equivalence testing with a margin set beforehand |
 | Counting windows or rules as independent evidence | The seed is the unit |
 | Taking one stream of traffic for all traffic | Further streams that can take a wider claim away; other new attacks; corrected labels |
@@ -779,7 +779,7 @@ The wider point concerns maintenance as such. Sculley et al. (2015) argued that 
 | 6 Results | The computing plan, the early check, the runs, their verification, and all results | **Written (Stages 4 to 7)**; not independently reviewed |
 | [7 Discussion](07-discussion.md) | Interpretation, threats to validity, implications | **Written (Stage 7)** |
 | [8 Conclusion](08-conclusion.md) | Answers to RQ1–RQ5, limitations, future work | **Written (Stage 7)** |
-| References | All works cited, with their verification status | **Started** |
+| References | All works cited, with their verification status | **Checked against sources** |
 
 The thesis is long, and few readers need all of it. Table 1.24 suggests routes.
 

@@ -11,12 +11,13 @@ A study of a network intrusion detector in which a validated rule layer shares d
 | [`docs/status.md`](docs/status.md) | Stages and steps: what is done, what is not |
 | [`docs/map.md`](docs/map.md) | Where everything is, what to read for which task, and known traps |
 | [`preprint/`](preprint/README.md) | The preprint: PDF, citation and source |
-| [`thesis/`](thesis/00-front-matter.md) | The thesis, written stage by stage alongside the work. Chapter 2 is the literature review behind the gap |
+| [`thesis/`](thesis/00-front-matter.md) | The thesis, written stage by stage alongside the work. Chapter 2 is the literature review behind the gap, Chapter 6 the results |
+| [`results/`](results/README.md) | The numbers of the study, as the program wrote them. The result is mixed; [`docs/status.md`](docs/status.md) says in short what it is and what limits it |
 | [`docs/research-gap.md`](docs/research-gap.md) | The research gap, research questions, claim rules and design requirements (governing) |
 | [`docs/study-protocol.md`](docs/study-protocol.md) | The study design (version 1.4, frozen) |
 | [`docs/design-review.md`](docs/design-review.md) | Record of the checks made on the design by Claude agents, of the datasets screened, and of the audit of the data |
 | [`docs/decision-log.md`](docs/decision-log.md) | Decisions in force, with dates and reasons |
-| [`docs/loose-ends.md`](docs/loose-ends.md) | What Stages 1 to 3 left open, who has to act, and by when |
+| [`docs/loose-ends.md`](docs/loose-ends.md) | What is left open, who has to act, and by when |
 | [`rulelayer/`](rulelayer/), [`tests/`](tests/) | The code of the study (frozen, tag `code-v1.0`) and its tests |
 
 **To run the tests** (Python 3.12.10; they need no dataset):

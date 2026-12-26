@@ -390,13 +390,6 @@ def lit_lucid():
     ax.grid(axis="y", visible=False); ax.legend(loc="lower center", bbox_to_anchor=(.5, 1), ncol=2, fontsize=9); save(fig, "lit-lucid-pairs")
 
 
-def lit_marto():
-    fig, ax = plt.subplots(figsize=(8.4, 3.0)); L = ["All components", "No testing", "No agents", "No rule retirement", "No drift module"]; v = [94.2, 91.7, 89.8, 88.6, 88.4]; y = np.arange(5)[::-1]
-    ax.axvline(v[0], color=MUTED, lw=1.2, ls=(0, (6, 4))); ax.hlines(y, v, v[0], color="#bdbdbd", lw=3, zorder=1); ax.scatter(v, y, s=80, color=[BLUE] + [ORANGE] * 4, zorder=3)
-    for a, b in zip(y, v): ax.text(b - .2 if b < v[0] else b + .2, a, f"{b:.1f}" + (f" (\u2212{v[0] - b:.1f})" if b < v[0] else ""), va="center", ha="right" if b < v[0] else "left", fontsize=9)
-    ax.set(yticks=y, yticklabels=L, ylim=(-.6, 4.6), xlim=(86, 96), xlabel="F1 in per cent (the axis covers 86 to 96 only)"); ax.tick_params(axis="y", length=0, colors=INK); ax.grid(axis="y", visible=False); save(fig, "lit-marto")
-
-
 def grouped_bars(name, cats, series, ylabel, top, fmt="g", stacked=False, width=8.8, colors=(BLUE, ORANGE)):
     """Side-by-side or stacked bars for separate categories; every bar carries its value."""
     fig, ax = plt.subplots(figsize=(width, 3.5)); x = np.arange(len(cats)); w = .8 if stacked else .8 / len(series); base = np.zeros(len(cats))
@@ -413,18 +406,12 @@ def grouped_bars(name, cats, series, ylabel, top, fmt="g", stacked=False, width=
 
 
 def lit_grouped():
-    grouped_bars("lit-yang-cost", ["Sudden", "Gradual", "Covertype", "Recurring", "Airlines", "Electricity"],
-                 {"better drift detector": [1.73, 4.83, 1.09, 3.50, 1.41, 1.05], "best fixed period": [4.83, 5.13, 1.14, 2.64, 1.38, 1.04]}, "Cost relative to an optimal\nschedule (lower is better)", 6, ".2f")
-    grouped_bars("lit-devfnn", ["SEA", "Hyperplane", "Electricity (about)"], {"depth may change": [91.7, 91.57, 70], "depth fixed": [91.1, 55.52, 70]}, "Classification rate in per cent", 100, "g", width=7.6)
     grouped_bars("lit-delany", ["No update", "Add only", "Add, drop\noldest", "Add, drop\nleast accurate"], {"first mailbox": [15.9, 2.3, 2.3, 1.8], "second mailbox": [12.6, 3.2, 3.2, 4.0]}, "Average class error in per cent", 18, ".1f")
-    grouped_bars("lit-crispr", ["Recall", "Precision", "F1"], {"CRISPR-AF": [.983, .45, .62], "random forest": [.991, .99, .99]}, "Score", 1.1, "g", width=7.6)
     grouped_bars("lit-utsha", ["NeSy-IDS", "DeepProbLog detector", "Deep network"], {"before the first update": [85, 72, 65], "after five updates (about)": [92, 80, 69]}, "Zero-day attacks detected,\nper cent", 100, "g", width=7.6)
-    grouped_bars("lit-wos-screening", ["Drift\nand rules", "Rule\nupkeep", "Neuro-\nsymbolic", "Trigger,\nschedule", "Ablation", "Explanation"], {"records found": [59, 28, 105, 9, 4, 16], "titles screened": [38, 27, 100, 9, 4, 16]}, "Number", 115)
     yp = dict(stacked=True, colors=(BLUE, "#b6d5f8"))
     grouped_bars("lit-closest-qualifiers", ["Young\nand Ji", "DeepSense", "RuleSense", "IDSForge", "DeepWeave", "QuickSign", "MEID"], {"met (Y)": [1, 2, 0, 2, 3, 0, 1], "partly met (P)": [3, 1, 2, 2, 2, 3, 2]}, "Qualifiers, out of 14", 14, "g", **yp)
     grouped_bars("lit-qualifier-columns", ["Flow", "ValR", "Share", "AdNN", "Delay", "Valid", "Fid", "Frozen", "NNref", "BudPer", "KO", "ShTr", "Seeds", "TrT"],
                  {"met (Y)": [12, 4, 7, 3, 5, 0, 0, 3, 2, 0, 0, 0, 1, 0], "partly met (P)": [8, 10, 6, 11, 2, 7, 4, 12, 10, 5, 2, 4, 6, 3]}, "Works, out of 37", 24, "g", width=10, **yp)
-    grouped_bars("lit-round3-scores", ["C1 flow", "C2 drift gate", "C3 lifecycle", "C4 comparator", "C5 longitudinal"], {"Yes": [28, 6, 0, 0, 0], "Partial": [20, 10, 34, 20, 38]}, "Entries, out of 73", 60, "g", **yp)
 
 
 def level_bars(name, labels, values, xlabel, top, fmt="g", ref=None, ref_text="", width=8.4):
@@ -438,9 +425,6 @@ def level_bars(name, labels, values, xlabel, top, fmt="g", ref=None, ref_text=""
 
 def lit_levels():
     level_bars("lit-vocabulary", ["Rule layer", "Adding", "Withdrawing", "Reactivating", "Staleness", "Validity", "Fidelity", "Coverage", "By schedule", "By signal"], [5, 5, 5, 5, 5, 5, 2, 5, 3, 4], "Communities with a word for the idea, out of five", 5.4)
-    level_bars("lit-corrected-supply", ["SC1, benign without HTTPS", "SC1, HTTPS", "SC3, benign without HTTPS (about)", "SC3, HTTPS (about)", "SC2, benign", "SC4, benign", "GoldenEye, fully answered", "GoldenEye, not fully answered",
-                "FTP-Patator", "DoS Hulk", "DDoS"], [1.50, 5.95, 1.29, 5.13, 1.57, 1.30, 1.76, 1.15, 1.99, 4.34, 2.61], "Usable rows divided by the rows most needed", 6.6, ".2f", 1, "exactly enough")
-    level_bars("lit-seeds", ["LUCID", "EuroP4 '26", "Kothandaraman", "NischayCSM", "AERCF", "StableGate-IDS", "GF-DT-W", "Fernández-Barrios et al.", "EASA"], [1, 1, 3, 5, 5, 10, 20, 30, 30], "Seeds per experiment, as recorded", 32)
 
 
 def intro_cases():
@@ -673,7 +657,7 @@ def res_robustness():
         for k, v in S[s]["other attacks"].items(): q = v["hypotheses"]["H1"]; rows.append((f"{s}: new attack is {pretty[k]}", q["original"], q["version"]))
     fig, ax = plt.subplots(figsize=(9, 5.8)); y = np.arange(len(rows))[::-1]
     for (n, a, b), yy in zip(rows, y):
-        ax.plot(a["ci95"], [yy + .16] * 2, color="#a9a9a9", lw=1.8); ax.plot(a["mean"], yy + .16, "o", ms=5.5, color="#8a8a8a", label="scenario as planned, same seeds" if yy == y[0] else None)
+        ax.plot(a["ci95"], [yy + .16] * 2, color="#a9a9a9", lw=1.8); ax.plot(a["mean"], yy + .16, "o", ms=5.5, color="#8a8a8a", label="scenario as planned (for corrected data and other attacks: the same seeds)" if yy == y[0] else None)
         ax.plot(b["ci95"], [yy - .16] * 2, color=BLUE, lw=1.8); ax.plot(b["mean"], yy - .16, "D", ms=5.5, color=BLUE, label="repeated in the way named on the left" if yy == y[0] else None)
     for k in (8.5, 11.5): ax.axhline(k, color=PALE, lw=1)
     ax.axvline(0, color=INK, lw=1); ax.set(yticks=y, yticklabels=[r[0] for r in rows], xlabel="H1: cost of stale rules in MCC, with 95% interval", ylim=(-.7, len(rows) - .3)); ax.tick_params(axis="y", length=0, colors=INK); ax.grid(axis="y", visible=False); ax.legend(loc="lower center", bbox_to_anchor=(.4, 1), ncol=2, fontsize=9); save(fig, "res-robustness")
@@ -723,5 +707,5 @@ def disc_weight():
 if __name__ == "__main__":
     for f in (fusion_regions, lambda_band, wilson_support, verdict_zones, stream_composition, timing_example, evidence_share, coalitions, shapley_example, tost_power, reestimation_simulation,
               early_check, run_counts, further_streams, equivalence_examples, change_sizes, supply, margin_meaning, scenario_anatomy, sc5_windows, sc5_raw_days,
-              lit_pruning, lit_removal, lit_lucid, lit_marto, lit_grouped, lit_levels, intro_cases, implementation, run_hours) + RESULTS + (disc_last_word, disc_weight):
+              lit_pruning, lit_removal, lit_lucid, lit_grouped, lit_levels, intro_cases, implementation, run_hours) + RESULTS + (disc_last_word, disc_weight):
         f()

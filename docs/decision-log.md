@@ -958,3 +958,28 @@ A detector or hybrid that is worse than the adaptive random forest also stands a
 - **Figures of Chapter 7:** two charts drawn from the result files, by `thesis/figures/make_figures.py`.
 - **Proof:** `private/tools/explore_helpful_rules.py`, `private/tools/chapter6_tables.py` (now 55 tables; `check` finds all unchanged); values in `results/exploratory.json`, new SHA-256 `4125492f720e80cb44605954b2c4b2f08dae9e22c6452465d50a757349843d63`.
 - **Unchanged:** the gap, the questions, the design, the protocol, the frozen code, `results.json` and `claims.md`.
+
+## 26 December 2026 — Stage 7: the thesis is checked, and Chapter 2 is shorter
+
+- **Decided by:** Claude, on the owner's instruction (step 7.8 of the handoff).
+- **Numbers of Chapters 6 to 8.** Four fresh Claude agents, who had not written the text, compared them with `results/`. In the tables of results and in the quoted sentences of the program they found no wrong number. In the text around them they found many sentences that said more than the numbers show. More than 100 sentences, captions and labels were corrected. The important ones:
+  - One maintenance step needs 20,000 labelled rows, not 10,000: 10,000 to build the rules and the next 10,000 to test them.
+  - The loss of rule coverage passes in SC4. In SC2 it is small and *lasts*.
+  - "None" and "equal" were replaced by "not shown" wherever that is all the test allows.
+  - Reasons found after the results had been seen are now marked as such in every place, the abstract included.
+  - The good result for rules on the unseen rows of SC5 is weaker than it was written: most of the attack rows left are one single event, and most of the difference arises before the change.
+- **Chapters 1 to 5 against the results.** A fifth agent read them for contradictions. About 30 passages were corrected. The important ones:
+  - Tables 1.9 and 3.15 called the state "invalid, but faithful" nearly harmless. In SC4 it did the greatest harm of the study (§7.2.3).
+  - The analysis on the corrected data was described as in an old version of the protocol, with 4 arms and 10 seeds. It was run as version 1.4 says, with 18 arms and 40 seeds.
+  - The common cap limits the number of maintenance steps and does not make it equal.
+- **Added to Chapter 6.** The protocol or Chapter 4 announces them, `results.json` holds them, and the chapter had left them out. They are planned outcomes, not new calculations:
+  - *Changed decisions* (protocol §7): how often the hybrid decides differently from the detector alone. With maintained rules, at most 0.24% of the rows, although the rules have a say on 82% to 98.5% (Table 6.47). This is unfavourable to the idea that coverage shows who decides, and §7.5.2 now says so.
+  - The two halves of correct rule coverage (MCSC), for benign and for attack rows (Table 6.46).
+  - The change of (M-drift − F) from before to after the boundary; M-lf minus M-per; H3, H2m and H3m on unseen rows; compatibility and temporal consistency.
+  - The adaptive random forest was better than the maintained hybrid in SC4. The protocol wants this among the main results, so §6.20, §8.2 and the abstract now name it.
+- **Tables renumbered.** Two tables were added, so the old Tables 6.46 to 6.67 are now 6.48 to 6.69. Table 6.64 of the entry before this one is now Table 6.66.
+- **Chapter 2 went from about 260,000 to about 100,000 words** (loose end L23), with 129 instead of 252 tables and 75 instead of 252 figures. Rules for it: no work is left out because it counts against the thesis; every work named in the gap, in the protocol or in another chapter stays; reading levels stay; no new claim and no new number. Claude agents shortened one section each, and Claude the synthesis. Scripts compared every heading, name and number with the long version, and checked that each number still stands beside the name of the same work. The long version stays under the Git tag `chapter2-long`.
+- **The gap wording is unchanged.** So are the ten conceded components (K1 to K10) and the verdicts of the 23 studies on trigger against schedule.
+- **References.** All works stay in the list. Its section pointers were worked out again: 260 works are now cited only in the long version, and are marked so.
+- **Proof:** the commit of this entry; `private/tools/chapter6_tables.py` (57 tables; `check` finds all unchanged), `check_condensed.py`, `check_structure.py`, `check_captions.py`, `check_references.py`.
+- **Unchanged:** the gap, the questions, the design, the protocol, the frozen code, and all files in `results/`.

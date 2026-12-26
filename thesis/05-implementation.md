@@ -224,7 +224,7 @@ While the program was being written, the author asked whether every criticism of
 
 ![Two groups of nine points. For SC6 and its eight further streams, and for SC7 and its eight, the median distance between the new traffic and the old. For SC6 it is 0.31 in the scenario and 0.34 to 0.45 on the other days. For SC7 all nine values lie between 0.83 and 0.88](figures/impl-further-streams.svg)
 
-*Each point is one stream: the median KS distance over the features between the new traffic after the change and the old traffic of the same class (the smallest, if there are several old kinds). Dark: the scenario itself; light: its further streams.*
+*Each point is one stream: the median KS distance over the features between the new traffic after the change and the old traffic of the same class (the smallest, if there are several old kinds). Dark: the scenario itself; light: its further streams. The values are measured in the built streams. Table 4.47 gives 0.78 for SC7, measured on the raw supply before the stream was built.*
 
 **What the figure shows.** In the streams that repeat SC6, the change is larger on all eight other days (0.34 to 0.45) than in SC6 itself (0.31). This is a property of the days, not a choice, and none was left out. It can make a confirmation of SC6 somewhat easier, and the protocol says so. In the streams that repeat SC7, the change comes from the attack family and is the same on every day.
 

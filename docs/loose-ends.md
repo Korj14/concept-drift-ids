@@ -33,14 +33,14 @@ Everything that could not be closed, as of 26 December 2026. The changes to the 
 | # | Item | What closes it | Who | Needed before |
 |---|---|---|---|---|
 | L34 | **The preprint is in this repository only.** arXiv needs the owner's account and, for a first submission, an endorsement; Zenodo needs an account and gives a DOI at once | A submission by the owner; then the number or DOI is added to `preprint/README.md` and `README.md` | Owner, then Claude | As soon as possible: a date in an outside archive is harder to dispute than one in a repository |
-| L23 | **Chapter 2 is long** (about 260,000 words). The other two parts of this item are closed: the abstract is final, and Chapters 7 and 8 are written | Condensing at the end of Stage 7 | Claude | Stage 7 |
 
 ## Closed
 
-Closed between 22 and 24 December 2026. The proof is in the commits "Close loose ends: sources read, references settled" and "Close more loose ends: corrected dataset, passages, citations".
+Closed between 22 and 26 December 2026. Unless the row says otherwise, the proof is in the commits "Close loose ends: sources read, references settled" and "Close more loose ends: corrected dataset, passages, citations".
 
 | # | Item | Result |
 |---|---|---|
+| L23 | Front matter, Chapters 7 and 8, and the length of Chapter 2 | Closed on 26 December. Chapters 7 and 8 and the abstract are written. Chapter 2 went from about 260,000 to about 100,000 words; the long version stays under the tag `chapter2-long` (decision log) |
 | L28 | Two comparisons that reviewers are likely to ask for | Closed on 24 December: the owner decided to add both. M-reb rebuilds the whole rule layer; an adaptive random forest is the outside reference (protocol 1.3, §§4, 4.1) |
 | L30 | No early check that an effect can appear | Closed on 24 December: the owner decided to add it. Protocol 1.3, §10.1. Run on 25 December 2026: *go* |
 | – | Utsha et al. (2025), a relevant paper that the search missed | Read in full on 24 December. It meets no kill condition. The gap wording concedes what it does (gap, Amendment 9; thesis §2.7.4.4) |

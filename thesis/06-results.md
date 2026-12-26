@@ -2,7 +2,7 @@
 
 > **Manuscript status.** Complete as of 26 December 2026 (Stage 7, analysis). §§6.1–6.5 were written before the results were opened, at the close of Stages 4 to 6. They report the computing plan, the verdict of the early check, the 1,010 runs and their verification. §§6.6–6.20 report the results. Every result table was generated from the published result files by a script, and the result figures were drawn from the same files. No independent person has reviewed it.
 >
-> **The main result in one paragraph.** Rules that went stale cost detection in two of six confirmatory scenarios, where an old benign rule covered an attack that was new or had changed. Maintaining the rules won back most of that. But even maintained rules did not beat the detector alone in the constructed streams, except by a meaningless amount in one of them. On the natural stream they did, and further streams did not confirm it. Timing maintenance by a drift signal was no better for detection than a fixed schedule. There is no general statement over all scenarios.
+> **The main result in one paragraph.** Rules that went stale cost detection in two of six confirmatory scenarios. A look at the data afterwards suggests why: there, an old benign rule covered much or all of an attack that was new or had changed. Maintaining the rules won back most of the cost. But even maintained rules stayed behind the detector alone in both. The hybrid was ahead on the natural stream, which further streams did not confirm, and by a meaningless amount in one constructed stream, where nothing had been maintained. Timing maintenance by a drift signal gave no benefit for detection as large as 0.03 MCC over a fixed schedule. This last result is the only one that also holds as a statement over the scenarios together (not adjusted). The tests of single scenarios are not adjusted across scenarios: the chance of at least one false claim over six could reach 0.81.
 
 ---
 
@@ -68,8 +68,8 @@ Section 4.13.1 gives the design of the check and its rule. Before the first run,
 ```mermaid
 flowchart LR
     A["Code frozen<br/>and tagged"] --> B["04:40:10<br/>Computing plan<br/>committed"]
-    B --> C["04:40:18<br/>First run starts"]
-    C --> D["04:48:48<br/>80 runs ended"]
+    B --> C["04:40:44<br/>First run ends"]
+    C --> D["04:48:46<br/>Last of 80 runs ends"]
     D --> E["04:49:02<br/>Verdict: go"]
     E --> F["04:49:16<br/>Fingerprints of the<br/>80 runs committed"]
 ```
@@ -128,14 +128,14 @@ flowchart LR
     D --> E["26 December, 09:07<br/>70 runs ended"]
 ```
 
-The study ran on an ordinary laptop, and four things happened that a reader should know of. None of them can change a prediction or a score, because every run draws its random numbers from its own scenario, seed and purpose. Some of them change how long a run took.
+The study ran on an ordinary laptop, and four things happened that a reader should know of. Three of them cannot change a prediction or a score, because every run draws its random numbers from its own scenario, seed and purpose. For the fourth, the update of Windows, no change is expected. Some of them change how long a run took.
 
 **Table 6.6 — Events during the runs, and what they touch**
 
 | Event | What was done | Outcomes touched | Times touched |
 |---|---|---|---|
 | The computer was found on battery two minutes into the graphics part | The run (SC1, second detector, seed 1000) was stopped, set aside, and repeated from the start with the same seed. From then on the program ran on mains power only | No | No; the repeated run is timed anew |
-| Windows was updated between the two parts (build 26200 to 26300) | Nothing. The program, the libraries and the driver of the graphics card stayed the same | No difference is expected. The second detector ran only after the update, so all its arms share the same system | Possibly |
+| Windows was updated between the two parts (build 26200 to 26300) | Nothing. The program, the libraries and the driver of the graphics card stayed the same | No difference is expected. All 70 completed runs of the second detector ran after the update, so all its arms share the same system. Only the run that was cut off and set aside had begun before it | Possibly |
 | The processor overheated three times during the first graphics run | The run was frozen for 3, 6 and 3 minutes, and went on where it stood. In a test beforehand, a small training that was frozen four times ended with exactly the same weights | No | Wall-clock time of this one run includes the pauses; its processor time does not |
 | The processor's turbo was switched off for the rest of the graphics part | A setting of Windows. It lowers the speed of the processor, not what it computes. No pause was needed afterwards | No | Yes: 69 runs without turbo, one almost wholly with it, and the whole processor part with it |
 
@@ -236,7 +236,7 @@ No value was missing: every number that the protocol asks for could be calculate
 | SC3 | HR, H2, H3, H2m, H3m | The drift signal led to no maintenance after the change in more than half of the seeds | HR −0.00001 [−0.00002, +0.00000]; H2 +0.00001 [−0.00000, +0.00002]; H3 −0.00037 [−0.00094, +0.00020]; H2m +0.00013 [−0.00020, +0.00046]; H3m +0.02154 [+0.01795, +0.02513] |
 | SC6 | HR, H2, H3, H2m, H3m | The drift signal led to no maintenance after the change in more than half of the seeds | HR 0 in every seed; H2 0 in every seed; H3 +0.00001 [−0.00000, +0.00002]; H2m 0 in every seed; H3m −0.00394 [−0.00581, −0.00208] |
 
-The drift signal watches the errors of the detector. In SC6 it never fired. In SC3 it fired in only 2 of the 40 seeds. The new benign traffic of these two scenarios gave the detector almost no trouble. Maintenance that waits for the signal then never starts, and M-drift is the same as frozen rules. There is nothing to compare. **This is a finding about the signal, not a gap in the data:** it stays silent when the detector copes, whatever the state of the rules.
+The drift signal watches the errors of the detector. In SC6 it never fired. In SC3 it fired in only 2 of the 40 seeds. The new benign traffic of these two scenarios gave the detector almost no trouble. Maintenance that waits for the signal then hardly ever starts, and M-drift is the same as frozen rules in 38 and in all 40 seeds. For the hypotheses about signal-timed maintenance, there is nothing to test. The schedule did maintain in both scenarios, so for H3 and H3m the table gives the estimates. **This is a finding about the signal, not a gap in the data:** it stays silent when the detector copes, whatever the state of the rules.
 
 ---
 
@@ -270,6 +270,8 @@ Detection is measured with MCC. It is 1 when every decision is right, and 0 when
 | positive, negative | The test shows a difference in this direction |
 | not shown | The test shows no difference. It does **not** show that there is none |
 | equivalent | The test shows that any difference is smaller than the margin |
+| equivalent, small difference | The same, but the difference itself is also established: it is there, and smaller than the margin |
+| equivalent, seed-dependent | Equivalent on average, but at least one seed lies far outside: by more than twice the margin and far from the others (§8.2 of the protocol) |
 | superior, inferior | Not equivalent, and an interval shows the direction |
 | not evaluable | The comparison did not take place (§6.6.2) |
 | pattern A to E | The combination of H1, HR and H5, with a sentence that was written before any result existed (Table 4.69) |
@@ -323,7 +325,7 @@ From row 40,000 on, a quarter of the benign traffic is HTTPS, which the training
 | H2m: withdrawing minus adding, in MCSC | −0.0601 [−0.0696, −0.0505] | [−0.0696, −0.0505] (95%) | <0.001 | <0.001 | negative | – |
 | H3m: signal minus schedule, in MCSC | −0.0035 [−0.0090, +0.0020] | [−0.0090, +0.0020] (95%) | <0.001 | <0.001 | equivalent | – |
 
-**What this says.** Stale rules cost a little detection, 0.003 MCC. Maintenance took most of that back. But the hybrid stayed slightly below the detector alone, also with maintenance. The fixed sentences read:
+**What this says** (exploratory). Stale rules cost a little detection, 0.003 MCC. Maintenance took that back. But the hybrid stayed slightly below the detector alone, also with maintenance. The fixed sentences read:
 
 > Pattern B. Stale rule authority costs detection. Maintenance reduces the cost of rule authority but does not remove it, and RQ4 quantifies the trade it buys.
 
@@ -399,7 +401,7 @@ HTTPS again, but its share grows slowly over 30,000 rows from row 40,000 on.
 | H2m: withdrawing minus adding, in MCSC | +0.0001 [−0.0002, +0.0005] | – | – | – | not evaluable | – |
 | H3m: signal minus schedule, in MCSC | +0.0215 [+0.0179, +0.0251] | – | – | – | not evaluable | – |
 
-**What this says.** Hardly anything happened. The detector lost almost nothing, so the drift signal stayed silent in 38 of 40 seeds, and no maintenance took place. No cost of stale rules was shown. The hybrid was 0.002 below the detector alone, a deficit that was already there before the change.
+**What this says.** Hardly anything happened. The detector lost almost nothing, so the drift signal stayed silent in 38 of 40 seeds, and there it led to no maintenance. The schedule maintained as always. No cost of stale rules was shown. The hybrid was 0.002 below the detector alone, a deficit that was already there before the change.
 
 > No core pattern is assigned: the drift signal did not lead to maintenance.
 
@@ -440,7 +442,7 @@ From row 40,000 on, password guessing against an FTP server appears, an attack t
 | H2m: withdrawing minus adding, in MCSC | −0.3778 [−0.3833, −0.3723] | [−0.3841, −0.3715] (97.5%) | <0.001 | <0.001 | negative | yes |
 | H3m: signal minus schedule, in MCSC | +0.0626 [+0.0434, +0.0817] | [+0.0466, +0.0785] (90%) | 0.904 | 0.904 | superior | outside |
 
-**What this says.** This is where stale rules did the most harm. For 20,000 rows the new attack goes almost unseen, with or without rules (MCC about 0.85). Then the detector has learned it, and alone it returns to 0.99. The hybrid with frozen rules stays at 0.91, because its old rules go on calling the new attack benign. Maintenance ends this: with it the hybrid reaches 0.99.
+**What this says.** This is where stale rules did the most harm. For 20,000 rows the new attack goes almost unseen, with or without rules (MCC about 0.85). Then the detector has learned it, and alone it returns to 0.99. The hybrid with frozen rules stays at 0.91. Its old rules go on calling the new attack benign, and in about half of the seeds they overrule the detector (§6.19.2, exploratory). Maintenance ends this: with it the hybrid reaches 0.99.
 
 > Pattern B. Stale rule authority costs detection. Maintenance reduces the cost of rule authority but does not remove it, and RQ4 quantifies the trade it buys.
 
@@ -458,9 +460,9 @@ In plain words: here the most useful step was to take the misleading rule *away*
 
 > The maintained hybrid detected worse than an adaptive random forest with default settings (-0.017, 95% interval [-0.019, -0.015]; 10 seeds, an estimate without a test).
 
-An off-the-shelf method that learns row by row was thus better at this new attack than the detector of the study, with or without rules.
+An off-the-shelf method that learns row by row thus did better on this stream after the change than the detector of the study, with or without rules. It is not a better detector in every respect: it found more attacks, but also raised more than twice as many false alarms (0.14% against 0.06% of the benign rows).
 
-**How firm it is.** All results of this scenario also hold when adjusted over all six, except *superior*, which lies outside that adjustment. The cost appears with three other new attacks as well (§6.15.3). On the corrected data it is still there, but a third as large (§6.15.1). It comes in two lumps rather than evenly: about 0.11 in 22 seeds, and near zero in 14. §6.19 looks for the reason. Without adjustment, the chance of at least one false claim over six scenarios could reach 0.81.
+**How firm it is.** All results of this scenario also hold when adjusted over all six, except *superior*, which lies outside that adjustment. The cost appears with three other new attacks as well (§6.15.3). On the corrected data it is still there, but a third as large. Two other results change there: the lead of withdrawing over adding shrinks from 0.015 to 0.0001, and the signal is no longer better than the schedule in correct rule coverage, but equivalent (§6.15.1). It comes in two lumps rather than evenly: about 0.11 in 22 seeds, and near zero in 14. §6.19 looks for the reason. Without adjustment, the chance of at least one false claim over six scenarios could reach 0.81.
 
 ### 6.8.5 SC5: natural traffic
 
@@ -503,7 +505,7 @@ The only stream whose order nobody arranged: 443,500 rows from a production netw
 
 > Not confirmed is not refuted.
 
-The chart shows where the advantage comes from: mostly from the first 5,000 rows after the boundary, in which the detector alone does badly and the rules hold (§6.19.3). It is one event, not a steady advantage. The chance of at least one false claim over six scenarios could reach 0.81.
+The chart shows where the advantage comes from: mostly from the first 5,000 rows after the boundary, in which the detector alone does badly and the rules hold. An analysis made after the results had been seen (§6.19.3) traces it to one event. It is not a steady advantage. The chance of at least one false claim over six scenarios could reach 0.81.
 
 ### 6.8.6 SC6: the design of SC3 on a second dataset
 
@@ -532,7 +534,7 @@ The chart shows where the advantage comes from: mostly from the first 5,000 rows
 | H2m: withdrawing minus adding, in MCSC | 0 in every seed | – | – | – | not evaluable | – |
 | H3m: signal minus schedule, in MCSC | −0.00394 [−0.00581, −0.00208] | – | – | – | not evaluable | – |
 
-**What this says.** The detector makes almost no mistake, before or after the change. The signal never fired, and nothing was maintained. The result for H5 is *positive*, but its size is meaningless: 0.00002 MCC, less than one row in 80,000.
+**What this says.** The detector makes almost no mistake, before or after the change. The signal never fired, so signal-timed maintenance never took place. The schedule maintained as always, which raised correct rule coverage by 0.004. The result for H5 is *positive*, but its size is meaningless: 0.00002 MCC, less than one row in 80,000.
 
 > No core pattern is assigned: the drift signal did not lead to maintenance.
 
@@ -573,15 +575,15 @@ From row 40,000 on, password guessing against an SSH server appears as a new att
 | H3: signal minus schedule | −0.00004 [−0.00007, −0.00000] | [−0.00008, +0.00000] (98%) | <0.001 | <0.001 | equivalent | yes |
 | H5: maintained hybrid minus detector | −0.00003 [−0.00006, +0.00000] | [−0.00007, +0.00001] (98.8%) | 0.252 | 0.078 | not shown | – |
 | H2m: withdrawing minus adding, in MCSC | −0.07649 [−0.08331, −0.06966] | [−0.08435, −0.06862] (97.5%) | <0.001 | <0.001 | negative | yes |
-| H3m: signal minus schedule, in MCSC | +0.01843 [+0.00919, +0.02767] | [+0.01073, +0.02613] (90%) | <0.001 | <0.001 | equivalent | yes |
+| H3m: signal minus schedule, in MCSC | +0.01843 [+0.00919, +0.02767] | [+0.01073, +0.02613] (90%) | <0.001 | <0.001 | equivalent, small difference | yes |
 
-**What this says.** The new attack causes a sharp drop, as in SC4. But the four arms fall and recover together. Rules cost nothing here, and maintenance gains nothing in detection. It does gain in coverage: maintained rules decide 98.4% of the rows, frozen ones 96.9%, since new rules for the new attack are added.
+**What this says.** The new attack causes a sharp drop, as in SC4. But the four arms fall and recover together. No cost of rules and no gain of maintenance was shown in detection; the estimates are below 0.0001. Maintenance does gain in coverage: maintained rules decide 98.4% of the rows, frozen ones 96.9%, since new rules for the new attack are added.
 
 > Pattern C. Under these drifts, rule-layer staleness did not measurably cost detection beyond the cost of fusion itself. Maintenance made no measurable difference.
 
 > The maintained hybrid was not measurably different from the detector alone (-3e-05, 95% interval [-6e-05, +4e-06]; the interval that matches the test, 98.8%, is [-7e-05, +1e-05]).
 
-**The design of SC4 therefore did not give the result of SC4 on the second dataset.** The reason seems simple: the old rules of SC7 do not cover this attack at all, so they cannot misjudge it (§6.19.1). With six other new attacks in the same place, the cost ranges from none to 0.113 (§6.15.3). The chance of at least one false claim over six scenarios could reach 0.81.
+**The design of SC4 therefore did not give the result of SC4 on the second dataset.** The reason seems simple: the old rules of SC7 do not cover this attack at all, so they cannot misjudge it (§6.19.1, exploratory). The signal was slightly better than the schedule in correct rule coverage, by 0.018. This difference is established, and smaller than the margin. With six other new attacks in the same place, the cost ranges from none to 0.113 (§6.15.3). The chance of at least one false claim over six scenarios could reach 0.81.
 
 ---
 
@@ -597,14 +599,14 @@ From row 40,000 on, password guessing against an SSH server appears as a new att
 | H3 | equivalent, +0.0001 | equivalent, +0.0019 | not evaluable | equivalent, +0.0003 | equivalent, +0.0000 | not evaluable | equivalent, −0.0000 |
 | H5 | negative, −0.0012 | negative, −0.0100 | negative, −0.0020 | negative, −0.0040 | positive, +0.0053 | positive, +0.0000 | not shown, −0.0000 |
 | H2m | negative, −0.0601 | not shown, −0.0236 | not evaluable | negative, −0.3778 | negative, −0.0688 | not evaluable | negative, −0.0765 |
-| H3m | equivalent, −0.0035 | equivalent, seed-dependent, −0.0052 | not evaluable | superior, +0.0626 | equivalent, −0.0009 | not evaluable | equivalent, +0.0184 |
+| H3m | equivalent, −0.0035 | equivalent, seed-dependent, −0.0052 | not evaluable | superior, +0.0626 | equivalent, −0.0009 | not evaluable | equivalent, small difference, +0.0184 |
 | **Pattern** | **B** (exploratory) | **B** | **none** | **B** | **C** | **none** | **C** |
 
 *Estimates in MCC; H2m and H3m in correct rule coverage. SC1 is exploratory. The tests of single scenarios are not adjusted across scenarios: the chance of at least one false claim over six could reach 0.81.*
 
 **Figure 6.11 — The five hypotheses on detection, all scenarios and both syntheses (difference in MCC with 95% interval; hollow: not evaluable; light blue: exploratory; grey band: margin of equivalence; the syntheses are not adjusted)**
 
-![Five panels with one point and interval per scenario. H1 and HR are clearly above zero in SC2 and SC4 and near zero elsewhere. H2 is below zero in SC2 and above it in SC4. H3 lies on zero everywhere. H5 is slightly below zero in SC1 to SC4 and slightly above in SC5. The intervals of both syntheses are wide and include zero, except for H3](figures/res-hypotheses-mcc.svg)
+![Five panels with one point and interval per scenario. H1 and HR are clearly above zero in SC2 and SC4 and near zero elsewhere. H2 is below zero in SC2 and above it in SC4. H3 lies on zero everywhere. H5 is slightly below zero in SC1 to SC4 and slightly above in SC5. The intervals of both syntheses include zero. They are wide, except for H3, where they are very narrow](figures/res-hypotheses-mcc.svg)
 
 **Figure 6.12 — The two hypotheses on correct rule coverage (as Figure 6.11, difference in MCSC)**
 
@@ -613,14 +615,14 @@ From row 40,000 on, password guessing against an SSH server appears as a new att
 Three things stand out.
 
 1. **The cost of stale rules is not a general cost.** It was shown in SC2 and SC4, and in the exploratory SC1. It was not shown in SC3, SC5, SC6 and SC7.
-2. **Maintenance helped exactly where stale rules had done harm,** in SC1, SC2 and SC4. In SC5 and SC7, where no cost was shown, no gain was shown either.
-3. **Even maintained rules did not reach the detector alone** in SC1 to SC4. They were ahead only in SC5, which the further streams did not confirm, and in SC6 by a meaningless amount.
+2. **Maintenance helped where stale rules had done harm,** in SC2 and SC4, and in the exploratory SC1. In SC5 and SC7, where no cost was shown, no gain was shown either. In SC3 and SC6 its gain could not be tested.
+3. **Even maintained rules did not reach the detector alone** in SC2 and SC4, nor in the exploratory SC1. In SC5 the hybrid was ahead, which the further streams did not confirm. In SC3 it was behind, and in SC6 ahead by a meaningless amount; in these two, the rules were in fact hardly maintained or not at all.
 
 **The spread over the seeds.** The protocol expected that the seeds of one scenario might fall into groups, and asks for the values of all seeds (Figure 6.13). They do. In SC4 the cost is about 0.11 in 22 seeds and near zero in 14, with 4 in between. The mean of 0.062 describes hardly any single run. A reader should take it as "in about half of the runs a large cost, in the others little or none".
 
 **Figure 6.13 — The values of all 40 seeds for H1 and HR in every scenario (difference in MCC; line: mean)**
 
-![Two strip charts. In SC4 the dots form one group near zero and one near 0.11, in SC2 groups near 0, 0.02, 0.04 and 0.12. In the other scenarios all dots lie close to zero](figures/res-seeds.svg)
+![Two strip charts. In SC4 the dots form one group near zero and one near 0.11, in SC2 groups near 0, 0.02, 0.04 and 0.12. In SC1 and SC5 the dots reach up to about 0.02 to either side. In SC3, SC6 and SC7 they lie close to zero](figures/res-seeds.svg)
 
 ---
 
@@ -652,7 +654,7 @@ The synthesis asks whether the scenarios together support one general statement.
 | H2m: withdrawing minus adding, in MCSC | −0.1570 [−0.6366, +0.3225] | – | 0.1927 | 100% | – | 3 | misses its rule |
 | H3m: signal minus schedule, in MCSC | +0.0181 [−0.0754, +0.1116] | [−0.0453, +0.0815] | 0.0367 | 98% | – | 3 | misses its rule |
 
-*τ is the spread between the scenarios, and I² the share of all variation that is due to it. The prediction interval says where a further scenario of this kind could lie. With so few scenarios it is very wide, and with three it cannot be calculated.*
+*τ is the spread between the scenarios, and I² the share of all variation that is due to it. The prediction interval says where a further scenario of this kind could lie. With so few scenarios it is very wide, and with three the protocol does not report it. For H5, two of the scenarios (SC3 and SC6) describe rules that were mostly not maintained after the change.*
 
 > Core patterns by scenario: SC1 (exploratory) B, SC2 B, SC3 none, SC4 B, SC5 C, SC6 none, SC7 C.
 
@@ -664,7 +666,7 @@ In plain words: the study does **not** support the sentence "stale rules cost de
 
 > Timing rule maintenance by the supervised drift signal gave no benefit as large as 0.03 MCC over a fixed schedule, in line with much of the model-retraining literature, on average across the pooled streams (CIC-IDS2017: SC2, SC4; APPRAISE: SC5; CSE-CIC-IDS2018: SC7); but in the other measure: whether signal-timed and scheduled maintenance are equivalent within ±0.05 in class-balanced correct rule coverage is heterogeneous or inconclusive (+0.018, 90% interval [-0.018, +0.054]: the 90% interval of the synthesis leaves the margin; the estimate leaves the margin, or its 90% interval twice the margin, in SC4; one of the two was better by its own test in SC4). For H3: In a pooled scenario without an outlying seed, up to 7.2% of all seeds could behave differently without one having been seen. Trivial, because maintenance showed no measurable gain there: SC5.
 
-The estimate is close to zero because SC7, with its tiny spread, dominates the average. Without the second dataset it is +0.0006 [−0.0020, +0.0032], still far inside the margin of ±0.03 (not adjusted). For correct rule coverage the rule is missed, because the signal was better in SC4.
+The estimate is close to zero because SC7, with its tiny spread, dominates the average. Without the second dataset it is +0.0006 [−0.0020, +0.0032], still far inside the margin of ±0.03 (not adjusted). The program states a further limit: SC7 showed the equivalence on its own stream, but its further streams did not confirm it, so no wider claim rests on it. For correct rule coverage the rule is missed, because the signal was better in SC4.
 
 **The other hypotheses** (not adjusted). Withdrawing or adding: positive in SC4, negative in SC2, so no general answer. Rules or no rules (H5): slightly negative on average, but not established.
 
@@ -690,14 +692,14 @@ The estimate is close to zero because SC7, with its tiny spread, dominates the a
 
 ![Five panels with eleven syntheses each. All intervals for H1, HR, H2 and H5 include zero. Without SC4, those for H1 and HR shrink towards zero. H3 lies inside the margin in every line](figures/res-sensitivity.svg)
 
-No choice of scenarios gives H1, HR, H2 or H5 a general direction, and none takes H3 out of its margin (not adjusted). What looks like a cost on average rests mostly on SC4: without it, the pooled cost is close to zero. H3m meets its rule in two of the other syntheses, without SC4 and with the corrected data. The fixed sentence on the corrected data reads:
+No choice of scenarios gives H1, HR, H2 or H5 a general direction, and none takes H3 out of its margin (not adjusted). What looks like a cost on average rests mostly on SC4: without it, the pooled cost is close to zero, although SC2 with its cost of 0.024 is still among the scenarios. The reason is that SC6 and SC7 then take nearly all the weight; with another spread between the scenarios, which fits the data almost as well, the estimate is +0.003 [−0.009, +0.015] (§6.19.4). H3m meets its rule in two of the other syntheses, without SC4 and with the corrected data. The fixed sentence on the corrected data reads:
 
 > The synthesis with SC2, SC3, SC4 on the corrected data: pattern none (original: none). It differs: H3m meets its rule, instead of: misses its rule.
 
 ---
 ## 6.11 Secondary results
 
-Everything in this part is an estimate with an interval. There are no tests, and nothing here may stand above a result of §§6.8 to 6.10.
+Everything in §§6.11 to 6.13 is an estimate with a 95% interval. There are no tests, the intervals are not adjusted for their number, and nothing here may stand above a result of §§6.8 to 6.10. All values of SC1 are exploratory.
 
 ### 6.11.1 What happened to the rules (RQ1)
 
@@ -705,9 +707,9 @@ For each rule and each window of 5,000 rows, the study asks two questions afterw
 
 **Figure 6.15 — States of the rules along the stream (share of the active rules; means of 40 seeds; above: frozen; below: maintained by signal)**
 
-![Fourteen small area charts. Most of the area is blue, valid. Red, invalid, appears after the boundary with frozen rules in SC4 throughout, in SC1 and SC2 now and then, and not at all in SC3, SC6 and SC7. With maintenance, the red in SC4 ends after about 20,000 rows; in SC5, red appears that frozen rules do not show](figures/res-rule-states.svg)
+![Fourteen small area charts. Most of the area is blue, valid. Red, invalid, appears after the boundary with frozen rules in SC4 throughout, as a thinner band in SC2, in SC1 now and then, and not at all in SC3, SC6 and SC7. With maintenance, the red in SC4 ends after about 20,000 rows; in SC5, red appears that frozen rules do not show](figures/res-rule-states.svg)
 
-**Table 6.31 — States of the rules: share of all pairs of rule and window, and share of the rules' decisions that invalid rules made**
+**Table 6.31 — States of the rules: share of the pairs of rule and window in each seed, averaged over the seeds, and share of the rules' decisions that invalid rules made**
 
 | Scenario | Arm | valid, faithful | valid, unfaithful | invalid, faithful | invalid, unfaithful | undecided | too few rows | Decisions by invalid rules |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -740,7 +742,7 @@ For each rule and each window of 5,000 rows, the study asks two questions afterw
 |  | M-drift, after | 77.4% | 0.0% | 0.0% | 0.0% | 16.2% | 6.4% | 0.0% |
 |  | M-per, after | 78.1% | 0.0% | 0.0% | 0.0% | 15.7% | 6.2% | 0.0% |
 
-**Most rules stay valid.** In SC3, SC6 and SC7, no frozen rule was ever found invalid, although the traffic changed.
+**Outside SC5, most rules stay valid.** In SC3, SC6 and SC7, no frozen rule was ever found invalid, although the traffic changed.
 
 **In SC4 a single failed rule per seed, on average, is enough.** After the change, about one frozen rule in five is invalid. But it is the rule that covers most of the traffic: invalid rules make 82% of all decisions of the rule layer. With maintenance by signal it is still 24%, since the rule stays in force until its failure has been proved.
 
@@ -776,9 +778,9 @@ For each rule and each window of 5,000 rows, the study asks two questions afterw
 
 *A "period of activity" begins when a rule enters the layer and ends when it leaves it. "Known to be invalid" is counted from the start of the stream, at the row where the last label of the window has arrived. A negative number in the next column means that maintenance withdrew the rule before that.*
 
-**How long a bad rule stays.** In SC4, maintenance by signal withdrew the failed rule a median of 10,352 rows after its failure could be known. This is almost exactly the 10,000 rows of evidence that a check needs. In SC5, the median is 58,392 rows, and 15.1% of the failed rules were never withdrawn: failing in one window is not the same as failing over 10,000 rows.
+**How long a bad rule stays.** In SC4, maintenance by signal withdrew the failed rule a median of 10,352 rows after its failure could be known. A check needs 10,000 rows of evidence with their labels, which takes about 15,000 rows. It had begun some 4,650 rows before the failure could be known, because the detector had been updated. In SC5, the median is 58,392 rows, and 15.1% of the failed rules were never withdrawn: failing in one window is not the same as failing over 10,000 rows.
 
-**Withdrawn although valid.** Most rules that left the layer were not thrown out for failing. They were replaced by a new version, or merged with another. With maintenance by signal, no rule of the constructed scenarios was withdrawn *for failing* that had been valid in the window before. In SC5 it happened to 18 of 110.
+**Withdrawn although valid.** With maintenance by signal, most rules that left the layer were not thrown out for failing (190 of 644 were). They were replaced by a new version, or merged with another. SC4 is the exception: 37 of 69 were withdrawn for failing. In SC5, a rule was also taken out of force in 4 cases (3 on the schedule) because a better rule of the other class covered the same rows; the table leaves these out. With maintenance by signal, no rule of the constructed scenarios was withdrawn *for failing* that had been valid in the window before. In SC5 it happened to 18 of 110.
 
 Table 6.33 shows how often the detector was updated, and Table 6.34 what maintenance did. In the constructed scenarios, the signal led to two maintenance steps at most, and the schedule always to four.
 
@@ -866,7 +868,7 @@ MCC judges decisions at one threshold. PR-AUC judges how well the scores order t
 | SC6 | +0.0003 [+0.0001, +0.0004] | 0 in every seed | 0 in every seed | +0.0002 [+0.0001, +0.0002] | −0.0003 [−0.0004, −0.0001] |
 | SC7 | +0.0077 [+0.0072, +0.0082] | −0.0000 [−0.0000, −0.0000] | +0.0000 [+0.0000, +0.0000] | −0.0002 [−0.0006, +0.0002] | −0.0077 [−0.0082, −0.0072] |
 
-**This changes the picture for the better and for the worse.** A cost of stale rules now appears in every scenario, also where MCC showed none, though it is small everywhere. But maintenance shows no gain in any scenario, and a small loss in SC2 and SC5. And the hybrid is behind the detector alone everywhere except in SC5, where the two are level. A likely reason is that rules give the same few scores to thousands of rows, and so spoil their order. The study did not test this.
+**This changes the picture for the better and for the worse.** A cost of stale rules now appears in every scenario, also where MCC showed none, though it is small everywhere. But maintenance shows no gain in any scenario, a small loss in SC2 and SC5, and a tiny one in SC7. And the hybrid is behind the detector alone everywhere except in SC5, where no difference was shown. A likely reason is that rules give the same few scores to thousands of rows, and so spoil their order. The study did not test this.
 
 **The consequence:** the gain of maintenance (HR) is a gain in *decisions at the chosen threshold*. It is not a better ordering of the traffic by suspicion. An analyst who works through a list from the top would not notice it.
 
@@ -887,6 +889,8 @@ H1 counts only what is added by the change. The first column here is the whole d
 | SC7 | +0.0001 [+0.0000, +0.0001] | +0.0000 [−0.0000, +0.0001] | +0.0001 [+0.0000, +0.0001] |
 
 Maintenance lowers the cost of rules in SC2 from 0.026 to 0.010, and in SC4 from 0.063 to 0.004. It does not remove it in either.
+
+**Did maintenance already help before the change?** In the six constructed scenarios it could not: the signal led to no completed step before the change. In SC5 it is different. Before the boundary, maintenance by signal had made detection slightly *worse* (0.9659 against 0.9674). From before to after, its difference from frozen rules thus improved by 0.0023 [+0.0008, +0.0039], although no gain after the boundary was shown.
 
 ### 6.11.5 Which operation does the work (RQ2)
 
@@ -920,7 +924,7 @@ The Shapley value divides the difference between maintained and frozen rules fai
 
 ![Two bar charts. Left: in SC4, withdrawing has the longest bar and adding a little more than half of it; in SC2, adding is longer than withdrawing; elsewhere almost nothing. Right: in SC4, adding is about plus 0.18 and withdrawing about minus 0.20; in SC7, only adding is above zero](figures/res-shapley.svg)
 
-**Two operations matter: adding and withdrawing.** Which of them matters more depends on the kind of change. When a known attack changes (SC2), adding contributes more. When a new attack falls under an old benign rule (SC4), withdrawing does. Refreshing the confidence contributes little, and reactivating nothing worth mentioning in detection. In SC1, whose whole gain is only 0.003, two thirds of it came from withdrawing and one third from refreshing.
+**Two operations matter: adding and withdrawing.** Which of them contributed more was not the same in both scenarios: in SC2, where a known attack changes, it was adding; in SC4, where a new attack appears, withdrawing. Each rests on one stream, and only the result of SC4 holds when the tests are adjusted over all six scenarios (Tables 6.16 and 6.20). Refreshing the confidence contributes little, and reactivating nothing worth mentioning in detection. In SC1, whose whole gain is only 0.003, two thirds of it came from withdrawing and one third from refreshing.
 
 **In rule coverage the two pull in opposite directions.** Withdrawing gives rows back to the detector, and lowers it. Adding covers new rows, and raises it. This follows partly from what the operations are, and is no discovery. The fixed sentence for SC4 says so too:
 
@@ -980,7 +984,7 @@ A caution goes with these numbers. Reactivation can act only on rules that anoth
 
 **Waiting costs something where rules do harm.** If maintenance starts 10,000 rows later, detection falls by 0.009 in SC4 and by 0.003 in SC2.
 
-**A signal that watches only the inputs is not enough.** It needs no labels, which makes it attractive. But in SC2 and SC4 it never fired, and maintenance did not happen: the whole gain was lost. Only attacks change there, and they are a tenth of the traffic. In SC7, where also only attacks change, it did fire. In SC1, SC3 and SC5, where the benign traffic changes, it did about as well in detection as the signal from the errors. In SC3, where that signal stayed silent, it lowered the coverage by 3 points for a gain of 0.0005 MCC.
+**A signal that watches only the inputs is not enough.** It needs no labels, which makes it attractive. But in SC2 and SC4 it never fired, and maintenance did not happen: the whole gain was lost. Only attacks change there, and they are a tenth of the traffic. In SC7, where also only attacks change, it did fire. In the other four scenarios, its difference in detection from the signal by errors is small (Table 6.42). In SC3, where that signal stayed silent, it lowered the coverage by 3 points for a gain of 0.0005 MCC. Against the schedule the picture is the same: in detection it is behind by 0.014 [−0.022, −0.006] in SC2 and by 0.059 [−0.076, −0.042] in SC4, and no difference was established in the five other scenarios.
 
 Signal and schedule also differ in how often they maintain. A comparison of only those seeds in which both did so equally often was planned as a check:
 
@@ -996,7 +1000,7 @@ Signal and schedule also differ in how often they maintain. A comparison of only
 | SC6 | 0 | – | – |
 | SC7 | 0 | – | – |
 
-It says almost nothing. In the constructed scenarios, there is no such seed: the schedule always maintained four times, the signal twice at most. **There, the equivalence in H3 therefore compares two maintenance steps by signal with four on a schedule.** One may read it in favour of the signal, which reached the same detection with half of the work. But the design matches only the upper limit of the two, not the number of steps that they take (§4.5).
+It says almost nothing. In the constructed scenarios, there is no such seed: the schedule always maintained four times, the signal twice at most. **In the four constructed scenarios in which H3 could be tested, the equivalence therefore compares two maintenance steps by signal with four on a schedule,** of which three ended after the change. One may read it in favour of the signal, which stayed within the margin with fewer steps. But the design matches only the upper limit of the two, not the number of steps that they take (§4.5).
 
 ### 6.11.7 Maintaining single rules, or building the layer anew
 
@@ -1017,6 +1021,8 @@ The simplest alternative to all this is to throw the rules away at every occasio
 
 In plain words: for detection, the whole apparatus of adding, withdrawing, reactivating and refreshing was not shown to be better than simply building the rules anew (not adjusted). In SC5 it was better by 0.006, in SC2 worse by 0.001. What it kept in most scenarios is coverage: more rows remained with the rules, and more of them were decided correctly by a rule. Over the scenarios, this is not established either (not adjusted).
 
+**Two outcomes that show nothing of interest.** The protocol also names *compatibility* (does a new version of the rules still decide correctly what the old one did?) and *temporal consistency* (does the rule layer give a row the same class from one window to the next?). Both are above 0.999 on average in every arm and scenario in which they can be calculated. The values are in the result files.
+
 ---
 
 ## 6.12 Detection against transparency (RQ4)
@@ -1025,11 +1031,11 @@ A hybrid decides part of the rows by rules that can be read. *Transparency* here
 
 **Figure 6.17 — The share of rows that rules decide, along the stream (means of 40 seeds)**
 
-![Seven step charts. In SC4 the share falls with maintenance by signal from 97% to about 25% between rows 60,000 and 75,000 and returns to about 95%; on a schedule the dip is longer. In SC2 it falls from 97% to about 90%. In the other scenarios it stays above 90%](figures/res-coverage.svg)
+![Seven step charts. In SC4 the share falls with maintenance by signal from 97% to about 25% between rows 60,000 and 75,000 and returns to about 95%; on a schedule the dip is longer. In SC2 it falls from 97% to about 90%. In SC5 it dips to 89% once with maintenance by signal. In the other scenarios it stays above 95%](figures/res-coverage.svg)
 
 **Figure 6.18 — Detection and coverage of every arm against frozen rules after the change (ellipses: joint 95% regions over the seeds; grey: other knockouts; dashed: the detector alone)**
 
-![Seven panels. In SC4, maintenance by signal lies at plus 0.06 MCC and minus 15 points of coverage, withdrawing only at the same height but minus 60 points, adding only at plus 0.04 and almost no loss. In SC2 the arms lie between plus 0.01 and 0.02 at minus 4 to 10 points. In the other scenarios nearly all points lie at the origin](figures/res-tradeoff.svg)
+![Seven panels. In SC4, maintenance by signal lies at plus 0.06 MCC and minus 15 points of coverage, withdrawing only at the same height but minus 60 points, adding only at plus 0.04 and almost no loss. In SC2 the arms that add or withdraw lie between plus 0.01 and 0.02 at minus 4 to 10 points. In the other scenarios nearly all points lie at the origin](figures/res-tradeoff.svg)
 
 **Table 6.45 — What each arm trades against frozen rules after the change (95% intervals; the areas add up the differences of all rows)**
 
@@ -1080,13 +1086,49 @@ A hybrid decides part of the rows by rules that can be read. *Transparency* here
 
 *The change in MCC is the mean over the windows after the change. It can differ from the differences in §6.8, which come from all rows of the region at once. In SC5 the two differ visibly for the detector alone (−0.001 here, −0.004 there), since one bad window weighs less among 71.*
 
-**The trade is real, but it is short.** In SC4, maintenance by signal costs 15 points of coverage on average. Along the stream, this is a deep and passing dip: the rules decide about a quarter of the rows for 15,000 rows, and more than 90% afterwards. During the dip the detector decides alone. On a schedule, the dip begins earlier, lasts longer and is deeper on average.
+**The trade is real, but it is short.** In SC4, maintenance by signal costs 15 points of coverage on average. Along the stream, this is a deep and passing dip: the rules decide about a quarter of the rows for 15,000 rows, and more than 90% afterwards. During the dip the detector decides alone. On a schedule, the dip begins earlier and lasts longer, and so costs more on average (24 points).
 
-**Among the arms with rules, withdrawing alone gives the best detection in SC4, and the worst transparency.** It leaves the rules only 37% of the rows. Adding alone keeps the coverage but recovers less. The full maintenance lies between the two: nearly the detection of the first, and most of the coverage of the second.
+**Among the arms with rules, withdrawing without adding gives the best detection in SC4, and the worst transparency.** It leaves the rules only 37% of the rows. Adding alone keeps the coverage but recovers less. The full maintenance lies between the two: nearly the detection of the first, and most of the coverage of the second.
 
-**Where maintenance changes nothing in detection, it changes little in coverage.** In SC7 it even gains 1.5 points.
+**Where no change in detection was shown, coverage changes little.** In SC7 maintenance even gains 1.5 points.
 
 The outcome that the study expected for this question, more detection and less coverage, was thus seen in SC2 and SC4. With maintenance by signal, coverage did not fall in SC1, SC3, SC6 and SC7. In SC5 it fell by 2 points, and no gain in detection was shown for it.
+
+**What the averages hide.** Correct rule coverage (MCSC) is the mean of two shares, one for benign and one for attack rows. The two can move in opposite directions:
+
+**Table 6.46 — The two halves of correct rule coverage (MCSC) after the change: share of the rows of each class that a rule decides correctly (means of 40 seeds)**
+
+| Scenario | Benign rows: frozen rules | by signal | on a schedule | Attack rows: frozen rules | by signal | on a schedule |
+|---|---:|---:|---:|---:|---:|---:|
+| SC1 | 95.6% | 96.8% | 96.7% | 92.7% | 88.2% | 89.0% |
+| SC2 | 98.8% | 93.8% | 93.5% | 71.6% | 75.5% | 76.8% |
+| SC3 | 98.2% | 98.2% | 96.9% | 97.1% | 97.1% | 94.1% |
+| SC4 | 97.6% | 81.6% | 71.5% | 67.3% | 79.7% | 77.4% |
+| SC5 | 96.9% | 95.3% | 95.1% | 95.3% | 91.9% | 92.3% |
+| SC6 | 98.5% | 98.5% | 98.7% | 98.2% | 98.2% | 98.8% |
+| SC7 | 99.5% | 99.4% | 99.3% | 73.7% | 89.1% | 85.6% |
+
+In SC4, maintenance by signal raised the share of attack rows that a rule decides correctly by 12 points, and lowered that of benign rows by 16. In SC2 it was 4 points up and 5 down. The mean shows only a small loss in both. For the attacks, the maintained rules thus cover more correctly than the frozen ones did, and for the benign traffic less.
+
+### 6.12.1 How often do the rules change a decision?
+
+Coverage counts the rows on which a rule has a say. It does not tell whether the result would have been another one without the rule. For this the protocol has a second outcome: the share of rows on which the hybrid decides differently from the detector alone.
+
+**Table 6.47 — How often the hybrid decides differently from the detector alone (share of all rows, means of 40 seeds)**
+
+| Scenario | Frozen rules, before the change | after | Maintained by signal, before | after | Maintained on a schedule, before | after |
+|---|---:|---:|---:|---:|---:|---:|
+| SC1 | 0.05% | 0.18% | 0.05% | 0.09% | 0.05% | 0.10% |
+| SC2 | 0.06% | 0.52% | 0.06% | 0.24% | 0.06% | 0.27% |
+| SC3 | 0.03% | 0.05% | 0.03% | 0.05% | 0.03% | 0.04% |
+| SC4 | 0.04% | 1.11% | 0.04% | 0.10% | 0.04% | 0.11% |
+| SC5 | 0.10% | 0.27% | 0.04% | 0.14% | 0.06% | 0.14% |
+| SC6 | 0.0005% | 0.0005% | 0.0005% | 0.0005% | 0.0005% | 0.0006% |
+| SC7 | 0.0020% | 0.0023% | 0.0020% | 0.0026% | 0.0020% | 0.0021% |
+
+**The rules have a say on nearly all rows, and change hardly any decision.** With maintenance, they decide between 82% and 98.5% of the rows after the change, on average. They change at most 0.24% of the decisions, and in SC6 and SC7 fewer than 1 in 30,000. The highest value is that of frozen rules in SC4, 1.11%, and there most changes were for the worse (§6.13).
+
+This has a simple reason. Before a rule may decide, it is tested for agreement with the detector. Rules that pass nearly always say what the detector says. The small share holds at equal weights for rules and detector, not only when the rules have little weight (§6.14.1). It does not mean that the rules are harmless: one row in a hundred is enough for a whole kind of attack. But "a rule decides this row" does not mean "without the rule, the decision would be another".
 
 ---
 
@@ -1094,7 +1136,7 @@ The outcome that the study expected for this question, more detection and less c
 
 The expectation from the literature was that rules copied from a detector can only help on rows where a rule is right and *disagrees* with the detector. The first half follows from the definitions (§3.5.8). What the data can say is how often there are such rules, and whether they still help one window later.
 
-**Table 6.46 — Net corrected decisions per 1,000 rows that rules decided, by the state of the rule in the window before**
+**Table 6.48 — Net corrected decisions per 1,000 rows that rules decided, by the state of the rule in the window before**
 
 | Scenario | Arm | Seeds with a valid but unfaithful rule | Rows decided by such rules | Net for them | Rows decided by all other rules | Net for them |
 |---|---|---:|---:|---:|---:|---:|
@@ -1115,11 +1157,11 @@ The expectation from the literature was that rules copied from a detector can on
 
 *Net: decisions that the rules corrected, minus decisions that they spoiled, per 1,000 rows that rules decided.*
 
-**Such rules are rare.** A rule that was right but disagreed with the detector was found only in SC5, in 13 of 40 seeds, and there for very few rows. In these seeds it helped a lot: about 83 corrected decisions per 1,000. These are averages over few seeds, and in the end over one episode (§6.19.3).
+**Such rules are rare.** A rule that was right but disagreed with the detector was found only in SC5, in 13 of 40 seeds with frozen rules and in 15 with maintenance, and there for very few rows. In these seeds it helped a lot: about 83 corrected decisions per 1,000. An analysis made after the results had been seen traces this to one episode (§6.19.3).
 
-**All other rules did net harm in SC1 to SC4,** most with frozen rules in SC4 (−11 per 1,000), and less with maintenance (−0.8). In SC6 and SC7 they changed next to nothing. In SC5 they helped a little.
+**All other rules did net harm in SC1 to SC4,** most with frozen rules in SC4 (−11 per 1,000), and less with maintenance (−0.8). In SC6 and SC7 they changed next to nothing. In SC5 they helped a little per 1,000 rows. Since they decide nearly all rows, this makes up most of the help in that scenario: 236 of 303 net corrected decisions per seed with frozen rules, 291 of 358 with maintenance. Most of this, too, belongs to the same episode (§6.19.3): the table goes by the state in the window *before*, and when the episode began, the rules did not yet disagree with the detector.
 
-**Table 6.47 — The same by the origin of the rules (10 seeds)**
+**Table 6.49 — The same by the origin of the rules (10 seeds)**
 
 | Scenario | Arm | Distilled, no fidelity test: valid but unfaithful | all others | Learned from labels: valid but unfaithful | all others |
 |---|---|---:|---:|---:|---:|
@@ -1138,17 +1180,17 @@ The expectation from the literature was that rules copied from a detector can on
 | SC7 | F | no such row | −0.02 [−0.04, +0.01] | no such row | +0.01 [+0.01, +0.02] |
 |  | M-drift | no such row | −0.01 [−0.03, +0.01] | 0 in every seed (10 seeds) | −0.00 [−0.01, +0.00] |
 
-Rules learned from the labels instead of copied from the detector were expected to help more. They show the same picture (see also §6.14.3).
+Rules learned from the labels instead of copied from the detector were expected to help more. This was not seen (see also §6.14.3). In SC7, rules that were right but disagreed with the detector turned up in all 10 seeds with such rules, and changed no decision on balance.
 
 **Against the expectation:** it fits SC1 to SC4, where all other rules did harm. It does not strictly fit SC5, where the other rules helped a little as well, and it does not hold for rules learned from labels.
 
-**The answer in short:** rules helped where the detector itself was in trouble for a while and the rules were not. In this study, that happened in one stream, for a short time.
+**The answer in short:** rules seldom helped. The one clear help came when the detector itself was in trouble for a while and the rules were not. That happened in one stream, for a short time. This explanation was found after the results had been seen (§6.19.3).
 
 ---
 
 ## 6.14 Would other choices have changed the result?
 
-Each of the following tables changes one choice of the study and leaves all others as they are. These are estimates. Most rest on 10 seeds instead of 40, so their intervals are wider, and a value whose interval includes zero does not mean that the effect has gone.
+Each of the following tables changes one choice of the study and leaves all others as they are. These are estimates without tests. Most rest on 10 seeds instead of 40, so their intervals are wider, and a value whose interval includes zero does not mean that the effect has gone. A difference is called *established* here if its 95% interval excludes zero. The intervals are not adjusted for their number, so a few of them will exclude zero by chance. SC1 is exploratory.
 
 **Figure 6.19 — The gain of maintenance under every other choice (M-drift minus F in MCC, 95% interval; black and shaded: the main configuration)**
 
@@ -1156,7 +1198,7 @@ Each of the following tables changes one choice of the study and leaves all othe
 
 ### 6.14.1 How much say the rules have
 
-**Table 6.48 — The weight of the detector in a shared decision: 0.7 and 0.9 instead of 0.5 (MCC, 40 seeds)**
+**Table 6.50 — The weight of the detector in a shared decision: 0.7 and 0.9 instead of 0.5 (MCC, 40 seeds)**
 
 | Scenario | Level | Cost of stale rules (H1) | Gain of maintenance (M-drift − F) | the same, minus the reference | Signal minus schedule | Maintained hybrid minus detector | Decided by rules |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -1175,11 +1217,11 @@ Each of the following tables changes one choice of the study and leaves all othe
 | SC7 | 0.7 | −0.0000 [−0.0000, +0.0000] | +0.0000 [−0.0000, +0.0000] | −0.0000 [−0.0001, +0.0000] | −0.0000 [−0.0000, +0.0000] | +0.0000 [−0.0000, +0.0000] | 98.4% |
 |  | 0.9 | −0.0000 [−0.0000, +0.0000] | −0.0000 [−0.0000, +0.0000] | −0.0000 [−0.0001, +0.0000] | −0.0000 [−0.0000, +0.0000] | +0.0000 [−0.0000, +0.0000] | 98.4% |
 
-**This is the choice that matters most.** If the detector has a weight of 0.7 instead of 0.5, the cost of stale rules in SC4 falls from 0.062 to 0.020. With 0.9, no cost is left that could be told from zero, in SC2 or in SC4. Nor is there a gain of maintenance, for there is nothing left to repair. The remaining deficit against the detector shrinks as well.
+**This is the choice that matters most.** If the detector has a weight of 0.7 instead of 0.5, the cost of stale rules in SC4 falls from 0.062 to 0.020. With 0.9, no cost is left that could be told from zero, in SC2 or in SC4. Nor is a gain of maintenance shown. The remaining deficit against the detector shrinks as well.
 
-**But the share of rows "decided by rules" does not fall,** and this is a trap. It counts the rows on which a rule has a say. With a weight of 0.9, the rule still has a say on just as many rows, and almost never changes anything. The explanation that a rule gives then belongs to a decision that the detector has made. The coverage number does not show this. It follows from its definition.
+**But the share of rows "decided by rules" does not fall,** and this is a trap. It counts the rows on which a rule has a say. With a weight of 0.9, the rule still has a say on just as many rows, but all arms detect almost exactly what the detector alone detects. The explanation that a rule gives then belongs to a decision that the detector has made. The coverage number does not show this. It follows from its definition.
 
-**Table 6.49 — The threshold chosen again for each arm and weight (MCC after the change, 40 seeds)**
+**Table 6.51 — The threshold chosen again for each arm and weight (MCC after the change, 40 seeds)**
 
 | Scenario | Weight of the detector | F | M-drift | M-drift − F | M-per − F |
 |---|---|---:|---:|---:|---:|
@@ -1209,7 +1251,7 @@ In the main analysis all arms share one threshold. If each arm chooses its own, 
 
 ### 6.14.2 Another detector
 
-**Table 6.50 — The second detector, an FT-Transformer (MCC, 10 seeds)**
+**Table 6.52 — The second detector, an FT-Transformer (MCC, 10 seeds)**
 
 | Scenario | Level | Cost of stale rules (H1) | Gain of maintenance (M-drift − F) | the same, minus the reference | Signal minus schedule | Maintained hybrid minus detector | Decided by rules |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -1225,7 +1267,7 @@ With the larger detector of another kind, the picture is much the same: a cost i
 
 ### 6.14.3 Where the rules come from
 
-**Table 6.51 — Where the rules come from (MCC, 10 seeds; the reference of the second level is the first)**
+**Table 6.53 — Where the rules come from (MCC, 10 seeds; the reference of the second level is the first)**
 
 | Scenario | Level | Cost of stale rules (H1) | Gain of maintenance (M-drift − F) | the same, minus the reference | Signal minus schedule | Maintained hybrid minus detector | Decided by rules |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -1244,11 +1286,11 @@ With the larger detector of another kind, the picture is much the same: a cost i
 | SC7 | distilled, no fidelity test | −0.0000 [−0.0001, +0.0001] | +0.0000 [−0.0001, +0.0002] | −0.0000 [−0.0001, +0.0000] | −0.0012 [−0.0035, +0.0010] | −0.0000 [−0.0002, +0.0001] | 98.7% |
 |  | learned from labels | −0.0002 [−0.0004, −0.0001] | −0.0001 [−0.0001, −0.0000] | −0.0001 [−0.0003, −0.0000] | −0.0000 [−0.0001, +0.0000] | −0.0000 [−0.0001, +0.0000] | 98.0% |
 
-Without the test of agreement with the detector, hardly anything changes. For rules learned from the labels, the estimated cost of going stale is lower in SC2 (0.014 against 0.032), but the difference is not established. In SC4 it is lower by 0.0007 only. No difference in the gain of maintenance was established, apart from a meaningless 0.0001 in SC7. In coverage there is one: in SC4, with the same gain in detection, rules learned from labels kept 95% of the rows after the change, the others 81%.
+Without the test of agreement with the detector, hardly anything changes. For rules learned from the labels, the estimated cost of going stale is lower in SC2 (0.014 against 0.032), but the difference is not established. In SC4 it is lower by 0.0007 only. No difference in the gain of maintenance was established, apart from a meaningless 0.0001 in SC7. In coverage there are some. The largest is in SC4, where no difference in the gain was shown: rules learned from labels kept 95% of the rows after the change, the others 81%. In SC3, SC5, SC6 and SC7 the difference is about one percentage point.
 
 ### 6.14.4 Without a test for new rules
 
-**Table 6.52 — Every new rule accepted without a test (MCC, 10 seeds)**
+**Table 6.54 — Every new rule accepted without a test (MCC, 10 seeds)**
 
 | Scenario | Level | Gain of maintenance (M-drift − F) | the same, minus the reference | Signal minus schedule | Maintained hybrid minus detector | Decided by rules |
 |---|---|---:|---:|---:|---:|---:|
@@ -1260,11 +1302,11 @@ Without the test of agreement with the detector, hardly anything changes. For ru
 | SC6 | accept all | 0 in every seed | 0 in every seed | +0.0001 [+0.0000, +0.0002] | +0.0000 [+0.0000, +0.0001] | 98.8% |
 | SC7 | accept all | −0.0000 [−0.0002, +0.0001] | −0.0001 [−0.0002, −0.0000] | −0.0015 [−0.0038, +0.0008] | −0.0001 [−0.0002, −0.0000] | 99.2% |
 
-If every new rule is accepted unchecked, the rules decide more rows, and the gain of maintenance shrinks in SC4 (by 0.023) and in SC1 (by 0.004, and no gain is shown any more). In SC2 the estimate points the same way. **Testing new rules before they are used paid off.** Its price is coverage.
+If every new rule is accepted unchecked, the rules decide more rows in five of the seven scenarios, and the gain of maintenance shrinks in SC4 (by 0.023) and in SC1 (by 0.004). In SC2 the estimate points the same way, in SC5 the other way; neither is established. **Where maintenance had much to repair, testing new rules before they are used paid off.** Its price is coverage.
 
 ### 6.14.5 When the labels arrive
 
-**Table 6.53 — Labels at once, or after 10,000 rows instead of 5,000 (MCC, 10 seeds)**
+**Table 6.55 — Labels at once, or after 10,000 rows instead of 5,000 (MCC, 10 seeds)**
 
 | Scenario | Level | Cost of stale rules (H1) | Gain of maintenance (M-drift − F) | the same, minus the reference | Signal minus schedule | Maintained hybrid minus detector | Decided by rules |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -1283,11 +1325,11 @@ If every new rule is accepted unchecked, the rules decide more rows, and the gai
 | SC7 | at once | −0.0001 [−0.0002, +0.0000] | +0.0000 [−0.0001, +0.0002] | −0.0000 [−0.0001, +0.0001] | −0.0000 [−0.0001, +0.0001] | +0.0000 [−0.0001, +0.0001] | 98.5% |
 |  | 10,000 rows | −0.0000 [−0.0001, +0.0000] | +0.0001 [+0.0000, +0.0002] | +0.0000 [−0.0001, +0.0001] | −0.0000 [−0.0001, +0.0001] | +0.0000 [−0.0001, +0.0001] | 97.8% |
 
-Labels that come at once raise the gain of maintenance in SC4 by 0.012, and labels that come twice as late lower it by 0.011. The cost of stale rules is there in all three cases. In SC5, the advantage of the hybrid over the detector nearly vanishes if labels come at once (0.0003). This fits the picture of rules that help while the detector waits for its labels, but it rests on 10 seeds.
+Labels that come at once raise the gain of maintenance in SC4 by 0.012, and labels that come twice as late lower it by 0.011. The cost of stale rules is there in all three cases. In SC5, the advantage of the hybrid over the detector is 0.0044 in these 10 seeds. It is smaller if labels come at once (0.0003), and also if they come later (0.0018). Neither change is established, so this table does not explain the advantage.
 
 ### 6.14.6 How much evidence is collected
 
-**Table 6.54 — Evidence from 5,000 or 15,000 rows instead of 10,000 (MCC, 10 seeds)**
+**Table 6.56 — Evidence from 5,000 or 15,000 rows instead of 10,000 (MCC, 10 seeds)**
 
 | Scenario | Level | Gain of maintenance (M-drift − F) | the same, minus the reference | Signal minus schedule | Maintained hybrid minus detector | Decided by rules |
 |---|---|---:|---:|---:|---:|---:|
@@ -1313,13 +1355,13 @@ Both less and more evidence than 10,000 rows did slightly worse in SC4. In SC2, 
 
 **Figure 6.20 — The cost of stale rules (H1) as planned, and with other data (95% intervals)**
 
-![Fifteen pairs of intervals. On the corrected data the cost rises in SC2 to 0.035 and falls in SC4 to 0.020; SC1 and SC3 turn slightly negative. On the further streams of SC5 to SC7 it lies at zero. Other new attacks in SC4 give 0.06 to 0.08. In SC7 the botnet gives 0.11 and the port scan 0.06, the others between about zero and 0.02](figures/res-robustness.svg)
+![Sixteen pairs of intervals. On the corrected data the cost rises in SC2 to 0.035 and falls in SC4 to 0.020; SC1 and SC3 turn slightly negative. On the further streams of SC5 to SC7 it lies at zero. Other new attacks in SC4 give 0.06 to 0.08. In SC7 the botnet gives 0.11 and the port scan 0.06, the others between about zero and 0.02](figures/res-robustness.svg)
 
 ### 6.15.1 The corrected data
 
-CIC-IDS2017 is known for errors in its labels and features. A corrected version exists, and the four scenarios were repeated on it. These tests carry the same error rates as those on the original data, and are not adjusted across scenarios either.
+CIC-IDS2017 is known for errors in its labels and features. A corrected version exists, and the four scenarios were repeated on it. These tests carry the same error rates as those on the original data, and are not adjusted across scenarios either: the chance of at least one false claim over six scenarios could reach 0.81. The same holds for the further streams of §6.15.2. In all of §6.15, SC1 is exploratory.
 
-**Table 6.55 — The four scenarios from CIC-IDS2017 repeated on the corrected version of the data (40 seeds; another outcome in bold)**
+**Table 6.57 — The four scenarios from CIC-IDS2017 repeated on the corrected version of the data (40 seeds; another outcome in bold)**
 
 | Scenario | Hypothesis | Original data | Outcome | Corrected data | Outcome |
 |---|---|---:|---:|---:|---:|
@@ -1333,7 +1375,7 @@ CIC-IDS2017 is known for errors in its labels and features. A corrected version 
 | SC2, pattern B → B | H1 | +0.0236 [+0.0128, +0.0344] | positive | +0.0348 [+0.0289, +0.0407] | positive |
 |  | HR | +0.0157 [+0.0072, +0.0242] | positive | +0.0275 [+0.0224, +0.0326] | positive |
 |  | H2 | −0.0058 [−0.0098, −0.0019] | negative | −0.0255 [−0.0306, −0.0204] | negative |
-|  | H3 | +0.0019 [+0.0003, +0.0034] | equivalent | +0.0032 [+0.0019, +0.0045] | equivalent |
+|  | H3 | +0.0019 [+0.0003, +0.0034] | equivalent | +0.0032 [+0.0019, +0.0045] | equivalent, small difference |
 |  | H5 | −0.0100 [−0.0129, −0.0071] | negative | −0.0073 [−0.0082, −0.0064] | negative |
 |  | H2m | −0.0236 [−0.0510, +0.0039] | not shown | −0.0161 [−0.0204, −0.0118] | **negative** |
 |  | H3m | −0.0052 [−0.0167, +0.0062] | equivalent, seed-dependent | −0.0063 [−0.0128, +0.0002] | **equivalent** |
@@ -1352,9 +1394,11 @@ CIC-IDS2017 is known for errors in its labels and features. A corrected version 
 |  | H2m | −0.3778 [−0.3833, −0.3723] | negative | −0.4059 [−0.4101, −0.4018] | negative |
 |  | H3m | +0.0626 [+0.0434, +0.0817] | superior | +0.0245 [+0.0024, +0.0466] | **equivalent** |
 
-**In SC2 and SC4, the main results stand:** pattern B on both versions, with the same direction for H1, HR, H2 and H5. The sizes change. In SC2 the cost rises from 0.024 to 0.035. In SC4 it falls from 0.062 to 0.020. The value for SC4 on the original data should therefore not be read as a constant of nature. The lead of withdrawing over adding in SC4 shrinks even more, from 0.015 to 0.0001. It is still told apart from zero, but it is too small to matter.
+**In SC2 and SC4, the main results stand:** pattern B on both versions, with the same direction for H1, HR, H2 and H5. The sizes change. In SC2 the cost rises from 0.024 to 0.035. In SC4 it falls from 0.062 to 0.020. The value for SC4 on the original data should therefore not be read as a constant of nature. The lead of withdrawing over adding in SC4 shrinks even more, from 0.015 to 0.0001. It is still told apart from zero, but it is too small to matter. There, refreshing the confidence contributes as much as each of these two (0.0046 of 0.0136): any one of the three operations alone recovers the whole gain. The advantage of the signal over the schedule in correct rule coverage also shrinks, from 0.063 to 0.025, and the outcome changes from *superior* to *equivalent*.
 
-**In SC1 and SC3, the small results do not stand.** On the corrected data the cost of stale rules turns into a small gain, and rules help the detector a little instead of hurting it. The results of these two scenarios depend on the version of the data, and nothing should be built on them.
+**In SC1 and SC3, the small results do not stand.** On the corrected data the estimate of the cost turns negative in both, a small gain, and rules help the detector a little instead of hurting it. (In SC3 a cost had not been shown on the original data either.) The results of these two scenarios depend on the version of the data, and nothing should be built on them.
+
+The fixed sentences, first for SC1, then for SC3:
 
 > The same tests on the corrected data, 40 seeds: pattern none (original, 40 seeds: B). Other outcomes than on the original data with as many seeds: H1 negative (original: positive); HR not evaluable (original: positive); H2 not evaluable (original: positive); H3 not evaluable (original: equivalent); H5 positive (original: negative); H2m not evaluable (original: negative); H3m not evaluable (original: equivalent).
 
@@ -1364,7 +1408,7 @@ CIC-IDS2017 is known for errors in its labels and features. A corrected version 
 
 Forty seeds on one stream show how much a result depends on chance in training. They do not show whether it depends on the traffic that happened to be drawn. For this, SC5 to SC7 were repeated on eight further streams each.
 
-**Table 6.56 — SC5 to SC7 on eight further streams each (five seeds per stream; intervals over the streams)**
+**Table 6.58 — SC5 to SC7 on eight further streams each (five seeds per stream; intervals over the streams)**
 
 | Scenario | Hypothesis | Main stream, 40 seeds | Outcome there | Mean over 8 further streams | Streams with a value above 0 |
 |---|---|---:|---:|---:|---:|
@@ -1388,7 +1432,7 @@ Forty seeds on one stream show how much a result depends on chance in training. 
 |  | H3 | −0.00004 [−0.00007, −0.00000] | equivalent | −0.00007 [−0.00012, −0.00002] | 0 of 8 |
 |  | H5 | −0.00003 [−0.00006, +0.00000] | not shown | −0.00008 [−0.00017, +0.00002] | 2 of 8 |
 |  | H2m | −0.07649 [−0.08331, −0.06966] | negative | −0.08270 [−0.09443, −0.07098] | 0 of 8 |
-|  | H3m | +0.01843 [+0.00919, +0.02767] | equivalent | +0.01212 [−0.00201, +0.02625] | 5 of 8 |
+|  | H3m | +0.01843 [+0.00919, +0.02767] | equivalent, small difference | +0.01212 [−0.00201, +0.02625] | 5 of 8 |
 
 > H3, equivalent, was shown on the one stream of SC5. The further streams did not confirm it (-9e-05, 95% interval [-0.001, +0.001], 90% interval [-0.001, +0.001]). Maintenance showed no measurable gain there, so equivalence would be trivial.
 
@@ -1396,11 +1440,13 @@ Forty seeds on one stream show how much a result depends on chance in training. 
 
 > H3m, equivalent, was shown on the one stream of SC5. The further streams did not confirm it (+0.003, 95% interval [-1e-04, +0.007], 90% interval [+0.001, +0.006]). Maintenance showed no measurable gain there, so equivalence would be trivial.
 
+And for SC7:
+
 > The further streams confirm the outcome of H2m, H3m.
 
 > H3, equivalent, was shown on the one stream of SC7. The further streams did not confirm it (-7e-05, 95% interval [-1e-04, -2e-05], 90% interval [-1e-04, -3e-05]). Maintenance showed no measurable gain there, so equivalence would be trivial.
 
-**In plain words:** none of the four results of SC5 was confirmed. The one that matters most is the advantage of the hybrid over the detector alone. It was 0.005 on the main stream. On the further ones it is +0.001 on average, with an interval that includes zero, and above zero in only three of eight. The equivalences were not refuted: their values lie far inside the margin on the further streams too. They fail the rule because maintenance gained nothing there, and two arms that both do nothing are trivially equal.
+**In plain words:** none of the four results of SC5 was confirmed. The one that matters most is the advantage of the hybrid over the detector alone. It was 0.005 on the main stream. On the further ones it is +0.001 on average, with an interval that includes zero, and above zero in only three of eight. The equivalences were not refuted: their values lie far inside the margin on the further streams too. They fail the rule because maintenance showed no measurable gain in detection there. That two arms without a gain differ little says nothing about when to maintain.
 
 In SC7, the two results on rule coverage were confirmed. On its further streams, maintenance made detection worse in all eight, but by 0.00015, about two wrong decisions among 80,000.
 
@@ -1408,7 +1454,7 @@ In SC7, the two results on rule coverage were confirmed. On its further streams,
 
 SC4 and SC7 each use one new attack. Nine further versions put another one in its place, three in SC4 and six in SC7, with 10 seeds each. Everything else stays the same.
 
-**Table 6.57 — SC4 and SC7 with another new attack (10 seeds, estimates with 95% intervals)**
+**Table 6.59 — SC4 and SC7 with another new attack (10 seeds, estimates with 95% intervals)**
 
 | Scenario | New attack | H1 | HR | H2 | H3 | H5 | H2m |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -1426,9 +1472,9 @@ SC4 and SC7 each use one new attack. Nine further versions put another one in it
 
 > These versions share all other rows with the scenario. They are estimates and enter no synthesis.
 
-**In SC4, the cost appears with every new attack,** at 0.06 to 0.08. **In SC7, it depends on the attack.** The planned one gives nothing, GoldenEye a small gain, HOIC an estimate that is not established. Slowloris and LOIC-UDP cost about 0.01 and 0.02, the port scan 0.058, and the botnet 0.113, the largest cost in the whole study.
+**In SC4, the cost appears with every new attack,** at 0.06 to 0.08. **In SC7, it depends on the attack.** The planned one gives nothing, GoldenEye a small gain, HOIC an estimate that is not established. Slowloris and LOIC-UDP cost about 0.01 and 0.02, the port scan 0.058, and the botnet 0.113, the largest cost over all rows of any stream in the study. (The value for LOIC-UDP needs care: in 960 of the 2,000 rows of this attack, the total header length is negative, an error of the tool that made the files, §5.3 and protocol §11.8.)
 
-This is important for reading SC7. On its own, it looks as if stale rules were harmless on the second dataset. They are not: with the botnet and the port scan they did as much harm as in SC4. **What the stream contains decides, not the dataset.** These are estimates, made to see how far a result reaches. They enter no synthesis.
+This is important for reading SC7. On its own, it looks as if stale rules were harmless on the second dataset. They are not: with the botnet and the port scan they did as much harm as in SC4. **On the second dataset, too, stale rules can cost detection; it depends on the attack.** The kind of attack alone does not settle it either. Guessing SSH passwords costs 0.076 in SC4 and nothing in SC7, Slowloris 0.060 and 0.009. What differs is whether the old rules cover the attack (§6.19.1, exploratory). These are estimates, made to see how far a result reaches. They enter no synthesis.
 
 In SC4, the order of adding and withdrawing turns round with one of the three attacks (Slowloris). The answer to RQ2 thus depends on the attack as well.
 
@@ -1436,21 +1482,21 @@ In SC4, the order of adding and withdrawing turns round with one of the three at
 
 In these datasets, many rows of the stream equal some row of the training data in every feature except the times. Such rows can be recognised instead of judged. This table leaves them out.
 
-**Table 6.58 — Only rows that equal no training row in the features that do not measure time (estimates with 95% intervals)**
+**Table 6.60 — Only rows that equal no training row in the features that do not measure time (estimates with 95% intervals)**
 
-| Scenario | Benign rows left, after the change | Attack rows left | H1 | HR | H2 | H5 |
-|---|---:|---:|---:|---:|---:|---:|
-| SC1 | 47.3% | 43.6% | +0.0070 [+0.0020, +0.0119] | +0.0079 [+0.0041, +0.0117] | +0.0051 [+0.0019, +0.0084] | +0.0002 [−0.0012, +0.0017] |
-| SC2 | 43.6% | 58.7% | +0.0422 [+0.0229, +0.0614] | +0.0285 [+0.0130, +0.0440] | −0.0112 [−0.0181, −0.0043] | −0.0157 [−0.0199, −0.0115] |
-| SC3 | 44.1% | 43.4% | +0.0015 [+0.0003, +0.0027] | −0.0000 [−0.0000, +0.0000] | +0.0000 [−0.0000, +0.0000] | −0.0030 [−0.0044, −0.0017] |
-| SC4 | 44.5% | 57.4% | +0.1142 [+0.0827, +0.1457] | +0.1116 [+0.0797, +0.1436] | +0.0253 [+0.0178, +0.0328] | −0.0041 [−0.0066, −0.0016] |
-| SC5 | 15.3% | 20.7% | −0.0958 [−0.1272, −0.0644] | +0.0147 [+0.0085, +0.0209] | −0.0127 [−0.0174, −0.0080] | +0.0259 [+0.0140, +0.0379] |
-| SC6 | 27.2% | 7.5% | −0.0002 [−0.0005, +0.0001] | 0 in every seed | 0 in every seed | +0.0000 [−0.0000, +0.0001] |
-| SC7 | 23.6% | 30.3% | −0.0010 [−0.0017, −0.0004] | +0.0001 [−0.0000, +0.0003] | −0.0001 [−0.0002, +0.0001] | −0.0000 [−0.0001, +0.0001] |
+| Scenario | Benign rows left, after the change | Attack rows left | H1 | HR | H2 | H3 | H5 | H2m | H3m |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| SC1 | 47.3% | 43.6% | +0.0070 [+0.0020, +0.0119] | +0.0079 [+0.0041, +0.0117] | +0.0051 [+0.0019, +0.0084] | +0.0006 [−0.0001, +0.0013] | +0.0002 [−0.0012, +0.0017] | +0.0056 [−0.0009, +0.0120] | −0.0059 [−0.0102, −0.0016] |
+| SC2 | 43.6% | 58.7% | +0.0422 [+0.0229, +0.0614] | +0.0285 [+0.0130, +0.0440] | −0.0112 [−0.0181, −0.0043] | +0.0040 [+0.0012, +0.0067] | −0.0157 [−0.0199, −0.0115] | −0.0343 [−0.0620, −0.0065] | −0.0077 [−0.0228, +0.0073] |
+| SC3 | 44.1% | 43.4% | +0.0015 [+0.0003, +0.0027] | −0.0000 [−0.0000, +0.0000] | +0.0000 [−0.0000, +0.0000] | +0.0003 [−0.0007, +0.0014] | −0.0030 [−0.0044, −0.0017] | +0.0003 [−0.0004, +0.0009] | +0.0245 [+0.0190, +0.0299] |
+| SC4 | 44.5% | 57.4% | +0.1142 [+0.0827, +0.1457] | +0.1116 [+0.0797, +0.1436] | +0.0253 [+0.0178, +0.0328] | +0.0029 [−0.0004, +0.0062] | −0.0041 [−0.0066, −0.0016] | −0.4278 [−0.4339, −0.4216] | +0.0761 [+0.0551, +0.0972] |
+| SC5 | 15.3% | 20.7% | −0.0958 [−0.1272, −0.0644] | +0.0147 [+0.0085, +0.0209] | −0.0127 [−0.0174, −0.0080] | +0.0006 [−0.0011, +0.0022] | +0.0259 [+0.0140, +0.0379] | +0.0085 [−0.0166, +0.0335] | +0.0104 [−0.0007, +0.0215] |
+| SC6 | 27.2% | 7.5% | −0.0002 [−0.0005, +0.0001] | 0 in every seed | 0 in every seed | +0.0001 [−0.0000, +0.0003] | +0.0000 [−0.0000, +0.0001] | 0 in every seed | −0.0311 [−0.0389, −0.0233] |
+| SC7 | 23.6% | 30.3% | −0.0010 [−0.0017, −0.0004] | +0.0001 [−0.0000, +0.0003] | −0.0001 [−0.0002, +0.0001] | −0.0001 [−0.0002, +0.0000] | −0.0000 [−0.0001, +0.0001] | −0.2547 [−0.2775, −0.2320] | +0.0632 [+0.0336, +0.0927] |
 
-**In SC2 and SC4, all effects become larger** without these rows: the cost of stale rules is +0.114 in SC4 and +0.042 in SC2. The easy rows had diluted them.
+**In SC2 and SC4, all effects on detection become larger** without these rows: the cost of stale rules is +0.114 in SC4 and +0.042 in SC2. The easy rows had diluted them.
 
-**In SC5, the picture changes, and in favour of rules.** Only 15% of the benign and 21% of the attack rows remain. On these, rules cost much *less* after the change than before it (−0.096). Maintenance gains 0.015, and the maintained hybrid is 0.026 ahead of the detector alone. This is the strongest hint in the study that rules can help on natural traffic. It is an estimate on one stream, on a small and special part of the rows. The further streams did not confirm the advantage over all rows, and they were not examined for this part of them.
+**In SC5, the picture changes, and in favour of rules.** Only 15% of the benign and 21% of the attack rows remain. On these, rules cost much *less* after the change than before it (−0.096). Maintenance gains 0.015, and the maintained hybrid is 0.026 ahead of the detector alone. This looks like a strong hint that rules can help on natural traffic, but two facts weaken it. First, 6,245 of the 7,909 attack rows that remain after the change are one wave of DDoS, the same single event as in §6.19.3. Second, the −0.096 comes mostly from *before* the change. There the rules cost 0.085, a value that rests on 321 attack rows. After it, frozen rules are ahead by 0.011. The further streams did not confirm the advantage over all rows, and they were not examined for this part of them.
 
 ---
 
@@ -1458,7 +1504,7 @@ In these datasets, many rows of the stream equal some row of the training data i
 
 The adaptive random forest is a well-known method for changing data. It learns from every row as soon as its label arrives. Here it ran with its default settings, and with the same late labels.
 
-**Table 6.59 — The adaptive random forest, and the three arms minus it (MCC, 10 seeds, estimates without tests)**
+**Table 6.61 — The adaptive random forest, and the three arms minus it (MCC, 10 seeds, estimates without tests)**
 
 | Scenario | Forest, before | Forest, after | N minus forest, after | F minus forest | M-drift minus forest |
 |---|---:|---:|---:|---:|---:|
@@ -1474,7 +1520,7 @@ The adaptive random forest is a well-known method for changing data. It learns f
 
 ![Seven groups of three intervals. In SC1 and SC3 all three arms are ahead, by 0.03 to 0.07. In SC4 all are behind: the detector by 0.014, the maintained hybrid by 0.017, frozen rules by 0.09. In SC5 and SC7 the intervals of the detector and the maintained hybrid include zero](figures/res-arf.svg)
 
-The detector of the study was better in SC1, SC2, SC3 and SC6. No difference was established in SC5 and SC7. **In SC4 it was worse, and so was the maintained hybrid.** At this new attack, learning from every row was better than learning in two steps.
+The detector of the study was better in SC1, SC2, SC3 and SC6. No difference was established in SC5 and SC7. **In SC4 it was worse, and so was the maintained hybrid.** The forest learns from every row as soon as its label arrives, the detector in two steps. But it is also another kind of model, so the study cannot say which of the two makes the difference.
 
 > Late labels are a known handicap for a forest with drift detectors.
 
@@ -1484,7 +1530,7 @@ This comparison says whether the study worked with a weak detector. By and large
 
 ## 6.17 The cost in computing time
 
-**Table 6.60 — Computing time per seed on one processor core: the detector, the first rules, and maintenance (decisions about rules + collecting their evidence; first detector)**
+**Table 6.62 — Computing time per seed on one processor core: the detector, the first rules, and maintenance (decisions about rules + collecting their evidence; first detector)**
 
 | Scenario | Training the detector, s | Its stream with updates, s | First rules, s | M-drift | M-per | M-reb |
 |---|---:|---:|---:|---:|---:|---:|
@@ -1498,9 +1544,9 @@ This comparison says whether the study worked with a weak detector. By and large
 
 **The decisions about rules cost next to nothing:** a few hundredths of a second for a whole stream. **What costs is the evidence** that these decisions rest on: comparing every rule with the rows that it covered, and training the trees from which new rules come. In SC5 this takes 25 to 29 seconds for 443,500 rows. In four of the constructed scenarios, maintenance on a schedule costs twice as much as by signal, because it takes place twice as often. In SC3 and SC6 the signal cost next to nothing, because it hardly ever fired.
 
-Three remarks belong to these times. They are processor times of the first detector, whose runs were made one after another on a laptop. The times of the two detectors are not compared with each other, because they ran on different hardware. And the times of the second detector, on the graphics card, are not given here: its first run includes three pauses of 12 minutes in total for cooling, and the fast mode of the processor was switched off for all of its runs but the first (§6.4.2).
+Three remarks belong to these times. They are processor times of the first detector, whose runs were made one after another on a laptop. The times of the two detectors are not compared with each other, because they ran on different hardware. And the times of the second detector, on the graphics card, are not given here: the fast mode of the processor (*turbo*) was switched off for almost all of its runs. Its first run had it on nearly throughout, and its wall-clock time includes three pauses of 12 minutes in total for cooling (§6.4.2).
 
-The larger cost is not in the table. It is the *labels*: every step of maintenance needs 10,000 labelled rows, and in a real network somebody has to provide them.
+The larger cost is not in the table. It is the *labels*: every step of maintenance builds its new rules from 10,000 labelled rows and tests all rules on the next 10,000. In a real network, somebody has to provide these labels.
 
 ---
 
@@ -1508,7 +1554,7 @@ The larger cost is not in the table. It is the *labels*: every step of maintenan
 
 Before the experiments, a check on two streams of its own had asked one thing: is there any cost of stale rules at all, or can the study stop here (§6.3)? Only its verdict, *go*, was known. These are its values.
 
-**Table 6.61 — The two streams of the early check (40 seeds; MCC and coverage with half of the 95% interval)**
+**Table 6.63 — The two streams of the early check (40 seeds; MCC and coverage with half of the 95% interval)**
 
 | Stream | N before | N after | F before | F after | Decided by rules, before | after | H1 with 95% interval |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -1525,7 +1571,7 @@ Both streams showed a cost of stale rules, 0.008 and 0.045 MCC. The rules decide
 
 ### 6.19.1 Which new attacks do the old rules call benign?
 
-**Table 6.62 — Exploratory: what the frozen rules say about the rows of the new attack, and how many of them are caught from 20,000 rows after the change**
+**Table 6.64 — Exploratory: what the frozen rules say about the rows of the new attack, and how many of them are caught from 20,000 rows after the change**
 
 | New attack | Seeds | Rules say benign | say attack | say nothing | Caught by the detector alone | Caught with frozen rules | H1 (MCC) |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -1544,6 +1590,8 @@ Both streams showed a cost of stale rules, 0.008 and 0.045 MCC. The rules decide
 | SC7: botnet | 10 | 100.0% | 0.0% | 0.0% | 99.0% | 13.7% | +0.1130 |
 | SC7: port scan | 10 | 92.7% | 6.5% | 0.8% | 62.4% | 13.4% | +0.0575 |
 
+*For LOIC-UDP, nearly half of the rows have a faulty header length (§6.15.3).*
+
 The table suggests a simple condition. **Stale rules cost detection when an old benign rule covers the new attack.** In SC4 this was so for nearly all rows of the new attack, and with the planned attack of SC7 for none. Where the rules said nothing, the detector was free to learn, and did.
 
 The condition is necessary here, but not sufficient. In SC7 the rules also called LOIC-UDP benign, always, and Slowloris mostly. Still, the hybrid caught about 95% of both (§6.19.2 returns to this).
@@ -1552,9 +1600,9 @@ The condition is necessary here, but not sufficient. In SC7 the rules also calle
 
 All seeds of a scenario see the same rows. What differs is the detector, and with it the threshold τ, which each seed chooses for itself on the development data. It lay between 0.14 and 0.78 in SC4.
 
-In the main analysis, a rule and the detector have equal weight. From this it follows by calculation (§3.5.8, Table 3.14, for τ = 0.5) that a benign rule with full confidence can be overruled only if the detector's probability is at least 2τ. If τ is 0.5 or more, no probability is high enough: **the rule has a veto.** For an attack rule it is the reverse. It has a veto if τ is 0.5 or less. With equal weights, one side always has a veto, and which side it is depends on the seed.
+In the main analysis, a rule and the detector have equal weight. From this it follows by calculation (§3.5.8, Table 3.14, for τ = 0.5) that a benign rule with full confidence can be overruled only if the detector's probability is at least 2τ. If τ is 0.5 or more, no probability is high enough: **the rule has a veto.** For an attack rule it is the reverse. It has a veto if τ is 0.5 or less. With equal weights, a rule of full confidence thus always has a veto on one of the two sides, and which side it is depends on the seed. Real rules are not quite so confident: in SC4 at most 0.9998 for benign rules, and down to 0.90 for attack rules. Close to a threshold of 0.5 they can therefore be overruled by a detector that is almost certain.
 
-**Table 6.63 — Exploratory: the threshold τ of a seed, and what frozen rules add to the errors of the detector after the change (means)**
+**Table 6.65 — Exploratory: the threshold τ of a seed, and what frozen rules add to the errors of the detector after the change (means)**
 
 | Scenario | τ, lowest to highest | Seeds with τ below 0.5 | H1 | More false alarms, share of benign rows | More missed attacks, share of attacks | Seeds with τ of 0.5 or more | H1 | More false alarms | More missed attacks |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1568,9 +1616,9 @@ In the main analysis, a rule and the detector have equal weight. From this it fo
 
 The data fit this. In SC4, the cost is +0.109 in the 22 seeds with a threshold of 0.5 or more, and +0.004 in the 18 others. Late in the stream, the hybrid with frozen rules catches 0.4% of the new attack in the first group, and 97.0% in the second. The detector alone catches 99% in both. SC2 shows the same division, less sharply. In SC1 it is the other way round, as it should be: there the new traffic is benign, attack rules do the harm, and the cost lies in the 7 seeds with a *low* threshold, as false alarms.
 
-**Does it hold where it was not found?** The dividing line was drawn on the main streams. Table 6.64 applies it to all other streams with a new or changed attack.
+**Does it hold where it was not found?** The dividing line was drawn on the main streams. Table 6.66 applies it to all other streams with a new or changed attack.
 
-**Table 6.64 — Exploratory: the same dividing line in every stream with a new or changed attack: the share caught from 20,000 rows after the change**
+**Table 6.66 — Exploratory: the same dividing line in every stream with a new or changed attack: the share caught from 20,000 rows after the change**
 
 | New attack | Seeds with τ below 0.5 | Rules say benign | Caught by the detector alone | Caught with frozen rules | Seeds with τ of 0.5 or more | Rules say benign | Caught by the detector alone | Caught with frozen rules |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1593,13 +1641,13 @@ In SC4 it holds with every attack, and on the corrected data. There, only 4 of t
 
 In SC7 the line cannot be tested, since every seed has a threshold of 0.50. At exactly this value the rule has not quite a veto. The detector wins if its probability is at least as high as the confidence of the rule, which is 0.98 or more. Whether that is why Slowloris and LOIC-UDP were mostly caught there, and the botnet was not, was not examined.
 
-**What this means.** "Equal weight" sounds like a compromise. In fact it gives a confident rule the last word, however sure the detector is. With a weight of 0.7 for the detector, a benign rule has a veto only if τ is above 0.7, which is so in 7 of the 40 seeds of SC4. With 0.9 it would have to be above 0.9, which never occurs. This would explain why the cost shrinks with the weight as it does in §6.14.1.
+**What this means.** "Equal weight" sounds like a compromise. In fact it gives confident rules of one class the last word, however sure the detector is: benign rules in some seeds, attack rules in others. With a weight of 0.7 for the detector, a benign rule has a veto only if τ is above 0.7, which is so in 7 of the 40 seeds of SC4. With 0.9 it would have to be above 0.9, which never occurs. This would explain why the cost shrinks with the weight as it does in §6.14.1.
 
 **What it does not explain.** Two dividing lines were tried, the second after the first had been seen. In SC3 the two groups hardly differ. In SC5, the five seeds with a high threshold even gained from frozen rules. In SC6 and SC7 all seeds lie on one side. Nor was the threshold assigned by chance: it comes from the training of the seed, and seeds with a high threshold may differ in other ways too.
 
 ### 6.19.3 How much of the advantage in SC5 is one event?
 
-**Table 6.65 — Exploratory: SC5 without the first windows after the change (differences in MCC with 95% intervals, 40 seeds)**
+**Table 6.67 — Exploratory: SC5 without the first windows after the change (differences in MCC with 95% intervals, 40 seeds)**
 
 | Difference | Whole region after the change | Without the first 5,000 rows | Without the first 10,000 rows |
 |---|---:|---:|---:|
@@ -1609,15 +1657,15 @@ In SC7 the line cannot be tested, since every seed has a threshold of 0.50. At e
 
 The advantage of the hybrid over the detector alone in SC5 falls from 0.005 to 0.001 if the first 5,000 rows after the boundary are left out, and to zero without the first 10,000. In that first window the detector alone does badly in some of the seeds, and the rules do not. **The rules served as a safety net in one bad moment.** That is a real kind of help. But one moment on one stream does not show how often it can be counted on.
 
-**What the moment was.** Right after the boundary, a wave of DDoS begins: 6,245 flows within 7,200 rows. No row of this attack was in the training data. In 27 of the 40 seeds the detector recognised it anyway, and caught 99.5% of the attacks in the first window. In the 13 others it caught 80.5%. The frozen rules called every flow of the wave an attack, in all 40 seeds, and the hybrid caught them all.
+**What the moment was.** Right after the boundary, a wave of DDoS begins: 6,245 flows within about 7,200 rows. No row of this attack was in the training data. In 27 of the 40 seeds the detector recognised it anyway, and caught 99.5% of the attacks in the first window. In the 13 others it caught 80.5%. The frozen rules called every flow of the wave an attack, in all 40 seeds, and the hybrid caught them all.
 
-These 13 seeds are the 13 in which a frozen rule was found to be "valid but unfaithful" (Table 6.46). The help that this table counts therefore comes from one attack rule per seed and one event, not from many cases. In principle this is SC4 over again: an attack that nobody had seen falls entirely under an old rule. There the old rule happened to say "benign". Here it happened to say "attack".
+These 13 seeds are the 13 in which a frozen rule was found to be "valid but unfaithful" (Table 6.48). The help that this table counts therefore comes from one attack rule per seed and one event, not from many cases. In principle this is SC4 over again: an attack that nobody had seen falls entirely under an old rule. There the old rule happened to say "benign". Here it happened to say "attack".
 
 ### 6.19.4 A weak spot of the synthesis
 
-The synthesis estimates how far the scenarios lie apart. When the numbers were checked, it turned out that in five of the pooled estimates two very different answers fit the data nearly as well.
+The synthesis estimates how far the scenarios lie apart. When the numbers were checked, it turned out that in some of the pooled estimates two different answers fit the data nearly as well. The table has five lines, but three of those for H3 are the same calculation: SC3 and SC6 cannot be evaluated for H3, so leaving them out changes nothing.
 
-**Table 6.66 — Diagnostic: syntheses in which the spread between scenarios has two almost equally likely values**
+**Table 6.68 — Diagnostic: syntheses in which the spread between scenarios has two almost equally likely values**
 
 | Hypothesis | Scenarios pooled | τ, more likely | log-likelihood | Pooled estimate | τ, less likely | log-likelihood | Pooled estimate |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -1627,29 +1675,31 @@ The synthesis estimates how far the scenarios lie apart. When the numbers were c
 | H3 | without SC4 | 0.0007 | 12.29 | +0.0004 [−0.0019, +0.0027] | 0.0000 | 12.26 | −0.0000 [−0.0002, +0.0001] |
 | H3 | without SC6 | 0.0000 | 19.10 | −0.0000 [−0.0001, +0.0000] | 0.0004 | 18.99 | +0.0002 [−0.0009, +0.0013] |
 
-The reason is that SC6 and SC7 vary so little from seed to seed that they claim nearly all the weight, as soon as the spread between the scenarios is taken to be small. The program chose the more likely answer, as the protocol says. No conclusion changes with the other one: H1 stays without a direction, and H3 stays far inside its margin. But the narrow intervals in these lines, such as ±0.0001 for H3, look far more exact than the study is.
+The reason is that SC7, and for H1 also SC6, vary so little from seed to seed that they claim nearly all the weight, as soon as the spread between the scenarios is taken to be small. The program chose the more likely answer, as the protocol says. No conclusion changes with the other one: H1 stays without a direction, and H3 stays far inside its margin. But the narrow intervals in these lines, such as ±0.0001 for H3, look far more exact than the study is.
 
 ---
 
 ## 6.20 What the results say, and what they do not
 
-**Table 6.67 — The five research questions, and what the results answer**
+**Table 6.69 — The five research questions, and what the results answer**
 
 | Question | Answer | How firm |
 |---|---|---|
 | **RQ1.** How do rules go stale, and what does it cost? | Most rules stay valid. Where one large benign rule covers a new or changed attack, stale rules cost detection: 0.024 MCC in SC2, 0.062 in SC4. In the other four confirmatory scenarios no cost was shown | SC2 and SC4 hold when adjusted over all six, and on the corrected data. There is no general statement over all scenarios (not adjusted). The reason named here is exploratory |
-| **RQ2.** Which operations repair it? | Adding rules when a known attack changes (SC2), withdrawing them when a new attack falls under an old rule (SC4). Either replaces much of the other. Refreshing and reactivating contribute little | SC4 holds when adjusted over all six, SC2 does not. On the corrected data the lead of withdrawing in SC4 shrinks to 0.0001, and that of adding in SC2 grows. The order depends on the attack. Rebuilding the whole layer was not shown to be worse in detection |
-| **RQ3.** Does a drift signal beat a schedule? | Not in detection: any difference is smaller than 0.03 MCC in every scenario where it could be tested. In correct rule coverage the signal was better in SC4 | The only synthesis that meets its rule (not adjusted). The further streams did not confirm it for SC5 and SC7, since maintenance gained nothing there |
+| **RQ2.** Which operations repair it? | Adding rules in SC2, where a known attack changes; withdrawing them in SC4, where a new attack falls under an old rule. In SC4, either replaces much of the other. Refreshing and reactivating contributed little on the original data | SC4 holds when adjusted over all six, SC2 does not. On the corrected data the lead of withdrawing in SC4 shrinks to 0.0001, refreshing contributes as much as either, and the lead of adding in SC2 grows. The order depends on the attack. Over the scenarios together, rebuilding the whole layer was not shown to be worse in detection (not adjusted); in SC5 it was worse by 0.006 |
+| **RQ3.** Does a drift signal beat a schedule? | Not in detection: any difference is smaller than 0.03 MCC in every scenario where it could be tested. In correct rule coverage the signal was better in SC4 | For detection, the only synthesis that meets its rule (not adjusted). The further streams did not confirm it for SC5 and SC7, since maintenance showed no measurable gain there. The better coverage in SC4 lies outside the adjustment over six scenarios, and on the corrected data the two are equivalent |
 | **RQ4.** What happens to transparency? | More detection was bought with less coverage in SC2 (−5 points) and SC4 (−15 points on average, −70 for a short time). Elsewhere coverage changed by 2 points at most | An estimate. Coverage says how many rows rules decide, not whether anybody understands them |
-| **RQ5.** When do rules help the detector? | Rarely. Maintained rules stayed behind the detector alone in SC2, SC3 and SC4. They were ahead in SC5, mostly in one bad moment of the detector | The advantage in SC5 was not confirmed on further streams. The deficit in SC3 turns round on the corrected data |
+| **RQ5.** When do rules help the detector? | Rarely. The hybrid with maintenance stayed behind the detector alone in SC2, SC3 and SC4. It was ahead in SC5, and by a meaningless 0.00002 in SC6. In SC3 and SC6, hardly any or no maintenance by signal took place | The advantage in SC5 was not confirmed on further streams. It comes mostly from one bad moment of the detector (exploratory). The deficit in SC3 turns round on the corrected data |
 
 *The chance of at least one false claim is at most 0.10 within a scenario and could reach 0.81 over six. Labels are assumed complete, correct, and late by a fixed 5,000 rows.*
+
+**The method from outside.** In SC4, the adaptive random forest was better than the hybrid with maintained rules, by 0.017 [0.015, 0.019], and better than the detector alone, by 0.014 (ten seeds, estimates). The protocol asks for this among the main results (§4.5.1). In no other scenario was it shown to be better than either (§6.16).
 
 **What the results do not say:**
 
 - *They do not say that rules are harmless where no cost was shown.* "Not shown" is not "none". In SC7, other attacks in the same stream did cost detection.
 - *They do not say how often this happens in practice.* Six of the seven streams were built, to contain a change of a certain kind. SC5 is the only natural one, and its attacks were staged.
-- *They do not say that maintenance is worth its effort.* Repaired rules came close to the detector alone. They did not surpass it, except in SC5. Whoever wants only detection can leave the rules out. Rules need another reason, such as the wish to have decisions that can be read.
+- *They do not say that maintenance is worth its effort.* Repaired rules came close to the detector alone. They did not surpass it, except in SC5, which was not confirmed, and by a meaningless amount in SC6. Whoever wants only detection can leave the rules out. Rules need another reason, such as the wish to have decisions that can be read.
 - *They do not say that people understand the system better.* Nobody was asked.
 
 Chapter 7 discusses what follows from this.

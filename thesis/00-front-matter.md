@@ -4,7 +4,7 @@
 
 **Status:** complete draft, 26 December 2026. All eight chapters are written. The study protocol, the program and the analysis were frozen before any outcome was seen, and all 1,010 runs passed their verification. The results are reported in [Chapter 6](06-results.md) and published in [`results/`](../results/README.md). No independent person has reviewed the design, the program or this text.
 
-**Use of AI.** The text of this draft, the literature searches behind it, the design review panel and the program of the study were produced with an AI assistant (Claude) under the author's direction. The review has had no independent human check, and the citations were checked by the AI assistant, not by a person. That check covered whether each work found by the search exists as cited and whether it supports the passages citing it; one work (HOIDS, named in 4 passages) could not be read, and for a few others only a part or a later description could be read (see [References](references.md)).
+**Use of AI.** The literature searches, the design, the program, the analysis, the text of this draft and the reviews of all of them were made with an AI assistant (Claude) under the author's direction. The review has had no independent human check, and the citations were checked by the AI assistant, not by a person. That check covered whether each work found by the search exists as cited and whether it supports the passages citing it; one work (HOIDS, named in 4 passages) could not be read, and for a few others only a part or a later description could be read (see [References](references.md)).
 
 ---
 
@@ -33,15 +33,15 @@ The review found no controlled empirical evidence on how a validated rule layer 
 5. **Analysis.** Hypotheses, equivalence margins, multiplicity control, a blinded sample-size re-estimation and the mapping from result patterns to headline claims are all fixed before any outcome is seen.
 
 **Results.** Labels were assumed complete and correct, and released after a fixed delay. Forty training runs were made per scenario.
-1. *Cost of stale rules.* Shown in two of six confirmatory scenarios: 0.024 MCC when a known attack changed, and 0.062 when a new attack appeared. In both, an old rule covered the changed attack and called it benign. In the other four, no cost was shown.
-2. *Repair.* Adding rules contributed most in the first case, withdrawing them in the second. The second result holds when adjusted over all scenarios, but nearly vanishes on a corrected version of the data.
-3. *Occasion.* A drift signal was not better for detection than a fixed schedule. Any difference was smaller than 0.03 MCC wherever it could be tested.
-4. *Trade-off.* The repair lowered rule coverage by 5 and 15 percentage points on average, and by about 70 for a short time.
-5. *Sign.* Maintained rules stayed behind the detector alone in three scenarios. They were ahead on the natural stream (+0.005), which eight further samples did not confirm.
+1. *Cost of stale rules.* Shown in two of six confirmatory scenarios: 0.024 MCC when a known attack changed, and 0.062 when a new attack appeared. The likely reason, found afterwards, is that an old rule covered much or nearly all of that attack and called it benign. In the other four, no cost was shown.
+2. *Repair.* Maintenance won back most of the cost. Adding rules contributed most in the first case, withdrawing them in the second. Adjusted over all scenarios, only the second result holds, and its lead nearly vanishes on a corrected version of the data.
+3. *Occasion.* A drift signal gave no benefit for detection as large as 0.03 MCC over a fixed schedule, in any of the five scenarios in which this could be tested.
+4. *Trade-off.* The repair lowered rule coverage: by 5 percentage points on average in the first case, lastingly; by 15 in the second, as a short dip of about 70 points.
+5. *Sign.* The hybrid with maintenance stayed behind the detector alone in three scenarios, in one of which hardly any maintenance took place. It was ahead on the natural stream (+0.005), which eight further samples did not confirm. An established method from outside, an adaptive random forest, detected better than the hybrid with maintained rules in the second case (by 0.017, ten runs), and not better, or not measurably so, elsewhere.
 
-There is no general result over all scenarios. Within one scenario, the chance of at least one false claim is at most 0.05 per family of tests and 0.10 over both (0.06, 0.075 and 0.135 with the direction labels); over six scenarios it could reach 0.81. Results over all scenarios together are not adjusted.
+Except for the third point, there is no general result over all scenarios. Within one scenario, the chance of at least one false claim is at most 0.05 per family of tests and 0.10 over both (0.06, 0.075 and 0.135 with the direction labels); over six scenarios it could reach 0.81. Results over all scenarios together are not adjusted.
 
-**Conclusions.** A stale rule does harm where it still has the last word about something that has changed. Analyses made after the results had been seen suggest when that is so: with equal weights for detector and rules, the decision threshold gives one kind of rule a veto. This can be calculated for a given system in advance. It should be, because the usual measure of transparency, rule coverage, does not show whether rules decide or only comment. The conclusions hold within the scope that was fixed in advance: binary flow-level detection, delayed but complete labels, drift that is not aimed at the detector, conjunctive rules in a weighted average, and transparency understood as rule coverage. Six of the seven streams were constructed, and all attacks were staged.
+**Conclusions.** The explanation that fits the results best, found after they had been seen, is that a stale rule does harm where it still has the last word about something that has changed. When that is so follows by calculation: with equal weights for detector and rules, the decision threshold gives confident rules of one kind a veto. This can be calculated for a given system in advance. It should be, because the usual measure of transparency, rule coverage, does not show whether rules decide or only comment. The conclusions hold within the scope that was fixed in advance: binary flow-level detection, delayed but complete labels, drift that is not aimed at the detector, conjunctive rules in a weighted average, and transparency understood as rule coverage. Six of the seven streams were constructed, and all attacks were staged.
 
 **Keywords.** network intrusion detection; concept drift; neuro-symbolic AI; hybrid models; rule maintenance; delayed labels; interpretability; controlled experiment.
 
@@ -73,9 +73,9 @@ There is no general result over all scenarios. Within one scenario, the chance o
 | What goes wrong? | The detector is updated and its rules are not, so rules can become wrong, or out of step, while still deciding | §1.5 |
 | What is already known? | Every component of such a system, and that rules age | §2.13, Table 3.3 |
 | What is not known? | What stale rule authority costs, which maintenance operations recover the cost, whether a drift signal beats a schedule for rules, how the trade-off moves, and when rule authority helps | §3.3 |
-| How will it be answered? | By a controlled, paired experiment in which every rule-layer arm runs on the same detector history | Chapter 4 |
+| How was it answered? | By a controlled, paired experiment in which every rule-layer arm ran on the same detector history | Chapter 4 |
 | What would be a disappointing but valid answer? | That a schedule does as well as the drift signal, that maintenance recovers nothing, or that rules harm the detector | §3.7 |
-| What was found? | Stale rules cost detection in two of six confirmatory scenarios, where an old rule covered a new or changed attack and called it benign. Maintenance repaired most of it, on a schedule as well as by a signal. Rules rarely made the detector better | Chapter 6, §8.2 |
+| What was found? | Stale rules cost detection in two of six confirmatory scenarios, probably because an old rule covered a new or changed attack and called it benign. Maintenance repaired most of it, with no difference that matters between a schedule and a signal. Rules rarely made the detector better | Chapter 6, §8.2 |
 
 **Figure 0.1 — How the chapters depend on each other**
 
@@ -421,6 +421,7 @@ flowchart TB
     - [6.11.6 Other occasions for maintenance (RQ3)](06-results.md#6116-other-occasions-for-maintenance-rq3)
     - [6.11.7 Maintaining single rules, or building the layer anew](06-results.md#6117-maintaining-single-rules-or-building-the-layer-anew)
   - [6.12 Detection against transparency (RQ4)](06-results.md#612-detection-against-transparency-rq4)
+    - [6.12.1 How often do the rules change a decision?](06-results.md#6121-how-often-do-the-rules-change-a-decision)
   - [6.13 When do rules help the detector? (RQ5)](06-results.md#613-when-do-rules-help-the-detector-rq5)
   - [6.14 Would other choices have changed the result?](06-results.md#614-would-other-choices-have-changed-the-result)
     - [6.14.1 How much say the rules have](06-results.md#6141-how-much-say-the-rules-have)
